@@ -2295,7 +2295,7 @@ const clearOverlay = document.getElementById('clear-overlay');
 
 let geom = { cell: 40, w: 0, h: 0, dpr: 1 };
 let cur = null;       // 現在のステージ状態
-let slideAnim = null; // {tok, t0, dur, steps}
+let slideAnim = null; // {tok, t0, dur, track} track=脱出経路ポリライン
 let bumpAnim = null;  // {tok, t0}
 let clearTimer = null;
 
@@ -2364,15 +2364,20 @@ function updateHud() {
 
 // --- 入力 ---
 canvas.addEventListener('pointerdown', (ev) => {
-  if (!cur || slideAnim) return;
+  if (!cur) return;
+  // 前の脱出アニメーションが残っていても待たせない: 即座に完了させてから今のタップを処理する
+  if (slideAnim) finishSlide();
   const rect = canvas.getBoundingClientRect();
   const px = ev.clientX - rect.left, py = ev.clientY - rect.top;
   const cx = Math.floor(px / geom.cell), cy = Math.floor(py / geom.cell);
   const tok = cur.tokens.find(t => t.alive && t.cells.some(([x, y]) => x === cx && y === cy));
   if (!tok) return;
   if (canExit(tok)) {
-    const steps = stepsToExit(tok, cur.level);
-    slideAnim = { tok, t0: performance.now(), dur: 300 + steps * 60, steps };
+    const track = buildExitTrack(tok);
+    const travelCells = track.travel / geom.cell;
+    const dur = Math.round(Math.min(620, Math.max(190, 110 + travelCells * 30)));
+    slideAnim = { tok, t0: performance.now(), dur, track };
+    bumpAnim = null;
   } else {
     bumpAnim = { tok, t0: performance.now() };
   }
@@ -2483,11 +2488,63 @@ function spinePoints(cells, cell) {
   return pts; // 頭→尾
 }
 
-function drawAnimal(c, tok, ox, oy, cell, time) {
+// 脱出トラック: 盤外の終点 → 頭 → 体の経路（尾まで）を、弧長パラメータ付きの
+// 1本のポリラインにする。脱出中、体はこのトラックをたどってにゅるっと抜ける
+// （形を保ったままの平行移動にはしない）。
+function buildExitTrack(tok) {
+  const cell = geom.cell;
+  const d = DIRS[tok.dir];
+  const centers = tok.cells.map(([x, y]) => [(x + 0.5) * cell, (y + 0.5) * cell]);
+  let bodyLen = 0;
+  for (let i = 1; i < centers.length; i++) {
+    bodyLen += Math.hypot(centers[i][0] - centers[i - 1][0], centers[i][1] - centers[i - 1][1]);
+  }
+  const head = centers[0];
+  let edgeDist; // 頭の中心から盤端までの距離
+  if (tok.dir === 1) edgeDist = geom.w - head[0];
+  else if (tok.dir === 3) edgeDist = head[0];
+  else if (tok.dir === 0) edgeDist = head[1];
+  else edgeDist = geom.h - head[1];
+  // 尾の先（尾の線・体の半径ぶんを含む）まで盤外へ出るのに必要な頭の移動量
+  const travel = bodyLen + edgeDist + cell * 0.85;
+  const exitSeg = travel + cell * 0.5; // トラック始点（盤外）から頭までの長さ
+  const exitEnd = [head[0] + d.x * exitSeg, head[1] + d.y * exitSeg];
+  const pts = [exitEnd, ...centers];
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) {
+    cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  }
+  return { pts, cum, exitSeg, bodyLen, travel };
+}
+
+function trackPointAt(track, dist) {
+  const { pts, cum } = track;
+  if (dist <= 0) return pts[0];
+  const total = cum[cum.length - 1];
+  if (dist >= total) return pts[pts.length - 1];
+  let lo = 0, hi = cum.length - 1;
+  while (lo < hi - 1) { const mid = (lo + hi) >> 1; if (cum[mid] <= dist) lo = mid; else hi = mid; }
+  const seg = (cum[hi] - cum[lo]) || 1;
+  const t = (dist - cum[lo]) / seg;
+  return [pts[lo][0] + (pts[hi][0] - pts[lo][0]) * t, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * t];
+}
+
+// 移動量 s のときの背骨点列（頭→尾）。頭がトラックを進み、体は元の経路に沿って後を追う。
+function sampleSpine(track, s, cell) {
+  const headDist = track.exitSeg - s;
+  const step = cell * 0.26;
+  const n = Math.max(1, Math.round(track.bodyLen / step));
+  const pts = [];
+  for (let k = 0; k <= n; k++) {
+    pts.push(trackPointAt(track, headDist + track.bodyLen * k / n));
+  }
+  return pts;
+}
+
+function drawAnimal(c, tok, pts, cell) {
   const st = SPECIES_STYLE[tok.species];
-  const pts = spinePoints(tok.cells, cell); // 頭→尾
   const N = pts.length;
-  const P = pts.map(([x, y]) => [x + ox, y + oy]);
+  const P = pts;
   const radiusAt = (i) => { // i: 頭=0 → 尾=N-1
     const t = N <= 1 ? 1 : 1 - i / (N - 1); // 頭=1, 尾=0
     return cell * st.rBase * (1 - st.taper * (1 - t)) + 0.6;
@@ -2731,27 +2788,29 @@ function drawBoard(time) {
   // 動物
   for (const tok of cur.tokens) {
     if (!tok.alive && !(slideAnim && slideAnim.tok === tok)) continue;
-    let ox = 0, oy = 0;
     const d = DIRS[tok.dir];
     if (slideAnim && slideAnim.tok === tok) {
       const p = Math.min(1, (time - slideAnim.t0) / slideAnim.dur);
-      const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      const dist = ease * (slideAnim.steps + 0.6) * cell;
-      const wig = Math.sin(p * Math.PI * 3) * cell * 0.045 * (1 - p);
-      ox = d.x * dist + (-d.y) * wig;
-      oy = d.y * dist + d.x * wig;
-      if (p >= 1) { finishSlide(); }
-    } else if (bumpAnim && bumpAnim.tok === tok) {
-      const p = (time - bumpAnim.t0) / 200;
-      if (p >= 1) { bumpAnim = null; }
-      else {
-        const dist = Math.sin(p * Math.PI) * cell * 0.13;
-        const shake = Math.sin(p * Math.PI * 6) * cell * 0.02;
-        ox = d.x * dist + (-d.y) * shake;
-        oy = d.y * dist + d.x * shake;
+      if (p >= 1) { finishSlide(); continue; }
+      // easeOutCubic: タップした瞬間から全速で動き出し、盤外へ抜けながら減速する
+      const ease = 1 - Math.pow(1 - p, 3);
+      const pts = sampleSpine(slideAnim.track, ease * slideAnim.track.travel, cell);
+      drawAnimal(ctx, tok, pts, cell);
+    } else {
+      let ox = 0, oy = 0;
+      if (bumpAnim && bumpAnim.tok === tok) {
+        const p = (time - bumpAnim.t0) / 170;
+        if (p >= 1) { bumpAnim = null; }
+        else {
+          const dist = Math.sin(p * Math.PI) * cell * 0.13;
+          const shake = Math.sin(p * Math.PI * 6) * cell * 0.02;
+          ox = d.x * dist + (-d.y) * shake;
+          oy = d.y * dist + d.x * shake;
+        }
       }
+      const pts = spinePoints(tok.cells, cell).map(([x, y]) => [x + ox, y + oy]);
+      drawAnimal(ctx, tok, pts, cell);
     }
-    drawAnimal(ctx, tok, ox, oy, cell, time);
   }
 }
 
@@ -2781,7 +2840,7 @@ function drawCollected() {
       species: tok.species, dir: 1,
       cells: Array.from({ length: len }, (_, k) => [len - 1 - k, 0]),
     };
-    drawAnimal(c2, fake, ox, oy, cell, 0);
+    drawAnimal(c2, fake, spinePoints(fake.cells, cell).map(([x, y]) => [x + ox, y + oy]), cell);
   });
 }
 
