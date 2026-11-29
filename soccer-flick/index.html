@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ミズーのフリーキック（試作）</title>
+<style>
+  html,body{margin:0;padding:0;background:#12351f;height:100%;overflow:hidden;}
+  body{display:flex;align-items:flex-start;justify-content:center;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;}
+  #wrap{position:relative;}
+  canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none;border-radius:6px;}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="cv"></canvas></div>
+<script>
+// ==CORE-START==
+// 物理コア: ゲーム本体とソルバーで同一のコードを使う。
+const SF = (() => {
+  const GOAL_HALF = 3.66;   // ゴール半幅 (m)
+  const BAR = 2.44;         // バーの高さ (m)
+  const G = 9.8;            // 重力
+  const CURVE_A = 3.6;      // カーブの横加速度 (m/s^2, フルカーブ時)
+
+  // ステージ定義
+  // blocks: {depth: ボールからの距離(m), x0,x1: 横範囲(m), h: 高さ(m), jump: 跳ぶか}
+  // keeper: {pattern: 'aim'|'curve'|'stay', speed: 横移動速度(m/s), lean: 構えの傾き(見た目)}
+  const STAGES = [
+    { name:"フリーキック 1", type:"FK", depth:17, ballX:0,
+      blocks:[{depth:9, x0:0.3, x1:2.0, h:1.95, jump:true}],
+      keeper:{pattern:"aim", speed:4.2, lean:1},
+      hint:"キーパーは最初の狙いを読んで跳ぶぞ。壁の横をカーブで巻いてみろ！" },
+    { name:"フリーキック 2", type:"FK", depth:18, ballX:0,
+      blocks:[{depth:8, x0:-1.75, x1:1.75, h:1.95, jump:true}],
+      keeper:{pattern:"stay", speed:4.5, lean:0},
+      hint:"壁は跳ぶぞ。高いボールで上を越して、隅に落とせ！" },
+    { name:"フリーキック 3", type:"FK", depth:20, ballX:-0.5,
+      blocks:[{depth:10, x0:-2.3, x1:-0.4, h:1.95, jump:true}],
+      keeper:{pattern:"curve", speed:3.8, lean:-1},
+      hint:"キーパーはカーブの先まで読む。でも遠い隅までは届かないぞ" },
+    { name:"フリーキック 4", type:"FK", depth:19, ballX:0.5,
+      blocks:[{depth:9.5, x0:-0.7, x1:2.4, h:1.95, jump:true}],
+      keeper:{pattern:"aim", speed:4.6, lean:1},
+      hint:"壁は右に厚い。狙いは左に見せて、右の隅へ！" },
+    { name:"フリーキック 5", type:"FK", depth:21, ballX:0,
+      blocks:[{depth:10, x0:-1.5, x1:1.5, h:1.95, jump:true}],
+      keeper:{pattern:"curve", speed:5.2, lean:0},
+      hint:"速い読みのキーパーだ。上隅だけが空いているぞ" },
+    { name:"ペナルティ 1", type:"PK", depth:11, ballX:0,
+      blocks:[],
+      keeper:{pattern:"aim", speed:5.0, lean:1},
+      hint:"PKだ。狙いを読まれる。カーブで逆を突け！" },
+    { name:"ペナルティ 2", type:"PK", depth:11, ballX:0,
+      blocks:[],
+      keeper:{pattern:"stay", speed:5.2, lean:0},
+      hint:"キーパーは真ん中で待つタイプ。隅に置けば届かない" },
+    { name:"ペナルティ 3", type:"PK", depth:11, ballX:0,
+      blocks:[],
+      keeper:{pattern:"curve", speed:5.8, lean:-1},
+      hint:"カーブまで読む速いキーパー。上隅に叩き込め！" },
+    { name:"フィニッシュ 1", type:"FIN", depth:13, ballX:0,
+      blocks:[{depth:5, x0:-2.7, x1:-0.8, h:2.3, jump:false},
+              {depth:8.5, x0:0.7, x1:2.5, h:2.3, jump:false}],
+      keeper:{pattern:"stay", speed:4.2, lean:0},
+      hint:"守備の間を縫って決めろ。焦らなくていい" },
+    { name:"フィニッシュ 2", type:"FIN", depth:15, ballX:-0.8,
+      blocks:[{depth:6, x0:-1.3, x1:1.3, h:2.3, jump:false},
+              {depth:10, x0:1.3, x1:3.3, h:2.3, jump:false}],
+      keeper:{pattern:"curve", speed:4.8, lean:0},
+      hint:"最後の舞台だ。左の上隅が空いているぞ" },
+  ];
+
+  function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+
+  // ドラッグ (px) と蹴る位置 (contact) からショット初速を決める
+  // drag.x: 右へ引いた量(px) → 逆向きに飛ぶ。 drag.y: 下へ引いた量(px) → 強さ
+  // contact: {curve:-1|0|1, loft:'low'|'high'}
+  function shotParams(contact, drag){
+    const P = clamp(drag.y / 200, 0, 1);
+    const vx0 = clamp(-drag.x * 0.05, -7, 7);
+    const vy = 13 + 11 * P;
+    const vz0 = (contact.loft === "high" ? 6.8 : 3.0) + P * 4.5;
+    return { vx0, vy, vz0, curve: contact.curve, power: P };
+  }
+
+  // キーパーが読みで跳ぶ先 (面ごとに固定パターン、ランダムなし)
+  function keeperTarget(stage, s){
+    const T = stage.depth / s.vy;
+    const predNoCurve = stage.ballX + s.vx0 * T;
+    const predCurve = predNoCurve + 0.5 * CURVE_A * s.curve * T * T;
+    const pat = stage.keeper.pattern;
+    if (pat === "aim") return clamp(predNoCurve, -3.3, 3.3);
+    if (pat === "curve") return clamp(predCurve, -3.3, 3.3);
+    // stay: 予測が大きく外れる時だけ遅れて動く
+    if (Math.abs(predCurve) < 1.9) return 0;
+    return clamp(predCurve, -3.3, 3.3);
+  }
+
+  function keeperSave(kx, xc, hc){
+    const a = Math.abs(kx);
+    // 小さな横移動は「立ったまま」扱い (高さはバー下まで届く)。
+    // 大きく跳んだ時だけ横のリーチが伸び、高さのリーチが落ちる。
+    const diving = a > 1.2;
+    const reach = diving ? 1.5 : 1.15 + 0.25 * (a / 1.2);
+    const hReach = diving ? 1.75 : 2.5;
+    return Math.abs(xc - kx) <= reach && hc <= hReach;
+  }
+
+  // シミュレーション。結果と軌道(アニメーション用)を返す
+  function simulate(stage, s, wantPath){
+    const dt = 1 / 240;
+    let x = stage.ballX, trav = 0, h = 0.12;
+    let vx = s.vx0, vy = s.vy, vz = s.vz0;
+    let kx = 0, committed = false, target = 0, t = 0;
+    let rolling = false;
+    const kp = stage.keeper;
+    const commitAt = stage.depth * (kp.pattern === "stay" ? 0.68 : 0.45);
+    const blocks = stage.blocks.map(b => ({ depth:b.depth, x0:b.x0, x1:b.x1, h:b.h, jump:b.jump, passed:false }));
+    const path = wantPath ? [{x, trav, h, kx}] : null;
+    function fin(result, extra){
+      const o = { result, x, h, kx };
+      if (extra) Object.assign(o, extra);
+      if (wantPath) o.path = path;
+      return o;
+    }
+    while (t < 5){
+      t += dt;
+      if (!rolling) vx += CURVE_A * s.curve * dt;
+      if (!rolling){ vz -= G * dt; }
+      x += vx * dt; trav += vy * dt; h += vz * dt;
+      if (h <= 0){
+        h = 0;
+        if (!rolling){ rolling = true; vy *= 0.55; vx *= 0.75; }
+        vz = 0;
+      }
+      if (!committed && trav >= commitAt){
+        committed = true;
+        target = keeperTarget(stage, s);
+      }
+      if (committed){
+        const dx = target - kx, step = kp.speed * dt;
+        kx += Math.abs(dx) < step ? dx : Math.sign(dx) * step;
+      }
+      for (const b of blocks){
+        if (!b.passed && trav >= b.depth){
+          b.passed = true;
+          const effH = b.h + (b.jump ? 0.7 : 0);
+          if (x >= b.x0 - 0.15 && x <= b.x1 + 0.15 && h < effH){
+            return fin("blocked");
+          }
+        }
+      }
+      if (wantPath) path.push({x, trav, h, kx});
+      if (trav >= stage.depth){
+        if (Math.abs(x) > GOAL_HALF) return fin("wide");
+        if (h > BAR) return fin("over");
+        if (keeperSave(kx, x, h)) return fin("saved");
+        const corner = Math.abs(x) > 2.35 && (h > 1.5 || h < 0.65);
+        const side = Math.abs(x) > 1.55;
+        return fin("goal", { stars: corner ? 3 : side ? 2 : 1 });
+      }
+      if (Math.abs(x) > 8) return fin("out");
+    }
+    return fin("out");
+  }
+
+  return { GOAL_HALF, BAR, STAGES, shotParams, simulate, keeperTarget, clamp };
+})();
+// ==CORE-END==
+</script>
+<script>
+"use strict";
+// ===== ゲーム本体 (描画・入力・画面遷移) =====
+const W = 390, H = 690;
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+let DPR = 1, SC = 1;
+function fitCanvas(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const availW = Math.min(window.innerWidth, 430);
+  SC = availW / W;
+  cv.width = Math.round(W * SC * DPR);
+  cv.height = Math.round(H * SC * DPR);
+  cv.style.width = (W * SC) + "px";
+  cv.style.height = (H * SC) + "px";
+}
+window.addEventListener("resize", fitCanvas);
+fitCanvas();
+
+const GOAL_LINE_Y = 198, BALL_GROUND_Y = 598, CX = W / 2;
+function proj(trav, depth, x, h){
+  const p = Math.max(0, Math.min(1, trav / depth));
+  const gy = BALL_GROUND_Y + (GOAL_LINE_Y - BALL_GROUND_Y) * Math.pow(p, 0.85);
+  const mx = 52 + (34.2 - 52) * p; // px per meter
+  return { sx: CX + x * mx, sy: gy - (h || 0) * mx * 0.92, gy, mx, p };
+}
+
+const CONTACTS = [
+  {curve:-1, loft:"high", label:"左上"}, {curve:0, loft:"high", label:"上"},
+  {curve:1, loft:"high", label:"右上"},
+  {curve:-1, loft:"low", label:"左下"}, {curve:0, loft:"low", label:"下"},
+  {curve:1, loft:"low", label:"右下"},
+];
+
+let screen = "title"; // title | play | clear
+let stageIdx = 0;
+let contact = CONTACTS[4]; // 真ん中・下
+let shotsLeft = 3;
+let drag = null; // {x,y} 現在の引き量(px)
+let flight = null; // {path, i, outcome, stage}
+let banner = null; // {text, color, until}
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem("sf-progress") || "{}"); } catch(e){ progress = {}; }
+let buttons = [];
+
+function stage(){ return SF.STAGES[stageIdx]; }
+function saveProgress(stars){
+  const k = String(stageIdx);
+  if (!progress[k] || progress[k] < stars){ progress[k] = stars; }
+  try { localStorage.setItem("sf-progress", JSON.stringify(progress)); } catch(e){}
+}
+
+// テスト用に状態を公開
+window.__sf = {
+  get screen(){ return screen; },
+  get stageIdx(){ return stageIdx; },
+  get shotsLeft(){ return shotsLeft; },
+  get progress(){ return progress; },
+  get flight(){ return flight; },
+  startStage(i){ startStage(i); },
+  setContact(curve, loft){ contact = CONTACTS.find(c => c.curve === curve && c.loft === loft) || contact; },
+  shoot(d){ doShoot(d); },
+  ballScreenPos(){ const st = stage(); const pr = proj(0, st.depth, st.ballX, 0); return {x: pr.sx, y: pr.gy}; },
+  SF,
+};
+
+function startStage(i){
+  stageIdx = i;
+  shotsLeft = 3;
+  drag = null; dragStart = null; flight = null; banner = null;
+  contact = CONTACTS[4];
+  screen = "play";
+}
+function doShoot(d){
+  if (screen !== "play" || flight || shotsLeft <= 0) return;
+  const st = stage();
+  const s = SF.shotParams(contact, d);
+  const outcome = SF.simulate(st, s, true);
+  flight = { path: outcome.path, i: 0, outcome, t: 0 };
+  drag = null;
+}
+</script>
+<script>
+"use strict";
+// ===== 描画 =====
+function rr(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function text(str, x, y, size, color, align, bold){
+  ctx.font = (bold ? "bold " : "") + size + "px 'Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif";
+  ctx.fillStyle = color;
+  ctx.textAlign = align || "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(str, x, y);
+}
+// ちびキャラ描画: kind = mizu | brother | papa | mama | wall
+// (cx, groundY) に足元を置く。高さ hpx。opt: {lean, dive, armsUp, jump}
+function drawChara(kind, cx, gy, hpx, opt){
+  opt = opt || {};
+  const u = hpx / 60; // 単位
+  ctx.save();
+  ctx.translate(cx, gy);
+  if (opt.dive){ ctx.rotate(opt.dive * 0.9); ctx.translate(0, -6 * u); }
+  else if (opt.lean){ ctx.rotate(opt.lean * 0.10); }
+  if (opt.jump) ctx.translate(0, -opt.jump * 10 * u);
+  const skin = "#ffd9b3";
+  const conf = {
+    mizu:    { hair:"#22252a", top:"#3a7bd5", top2:"#ffffff", pants:"#274b8f", tag:"ミズー", tagC:"#3a7bd5" },
+    brother: { hair:"#22252a", top:"#9fd8ef", top2:"#9fd8ef", pants:"#3a7bd5", tag:"お兄ちゃん", tagC:"#5aa7c7" },
+    papa:    { hair:"#3a2e26", top:"#e2725b", top2:"#e2725b", pants:"#5b4a42", tag:"パパ", tagC:"#e2725b" },
+    mama:    { hair:"#5a3a2a", top:"#f2b8c6", top2:"#f2b8c6", pants:"#a55e75", tag:"ママ", tagC:"#d77e96" },
+    wall:    { hair:"#22252a", top:"#d23b3b", top2:"#d23b3b", pants:"#333333", tag:"", tagC:"#000" },
+  }[kind];
+  // 足
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(-9 * u, -4 * u, 7 * u, 4 * u);
+  ctx.fillRect(2 * u, -4 * u, 7 * u, 4 * u);
+  // 脚(短パン)
+  ctx.fillStyle = conf.pants;
+  ctx.fillRect(-8 * u, -16 * u, 16 * u, 12 * u);
+  // 体
+  ctx.fillStyle = conf.top;
+  rr(-10 * u, -36 * u, 20 * u, 21 * u, 5 * u); ctx.fill();
+  if (conf.top2 !== conf.top){ // ミズーの白フーディー内側
+    ctx.fillStyle = conf.top2;
+    rr(-5 * u, -36 * u, 10 * u, 21 * u, 4 * u); ctx.fill();
+  }
+  // 腕
+  ctx.strokeStyle = skin; ctx.lineWidth = 4.5 * u; ctx.lineCap = "round";
+  ctx.beginPath();
+  if (opt.armsUp){
+    ctx.moveTo(-9 * u, -32 * u); ctx.lineTo(-15 * u, -46 * u);
+    ctx.moveTo(9 * u, -32 * u); ctx.lineTo(15 * u, -46 * u);
+  } else if (kind === "brother"){
+    ctx.moveTo(-9 * u, -32 * u); ctx.lineTo(-16 * u, -24 * u);
+    ctx.moveTo(9 * u, -32 * u); ctx.lineTo(16 * u, -24 * u);
+  } else {
+    ctx.moveTo(-9 * u, -32 * u); ctx.lineTo(-13 * u, -20 * u);
+    ctx.moveTo(9 * u, -32 * u); ctx.lineTo(13 * u, -20 * u);
+  }
+  ctx.stroke();
+  if (kind === "brother"){ // グローブ
+    ctx.fillStyle = "#ff9f2e";
+    ctx.beginPath(); ctx.arc(-16 * u, -24 * u, 4.6 * u, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(16 * u, -24 * u, 4.6 * u, 0, 7); ctx.fill();
+  }
+  // 頭
+  ctx.fillStyle = skin;
+  ctx.beginPath(); ctx.arc(0, -44 * u, 9.5 * u, 0, 7); ctx.fill();
+  // 髪
+  ctx.fillStyle = conf.hair;
+  ctx.beginPath(); ctx.arc(0, -46 * u, 9.5 * u, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+  ctx.fillRect(-9.5 * u, -47 * u, 19 * u, 3 * u);
+  if (kind === "mama"){
+    ctx.beginPath(); ctx.arc(-10 * u, -38 * u, 4 * u, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(10 * u, -38 * u, 4 * u, 0, 7); ctx.fill();
+  }
+  // 目
+  ctx.fillStyle = "#22252a";
+  ctx.beginPath(); ctx.arc(-3.4 * u, -43 * u, 1.3 * u, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(3.4 * u, -43 * u, 1.3 * u, 0, 7); ctx.fill();
+  ctx.restore();
+  if (conf.tag){
+    text(conf.tag, cx, gy + 11, 10, conf.tagC, "center", true);
+  }
+}
+function drawBall(sx, sy, r){
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.beginPath(); ctx.ellipse(sx, sy + r * 1.15, r * 0.95, r * 0.32, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#c9ced6"; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = "#2b2f36";
+  ctx.beginPath(); ctx.arc(sx, sy, r * 0.34, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(sx - r * 0.62, sy - r * 0.45, r * 0.2, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(sx + r * 0.62, sy - r * 0.45, r * 0.2, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(sx, sy + r * 0.68, r * 0.2, 0, 7); ctx.fill();
+}
+function drawStands(){
+  ctx.fillStyle = "#7a4a8f";
+  ctx.fillRect(0, 0, W, 52);
+  // 観客の点々
+  const cols = ["#ffd9b3", "#f2b8c6", "#9fd8ef", "#ffe066", "#b8e6b8"];
+  for (let i = 0; i < 90; i++){
+    const x = (i * 53) % W, y = 6 + ((i * 37) % 40);
+    ctx.fillStyle = cols[i % cols.length];
+    ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
+  }
+  // 横断幕
+  ctx.fillStyle = "#ffffff";
+  rr(118, 12, 154, 28, 5); ctx.fill();
+  text("がんばれ！", CX, 26, 16, "#d23b3b", "center", true);
+  drawChara("papa", 66, 44, 40, {});
+  drawChara("mama", W - 66, 44, 40, {});
+}
+function drawGoal(){
+  const topY = GOAL_LINE_Y - SF.BAR * 34.2 * 0.92;
+  const gx0 = CX - SF.GOAL_HALF * 34.2, gx1 = CX + SF.GOAL_HALF * 34.2;
+  // ネット
+  ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1;
+  for (let x = gx0; x <= gx1; x += 12){
+    ctx.beginPath(); ctx.moveTo(x, topY); ctx.lineTo(x - 6, GOAL_LINE_Y); ctx.stroke();
+  }
+  for (let y = topY; y <= GOAL_LINE_Y; y += 11){
+    ctx.beginPath(); ctx.moveTo(gx0, y); ctx.lineTo(gx1, y); ctx.stroke();
+  }
+  // ポスト
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(gx0, GOAL_LINE_Y); ctx.lineTo(gx0, topY); ctx.lineTo(gx1, topY); ctx.lineTo(gx1, GOAL_LINE_Y);
+  ctx.stroke();
+  return { topY, gx0, gx1 };
+}
+function drawField(){
+  // 空と芝生
+  ctx.fillStyle = "#2e7d32";
+  ctx.fillRect(0, 52, W, H - 52);
+  // 芝のストライプ(奥行き)
+  for (let i = 0; i < 8; i++){
+    if (i % 2) continue;
+    const y0 = 52 + i * 80, y1 = y0 + 80;
+    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    ctx.fillRect(0, y0, W, 80);
+  }
+  // フィールドの台形
+  ctx.fillStyle = "#43a047";
+  ctx.beginPath();
+  ctx.moveTo(28, H); ctx.lineTo(86, GOAL_LINE_Y - 6); ctx.lineTo(W - 86, GOAL_LINE_Y - 6); ctx.lineTo(W - 28, H);
+  ctx.closePath(); ctx.fill();
+  // ペナルティエリアのライン
+  ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(52, GOAL_LINE_Y + 66); ctx.lineTo(W - 52, GOAL_LINE_Y + 66);
+  ctx.moveTo(52, GOAL_LINE_Y + 66); ctx.lineTo(70, GOAL_LINE_Y - 4);
+  ctx.moveTo(W - 52, GOAL_LINE_Y + 66); ctx.lineTo(W - 70, GOAL_LINE_Y - 4);
+  ctx.stroke();
+}
+</script>
+<script>
+"use strict";
+// ===== プレイ画面 =====
+function drawPlay(){
+  const st = stage();
+  drawStands();
+  drawField();
+  const g = drawGoal();
+  // ヘッダー
+  text(st.name, CX, 66, 15, "#ffffff", "center", true);
+  // もどるボタン
+  buttons = [{ x:8, y:56, w:64, h:26, action:"back", label:"← もどる" }];
+  ctx.fillStyle = "rgba(0,0,0,0.35)"; rr(8, 56, 64, 26, 6); ctx.fill();
+  text("← もどる", 40, 69, 12, "#ffffff", "center", true);
+  // 残りボール
+  for (let i = 0; i < 3; i++){
+    ctx.globalAlpha = i < shotsLeft ? 1 : 0.25;
+    drawBall(W - 24 - i * 30, 66, 9);
+    ctx.globalAlpha = 1;
+  }
+  // パパのヒント吹き出し
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  rr(44, 88, W - 88, 26, 8); ctx.fill();
+  text("パパ: " + st.hint, CX, 101, 10.5, "#333333", "center", false);
+
+  // 現在のボール位置・キーパー位置
+  let ballPt = proj(0, st.depth, st.ballX, 0);
+  let ballR = 13, keeperKx = 0, ballDraw = { x: ballPt.sx, y: ballPt.gy - 8, gy: ballPt.gy };
+  let wallJump = 0;
+  if (flight){
+    const p = flight.path[Math.min(flight.i, flight.path.length - 1)];
+    const pr = proj(p.trav, st.depth, p.x, p.h);
+    ballDraw = { x: pr.sx, y: pr.sy - 6 * (1 - pr.p), gy: pr.gy };
+    ballR = 13 - 6 * pr.p;
+    keeperKx = p.kx;
+    wallJump = Math.max(0, 1 - Math.abs(p.trav - (st.blocks[0] ? st.blocks[0].depth : 999)) / 4.5);
+  }
+  // 壁・守備ブロック (奥のものから描く)
+  const sorted = [...st.blocks].sort((a, b) => b.depth - a.depth);
+  for (const b of sorted){
+    const n = Math.max(1, Math.round((b.x1 - b.x0) / 0.62));
+    for (let i = 0; i < n; i++){
+      const bx = b.x0 + (b.x1 - b.x0) * (n === 1 ? 0.5 : i / (n - 1));
+      const pr = proj(b.depth, st.depth, bx, 0);
+      const hh = 46 * (pr.mx / 34.2);
+      drawChara("wall", pr.sx, pr.gy, hh, { jump: b.jump ? wallJump * (b === st.blocks[0] ? 1 : 0.6) : 0 });
+    }
+  }
+  // キーパー (お兄ちゃん)
+  const kp = proj(st.depth, st.depth, keeperKx, 0);
+  const diving = flight && Math.abs(keeperKx) > 1.2;
+  drawChara("brother", kp.sx, GOAL_LINE_Y, 66, {
+    lean: flight ? 0 : st.keeper.lean,
+    dive: diving ? Math.sign(keeperKx) : 0,
+  });
+  // ミズー (キッカー) — ボールの後ろ
+  if (!flight){
+    drawChara("mizu", ballPt.sx - 26, ballPt.gy + 16, 62, {});
+  }
+  // ボール
+  if (!flight || flight.i < flight.path.length){
+    drawBall(ballDraw.x, ballDraw.y, ballR);
+  }
+  // ドラッグ中の軌道プレビュー (カーブ込み・途中まで)
+  if (drag && !flight){
+    const s = SF.shotParams(contact, drag);
+    const sim = SF.simulate(st, s, true);
+    ctx.fillStyle = "rgba(255,255,120,0.9)";
+    const upto = Math.floor(sim.path.length * 0.55);
+    for (let i = 0; i < upto; i += 6){
+      const p = sim.path[i];
+      const pr = proj(p.trav, st.depth, p.x, p.h);
+      ctx.beginPath(); ctx.arc(pr.sx, pr.sy - 6 * (1 - pr.p), 3, 0, 7); ctx.fill();
+    }
+    text("強さ " + Math.round(s.power * 100) + "%", ballPt.sx, ballPt.gy + 44, 12, "#ffffff", "center", true);
+  }
+  // 蹴る位置セレクタ (大きなボール)
+  const selX = 52, selY = H - 52, selR = 34;
+  ctx.fillStyle = "rgba(0,0,0,0.30)"; rr(6, H - 96, 96, 90, 10); ctx.fill();
+  text("蹴る位置", selX, H - 84, 10, "#ffffff", "center", true);
+  drawBall(selX, selY, selR - 8);
+  for (let r = 0; r < 2; r++){
+    for (let c = 0; c < 3; c++){
+      const ct = CONTACTS[r * 3 + c];
+      const zx = selX + (c - 1) * 20, zy = selY + (r === 0 ? -11 : 11);
+      const sel = contact === ct;
+      ctx.fillStyle = sel ? "#ffcf3f" : "rgba(255,255,255,0.85)";
+      ctx.beginPath(); ctx.arc(zx, zy, sel ? 7 : 5, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#666"; ctx.lineWidth = 1; ctx.stroke();
+      buttons.push({ x: zx - 11, y: zy - 11, w: 22, h: 22, action: "contact", contact: ct });
+    }
+  }
+  text("●左=左カーブ ●右=右カーブ", selX + 88, H - 66, 10, "#e8f5e9", "left", false);
+  text("上の段=ふわり 下の段=低く速く", selX + 88, H - 50, 10, "#e8f5e9", "left", false);
+  text("ボールを引いて はなすとシュート!", selX + 88, H - 30, 11, "#ffffff", "left", true);
+  // バナー
+  if (banner && performance.now() < banner.until){
+    ctx.fillStyle = banner.color;
+    rr(70, 300, W - 140, 54, 12); ctx.fill();
+    text(banner.text, CX, 327, 22, "#ffffff", "center", true);
+  }
+  // 全滅時リトライ
+  if (!flight && shotsLeft <= 0){
+    ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(0, 0, W, H);
+    text("とめられちゃった…", CX, 300, 22, "#ffffff", "center", true);
+    ctx.fillStyle = "#ffcf3f"; rr(CX - 80, 330, 160, 46, 10); ctx.fill();
+    text("もう一回ちょうせん", CX, 353, 15, "#333333", "center", true);
+    buttons.push({ x: CX - 80, y: 330, w: 160, h: 46, action: "retry" });
+  }
+}
+// ===== タイトル画面 =====
+function drawTitle(){
+  ctx.fillStyle = "#2e7d32"; ctx.fillRect(0, 0, W, H);
+  drawStands();
+  drawField();
+  drawGoal();
+  text("ミズーのフリーキック", CX, 96, 27, "#ffffff", "center", true);
+  text("〜 セットプレー パズル 〜", CX, 124, 13, "#e8f5e9", "center", false);
+  const st0 = SF.STAGES[0];
+  const kp = proj(st0.depth, st0.depth, 0, 0);
+  drawChara("brother", kp.sx, GOAL_LINE_Y, 66, { lean: 1 });
+  const bp = proj(0, st0.depth, 0, 0);
+  drawChara("mizu", bp.sx - 26, bp.gy + 16, 62, { armsUp: true });
+  drawBall(bp.sx, bp.gy - 8, 13);
+  text("キーパーのクセを読んで、隅に決めろ!", CX, 268, 13, "#ffffff", "center", true);
+  // ステージ選択
+  buttons = [];
+  for (let i = 0; i < SF.STAGES.length; i++){
+    const col = i % 5, row = Math.floor(i / 5);
+    const x = 22 + col * 71, y = 300 + row * 86, w = 60, h = 74;
+    ctx.fillStyle = "#ffffff"; rr(x, y, w, h, 9); ctx.fill();
+    text(String(i + 1), x + w / 2, y + 20, 19, "#2e7d32", "center", true);
+    text(SF.STAGES[i].type === "FK" ? "フリーキック" : SF.STAGES[i].type === "PK" ? "ペナルティ" : "フィニッシュ", x + w / 2, y + 42, 9.5, "#555555", "center", false);
+    const got = progress[String(i)] || 0;
+    text(got ? "★".repeat(got) + "☆".repeat(3 - got) : "☆☆☆", x + w / 2, y + 60, 11, "#f0a500", "center", true);
+    buttons.push({ x, y, w, h, action: "stage", idx: i });
+  }
+  text("試作版: 全10面 / 考える時間は無制限です", CX, 500, 11, "#c8e6c9", "center", false);
+}
+// ===== クリア画面 =====
+function drawClear(){
+  const st = stage();
+  ctx.fillStyle = "#1b5e20"; ctx.fillRect(0, 0, W, H);
+  drawStands();
+  text("ゴール!!", CX, 120, 40, "#ffcf3f", "center", true);
+  text(st.name + " クリア!", CX, 162, 16, "#ffffff", "center", false);
+  const stars = flight && flight.outcome.stars ? flight.outcome.stars : 1;
+  text("★".repeat(stars) + "☆".repeat(3 - stars), CX, 210, 44, "#f0a500", "center", true);
+  text(stars === 3 ? "隅に決めた! かんぺき!" : stars === 2 ? "いいコース!" : "決まった!", CX, 248, 14, "#e8f5e9", "center", false);
+  // 家族で喜ぶ
+  drawChara("papa", 70, 420, 74, { armsUp: true });
+  drawChara("mizu", CX, 440, 92, { armsUp: true });
+  drawChara("mama", W - 70, 420, 74, { armsUp: true });
+  drawChara("brother", CX, 540, 64, {});
+  text("お兄ちゃん「つぎは止めるぞ!」", CX, 566, 12, "#b3e5fc", "center", false);
+  buttons = [];
+  if (stageIdx < SF.STAGES.length - 1){
+    ctx.fillStyle = "#ffcf3f"; rr(50, 600, 130, 48, 10); ctx.fill();
+    text("つぎの面へ", 115, 624, 15, "#333333", "center", true);
+    buttons.push({ x: 50, y: 600, w: 130, h: 48, action: "next" });
+  }
+  ctx.fillStyle = "#ffffff"; rr(210, 600, 130, 48, 10); ctx.fill();
+  text("面をえらぶ", 275, 624, 15, "#333333", "center", true);
+  buttons.push({ x: 210, y: 600, w: 130, h: 48, action: "back" });
+}
+// ===== 入力 =====
+function toLogical(e){
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / SC, y: (e.clientY - r.top) / SC };
+}
+let dragStart = null;
+cv.addEventListener("pointerdown", (e) => {
+  // ドラッグ開始後はポインタをキャプチャし、キャンバス外で離しても
+  // pointermove/pointerup が必ず届くようにする (マウス操作での取りこぼし防止)
+  try { cv.setPointerCapture(e.pointerId); } catch(_){ }
+  const p = toLogical(e);
+  // ボタン優先
+  for (const b of buttons){
+    if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h){
+      handleButton(b);
+      return;
+    }
+  }
+  if (screen === "play" && !flight && shotsLeft > 0){
+    const st = stage();
+    const bp = proj(0, st.depth, st.ballX, 0);
+    if (Math.hypot(p.x - bp.sx, p.y - bp.gy) < 110){
+      dragStart = p;
+      drag = { x: 0, y: 0 };
+    }
+  }
+});
+cv.addEventListener("pointermove", (e) => {
+  if (!dragStart) return;
+  const p = toLogical(e);
+  drag = { x: p.x - dragStart.x, y: p.y - dragStart.y };
+});
+function endDrag(){
+  if (dragStart && drag && Math.hypot(drag.x, drag.y) > 14){
+    doShoot(drag);
+  }
+  dragStart = null; drag = null;
+}
+cv.addEventListener("pointerup", endDrag);
+cv.addEventListener("pointercancel", endDrag);
+function handleButton(b){
+  if (b.action === "back"){ screen = "title"; flight = null; banner = null; }
+  else if (b.action === "stage"){ startStage(b.idx); }
+  else if (b.action === "contact"){ contact = b.contact; }
+  else if (b.action === "retry"){ shotsLeft = 3; }
+  else if (b.action === "next"){ startStage(stageIdx + 1); }
+}
+// ===== メインループ =====
+function frame(){
+  ctx.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  if (screen === "title") drawTitle();
+  else if (screen === "play") drawPlay();
+  else if (screen === "clear") drawClear();
+  // フライト進行 (実時間: 240ステップ/秒の軌道をそのまま再生)
+  if (flight && screen === "play" && !flight.done){
+    flight.i += 4; // 60fps × 4ステップ = 240/秒
+    if (flight.i >= flight.path.length){
+      const o = flight.outcome;
+      if (o.result === "goal"){
+        saveProgress(o.stars);
+        banner = { text: "ゴール!!", color: "rgba(240,165,0,0.92)", until: performance.now() + 1000 };
+        const keep = flight;
+        setTimeout(() => { if (flight === keep){ screen = "clear"; } }, 1000);
+        flight.i = flight.path.length; // 止める (flightはクリア画面の星表示に使う)
+        flight.done = true;
+      } else {
+        shotsLeft--;
+        banner = {
+          text: o.result === "saved" ? "セーブされた!" : o.result === "blocked" ? "壁に当たった!" : "枠外…",
+          color: "rgba(60,60,60,0.88)", until: performance.now() + 1100,
+        };
+        flight = null;
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
