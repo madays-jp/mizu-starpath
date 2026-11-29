@@ -1632,6 +1632,11 @@ function buyItem(kind){
 }
 let selDrag = false;
 let shotsLeft = 3;
+// 引っ張りの感度 (2026-11-29 ユーザー指摘で導入): 指の移動量 × DRAG_GAIN が内部ドラッグ量になる。
+// 内部ドラッグ空間は solver・人間ゆらぎ検証と共通で従来どおり (強さ MAX = 内部 drag.y 200、
+// 左右は drag.x で決まる)。DRAG_GAIN により指の移動 125px で強さ MAX に届く。
+// ドラッグは開始位置ではなくベクトルで決まる相対ドラッグ (画面のどこからでも開始できる)。
+const DRAG_GAIN = 1.6;
 let drag = null;
 let dragStart = null;
 let flight = null;
@@ -1689,6 +1694,7 @@ window.__sf = {
   get flight(){ return flight; },
   get modal(){ return modal; },
   get trial(){ return TRIAL_MODE; },
+  get dragGain(){ return DRAG_GAIN; },
   startStage(i){ startStage(i); },
   tryEnterStage(i){ return tryEnterStage(i); },
   setContact(cx, cy){ contact = { cx: SF.clamp(cx, -1, 1), cy: SF.clamp(cy, -1, 1) }; },
@@ -2564,12 +2570,10 @@ cv.addEventListener("pointerdown", (e) => {
       contact = contactFromPoint(p);
       return;
     }
-    const st = stage();
-    const bp = projK(0, st.ballX, 0);
-    if (Math.hypot(p.x - bp.sx, p.y - bp.gy) < 110){
-      dragStart = p;
-      drag = { x: 0, y: 0 };
-    }
+    // 引っ張りはプレイ画面のどこからでも開始できる (ボールの近くでなくてよい)。
+    // 決まるのは開始位置ではなくドラッグのベクトル (方向と長さ) のみ。
+    dragStart = p;
+    drag = { x: 0, y: 0 };
   }
 });
 cv.addEventListener("pointermove", (e) => {
@@ -2579,7 +2583,7 @@ cv.addEventListener("pointermove", (e) => {
     return;
   }
   if (!dragStart) return;
-  drag = { x: p.x - dragStart.x, y: p.y - dragStart.y };
+  drag = { x: (p.x - dragStart.x) * DRAG_GAIN, y: (p.y - dragStart.y) * DRAG_GAIN };
 });
 function endDrag(){
   if (selDrag){ selDrag = false; return; }
