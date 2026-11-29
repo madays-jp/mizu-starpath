@@ -1303,7 +1303,7 @@ const SF = (() => {
     const vx0 = clamp(-drag.x * 0.05, -7, 7);
     const vy = (13 + 11 * P) * powerScale;
     const vz0 = (3.4 + cy * 3.4 + P * 4.5) * powerScale;
-    return { vx0, vy, vz0, curve: -cx, power: P * powerScale };
+    return { vx0, vy, vz0, curve: cx, power: P * powerScale };
   }
 
   // キーパーが読みで跳ぶ先 (面ごとに固定パターン、ランダムなし)
@@ -1429,7 +1429,7 @@ function contactFromPoint(p){
   return { cx, cy };
 }
 function curveLabel(){
-  const v = -contact.cx; // 実際に曲がる向き
+  const v = contact.cx; // 実際に曲がる向き (蹴った側へ曲がる)
   if (Math.abs(v) <= 0.15) return "まっすぐ";
   const dir = v > 0 ? "右カーブ" : "左カーブ";
   const pow = Math.abs(v) > 0.6 ? "つよい" : Math.abs(v) > 0.3 ? "" : "よわい";
@@ -1689,6 +1689,47 @@ function drawBall(sx, sy, r){
   ctx.beginPath(); ctx.arc(sx - r * 0.62, sy - r * 0.45, r * 0.2, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.arc(sx + r * 0.62, sy - r * 0.45, r * 0.2, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.arc(sx, sy + r * 0.68, r * 0.2, 0, 7); ctx.fill();
+}
+// セレクタ専用: 普通のサッカーボール (五角形模様)。穴に見える大きな黒丸は使わない。
+function pentPath(cx, cy, rad, rot){
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++){
+    const a = rot + i * Math.PI * 2 / 5;
+    const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+function drawSelectorBall(sx, sy, r){
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.beginPath(); ctx.ellipse(sx, sy + r * 1.12, r * 0.95, r * 0.30, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); ctx.fill();
+  ctx.save();
+  ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); ctx.clip();
+  // 周囲の五角形 (ボール面の模様)
+  ctx.fillStyle = "#2b2f36";
+  for (let i = 0; i < 5; i++){
+    const a = -Math.PI / 2 + i * Math.PI * 2 / 5 + 0.32;
+    pentPath(sx + Math.cos(a) * r * 0.92, sy + Math.sin(a) * r * 0.92, r * 0.34, a + Math.PI / 2);
+    ctx.fill();
+  }
+  // 縫い目
+  ctx.strokeStyle = "#c9ced6"; ctx.lineWidth = 1.2;
+  for (let i = 0; i < 5; i++){
+    const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+    ctx.beginPath();
+    ctx.moveTo(sx + Math.cos(a) * r * 0.30, sy + Math.sin(a) * r * 0.30);
+    ctx.lineTo(sx + Math.cos(a) * r * 0.78, sy + Math.sin(a) * r * 0.78);
+    ctx.stroke();
+  }
+  // 中央の五角形
+  ctx.fillStyle = "#2b2f36";
+  pentPath(sx, sy, r * 0.30, -Math.PI / 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = "#c9ced6"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); ctx.stroke();
 }
 function drawStands(){
   ctx.fillStyle = "#7a4a8f";
@@ -1990,15 +2031,27 @@ function drawPlay(){
   // 蹴る位置セレクタ (大きなボール: タップ/なぞって位置を決める)
   ctx.fillStyle = "rgba(0,0,0,0.30)"; rr(6, H - 130, 124, 124, 10); ctx.fill();
   text("蹴る位置", SEL.x, H - 118, 10.5, "#ffffff", "center", true);
-  drawBall(SEL.x, SEL.y, SEL.r);
-  // 中心の目安
-  ctx.strokeStyle = "rgba(0,0,0,0.18)"; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.arc(SEL.x, SEL.y, SEL.r * 0.45, 0, 7); ctx.stroke();
-  // 選んだ位置のマーカー
+  drawSelectorBall(SEL.x, SEL.y, SEL.r);
+  // 中心の目安 (小さな十字。穴には見えない形)
+  ctx.strokeStyle = "rgba(43,47,54,0.35)"; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(SEL.x - 4, SEL.y); ctx.lineTo(SEL.x + 4, SEL.y);
+  ctx.moveTo(SEL.x, SEL.y - 4); ctx.lineTo(SEL.x, SEL.y + 4);
+  ctx.stroke();
+  // 選んだ位置のマーカー (小さな十字+点。穴には見えない形)
   const mxp = SEL.x + contact.cx * SEL.r, myp = SEL.y + contact.cy * SEL.r;
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(mxp - 6, myp); ctx.lineTo(mxp + 6, myp);
+  ctx.moveTo(mxp, myp - 6); ctx.lineTo(mxp, myp + 6);
+  ctx.stroke();
+  ctx.strokeStyle = "#ff3b30"; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(mxp - 6, myp); ctx.lineTo(mxp + 6, myp);
+  ctx.moveTo(mxp, myp - 6); ctx.lineTo(mxp, myp + 6);
+  ctx.stroke();
   ctx.fillStyle = "#ff3b30";
-  ctx.beginPath(); ctx.arc(mxp, myp, 6, 0, 7); ctx.fill();
-  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(mxp, myp, 1.8, 0, 7); ctx.fill();
   text("カーブ: " + curveLabel(), 250, H - 122, 11, "#ffffff", "left", true);
   text("球質: " + loftLabel(), 250, H - 104, 11, "#ffffff", "left", true);
   text("端を蹴ると回転↑・威力↓", 142, H - 66, 10, "#e8f5e9", "left", false);
