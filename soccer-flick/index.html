@@ -1418,6 +1418,17 @@ function proj(trav, depth, x, h){
   const mx = 52 + (34.2 - 52) * p;
   return { sx: CX + x * mx, sy: gy - (h || 0) * mx * 0.92, gy, mx, p };
 }
+// キッカー目線カメラ (プレイ画面専用): ボールの真後ろ・高さ1.6mからゴールを見上げる透視投影。
+// trav=奥行き(m), x=横(m), h=高さ(m)。返り値の s は px/m (近いほど大きい)。
+const CAM = { back: 4, h: 1.6, f: 720, horizon: 248 };
+function projK(trav, x, h){
+  const st = stage();
+  const dz = trav + CAM.back;
+  const s = CAM.f / dz;
+  const gy = CAM.horizon + CAM.h * s;
+  return { sx: CX + (x - st.ballX) * s, sy: gy - (h || 0) * s, gy, s };
+}
+function ballRFromScale(s){ return Math.max(5, Math.min(25, 0.17 * s)); }
 
 // 蹴る位置セレクタ (大きなボール): 中心・半径はボットと共有する寸法
 const SEL = { x: 68, y: H - 60, r: 42 };
@@ -1582,7 +1593,7 @@ window.__sf = {
   get contact(){ return contact; },
   SEL,
   shoot(d){ doShoot(d); },
-  ballScreenPos(){ const st = stage(); const pr = proj(0, st.depth, st.ballX, 0); return {x: pr.sx, y: pr.gy}; },
+  ballScreenPos(){ const st = stage(); const pr = projK(0, st.ballX, 0); return {x: pr.sx, y: pr.gy}; },
   nodePos(i){
     screen = "map"; mapPage = Math.floor(i / 15);
     return nodeCenter(i);
@@ -1685,9 +1696,11 @@ function drawChara(kind, cx, gy, hpx, opt){
     text(conf.tag, cx, gy + 11, 10, conf.tagC, "center", true);
   }
 }
-function drawBall(sx, sy, r){
-  ctx.fillStyle = "rgba(0,0,0,0.25)";
-  ctx.beginPath(); ctx.ellipse(sx, sy + r * 1.15, r * 0.95, r * 0.32, 0, 0, 7); ctx.fill();
+function drawBall(sx, sy, r, noShadow){
+  if (!noShadow){
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.beginPath(); ctx.ellipse(sx, sy + r * 1.15, r * 0.95, r * 0.32, 0, 0, 7); ctx.fill();
+  }
   ctx.fillStyle = "#ffffff";
   ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); ctx.fill();
   ctx.strokeStyle = "#c9ced6"; ctx.lineWidth = 1; ctx.stroke();
@@ -1787,6 +1800,98 @@ function drawField(){
   ctx.moveTo(52, GOAL_LINE_Y + 66); ctx.lineTo(70, GOAL_LINE_Y - 4);
   ctx.moveTo(W - 52, GOAL_LINE_Y + 66); ctx.lineTo(W - 70, GOAL_LINE_Y - 4);
   ctx.stroke();
+}
+// ゴール裏の観客席 (プレイ画面専用: drawStands の下に続く帯 + 広告ボード)
+function drawCrowdBand(){
+  ctx.fillStyle = "#7a4a8f";
+  ctx.fillRect(0, 52, W, 144);
+  const cols = ["#ffd9b3", "#f2b8c6", "#9fd8ef", "#ffe066", "#b8e6b8"];
+  for (let i = 0; i < 260; i++){
+    const x = (i * 37) % W, y = 58 + ((i * 53) % 132);
+    ctx.fillStyle = cols[i % cols.length];
+    ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
+  }
+  // 広告ボード (ゴール裏)
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 196, W, 18);
+  text("ミズーカップ", CX, 205, 11, "#d23b3b", "center", true);
+}
+// キッカー目線のフィールド: 3mごとの距離バンド + タッチラインで奥行きを読む
+function drawFieldK(){
+  const st = stage();
+  ctx.fillStyle = "#26702a";
+  ctx.fillRect(0, 214, W, H - 214);
+  for (let d0 = 0; d0 < st.depth; d0 += 3){
+    if (Math.round(d0 / 3) % 2) continue;
+    const yNear = projK(d0, st.ballX, 0).gy;
+    const yFar = projK(Math.min(d0 + 3, st.depth), st.ballX, 0).gy;
+    ctx.fillStyle = "rgba(255,255,255,0.055)";
+    ctx.fillRect(0, yFar, W, yNear - yFar);
+  }
+  const gl = projK(st.depth, -SF.GOAL_HALF - 0.5, 0), gr = projK(st.depth, SF.GOAL_HALF + 0.5, 0);
+  ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(gl.sx, gl.gy); ctx.lineTo(-30, H);
+  ctx.moveTo(gr.sx, gr.gy); ctx.lineTo(W + 30, H);
+  ctx.moveTo(gl.sx - 16, gl.gy); ctx.lineTo(gr.sx + 16, gl.gy);
+  ctx.stroke();
+}
+// キッカー目線のゴール (正面・大判)
+function drawGoalK(){
+  const st = stage();
+  const bl = projK(st.depth, -SF.GOAL_HALF, 0), br = projK(st.depth, SF.GOAL_HALF, 0);
+  const tl = projK(st.depth, -SF.GOAL_HALF, SF.BAR), tr = projK(st.depth, SF.GOAL_HALF, SF.BAR);
+  ctx.fillStyle = "rgba(255,255,255,0.10)";
+  ctx.beginPath();
+  ctx.moveTo(bl.sx, bl.gy); ctx.lineTo(tl.sx, tl.sy); ctx.lineTo(tr.sx, tr.sy); ctx.lineTo(br.sx, br.gy);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1;
+  const cxm = (bl.sx + br.sx) / 2;
+  for (let i = 1; i < 10; i++){
+    const t = i / 10;
+    const bx = bl.sx + (br.sx - bl.sx) * t;
+    const tx = cxm + (bx - cxm) * 0.94;
+    ctx.beginPath(); ctx.moveTo(bx, bl.gy); ctx.lineTo(tx, tl.sy); ctx.stroke();
+  }
+  for (let j = 1; j < 5; j++){
+    const y = bl.gy - (bl.gy - tl.sy) * j / 5;
+    ctx.beginPath(); ctx.moveTo(bl.sx, y); ctx.lineTo(br.sx, y); ctx.stroke();
+  }
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 6; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(bl.sx, bl.gy); ctx.lineTo(tl.sx, tl.sy); ctx.lineTo(tr.sx, tr.sy); ctx.lineTo(br.sx, br.gy);
+  ctx.stroke();
+  return { topY: tl.sy, gx0: bl.sx, gx1: br.sx };
+}
+// 軌道プレビュー (キッカー目線): 等時間間隔ドット=間隔で速さ、影ドットとの距離で高さ、
+// ゴール面の到達点リングで「枠のどこへ行くか」が読める
+function drawPreview(st){
+  const s = SF.shotParams(contact, drag);
+  const sim = SF.simulate(st, s, true);
+  const path = sim.path;
+  for (let i = 0; i < path.length; i += 8){ // 8ステップ = 1/30秒ごと
+    const p = path[i];
+    const pr = projK(p.trav, p.x, p.h);
+    const gp = projK(p.trav, p.x, 0);
+    const dr = Math.max(1.6, Math.min(4.6, 0.05 * pr.s));
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath(); ctx.ellipse(gp.sx, gp.gy, dr * 1.15, dr * 0.45, 0, 0, 7); ctx.fill();
+    if (p.h > 0.25){
+      ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(gp.sx, gp.gy); ctx.lineTo(pr.sx, pr.sy); ctx.stroke();
+    }
+    const t = Math.max(0, Math.min(1, p.h / 2.6));
+    const cr = Math.round(255 - 80 * t), cg = Math.round(224 - 10 * t), cb = Math.round(102 + 153 * t);
+    ctx.fillStyle = "rgb(" + cr + "," + cg + "," + cb + ")";
+    ctx.beginPath(); ctx.arc(pr.sx, pr.sy, dr, 0, 7); ctx.fill();
+  }
+  const endTrav = sim.result === "blocked" && path.length ? path[path.length - 1].trav : st.depth;
+  const ep = projK(endTrav, sim.x, sim.h);
+  const col = sim.result === "goal" ? "#ffcf3f" : sim.result === "saved" ? "#ff6b6b" : "#ffffff";
+  ctx.strokeStyle = col; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(ep.sx, ep.sy, 9, 0, 7); ctx.stroke();
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.arc(ep.sx, ep.sy, 2.4, 0, 7); ctx.fill();
 }
 // ハート/コインのHUD (x,y は左上)
 function drawHUD(x, y){
@@ -1975,9 +2080,10 @@ function wrapLines(str, maxW, size){
 }
 function drawPlay(){
   const st = stage();
+  drawCrowdBand();
   drawStands();
-  drawField();
-  drawGoal();
+  drawFieldK();
+  drawGoalK();
   text((stageIdx + 1) + ". " + st.name, CX, 66, 15, "#ffffff", "center", true);
   buttons = [{ x: 8, y: 56, w: 64, h: 26, action: "to-map", label: "← もどる" }];
   ctx.fillStyle = "rgba(0,0,0,0.35)"; rr(8, 56, 64, 26, 6); ctx.fill();
@@ -1994,14 +2100,13 @@ function drawPlay(){
   rr(44, 88, W - 88, bh, 8); ctx.fill();
   hintLines.forEach((ln, j) => text(ln, CX, 88 + bh / 2 + (j - (hintLines.length - 1) / 2) * 14, 10.5, "#333333", "center", false));
 
-  let ballPt = proj(0, st.depth, st.ballX, 0);
-  let ballR = 13, keeperKx = 0, ballDraw = { x: ballPt.sx, y: ballPt.gy - 8, gy: ballPt.gy };
-  let wallJump = 0;
+  const ballPt = projK(0, st.ballX, 0);
+  let keeperKx = 0, wallJump = 0;
+  let ballDraw = { x: ballPt.sx, y: ballPt.gy - ballRFromScale(ballPt.s), gy: ballPt.gy, r: ballRFromScale(ballPt.s), h: 0 };
   if (flight){
     const p = flight.path[Math.min(flight.i, flight.path.length - 1)];
-    const pr = proj(p.trav, st.depth, p.x, p.h);
-    ballDraw = { x: pr.sx, y: pr.sy - 6 * (1 - pr.p), gy: pr.gy };
-    ballR = 13 - 6 * pr.p;
+    const pr = projK(p.trav, p.x, p.h);
+    ballDraw = { x: pr.sx, y: pr.sy, gy: pr.gy, r: ballRFromScale(pr.s), h: p.h };
     keeperKx = p.kx;
     wallJump = Math.max(0, 1 - Math.abs(p.trav - (st.blocks[0] ? st.blocks[0].depth : 999)) / 4.5);
   }
@@ -2010,34 +2115,32 @@ function drawPlay(){
     const n = Math.max(1, Math.round((b.x1 - b.x0) / 0.62));
     for (let i = 0; i < n; i++){
       const bx = b.x0 + (b.x1 - b.x0) * (n === 1 ? 0.5 : i / (n - 1));
-      const pr = proj(b.depth, st.depth, bx, 0);
-      const hh = 46 * (pr.mx / 34.2);
-      drawChara("wall", pr.sx, pr.gy, hh, { jump: b.jump ? wallJump * (b === st.blocks[0] ? 1 : 0.6) : 0 });
+      const pr = projK(b.depth, bx, 0);
+      drawChara("wall", pr.sx, pr.gy, 1.78 * pr.s, { jump: b.jump ? wallJump * (b === st.blocks[0] ? 1 : 0.6) : 0 });
     }
   }
-  const kp = proj(st.depth, st.depth, keeperKx, 0);
+  const kp = projK(st.depth, keeperKx, 0);
   const diving = flight && Math.abs(keeperKx) > 1.2;
-  drawChara("brother", kp.sx, GOAL_LINE_Y, 66, {
+  drawChara("brother", kp.sx, kp.gy, 1.82 * kp.s, {
     lean: flight ? 0 : st.keeper.lean,
     dive: diving ? Math.sign(keeperKx) : 0,
   });
   if (!flight){
-    drawChara("mizu", ballPt.sx - 26, ballPt.gy + 16, 62, {});
+    drawChara("mizu", ballPt.sx - 56, ballPt.gy + 14, 104, {});
+  }
+  if (flight){
+    // 地面の影 (高いボールほど薄く・小さく: 浮き具合が読める)
+    const sa = Math.max(0.10, Math.min(0.38, 0.38 - ballDraw.h * 0.055));
+    ctx.fillStyle = "rgba(0,0,0," + sa.toFixed(3) + ")";
+    ctx.beginPath(); ctx.ellipse(ballDraw.x, ballDraw.gy, ballDraw.r * 0.9, ballDraw.r * 0.32, 0, 0, 7); ctx.fill();
   }
   if (!flight || flight.i < flight.path.length){
-    drawBall(ballDraw.x, ballDraw.y, ballR);
+    drawBall(ballDraw.x, ballDraw.y, ballDraw.r, !!flight);
   }
   if (drag && !flight){
+    drawPreview(st);
     const s = SF.shotParams(contact, drag);
-    const sim = SF.simulate(st, s, true);
-    ctx.fillStyle = "rgba(255,255,120,0.9)";
-    const upto = Math.floor(sim.path.length * 0.55);
-    for (let i = 0; i < upto; i += 6){
-      const p = sim.path[i];
-      const pr = proj(p.trav, st.depth, p.x, p.h);
-      ctx.beginPath(); ctx.arc(pr.sx, pr.sy - 6 * (1 - pr.p), 3, 0, 7); ctx.fill();
-    }
-    text("強さ " + Math.round(s.power * 100) + "%", CX, 236, 13, "#ffffff", "center", true);
+    text("強さ " + Math.round(s.power * 100) + "%", CX, 452, 13, "#ffffff", "center", true);
   }
   // 蹴る位置セレクタ (大きなボール: タップ/なぞって位置を決める)
   ctx.fillStyle = "rgba(0,0,0,0.30)"; rr(6, H - 130, 124, 124, 10); ctx.fill();
@@ -2162,7 +2265,7 @@ cv.addEventListener("pointerdown", (e) => {
       return;
     }
     const st = stage();
-    const bp = proj(0, st.depth, st.ballX, 0);
+    const bp = projK(0, st.ballX, 0);
     if (Math.hypot(p.x - bp.sx, p.y - bp.gy) < 110){
       dragStart = p;
       drag = { x: 0, y: 0 };
