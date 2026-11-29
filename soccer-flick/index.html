@@ -1970,28 +1970,36 @@ function drawGoalK(){
   ctx.stroke();
   return { topY: tl.sy, gx0: bl.sx, gx1: br.sx };
 }
-// 軌道プレビュー (キッカー目線): 等時間間隔ドット=間隔で速さ、影ドットとの距離で高さ、
-// ゴール面の到達点リングで「枠のどこへ行くか」が読める
+// 軌道プレビュー (キッカー目線): 遠くほど細くなるテーパー付きの1本のラインで、
+// カーブの向きと曲がり具合が一目で分かる形。到達点リング (ゴール=金/セーブ=赤/その他=白) は維持。
+// 浮き具合は右下の断面図 (サイドビュー) で読む。
 function drawPreview(st){
   const s = SF.shotParams(curContact(), drag);
   const sim = SF.simulate(st, s, true);
   const path = sim.path;
-  for (let i = 0; i < path.length; i += 8){ // 8ステップ = 1/30秒ごと
+  // 投影点を先に集める (3ステップごと = 1/80秒ごとでなめらかに)
+  const pts = [];
+  for (let i = 0; i < path.length; i += 3){
     const p = path[i];
     const pr = projK(p.trav, p.x, p.h);
-    const gp = projK(p.trav, p.x, 0);
-    const dr = Math.max(1.6, Math.min(4.6, 0.05 * pr.s));
-    ctx.fillStyle = "rgba(0,0,0,0.35)";
-    ctx.beginPath(); ctx.ellipse(gp.sx, gp.gy, dr * 1.15, dr * 0.45, 0, 0, 7); ctx.fill();
-    if (p.h > 0.25){
-      ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(gp.sx, gp.gy); ctx.lineTo(pr.sx, pr.sy); ctx.stroke();
-    }
-    const t = Math.max(0, Math.min(1, p.h / 2.6));
-    const cr = Math.round(255 - 80 * t), cg = Math.round(224 - 10 * t), cb = Math.round(102 + 153 * t);
-    ctx.fillStyle = "rgb(" + cr + "," + cg + "," + cb + ")";
-    ctx.beginPath(); ctx.arc(pr.sx, pr.sy, dr, 0, 7); ctx.fill();
+    pts.push({ x: pr.sx, y: pr.sy, s: pr.s, h: p.h });
   }
+  if (path.length && (path.length - 1) % 3 !== 0){
+    const p = path[path.length - 1];
+    const pr = projK(p.trav, p.x, p.h);
+    pts.push({ x: pr.sx, y: pr.sy, s: pr.s, h: p.h });
+  }
+  // テーパー付きライン: 区間ごとに太さを変えた丸キャップ線分を重ねる (遠く=細い)
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (let i = 1; i < pts.length; i++){
+    const a = pts[i - 1], b = pts[i];
+    const t = Math.max(0, Math.min(1, b.h / 2.6)); // 高さで色: 低い=黄 → 高い=水色
+    const cr = Math.round(255 - 80 * t), cg = Math.round(224 - 10 * t), cb = Math.round(102 + 153 * t);
+    ctx.strokeStyle = "rgba(" + cr + "," + cg + "," + cb + ",0.95)";
+    ctx.lineWidth = Math.max(1.1, Math.min(6.5, 0.034 * a.s));
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  // 到達点マーカー
   const endTrav = sim.result === "blocked" && path.length ? path[path.length - 1].trav : st.depth;
   const ep = projK(endTrav, sim.x, sim.h);
   const col = sim.result === "goal" ? "#ffcf3f" : sim.result === "saved" ? "#ff6b6b" : "#ffffff";
@@ -1999,6 +2007,65 @@ function drawPreview(st){
   ctx.beginPath(); ctx.arc(ep.sx, ep.sy, 9, 0, 7); ctx.stroke();
   ctx.fillStyle = col;
   ctx.beginPath(); ctx.arc(ep.sx, ep.sy, 2.4, 0, 7); ctx.fill();
+  drawSideView(st, path);
+}
+// 断面図 (サイドビュー): 横軸=距離 / 縦軸=高さ。軌道の山なりと壁の位置・高さを描き、
+// 「壁をどれくらい越えるか」が目で見て分かるようにする。本画面のラインと同じ入力に連動。
+function drawSideView(st, path){
+  const PX = W - 160, PY = 446, PW = 150, PH = 102;
+  const padL = 7, padR = 7, padT = 15, padB = 9;
+  const iw = PW - padL - padR, ih = PH - padT - padB;
+  // 縦軸の上限: バー・壁の実効高・軌道の最高点の最大値に少し余裕
+  let maxH = SF.BAR;
+  for (const b of st.blocks){
+    const effH = b.h + (b.jump ? (b.kid ? 0.25 : 0.7) : 0);
+    if (effH > maxH) maxH = effH;
+  }
+  for (let i = 0; i < path.length; i += 6) if (path[i].h > maxH) maxH = path[i].h;
+  maxH *= 1.15;
+  const X = (trav) => PX + padL + (trav / (st.depth * 1.02)) * iw;
+  const Y = (h) => PY + padT + ih - (h / maxH) * ih;
+  // パネル
+  ctx.fillStyle = "rgba(10,30,16,0.72)"; rr(PX, PY, PW, PH, 8); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1; rr(PX, PY, PW, PH, 8); ctx.stroke();
+  text("よこから (高さ)", PX + padL, PY + 8, 8.5, "#c8e6c9", "left", false);
+  // 地面
+  ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(st.depth * 1.02), Y(0)); ctx.stroke();
+  // 壁 (実効高: 本体=濃く、ジャンプ分=薄く)。
+  // ボールがその壁の横範囲を外れて通る場合は薄く描き、「横を抜ける」ことが分かるようにする。
+  for (const b of st.blocks){
+    const effH = b.h + (b.jump ? (b.kid ? 0.25 : 0.7) : 0);
+    const wx = X(b.depth);
+    let bxAt = null;
+    for (let i = 0; i < path.length; i++) if (path[i].trav >= b.depth){ bxAt = path[i].x; break; }
+    const inRange = bxAt !== null && bxAt >= b.x0 - 0.15 && bxAt <= b.x1 + 0.15;
+    ctx.globalAlpha = inRange ? 1 : 0.3;
+    if (effH > b.h){
+      ctx.fillStyle = "rgba(255,107,107,0.35)";
+      ctx.fillRect(wx - 1.5, Y(effH), 3, Y(b.h) - Y(effH));
+    }
+    ctx.fillStyle = "#ff6b6b";
+    ctx.fillRect(wx - 1.5, Y(b.h), 3, Y(0) - Y(b.h));
+    text("壁", wx, Y(effH) - 5, 8, "#ffb3b3", "center", false);
+    ctx.globalAlpha = 1;
+  }
+  // ゴール (枠: バーの高さまで)
+  const gx = X(st.depth);
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(gx, Y(0)); ctx.lineTo(gx, Y(SF.BAR)); ctx.lineTo(gx - 6, Y(SF.BAR)); ctx.stroke();
+  text("ゴール", gx - 3, Y(SF.BAR) - 5, 8, "#ffffff", "center", false);
+  // 軌道 (山なり)
+  ctx.strokeStyle = "#ffcf3f"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath();
+  for (let i = 0; i < path.length; i += 6){
+    const px = X(path[i].trav), py = Y(path[i].h);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  // スタート点
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.arc(X(0), Y(path.length ? path[0].h : 0), 2.2, 0, 7); ctx.fill();
 }
 // ハート/コインのHUD (x,y は左上)
 function drawHUD(x, y){
