@@ -20,7 +20,7 @@ const SF = (() => {
   const GOAL_HALF = 3.66;   // ゴール半幅 (m)
   const BAR = 2.44;         // バーの高さ (m)
   const G = 9.8;            // 重力
-  const CURVE_A = 3.6;      // カーブの横加速度 (m/s^2, フルカーブ時)
+  const CURVE_A = 6.0;      // カーブの横加速度 (m/s^2, フルカーブ時)
 
   // ステージ定義
   // blocks: {depth: ボールからの距離(m), x0,x1: 横範囲(m), h: 高さ(m), jump: 跳ぶか}
@@ -519,7 +519,7 @@ const SF = (() => {
     "ballX": 0.5,
     "blocks": [
       {
-        "depth": 4.5,
+        "depth": 3.2,
         "x0": -0.5,
         "x1": 2.8,
         "h": 2.95,
@@ -579,8 +579,8 @@ const SF = (() => {
     "blocks": [
       {
         "depth": 8,
-        "x0": -2.6,
-        "x1": 2.4,
+        "x0": -3,
+        "x1": 2.8,
         "h": 1.7,
         "jump": true
       }
@@ -684,7 +684,7 @@ const SF = (() => {
   {
     "name": "フリーキック 18",
     "type": "FK",
-    "depth": 20,
+    "depth": 21,
     "ballX": 0.9,
     "blocks": [
       {
@@ -741,8 +741,8 @@ const SF = (() => {
     "blocks": [
       {
         "depth": 8.5,
-        "x0": -2.3,
-        "x1": 2.8,
+        "x0": -3.1,
+        "x1": 3.6,
         "h": 1.95,
         "jump": true
       }
@@ -881,15 +881,15 @@ const SF = (() => {
     "blocks": [
       {
         "depth": 5.7,
-        "x0": -0.6,
-        "x1": 2,
+        "x0": -1,
+        "x1": 2.4,
         "h": 2.5,
         "jump": false
       },
       {
         "depth": 9.7,
-        "x0": -3.4,
-        "x1": -0.6,
+        "x0": -3.8,
+        "x1": -0.2,
         "h": 2.45,
         "jump": false
       }
@@ -1013,8 +1013,8 @@ const SF = (() => {
     "blocks": [
       {
         "depth": 8.7,
-        "x0": -3.2,
-        "x1": 2,
+        "x0": -4,
+        "x1": 2.8,
         "h": 1.8,
         "jump": true
       }
@@ -1195,8 +1195,8 @@ const SF = (() => {
     "blocks": [
       {
         "depth": 7.7,
-        "x0": -2.2,
-        "x1": 2.9,
+        "x0": -3,
+        "x1": 3.7,
         "h": 1.65,
         "jump": true
       }
@@ -1361,7 +1361,7 @@ const SF = (() => {
     const foot = contact.foot === -1 ? -1 : 1;
     const sideHit = cx * foot;
     const inF = sideHit > 0.05, outF = sideHit < -0.05;
-    const curveGain = inF ? 1.3 : outF ? 0.65 : 1.0;
+    const curveGain = inF ? 1.6 : outF ? 0.85 : 1.0;
     const pw = inF ? 0.65 : outF ? 1.5 : 1.0;
     const r2 = Math.min(1, cy * cy + cx * cx * pw);
     const powerScale = 1 - 0.35 * r2;
@@ -1817,6 +1817,34 @@ function drawBall(sx, sy, r, noShadow){
   ctx.beginPath(); ctx.arc(sx + r * 0.62, sy - r * 0.45, r * 0.2, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.arc(sx, sy + r * 0.68, r * 0.2, 0, 7); ctx.fill();
 }
+// 回転矢印: 蹴る位置を選んでいる瞬間に、回転の向きと強さがボール上で伝わるようにする。
+// 弧の長さ・太さ・濃さが実効カーブ (利き足の増幅込み) に比例する。
+// カーブの向き = 矢印の回る向き (右カーブは時計回り、左カーブは反時計回り)。
+function drawSpinArrow(){
+  const sideHit = contact.cx * foot;
+  const gain = sideHit > 0.05 ? 1.6 : sideHit < -0.05 ? 0.85 : 1.0;
+  const curveEff = contact.cx * gain;
+  const strength = Math.min(1, Math.abs(curveEff) / 1.6);
+  if (Math.abs(curveEff) < 0.08) return;
+  const dir = curveEff > 0 ? 1 : -1;
+  const R = SEL.r * 0.70;
+  const sweep = Math.PI * (0.35 + 0.95 * strength);
+  const a0 = -Math.PI / 2 - dir * sweep / 2;
+  const a1 = -Math.PI / 2 + dir * sweep / 2;
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,80,40," + (0.35 + 0.6 * strength).toFixed(2) + ")";
+  ctx.lineWidth = 2 + 3.5 * strength;
+  ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(SEL.x, SEL.y, R, a0, a1, dir < 0); ctx.stroke();
+  // 矢じり (終端で接線方向を向く小さな三角)
+  const ex = SEL.x + Math.cos(a1) * R, ey = SEL.y + Math.sin(a1) * R;
+  const tang = a1 + dir * Math.PI / 2;
+  const hs = 5 + 4 * strength;
+  ctx.fillStyle = "rgba(255,80,40," + (0.45 + 0.55 * strength).toFixed(2) + ")";
+  ctx.translate(ex, ey); ctx.rotate(tang);
+  ctx.beginPath(); ctx.moveTo(hs, 0); ctx.lineTo(-hs * 0.7, -hs * 0.62); ctx.lineTo(-hs * 0.7, hs * 0.62); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
 // セレクタ専用: 普通のサッカーボール (五角形模様)。穴に見える大きな黒丸は使わない。
 function pentPath(cx, cy, rad, rot){
   ctx.beginPath();
@@ -1972,7 +2000,9 @@ function drawGoalK(){
 }
 // 軌道プレビュー (キッカー目線): 遠くほど細くなるテーパー付きの1本のラインで、
 // カーブの向きと曲がり具合が一目で分かる形。到達点リング (ゴール=金/セーブ=赤/その他=白) は維持。
-// 浮き具合は右下の断面図 (サイドビュー) で読む。
+// 浮き具合は右下の断面図 (サイドビュー) で、カーブはその上の平面図 (トップビュー) で読む。
+// カーブは横方向の現象でキッカー目線では圧縮されるため、トップビューには
+// 「カーブなしの直進 (破線)」も併記して曲がりの量が対比で分かるようにする。
 function drawPreview(st){
   const s = SF.shotParams(curContact(), drag);
   const sim = SF.simulate(st, s, true);
@@ -1989,15 +2019,23 @@ function drawPreview(st){
     const pr = projK(p.trav, p.x, p.h);
     pts.push({ x: pr.sx, y: pr.sy, s: pr.s, h: p.h });
   }
-  // テーパー付きライン: 区間ごとに太さを変えた丸キャップ線分を重ねる (遠く=細い)
+  // テーパー付きライン: 区間ごとに太さを変えた丸キャップ線分を重ねる (遠く=細い)。
+  // 本線の下にグロー (太く薄い同色) を敷いて、曲線の存在感を強める。
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  for (let i = 1; i < pts.length; i++){
-    const a = pts[i - 1], b = pts[i];
-    const t = Math.max(0, Math.min(1, b.h / 2.6)); // 高さで色: 低い=黄 → 高い=水色
-    const cr = Math.round(255 - 80 * t), cg = Math.round(224 - 10 * t), cb = Math.round(102 + 153 * t);
-    ctx.strokeStyle = "rgba(" + cr + "," + cg + "," + cb + ",0.95)";
-    ctx.lineWidth = Math.max(1.1, Math.min(6.5, 0.034 * a.s));
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  for (let pass = 0; pass < 2; pass++){
+    for (let i = 1; i < pts.length; i++){
+      const a = pts[i - 1], b = pts[i];
+      const t = Math.max(0, Math.min(1, b.h / 2.6)); // 高さで色: 低い=黄 → 高い=水色
+      const cr = Math.round(255 - 80 * t), cg = Math.round(224 - 10 * t), cb = Math.round(102 + 153 * t);
+      if (pass === 0){
+        ctx.strokeStyle = "rgba(" + cr + "," + cg + "," + cb + ",0.20)";
+        ctx.lineWidth = Math.max(2.6, Math.min(15, 0.034 * a.s * 2.3));
+      } else {
+        ctx.strokeStyle = "rgba(" + cr + "," + cg + "," + cb + ",0.95)";
+        ctx.lineWidth = Math.max(1.2, Math.min(7.5, 0.038 * a.s));
+      }
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
   }
   // 到達点マーカー
   const endTrav = sim.result === "blocked" && path.length ? path[path.length - 1].trav : st.depth;
@@ -2007,7 +2045,80 @@ function drawPreview(st){
   ctx.beginPath(); ctx.arc(ep.sx, ep.sy, 9, 0, 7); ctx.stroke();
   ctx.fillStyle = col;
   ctx.beginPath(); ctx.arc(ep.sx, ep.sy, 2.4, 0, 7); ctx.fill();
+  drawTopView(st, sim, s);
   drawSideView(st, path);
+}
+// 平面図 (トップビュー): 真上から見た図。横軸=左右 / 縦軸=距離 (下が手前)。
+// カーブは横方向の現象なので、この図で初めて曲がり量がそのまま読める。
+// 横方向はゴール幅+少しにズームして曲がりを強調する (到達点は実結果と一致)。
+// カーブなしの直進軌道を破線で併記し、曲がりの量を対比で示す。
+function drawTopView(st, sim, s){
+  const PX = W - 160, PY = 350, PW = 150, PH = 90;
+  const padL = 8, padR = 8, padT = 15, padB = 8;
+  const iw = PW - padL - padR, ih = PH - padT - padB;
+  const XR = SF.GOAL_HALF + 0.9; // 横の表示範囲 (ズームで曲がりを強調)
+  const X = (x) => PX + padL + ((x + XR) / (2 * XR)) * iw;
+  const Y = (trav) => PY + padT + ih - (trav / (st.depth * 1.02)) * ih;
+  // パネル
+  ctx.fillStyle = "rgba(10,30,16,0.72)"; rr(PX, PY, PW, PH, 8); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1; rr(PX, PY, PW, PH, 8); ctx.stroke();
+  text("うえから (カーブ)", PX + padL, PY + 8, 8.5, "#c8e6c9", "left", false);
+  // ゴール (上の辺: 枠内は白く太く、枠外は薄く)
+  const gy = Y(st.depth);
+  ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(X(-XR), gy); ctx.lineTo(X(XR), gy); ctx.stroke();
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(X(-SF.GOAL_HALF), gy); ctx.lineTo(X(SF.GOAL_HALF), gy); ctx.stroke();
+  // キーパーの基本位置 (オレンジの点)
+  ctx.fillStyle = "#ffab40";
+  ctx.beginPath(); ctx.arc(X(SF.keeperBase(st)), gy, 3, 0, 7); ctx.fill();
+  // 壁 (赤い太線)。ボールが横を抜ける壁は薄く描く
+  const path = sim.path;
+  for (const b of st.blocks){
+    let bxAt = null;
+    for (let i = 0; i < path.length; i++) if (path[i].trav >= b.depth){ bxAt = path[i].x; break; }
+    const inRange = bxAt !== null && bxAt >= b.x0 - 0.15 && bxAt <= b.x1 + 0.15;
+    ctx.globalAlpha = inRange ? 1 : 0.3;
+    ctx.strokeStyle = "#ff6b6b"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(X(b.x0), Y(b.depth)); ctx.lineTo(X(b.x1), Y(b.depth)); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  // 直進の目安 (カーブなし・同入力): 破線で薄く
+  const simNC = SF.simulate(st, Object.assign({}, s, { curve: 0 }), true);
+  ctx.strokeStyle = "rgba(255,255,255,0.38)"; ctx.lineWidth = 1.2;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  simNC.path.forEach((p, i) => {
+    const px = X(p.x), py = Y(p.trav);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  });
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // 実際の軌道: 太い金のライン + 進行方向の小三角 (シェブロン)
+  ctx.strokeStyle = "#ffcf3f"; ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath();
+  path.forEach((p, i) => {
+    const px = X(p.x), py = Y(p.trav);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  });
+  ctx.stroke();
+  ctx.fillStyle = "#ffcf3f";
+  for (let i = 30; i < path.length - 12; i += 42){
+    const p = path[i], q = path[Math.min(i + 8, path.length - 1)];
+    const ang = Math.atan2(Y(q.trav) - Y(p.trav), X(q.x) - X(p.x));
+    const px = X(p.x), py = Y(p.trav);
+    ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(3.4, 0); ctx.lineTo(-2.2, -2.6); ctx.lineTo(-2.2, 2.6); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // スタート点と到達点
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.arc(X(st.ballX), Y(0), 2.2, 0, 7); ctx.fill();
+  const last = path[path.length - 1];
+  const endTrav = sim.result === "blocked" && last ? last.trav : st.depth;
+  const ecol = sim.result === "goal" ? "#ffcf3f" : sim.result === "saved" ? "#ff6b6b" : "#ffffff";
+  ctx.fillStyle = ecol;
+  ctx.beginPath(); ctx.arc(X(sim.x), Y(endTrav), 3, 0, 7); ctx.fill();
 }
 // 断面図 (サイドビュー): 横軸=距離 / 縦軸=高さ。軌道の山なりと壁の位置・高さを描き、
 // 「壁をどれくらい越えるか」が目で見て分かるようにする。本画面のラインと同じ入力に連動。
@@ -2342,8 +2453,9 @@ function drawPlay(){
   ctx.stroke();
   ctx.fillStyle = "#ff3b30";
   ctx.beginPath(); ctx.arc(mxp, myp, 1.8, 0, 7); ctx.fill();
-  text("カーブ: " + curveLabel(), 250, H - 122, 11, "#ffffff", "left", true);
-  text("球質: " + loftLabel(), 250, H - 104, 11, "#ffffff", "left", true);
+  drawSpinArrow();
+  text("カーブ: " + curveLabel(), 142, H - 122, 11, "#ffffff", "left", true);
+  text("球質: " + loftLabel(), 142, H - 104, 11, "#ffffff", "left", true);
   text("端を蹴ると回転↑・威力↓", 142, H - 66, 10, "#e8f5e9", "left", false);
   text("ボールを引いて はなすとシュート!", 142, H - 34, 11.5, "#ffffff", "left", true);
   // ハート表示 (右下)
