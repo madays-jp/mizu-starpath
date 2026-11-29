@@ -2293,7 +2293,7 @@ const remainLabel = document.getElementById('remain-label');
 const btnUndo = document.getElementById('btn-undo');
 const clearOverlay = document.getElementById('clear-overlay');
 
-let geom = { cell: 40, w: 0, h: 0, dpr: 1 };
+let geom = { W: 40, cubeH: 22, slabT: 12, ox: 0, oy: 0, w: 0, h: 0, dpr: 1 };
 let cur = null;       // 現在のステージ状態
 let slideAnim = null; // {tok, t0, dur, track} track=脱出経路ポリライン
 let bumpAnim = null;  // {tok, t0}
@@ -2369,13 +2369,11 @@ canvas.addEventListener('pointerdown', (ev) => {
   if (slideAnim) finishSlide();
   const rect = canvas.getBoundingClientRect();
   const px = ev.clientX - rect.left, py = ev.clientY - rect.top;
-  const cx = Math.floor(px / geom.cell), cy = Math.floor(py / geom.cell);
-  const tok = cur.tokens.find(t => t.alive && t.cells.some(([x, y]) => x === cx && y === cy));
+  const tok = pickToken(px, py);
   if (!tok) return;
   if (canExit(tok)) {
     const track = buildExitTrack(tok);
-    const travelCells = track.travel / geom.cell;
-    const dur = Math.round(Math.min(620, Math.max(190, 110 + travelCells * 30)));
+    const dur = Math.round(Math.min(620, Math.max(190, 110 + track.travel * 30)));
     slideAnim = { tok, t0: performance.now(), dur, track };
     bumpAnim = null;
   } else {
@@ -2455,9 +2453,22 @@ function layoutBoard() {
   if (!cur) return;
   const wrap = boardWrap.getBoundingClientRect();
   const L = cur.level;
-  const cell = Math.max(20, Math.floor(Math.min((wrap.width - 6) / L.cols, (wrap.height - 6) / L.rows)));
-  geom.cell = cell;
-  geom.w = cell * L.cols; geom.h = cell * L.rows;
+  const diag = L.cols + L.rows;
+  const availW = Math.max(140, wrap.width - 4), availH = Math.max(140, wrap.height - 4);
+  // 斜め投影: 盤の対角 (cols+rows) マスぶんの幅・高さ＋立方体の高さ・板の厚み・
+  // 脱出時に盤外へはみ出す余白（四方 0.75 マス）から 1 マスの幅 W を決める
+  const W = Math.max(16, Math.floor(Math.min(
+    availW / (diag / 2 + 1.5),
+    availH / (diag / 4 + 0.85 + 1.5)
+  )));
+  geom.W = W;
+  geom.cubeH = W * 0.55;
+  geom.slabT = W * 0.30;
+  const pad = W * 0.75;
+  geom.w = diag * W / 2 + pad * 2;
+  geom.h = diag * W / 4 + geom.cubeH + geom.slabT + pad * 2;
+  geom.ox = pad + L.rows * W / 2;
+  geom.oy = pad + geom.cubeH;
   geom.dpr = window.devicePixelRatio || 1;
   canvas.style.width = geom.w + 'px';
   canvas.style.height = geom.h + 'px';
@@ -2497,33 +2508,33 @@ function spinePoints(cells, cell) {
   return pts; // 頭→尾
 }
 
-// 脱出トラック: 盤外の終点 → 頭 → 体の経路（尾まで）を、弧長パラメータ付きの
-// 1本のポリラインにする。脱出中、体はこのトラックをたどってにゅるっと抜ける
-// （形を保ったままの平行移動にはしない）。
+// 脱出トラック（地面座標・マス単位）: 盤外の終点 → 頭 → 体の経路（尾まで）を、
+// 弧長パラメータ付きの1本のポリラインにする。脱出中、立方体の節はこのトラックを
+// たどってにゅるっと抜ける（形を保ったままの平行移動にはしない）。
 function buildExitTrack(tok) {
-  const cell = geom.cell;
   const d = DIRS[tok.dir];
-  const centers = tok.cells.map(([x, y]) => [(x + 0.5) * cell, (y + 0.5) * cell]);
+  const L = cur.level;
+  const centers = tok.cells.map(([x, y]) => [x + 0.5, y + 0.5]);
   let bodyLen = 0;
   for (let i = 1; i < centers.length; i++) {
     bodyLen += Math.hypot(centers[i][0] - centers[i - 1][0], centers[i][1] - centers[i - 1][1]);
   }
   const head = centers[0];
-  let edgeDist; // 頭の中心から盤端までの距離
-  if (tok.dir === 1) edgeDist = geom.w - head[0];
+  let edgeDist; // 頭の中心から盤端までの距離（マス）
+  if (tok.dir === 1) edgeDist = L.cols - head[0];
   else if (tok.dir === 3) edgeDist = head[0];
   else if (tok.dir === 0) edgeDist = head[1];
-  else edgeDist = geom.h - head[1];
-  // 尾の先（尾の線・体の半径ぶんを含む）まで盤外へ出るのに必要な頭の移動量
-  const travel = bodyLen + edgeDist + cell * 0.85;
-  const exitSeg = travel + cell * 0.5; // トラック始点（盤外）から頭までの長さ
+  else edgeDist = L.rows - head[1];
+  // 尾の先まで盤外へ出るのに必要な頭の移動量
+  const travel = bodyLen + edgeDist + 0.85;
+  const exitSeg = travel + 0.5; // トラック始点（盤外）から頭までの長さ
   const exitEnd = [head[0] + d.x * exitSeg, head[1] + d.y * exitSeg];
   const pts = [exitEnd, ...centers];
   const cum = [0];
   for (let i = 1; i < pts.length; i++) {
     cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   }
-  return { pts, cum, exitSeg, bodyLen, travel };
+  return { pts, cum, exitSeg, bodyLen, travel, segCount: tok.cells.length };
 }
 
 function trackPointAt(track, dist) {
@@ -2538,16 +2549,15 @@ function trackPointAt(track, dist) {
   return [pts[lo][0] + (pts[hi][0] - pts[lo][0]) * t, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * t];
 }
 
-// 移動量 s のときの背骨点列（頭→尾）。頭がトラックを進み、体は元の経路に沿って後を追う。
-function sampleSpine(track, s, cell) {
+// 移動量 s のときの節中心列（頭→尾、地面座標）。頭がトラックを進み、
+// 後ろの節は元の経路に沿って同じ場所を通って後を追う（立方体の列として曲がる）。
+function sampleCenters(track, s) {
   const headDist = track.exitSeg - s;
-  const step = cell * 0.26;
-  const n = Math.max(1, Math.round(track.bodyLen / step));
-  const pts = [];
-  for (let k = 0; k <= n; k++) {
-    pts.push(trackPointAt(track, headDist + track.bodyLen * k / n));
+  const centers = [];
+  for (let k = 0; k < track.segCount; k++) {
+    centers.push(trackPointAt(track, headDist + k));
   }
-  return pts;
+  return centers;
 }
 
 function drawAnimal(c, tok, pts, cell) {
@@ -2807,64 +2817,182 @@ function drawHead(c, tok, hx, hy, cell) {
   c.restore();
 }
 
+// ===== 斜め投影（オブリーク/アイソメ寄り）で「6面を持つ立方体」として描く =====
+// 地面座標 (X, Y)（単位=マス）と高さ zPx を画面座標へ写す正射影。
+// 1マスの節はこの投影で上面・南面（画面左下）・東面（画面右下）の3面が見える
+// 正しい立方体になり、見えない裏側3面も含めて箱として幾何が閉じている。
+function projP(X, Y, zPx) {
+  return [geom.ox + (X - Y) * geom.W / 2, geom.oy + (X + Y) * geom.W / 4 - zPx];
+}
+// 画面座標 → 地面座標（高さ zPx の水平面で受けたとき）
+function screenToGround(px, py, zPx) {
+  const a = (px - geom.ox) / (geom.W / 2);       // X - Y
+  const b = (py - geom.oy + zPx) / (geom.W / 4); // X + Y
+  return [(a + b) / 2, (b - a) / 2];
+}
+function pickToken(px, py) {
+  // 立方体の上面→側面の順に受け止める
+  for (const z of [geom.cubeH, geom.cubeH * 0.45]) {
+    const [gx, gy] = screenToGround(px, py, z);
+    const cx = Math.floor(gx), cy = Math.floor(gy);
+    const tok = cur.tokens.find(t => t.alive && t.cells.some(([x, y]) => x === cx && y === cy));
+    if (tok) return tok;
+  }
+  // フォールバック: 投影した節中心に一番近いトークン
+  let best = null, bestD = geom.W * 0.95;
+  for (const t of cur.tokens) {
+    if (!t.alive) continue;
+    for (const [x, y] of t.cells) {
+      const [sx, sy] = projP(x + 0.5, y + 0.5, geom.cubeH);
+      const d = Math.hypot(sx - px, sy - py);
+      if (d < bestD) { bestD = d; best = t; }
+    }
+  }
+  return best;
+}
+function poly(c, pts, fill, stroke) {
+  c.beginPath();
+  c.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+  c.closePath();
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1; c.stroke(); }
+}
+
+// 盤: 厚みのある板として描く（上面グリッド＋手前2辺の側面＋落影）
+function drawSlab(c) {
+  const L = cur.level, st = geom.slabT;
+  const foot = [projP(0, 0, -st), projP(L.cols, 0, -st), projP(L.cols, L.rows, -st), projP(0, L.rows, -st)];
+  poly(c, foot.map(([x, y]) => [x, y + 12]), 'rgba(30,60,25,0.16)');
+  poly(c, foot.map(([x, y]) => [x, y + 5]), 'rgba(30,60,25,0.14)');
+  // 側面: 南辺（画面左下）と東辺（画面右下）
+  poly(c, [projP(0, L.rows, 0), projP(L.cols, L.rows, 0), projP(L.cols, L.rows, -st), projP(0, L.rows, -st)], '#7cab54');
+  poly(c, [projP(L.cols, 0, 0), projP(L.cols, L.rows, 0), projP(L.cols, L.rows, -st), projP(L.cols, 0, -st)], '#679a45');
+  // 上面グリッド（菱形マス）
+  for (let y = 0; y < L.rows; y++) for (let x = 0; x < L.cols; x++) {
+    poly(c, [projP(x, y, 0), projP(x + 1, y, 0), projP(x + 1, y + 1, 0), projP(x, y + 1, 0)],
+      (x + y) % 2 === 0 ? '#b9e498' : '#abd889', 'rgba(70,120,50,0.22)');
+  }
+}
+
+// 箱を1つ描く: 底面 (gx, gy) の size×size、高さ z0px→z1px。
+// 東面・南面・上面の3面を描き分け、残り3面は投影上見えない裏側として幾何が閉じる。
+function drawBox(c, gx, gy, size, z0, z1, colTop, colS, colE) {
+  const A = projP(gx, gy, z1), B = projP(gx + size, gy, z1);
+  const C = projP(gx + size, gy + size, z1), D = projP(gx, gy + size, z1);
+  const C0 = projP(gx + size, gy + size, z0), B0 = projP(gx + size, gy, z0), D0 = projP(gx, gy + size, z0);
+  const edge = 'rgba(50,35,15,0.16)';
+  poly(c, [B, C, C0, B0], colE, edge); // 東面（画面右下）
+  poly(c, [D, C, C0, D0], colS, edge); // 南面（画面左下）
+  poly(c, [A, B, C, D], colTop, edge); // 上面
+  return { A, B, C, D };
+}
+
+function drawCubeShadow(c, cx, cy) {
+  poly(c, [projP(cx - 0.5, cy - 0.5, 0), projP(cx + 0.5, cy - 0.5, 0),
+            projP(cx + 0.5, cy + 0.5, 0), projP(cx - 0.5, cy + 0.5, 0)], 'rgba(35,60,25,0.20)');
+}
+
+// 体の節（立方体）1つ分: 箱＋上面の模様＋（頭なら）上面に顔
+function drawSegment(c, cb) {
+  const { tok, k, cx, cy, centers } = cb;
+  const st = SPECIES_STYLE[tok.species];
+  const colTop = shadeColor(st.body, 0.10), colS = shadeColor(st.body, -0.16), colE = shadeColor(st.body, -0.34);
+  const top = drawBox(c, cx - 0.5, cy - 0.5, 1, 0, geom.cubeH, colTop, colS, colE);
+  const O = [(top.A[0] + top.C[0]) / 2, (top.A[1] + top.C[1]) / 2];
+  const N = centers.length;
+  // 節の向き（頭側への単位ベクトル・地面座標）
+  const pv = centers[Math.max(0, k - 1)], nx = centers[Math.min(N - 1, k + 1)];
+  let dx = pv[0] - nx[0], dy = pv[1] - nx[1];
+  const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+  if (tok.species === 'cat' || tok.species === 'snake') {
+    if (k > 0 && k % 2 === 1) {
+      // 上面に、体の向きへ直交する帯を描く。
+      // 帯の四隅は地面座標で定義してから投影する（画面空間で90°回すと
+      // 投影の歪みで帯が斜めにはみ出すため）。
+      const pgx = -dy, pgy = dx; // 地面座標での直交方向（単位ベクトル）
+      const hlG = 0.46, hwG = tok.species === 'cat' ? 0.10 : 0.15;
+      const corners = [
+        [cx + pgx * hlG + dx * hwG, cy + pgy * hlG + dy * hwG],
+        [cx - pgx * hlG + dx * hwG, cy - pgy * hlG + dy * hwG],
+        [cx - pgx * hlG - dx * hwG, cy - pgy * hlG - dy * hwG],
+        [cx + pgx * hlG - dx * hwG, cy + pgy * hlG - dy * hwG],
+      ].map(([gx, gy]) => projP(gx, gy, geom.cubeH));
+      poly(c, corners, st.sub);
+    }
+  } else if (tok.species === 'penguin') {
+    if (k >= 1) { // 白いお腹（上面の内側に菱形）
+      const inset = (P) => [O[0] + (P[0] - O[0]) * 0.55, O[1] + (P[1] - O[1]) * 0.55];
+      poly(c, [inset(top.A), inset(top.B), inset(top.C), inset(top.D)], st.sub);
+    }
+  } else if (tok.species === 'dachshund') {
+    if (N >= 3 && k >= Math.floor(N * 0.25) && k < N * 0.8) { // 背中の鞍模様
+      const inset = (P) => [O[0] + (P[0] - O[0]) * 0.78, O[1] + (P[1] - O[1]) * 0.78];
+      poly(c, [inset(top.A), inset(top.B), inset(top.C), inset(top.D)], st.sub);
+    }
+  }
+  // 尾（猫・ダックス）: 最後の節の後ろに小さな箱を立てる
+  if ((tok.species === 'cat' || tok.species === 'dachshund') && k === N - 1 && N >= 3) {
+    const tcx = cx - dx * 0.62, tcy = cy - dy * 0.62;
+    drawBox(c, tcx - 0.17, tcy - 0.17, 0.34, geom.cubeH * 0.30, geom.cubeH * 0.74,
+      shadeColor(st.body, 0.02), shadeColor(st.body, -0.22), shadeColor(st.body, -0.40));
+  }
+  if (k === 0) drawHeadIso(c, tok, cx, cy);
+}
+
+// 頭の顔を上面に貼る（上面の菱形へのアフィン変換で drawHead をそのまま流用）
+function drawHeadIso(c, tok, cx, cy) {
+  const O = projP(cx, cy, geom.cubeH);
+  const dpr = geom.dpr;
+  c.save();
+  c.setTransform(dpr * geom.W / 2, dpr * geom.W / 4, -dpr * geom.W / 2, dpr * geom.W / 4, dpr * O[0], dpr * O[1]);
+  drawHead(c, tok, 0, 0, 1);
+  c.restore();
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
 function drawBoard(time) {
   if (!cur) return;
-  const { cell, dpr } = geom;
-  const L = cur.level;
+  const { dpr } = geom;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, geom.w, geom.h);
-  // 盤面（トレイ状: 上が明るく下が沈むグラデーション＋下端の内影で厚みを出す）
-  const bgGrad = ctx.createLinearGradient(0, 0, 0, geom.h);
-  bgGrad.addColorStop(0, '#c6eda6');
-  bgGrad.addColorStop(0.75, '#b3df8d');
-  bgGrad.addColorStop(1, '#9ccb74');
-  ctx.fillStyle = bgGrad;
-  ctx.beginPath(); ctx.roundRect(0, 0, geom.w, geom.h, 14); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.10)';
-  for (let y = 0; y < L.rows; y++) for (let x = 0; x < L.cols; x++) {
-    if ((x + y) % 2 === 0) ctx.fillRect(x * cell, y * cell, cell, cell);
-  }
-  // 下端の内影（トレイの壁の影）と上端のハイライト
-  ctx.save();
-  ctx.beginPath(); ctx.roundRect(0, 0, geom.w, geom.h, 14); ctx.clip();
-  const shGrad = ctx.createLinearGradient(0, geom.h - cell * 0.9, 0, geom.h);
-  shGrad.addColorStop(0, 'rgba(50,90,35,0)');
-  shGrad.addColorStop(1, 'rgba(50,90,35,0.28)');
-  ctx.fillStyle = shGrad;
-  ctx.fillRect(0, geom.h - cell * 0.9, geom.w, cell * 0.9);
-  ctx.fillStyle = 'rgba(255,255,255,0.20)';
-  ctx.fillRect(0, 0, geom.w, 3);
-  ctx.restore();
-  ctx.strokeStyle = 'rgba(70,120,50,0.35)';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(1, 1, geom.w - 2, geom.h - 2, 14); ctx.stroke();
-  // 動物
+  drawSlab(ctx);
+  // 立方体の節を全トークンぶん集める（描画順は後段で奥→手前に並べる）
+  const cubes = [];
   for (const tok of cur.tokens) {
     if (!tok.alive && !(slideAnim && slideAnim.tok === tok)) continue;
-    const d = DIRS[tok.dir];
     if (slideAnim && slideAnim.tok === tok) {
       const p = Math.min(1, (time - slideAnim.t0) / slideAnim.dur);
       if (p >= 1) { finishSlide(); continue; }
       // easeOutCubic: タップした瞬間から全速で動き出し、盤外へ抜けながら減速する
       const ease = 1 - Math.pow(1 - p, 3);
-      const pts = sampleSpine(slideAnim.track, ease * slideAnim.track.travel, cell);
-      drawAnimal(ctx, tok, pts, cell);
+      const centers = sampleCenters(slideAnim.track, ease * slideAnim.track.travel);
+      for (let k = 0; k < centers.length; k++) {
+        cubes.push({ tok, k, cx: centers[k][0], cy: centers[k][1], centers });
+      }
     } else {
-      let ox = 0, oy = 0;
+      let gox = 0, goy = 0;
+      const d = DIRS[tok.dir];
       if (bumpAnim && bumpAnim.tok === tok) {
         const p = (time - bumpAnim.t0) / 170;
         if (p >= 1) { bumpAnim = null; }
         else {
-          const dist = Math.sin(p * Math.PI) * cell * 0.13;
-          const shake = Math.sin(p * Math.PI * 6) * cell * 0.02;
-          ox = d.x * dist + (-d.y) * shake;
-          oy = d.y * dist + d.x * shake;
+          const dist = Math.sin(p * Math.PI) * 0.13;
+          const shake = Math.sin(p * Math.PI * 6) * 0.02;
+          gox = d.x * dist + (-d.y) * shake;
+          goy = d.y * dist + d.x * shake;
         }
       }
-      const pts = spinePoints(tok.cells, cell).map(([x, y]) => [x + ox, y + oy]);
-      drawAnimal(ctx, tok, pts, cell);
+      const centers = tok.cells.map(([x, y]) => [x + 0.5 + gox, y + 0.5 + goy]);
+      for (let k = 0; k < centers.length; k++) {
+        cubes.push({ tok, k, cx: centers[k][0], cy: centers[k][1], centers });
+      }
     }
   }
+  // 奥（地面座標 X+Y が小さい）から手前へ描く（前後の重なりを正しくする）
+  cubes.sort((a, b) => (a.cx + a.cy) - (b.cx + b.cy) || a.cx - b.cx);
+  for (const cb of cubes) drawCubeShadow(ctx, cb.cx, cb.cy);
+  for (const cb of cubes) drawSegment(ctx, cb);
 }
 
 // クリア画面: 逃がした動物たちを横一列（複数段）に並べる
@@ -2918,7 +3046,8 @@ window.__game = {
   },
   cellPoint(x, y) {
     const r = canvas.getBoundingClientRect();
-    return { x: r.left + (x + 0.5) * geom.cell, y: r.top + (y + 0.5) * geom.cell };
+    const [sx, sy] = projP(x + 0.5, y + 0.5, geom.cubeH);
+    return { x: r.left + sx, y: r.top + sy };
   },
 };
 
