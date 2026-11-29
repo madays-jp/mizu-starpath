@@ -1444,6 +1444,9 @@ function loftLabel(){
 // ===== セーブ (本番用キー) =====
 const SAVE_KEY = "mizu-fk-prod-v1";
 const HEART_MAX = 5, HEART_REGEN_MS = 10 * 60 * 1000;
+// 試遊版フラグ: Web試遊版は true (ハート制限なし・消費なし・表示は ∞)。
+// ストア版では false に戻すと標準仕様 (ハート最大5・挑戦で1消費・10分回復) に戻る。
+const TRIAL_MODE = true;
 const DAILY_REWARDS = [10, 10, 10, 10, 10, 10, 50];
 let save = { stars: {}, hearts: HEART_MAX, nextAt: null, coins: 0, dailyIdx: 0, dailyLast: "" };
 try {
@@ -1452,6 +1455,7 @@ try {
 } catch(e){}
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
 function refreshHearts(){
+  if (TRIAL_MODE) return HEART_MAX; // 試遊版: 常時満タン扱い (回復待ちなし)
   if (save.hearts < HEART_MAX && save.nextAt){
     const now = Date.now();
     if (now >= save.nextAt){
@@ -1464,11 +1468,13 @@ function refreshHearts(){
   return save.hearts;
 }
 function heartMsLeft(){
+  if (TRIAL_MODE) return 0; // 試遊版: 回復タイマーなし
   refreshHearts();
   if (save.hearts >= HEART_MAX || !save.nextAt) return 0;
   return Math.max(0, save.nextAt - Date.now());
 }
 function consumeHeart(){
+  if (TRIAL_MODE) return true; // 試遊版: ハートを消費しない (回数制限なし)
   if (refreshHearts() <= 0) return false;
   save.hearts--;
   if (!save.nextAt) save.nextAt = Date.now() + HEART_REGEN_MS;
@@ -1569,6 +1575,7 @@ window.__sf = {
   get save(){ return save; },
   get flight(){ return flight; },
   get modal(){ return modal; },
+  get trial(){ return TRIAL_MODE; },
   startStage(i){ startStage(i); },
   tryEnterStage(i){ return tryEnterStage(i); },
   setContact(cx, cy){ contact = { cx: SF.clamp(cx, -1, 1), cy: SF.clamp(cy, -1, 1) }; },
@@ -1787,7 +1794,11 @@ function drawHUD(x, y){
   let hx = x;
   ctx.font = "bold 15px sans-serif";
   ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  for (let i = 0; i < HEART_MAX; i++){
+  if (TRIAL_MODE){
+    ctx.fillStyle = "#ff5b7f";
+    ctx.fillText("♥ ∞", hx, y + 8); // 試遊版: 回数制限なし表示
+    hx += 44;
+  } else for (let i = 0; i < HEART_MAX; i++){
     ctx.fillStyle = i < n ? "#ff5b7f" : "rgba(255,255,255,0.35)";
     ctx.fillText("♥", hx, y + 8);
     hx += 17;
@@ -2059,8 +2070,8 @@ function drawPlay(){
   // ハート表示 (右下)
   const hn = refreshHearts();
   ctx.font = "bold 13px sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
-  let heartStr = "";
-  for (let i = 0; i < HEART_MAX; i++) heartStr += i < hn ? "♥" : "♡";
+  let heartStr = TRIAL_MODE ? "♥ ∞" : ""; // 試遊版: 回数制限なし表示
+  if (!TRIAL_MODE) for (let i = 0; i < HEART_MAX; i++) heartStr += i < hn ? "♥" : "♡";
   ctx.fillStyle = "#ff8fab";
   ctx.fillText(heartStr, W - 10, H - 84);
   if (banner && performance.now() < banner.until){
