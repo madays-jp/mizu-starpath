@@ -10,10 +10,17 @@
   #app { max-width: 560px; margin: 0 auto; padding: 8px 10px 20px; }
   h1 { font-size: 17px; text-align: center; margin: 6px 0 8px; color: #b3541e; }
   h1 .sub { display: block; font-size: 11px; color: #888; margin-top: 2px; }
-  #stageTabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 8px; }
-  .tab { border: 2px solid #d9a05b; background: #fff; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
-  .tab.active { background: #ffb84d; color: #fff; border-color: #e08e1a; }
-  .tab.locked { opacity: .45; cursor: default; }
+  #topbar { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+  #heartsBox, #coinsBox { background: #fff; border: 2px solid #f0b429; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: bold; white-space: nowrap; }
+  #heartTimer { font-size: 11px; color: #e63946; font-weight: normal; }
+  #topbar button { border: 2px solid #d9a05b; background: #fff; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+  #dailyBtn.ready { background: #ffb84d; color: #fff; border-color: #e08e1a; }
+  #mapBtn { margin-left: auto; }
+  #stageBar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  #stageBar button { border: 2px solid #d9a05b; background: #fff; border-radius: 999px; width: 38px; height: 30px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  #stageBar button:disabled { opacity: .35; cursor: default; }
+  #stageName { font-size: 14px; font-weight: bold; }
+  #stageName .st { color: #e08e1a; font-size: 12px; margin-left: 6px; }
   #mission { background: #fff3d6; border: 2px solid #f0b429; border-radius: 12px; padding: 8px 12px; font-size: 14px; font-weight: bold; text-align: center; line-height: 1.5; }
   #mission .road { display: block; font-size: 12px; color: #666; font-weight: normal; }
   #cvWrap { position: relative; margin-top: 8px; }
@@ -22,11 +29,11 @@
   #totalW { background: #fff; border: 2px solid #8ecae6; border-radius: 10px; padding: 5px 10px; }
   #totalW.over { border-color: #e63946; color: #e63946; }
   #msg { min-height: 18px; font-size: 12px; color: #e63946; text-align: right; flex: 1; margin-left: 8px; }
-  #items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-  .card { border: 3px solid #ddd; background: #fff; border-radius: 14px; padding: 8px 4px 6px; text-align: center; cursor: pointer; user-select: none; }
-  .card .em { font-size: 30px; line-height: 1.1; }
-  .card .nm { font-size: 12px; font-weight: bold; margin-top: 2px; }
-  .card .wt { font-size: 12px; color: #888; }
+  #items { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+  .card { border: 3px solid #ddd; background: #fff; border-radius: 12px; padding: 6px 2px 5px; text-align: center; cursor: pointer; user-select: none; }
+  .card .em { font-size: 24px; line-height: 1.1; }
+  .card .nm { font-size: 11px; font-weight: bold; margin-top: 2px; }
+  .card .wt { font-size: 11px; color: #888; }
   .card.on { border-color: #2a9d8f; background: #e2f5f1; }
   .card.on .wt { color: #2a9d8f; font-weight: bold; }
   #startBtn { display: block; width: 100%; margin-top: 12px; padding: 14px; font-size: 18px; font-weight: bold; color: #fff; background: #e76f51; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 0 #c1502e; }
@@ -44,12 +51,53 @@
   #nextBtn { background: #e76f51; color: #fff; }
   #nextBtn:disabled { opacity: .4; }
   .note { font-size: 11px; color: #999; text-align: center; margin-top: 10px; line-height: 1.5; }
+  .overlay { position: fixed; inset: 0; display: none; align-items: flex-start; justify-content: center; background: rgba(0,0,0,.45); z-index: 50; overflow-y: auto; padding: 18px 10px; }
+  .overlayCard { background: #fffdf5; border-radius: 16px; padding: 14px; max-width: 540px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+  .overlayCard h2 { font-size: 16px; margin: 2px 0 10px; text-align: center; color: #b3541e; }
+  .overlayCard h2 .tot { display: block; font-size: 13px; color: #e08e1a; margin-top: 3px; }
+  .mapGroup { font-size: 13px; font-weight: bold; color: #2a9d8f; margin: 10px 0 5px; }
+  .mapGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .mbtn { border: 2px solid #d9a05b; background: #fff; border-radius: 10px; padding: 6px 2px; font-size: 12px; font-weight: bold; cursor: pointer; text-align: center; line-height: 1.35; }
+  .mbtn .mst { display: block; font-size: 11px; color: #e08e1a; letter-spacing: 1px; }
+  .mbtn.locked { opacity: .45; cursor: default; }
+  .mbtn.current { border-color: #e76f51; background: #ffe9e2; }
+  .closeBtn { display: block; width: 100%; margin-top: 14px; padding: 11px; font-size: 15px; font-weight: bold; color: #fff; background: #8ecae6; border: none; border-radius: 999px; cursor: pointer; }
+  #dailyCard { text-align: center; }
+  #dailyBody { font-size: 14px; line-height: 1.7; }
+  #dailyBody .big { font-size: 22px; font-weight: bold; color: #e08e1a; }
+  #dailyClaim { margin-top: 12px; padding: 11px 26px; font-size: 15px; font-weight: bold; color: #fff; background: #e76f51; border: none; border-radius: 999px; cursor: pointer; }
+  #dailyClaim:disabled { opacity: .4; }
+  /* 背の低い画面 (375x667級) では詰めて一画面に収める */
+  @media (max-height: 740px) {
+    #app { padding-bottom: 8px; }
+    h1 { font-size: 15px; margin: 2px 0 4px; }
+    h1 .sub { display: none; }
+    #mission { font-size: 12.5px; padding: 6px 8px; }
+    #mission .road { font-size: 11px; }
+    #cvWrap { margin-top: 5px; }
+    #hud { margin-top: 5px; }
+    #items { margin-top: 5px; gap: 5px; }
+    .card { padding: 4px 2px; }
+    .card .em { font-size: 20px; }
+    #startBtn { padding: 10px; font-size: 16px; margin-top: 8px; }
+    .note { display: none; }
+  }
 </style>
 </head>
 <body>
 <div id="app">
   <h1>ミズーパパの 荷物を詰めてトラックを止めろ！！<span class="sub">重さでブレーキのかかりが変わるよ。ぴったり止められる荷物を積もう！</span></h1>
-  <div id="stageTabs"></div>
+  <div id="topbar">
+    <div id="heartsBox">❤️×5</div>
+    <div id="coinsBox">🪙 0</div>
+    <button id="dailyBtn">🎁 デイリー</button>
+    <button id="mapBtn">🗺️ マップ</button>
+  </div>
+  <div id="stageBar">
+    <button id="prevBtn">◀</button>
+    <span id="stageName"></span>
+    <button id="nextBtn2">▶</button>
+  </div>
   <div id="mission"></div>
   <div id="cvWrap">
     <canvas id="cv"></canvas>
@@ -70,31 +118,1725 @@
   </div>
   <div id="items"></div>
   <button id="startBtn">しゅっぱつ！ 🚚💨</button>
-  <p class="note">ブレーキは白線で自動でかかるよ。重いほど止まるまでが長くなる。<br>止まる位置の予想はナイショ。感覚で詰めよう！</p>
+  <p class="note">ブレーキは白線で自動でかかるよ。重いほど止まるまでが長くなる。<br>止まる位置の予想はナイショ。感覚で詰めよう！（挑戦するとハート1つ使うよ）</p>
+</div>
+
+<div id="mapOverlay" class="overlay">
+  <div class="overlayCard">
+    <h2>面をえらぼう<span class="tot" id="starTotal"></span></h2>
+    <div id="mapGroups"></div>
+    <button class="closeBtn" id="mapClose">とじる</button>
+  </div>
+</div>
+
+<div id="dailyModal" class="overlay">
+  <div class="overlayCard" id="dailyCard">
+    <h2>🎁 デイリーボーナス</h2>
+    <div id="dailyBody"></div>
+    <button id="dailyClaim">うけとる</button>
+  </div>
 </div>
 
 <script>
 "use strict";
 // ===== 物理モデル =====
 // 減速度 a = A0 * (車両重量M / (M + 積載W)) * 路面μ、制動距離 d = v^2 / (2a)
+// μ = 路面係数(晴れ1.0/雨0.8) × 坂係数(平地1.0/下り坂0.92)
 const A0 = 6.0;                 // 空車・乾燥路面での減速度 m/s^2
-const PERFECT_TOL = 2;          // 目標 ±2m = ぴったり
-const CLEAR_TOL = 8;            // 目標 ±8m = クリア
+const PERFECT_TOL = 2;          // 目標 ±2m = ☆3 ぴったり
+const CLEAR_TOL = 8;            // 目標 ±8m = ☆2 クリア
+// ☆1 は目標 ±star1 m (面ごとに設定、目安14m)。帯の外は失敗。
 function brakeDist(vKmh, M, W, mu) {
   const v = vKmh * 1000 / 3600;
   const a = A0 * (M / (M + W)) * mu;
   return v * v / (2 * a);
 }
 
-// ===== 面データ (生成時に全組み合わせ検証済み: ぴったり解の存在を保証) =====
-const STAGES = [{"id":1,"truck":"1トン車","M":1500,"cap":1000,"scale":0.8,"v":80,"target":55,"mu":1,"road":"晴れ","items":[{"name":"ピアノ","emoji":"🎹","w":300},{"name":"ピアノ","emoji":"🎹","w":300},{"name":"バイク","emoji":"🏍️","w":200},{"name":"冷蔵庫","emoji":"🧊","w":180},{"name":"洗濯機","emoji":"🌀","w":120},{"name":"ドラム缶","emoji":"🛢️","w":100}]},{"id":2,"truck":"2トン車","M":2500,"cap":2000,"scale":1,"v":100,"target":90,"mu":1,"road":"晴れ","items":[{"name":"小型コンテナ","emoji":"🚚","w":650},{"name":"グランドピアノ","emoji":"🎼","w":450},{"name":"業務用冷凍庫","emoji":"❄️","w":260},{"name":"バイク","emoji":"🏍️","w":200},{"name":"バイク","emoji":"🏍️","w":200},{"name":"大型冷蔵庫","emoji":"🧊","w":180},{"name":"タイヤ","emoji":"🛞","w":70}]},{"id":3,"truck":"4トン車","M":4500,"cap":4000,"scale":1.25,"v":100,"target":110,"mu":0.8,"road":"雨","items":[{"name":"小型ショベル","emoji":"🚜","w":2000},{"name":"乗用車","emoji":"🚗","w":900},{"name":"軽トラ","emoji":"🛻","w":700},{"name":"バイク","emoji":"🏍️","w":200},{"name":"発電機","emoji":"🔌","w":160},{"name":"発電機","emoji":"🔌","w":160},{"name":"冷蔵庫","emoji":"🧊","w":140},{"name":"ベッド","emoji":"🛏️","w":120}]}];
+// ===== 面データ (生成時に全組み合わせ検証済み: ☆3の解が1〜8件あることを保証) =====
+const STAGES = [
+ {
+  "id": 1,
+  "truck": "1トン車",
+  "M": 1500,
+  "cap": 1000,
+  "scale": 0.8,
+  "v": 85,
+  "target": 60,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 11,
+  "items": [
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 260
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "本棚",
+    "emoji": "📚",
+    "w": 110
+   },
+   {
+    "name": "テレビ",
+    "emoji": "📺",
+    "w": 60
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "truck": "1トン車",
+  "M": 1500,
+  "cap": 1000,
+  "scale": 0.8,
+  "v": 85,
+  "target": 63,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 10,
+  "items": [
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 260
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 260
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "冷蔵庫",
+    "emoji": "🧊",
+    "w": 180
+   },
+   {
+    "name": "ベッド",
+    "emoji": "🛏️",
+    "w": 140
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "truck": "1トン車",
+  "M": 1500,
+  "cap": 1000,
+  "scale": 0.8,
+  "v": 85,
+  "target": 62,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 10,
+  "items": [
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 260
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "洗濯機",
+    "emoji": "🌀",
+    "w": 120
+   },
+   {
+    "name": "本棚",
+    "emoji": "📚",
+    "w": 110
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "truck": "1トン車",
+  "M": 1500,
+  "cap": 1000,
+  "scale": 0.8,
+  "v": 90,
+  "target": 89,
+  "mu": 0.8,
+  "weather": "雨",
+  "grade": "",
+  "road": "雨",
+  "star1": 14,
+  "items": [
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 260
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "冷蔵庫",
+    "emoji": "🧊",
+    "w": 180
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 160
+   },
+   {
+    "name": "自転車",
+    "emoji": "🚲",
+    "w": 40
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "truck": "1トン車",
+  "M": 1500,
+  "cap": 1000,
+  "scale": 0.8,
+  "v": 90,
+  "target": 66,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 12,
+  "items": [
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "冷蔵庫",
+    "emoji": "🧊",
+    "w": 180
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 160
+   },
+   {
+    "name": "洗濯機",
+    "emoji": "🌀",
+    "w": 120
+   },
+   {
+    "name": "自転車",
+    "emoji": "🚲",
+    "w": 40
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "truck": "1トン車",
+  "M": 1500,
+  "cap": 1000,
+  "scale": 0.8,
+  "v": 100,
+  "target": 81,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 14,
+  "items": [
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 260
+   },
+   {
+    "name": "冷蔵庫",
+    "emoji": "🧊",
+    "w": 180
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 160
+   },
+   {
+    "name": "ドラム缶",
+    "emoji": "🛢️",
+    "w": 100
+   },
+   {
+    "name": "タイヤ",
+    "emoji": "🛞",
+    "w": 80
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "truck": "1トン車",
+  "M": 1500,
+  "cap": 1000,
+  "scale": 0.8,
+  "v": 90,
+  "target": 86,
+  "mu": 0.8,
+  "weather": "雨",
+  "grade": "",
+  "road": "雨",
+  "star1": 14,
+  "items": [
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 260
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 160
+   },
+   {
+    "name": "ベッド",
+    "emoji": "🛏️",
+    "w": 140
+   },
+   {
+    "name": "洗濯機",
+    "emoji": "🌀",
+    "w": 120
+   },
+   {
+    "name": "本棚",
+    "emoji": "📚",
+    "w": 110
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "truck": "1トン車",
+  "M": 1500,
+  "cap": 1000,
+  "scale": 0.8,
+  "v": 100,
+  "target": 107,
+  "mu": 0.8,
+  "weather": "雨",
+  "grade": "",
+  "road": "雨",
+  "star1": 14,
+  "items": [
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 260
+   },
+   {
+    "name": "冷蔵庫",
+    "emoji": "🧊",
+    "w": 180
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 160
+   },
+   {
+    "name": "ベッド",
+    "emoji": "🛏️",
+    "w": 140
+   },
+   {
+    "name": "洗濯機",
+    "emoji": "🌀",
+    "w": 120
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "truck": "2トン車",
+  "M": 2500,
+  "cap": 2000,
+  "scale": 1,
+  "v": 90,
+  "target": 75,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 11,
+  "items": [
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "グランドピアノ",
+    "emoji": "🎼",
+    "w": 450
+   },
+   {
+    "name": "ベッド",
+    "emoji": "🛏️",
+    "w": 140
+   },
+   {
+    "name": "洗濯機",
+    "emoji": "🌀",
+    "w": 110
+   },
+   {
+    "name": "ドラム缶",
+    "emoji": "🛢️",
+    "w": 100
+   },
+   {
+    "name": "本棚",
+    "emoji": "📚",
+    "w": 90
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "truck": "2トン車",
+  "M": 2500,
+  "cap": 2000,
+  "scale": 1,
+  "v": 90,
+  "target": 80,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 12,
+  "items": [
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 220
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "発電機",
+    "emoji": "🔌",
+    "w": 160
+   },
+   {
+    "name": "ベッド",
+    "emoji": "🛏️",
+    "w": 140
+   },
+   {
+    "name": "タイヤ",
+    "emoji": "🛞",
+    "w": 70
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "truck": "2トン車",
+  "M": 2500,
+  "cap": 2000,
+  "scale": 1,
+  "v": 110,
+  "target": 101,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 14,
+  "items": [
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "グランドピアノ",
+    "emoji": "🎼",
+    "w": 450
+   },
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 220
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "大型冷蔵庫",
+    "emoji": "🧊",
+    "w": 180
+   },
+   {
+    "name": "発電機",
+    "emoji": "🔌",
+    "w": 160
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "truck": "2トン車",
+  "M": 2500,
+  "cap": 2000,
+  "scale": 1,
+  "v": 100,
+  "target": 102,
+  "mu": 0.8,
+  "weather": "雨",
+  "grade": "",
+  "road": "雨",
+  "star1": 14,
+  "items": [
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "グランドピアノ",
+    "emoji": "🎼",
+    "w": 450
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 220
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "大型冷蔵庫",
+    "emoji": "🧊",
+    "w": 180
+   },
+   {
+    "name": "発電機",
+    "emoji": "🔌",
+    "w": 160
+   },
+   {
+    "name": "ベッド",
+    "emoji": "🛏️",
+    "w": 140
+   }
+  ]
+ },
+ {
+  "id": 13,
+  "truck": "2トン車",
+  "M": 2500,
+  "cap": 2000,
+  "scale": 1,
+  "v": 110,
+  "target": 122,
+  "mu": 0.92,
+  "weather": "晴れ",
+  "grade": "下り坂",
+  "road": "晴れ・下り坂",
+  "star1": 14,
+  "items": [
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "グランドピアノ",
+    "emoji": "🎼",
+    "w": 450
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 120
+   },
+   {
+    "name": "洗濯機",
+    "emoji": "🌀",
+    "w": 110
+   },
+   {
+    "name": "ドラム缶",
+    "emoji": "🛢️",
+    "w": 100
+   },
+   {
+    "name": "本棚",
+    "emoji": "📚",
+    "w": 90
+   },
+   {
+    "name": "タイヤ",
+    "emoji": "🛞",
+    "w": 70
+   }
+  ]
+ },
+ {
+  "id": 14,
+  "truck": "2トン車",
+  "M": 2500,
+  "cap": 2000,
+  "scale": 1,
+  "v": 110,
+  "target": 95,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 14,
+  "items": [
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "グランドピアノ",
+    "emoji": "🎼",
+    "w": 450
+   },
+   {
+    "name": "グランドピアノ",
+    "emoji": "🎼",
+    "w": 450
+   },
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "業務用冷凍庫",
+    "emoji": "❄️",
+    "w": 260
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 220
+   },
+   {
+    "name": "大型冷蔵庫",
+    "emoji": "🧊",
+    "w": 180
+   },
+   {
+    "name": "ベッド",
+    "emoji": "🛏️",
+    "w": 140
+   }
+  ]
+ },
+ {
+  "id": 15,
+  "truck": "2トン車",
+  "M": 2500,
+  "cap": 2000,
+  "scale": 1,
+  "v": 110,
+  "target": 133,
+  "mu": 0.92,
+  "weather": "晴れ",
+  "grade": "下り坂",
+  "road": "晴れ・下り坂",
+  "star1": 12,
+  "items": [
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 220
+   },
+   {
+    "name": "発電機",
+    "emoji": "🔌",
+    "w": 160
+   },
+   {
+    "name": "ベッド",
+    "emoji": "🛏️",
+    "w": 140
+   },
+   {
+    "name": "洗濯機",
+    "emoji": "🌀",
+    "w": 110
+   },
+   {
+    "name": "本棚",
+    "emoji": "📚",
+    "w": 90
+   },
+   {
+    "name": "タイヤ",
+    "emoji": "🛞",
+    "w": 70
+   }
+  ]
+ },
+ {
+  "id": 16,
+  "truck": "2トン車",
+  "M": 2500,
+  "cap": 2000,
+  "scale": 1,
+  "v": 110,
+  "target": 127,
+  "mu": 0.8,
+  "weather": "雨",
+  "grade": "",
+  "road": "雨",
+  "star1": 14,
+  "items": [
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "小型コンテナ",
+    "emoji": "🚚",
+    "w": 650
+   },
+   {
+    "name": "グランドピアノ",
+    "emoji": "🎼",
+    "w": 450
+   },
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "業務用冷凍庫",
+    "emoji": "❄️",
+    "w": 260
+   },
+   {
+    "name": "金庫",
+    "emoji": "🔐",
+    "w": 220
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "発電機",
+    "emoji": "🔌",
+    "w": 160
+   }
+  ]
+ },
+ {
+  "id": 17,
+  "truck": "4トン車",
+  "M": 4500,
+  "cap": 4000,
+  "scale": 1.25,
+  "v": 80,
+  "target": 59,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 12,
+  "items": [
+   {
+    "name": "小型ショベル",
+    "emoji": "🚜",
+    "w": 2000
+   },
+   {
+    "name": "軽トラ",
+    "emoji": "🛻",
+    "w": 700
+   },
+   {
+    "name": "大型金庫",
+    "emoji": "🔐",
+    "w": 350
+   },
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "大型冷蔵庫",
+    "emoji": "❄️",
+    "w": 180
+   },
+   {
+    "name": "大型冷蔵庫",
+    "emoji": "❄️",
+    "w": 180
+   },
+   {
+    "name": "発電機",
+    "emoji": "🔌",
+    "w": 160
+   }
+  ]
+ },
+ {
+  "id": 18,
+  "truck": "4トン車",
+  "M": 4500,
+  "cap": 4000,
+  "scale": 1.25,
+  "v": 90,
+  "target": 75,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 14,
+  "items": [
+   {
+    "name": "小型ショベル",
+    "emoji": "🚜",
+    "w": 2000
+   },
+   {
+    "name": "コンテナ",
+    "emoji": "📦",
+    "w": 1100
+   },
+   {
+    "name": "乗用車",
+    "emoji": "🚗",
+    "w": 900
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "発電機",
+    "emoji": "🔌",
+    "w": 160
+   },
+   {
+    "name": "ベッド",
+    "emoji": "🛏️",
+    "w": 120
+   },
+   {
+    "name": "ドラム缶",
+    "emoji": "🛢️",
+    "w": 100
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 90
+   }
+  ]
+ },
+ {
+  "id": 19,
+  "truck": "4トン車",
+  "M": 4500,
+  "cap": 4000,
+  "scale": 1.25,
+  "v": 100,
+  "target": 90,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 14,
+  "items": [
+   {
+    "name": "小型ショベル",
+    "emoji": "🚜",
+    "w": 2000
+   },
+   {
+    "name": "コンテナ",
+    "emoji": "📦",
+    "w": 1100
+   },
+   {
+    "name": "軽トラ",
+    "emoji": "🛻",
+    "w": 700
+   },
+   {
+    "name": "発電機",
+    "emoji": "🔌",
+    "w": 160
+   },
+   {
+    "name": "冷蔵庫",
+    "emoji": "🧊",
+    "w": 140
+   },
+   {
+    "name": "ドラム缶",
+    "emoji": "🛢️",
+    "w": 100
+   },
+   {
+    "name": "ドラム缶",
+    "emoji": "🛢️",
+    "w": 100
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 90
+   }
+  ]
+ },
+ {
+  "id": 20,
+  "truck": "4トン車",
+  "M": 4500,
+  "cap": 4000,
+  "scale": 1.25,
+  "v": 100,
+  "target": 116,
+  "mu": 0.8,
+  "weather": "雨",
+  "grade": "",
+  "road": "雨",
+  "star1": 14,
+  "items": [
+   {
+    "name": "小型ショベル",
+    "emoji": "🚜",
+    "w": 2000
+   },
+   {
+    "name": "グランドピアノ",
+    "emoji": "🎼",
+    "w": 450
+   },
+   {
+    "name": "グランドピアノ",
+    "emoji": "🎼",
+    "w": 450
+   },
+   {
+    "name": "大型金庫",
+    "emoji": "🔐",
+    "w": 350
+   },
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "冷蔵庫",
+    "emoji": "🧊",
+    "w": 140
+   },
+   {
+    "name": "ドラム缶",
+    "emoji": "🛢️",
+    "w": 100
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 90
+   }
+  ]
+ },
+ {
+  "id": 21,
+  "truck": "4トン車",
+  "M": 4500,
+  "cap": 4000,
+  "scale": 1.25,
+  "v": 110,
+  "target": 112,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 14,
+  "items": [
+   {
+    "name": "小型ショベル",
+    "emoji": "🚜",
+    "w": 2000
+   },
+   {
+    "name": "コンテナ",
+    "emoji": "📦",
+    "w": 1100
+   },
+   {
+    "name": "乗用車",
+    "emoji": "🚗",
+    "w": 900
+   },
+   {
+    "name": "大型冷蔵庫",
+    "emoji": "❄️",
+    "w": 180
+   },
+   {
+    "name": "発電機",
+    "emoji": "🔌",
+    "w": 160
+   },
+   {
+    "name": "発電機",
+    "emoji": "🔌",
+    "w": 160
+   },
+   {
+    "name": "ベッド",
+    "emoji": "🛏️",
+    "w": 120
+   },
+   {
+    "name": "ドラム缶",
+    "emoji": "🛢️",
+    "w": 100
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 90
+   }
+  ]
+ },
+ {
+  "id": 22,
+  "truck": "4トン車",
+  "M": 4500,
+  "cap": 4000,
+  "scale": 1.25,
+  "v": 100,
+  "target": 100,
+  "mu": 0.92,
+  "weather": "晴れ",
+  "grade": "下り坂",
+  "road": "晴れ・下り坂",
+  "star1": 14,
+  "items": [
+   {
+    "name": "小型ショベル",
+    "emoji": "🚜",
+    "w": 2000
+   },
+   {
+    "name": "コンテナ",
+    "emoji": "📦",
+    "w": 1100
+   },
+   {
+    "name": "乗用車",
+    "emoji": "🚗",
+    "w": 900
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "大型冷蔵庫",
+    "emoji": "❄️",
+    "w": 180
+   },
+   {
+    "name": "発電機",
+    "emoji": "🔌",
+    "w": 160
+   },
+   {
+    "name": "冷蔵庫",
+    "emoji": "🧊",
+    "w": 140
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 90
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 90
+   }
+  ]
+ },
+ {
+  "id": 23,
+  "truck": "4トン車",
+  "M": 4500,
+  "cap": 4000,
+  "scale": 1.25,
+  "v": 110,
+  "target": 140,
+  "mu": 0.8,
+  "weather": "雨",
+  "grade": "",
+  "road": "雨",
+  "star1": 14,
+  "items": [
+   {
+    "name": "小型ショベル",
+    "emoji": "🚜",
+    "w": 2000
+   },
+   {
+    "name": "コンテナ",
+    "emoji": "📦",
+    "w": 1100
+   },
+   {
+    "name": "乗用車",
+    "emoji": "🚗",
+    "w": 900
+   },
+   {
+    "name": "大型冷蔵庫",
+    "emoji": "❄️",
+    "w": 180
+   },
+   {
+    "name": "発電機",
+    "emoji": "🔌",
+    "w": 160
+   },
+   {
+    "name": "冷蔵庫",
+    "emoji": "🧊",
+    "w": 140
+   },
+   {
+    "name": "ベッド",
+    "emoji": "🛏️",
+    "w": 120
+   },
+   {
+    "name": "ベッド",
+    "emoji": "🛏️",
+    "w": 120
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 90
+   }
+  ]
+ },
+ {
+  "id": 24,
+  "truck": "4トン車",
+  "M": 4500,
+  "cap": 4000,
+  "scale": 1.25,
+  "v": 120,
+  "target": 181,
+  "mu": 0.7360000000000001,
+  "weather": "雨",
+  "grade": "下り坂",
+  "road": "雨・下り坂",
+  "star1": 14,
+  "items": [
+   {
+    "name": "小型ショベル",
+    "emoji": "🚜",
+    "w": 2000
+   },
+   {
+    "name": "乗用車",
+    "emoji": "🚗",
+    "w": 900
+   },
+   {
+    "name": "大型金庫",
+    "emoji": "🔐",
+    "w": 350
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   },
+   {
+    "name": "冷蔵庫",
+    "emoji": "🧊",
+    "w": 140
+   },
+   {
+    "name": "冷蔵庫",
+    "emoji": "🧊",
+    "w": 140
+   },
+   {
+    "name": "ベッド",
+    "emoji": "🛏️",
+    "w": 120
+   },
+   {
+    "name": "ドラム缶",
+    "emoji": "🛢️",
+    "w": 100
+   },
+   {
+    "name": "ソファ",
+    "emoji": "🛋️",
+    "w": 90
+   }
+  ]
+ },
+ {
+  "id": 25,
+  "truck": "10トン車",
+  "M": 9000,
+  "cap": 10000,
+  "scale": 1.5,
+  "v": 105,
+  "target": 110,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 14,
+  "items": [
+   {
+    "name": "大型ショベル",
+    "emoji": "🚜",
+    "w": 3200
+   },
+   {
+    "name": "クレーン車",
+    "emoji": "🏗️",
+    "w": 2600
+   },
+   {
+    "name": "ミキサー車",
+    "emoji": "🚧",
+    "w": 2100
+   },
+   {
+    "name": "大型発電機",
+    "emoji": "🔌",
+    "w": 800
+   },
+   {
+    "name": "軽トラ",
+    "emoji": "🛻",
+    "w": 700
+   },
+   {
+    "name": "中型発電機",
+    "emoji": "🔋",
+    "w": 550
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   }
+  ]
+ },
+ {
+  "id": 26,
+  "truck": "10トン車",
+  "M": 9000,
+  "cap": 10000,
+  "scale": 1.5,
+  "v": 105,
+  "target": 106,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 14,
+  "items": [
+   {
+    "name": "大型ショベル",
+    "emoji": "🚜",
+    "w": 3200
+   },
+   {
+    "name": "クレーン車",
+    "emoji": "🏗️",
+    "w": 2600
+   },
+   {
+    "name": "コンテナ",
+    "emoji": "📦",
+    "w": 1800
+   },
+   {
+    "name": "大型タンク",
+    "emoji": "🛢️",
+    "w": 1500
+   },
+   {
+    "name": "乗用車",
+    "emoji": "🚗",
+    "w": 900
+   },
+   {
+    "name": "大型発電機",
+    "emoji": "🔌",
+    "w": 800
+   },
+   {
+    "name": "軽トラ",
+    "emoji": "🛻",
+    "w": 700
+   }
+  ]
+ },
+ {
+  "id": 27,
+  "truck": "10トン車",
+  "M": 9000,
+  "cap": 10000,
+  "scale": 1.5,
+  "v": 115,
+  "target": 159,
+  "mu": 0.8,
+  "weather": "雨",
+  "grade": "",
+  "road": "雨",
+  "star1": 14,
+  "items": [
+   {
+    "name": "大型ショベル",
+    "emoji": "🚜",
+    "w": 3200
+   },
+   {
+    "name": "クレーン車",
+    "emoji": "🏗️",
+    "w": 2600
+   },
+   {
+    "name": "ミキサー車",
+    "emoji": "🚧",
+    "w": 2100
+   },
+   {
+    "name": "コンテナ",
+    "emoji": "📦",
+    "w": 1800
+   },
+   {
+    "name": "乗用車",
+    "emoji": "🚗",
+    "w": 900
+   },
+   {
+    "name": "中型発電機",
+    "emoji": "🔋",
+    "w": 550
+   },
+   {
+    "name": "ピアノ",
+    "emoji": "🎹",
+    "w": 300
+   }
+  ]
+ },
+ {
+  "id": 28,
+  "truck": "10トン車",
+  "M": 9000,
+  "cap": 10000,
+  "scale": 1.5,
+  "v": 115,
+  "target": 139,
+  "mu": 0.92,
+  "weather": "晴れ",
+  "grade": "下り坂",
+  "road": "晴れ・下り坂",
+  "star1": 14,
+  "items": [
+   {
+    "name": "大型ショベル",
+    "emoji": "🚜",
+    "w": 3200
+   },
+   {
+    "name": "クレーン車",
+    "emoji": "🏗️",
+    "w": 2600
+   },
+   {
+    "name": "コンテナ",
+    "emoji": "📦",
+    "w": 1800
+   },
+   {
+    "name": "大型タンク",
+    "emoji": "🛢️",
+    "w": 1500
+   },
+   {
+    "name": "乗用車",
+    "emoji": "🚗",
+    "w": 900
+   },
+   {
+    "name": "大型発電機",
+    "emoji": "🔌",
+    "w": 800
+   },
+   {
+    "name": "軽トラ",
+    "emoji": "🛻",
+    "w": 700
+   },
+   {
+    "name": "バイク",
+    "emoji": "🏍️",
+    "w": 200
+   }
+  ]
+ },
+ {
+  "id": 29,
+  "truck": "10トン車",
+  "M": 9000,
+  "cap": 10000,
+  "scale": 1.5,
+  "v": 125,
+  "target": 132,
+  "mu": 1,
+  "weather": "晴れ",
+  "grade": "",
+  "road": "晴れ",
+  "star1": 14,
+  "items": [
+   {
+    "name": "大型ショベル",
+    "emoji": "🚜",
+    "w": 3200
+   },
+   {
+    "name": "クレーン車",
+    "emoji": "🏗️",
+    "w": 2600
+   },
+   {
+    "name": "ミキサー車",
+    "emoji": "🚧",
+    "w": 2100
+   },
+   {
+    "name": "コンテナ",
+    "emoji": "📦",
+    "w": 1800
+   },
+   {
+    "name": "大型タンク",
+    "emoji": "🛢️",
+    "w": 1500
+   },
+   {
+    "name": "鉄骨セット",
+    "emoji": "🏭",
+    "w": 1200
+   },
+   {
+    "name": "中型発電機",
+    "emoji": "🔋",
+    "w": 550
+   },
+   {
+    "name": "パレット荷物",
+    "emoji": "🎁",
+    "w": 500
+   }
+  ]
+ },
+ {
+  "id": 30,
+  "truck": "10トン車",
+  "M": 9000,
+  "cap": 10000,
+  "scale": 1.5,
+  "v": 125,
+  "target": 205,
+  "mu": 0.7360000000000001,
+  "weather": "雨",
+  "grade": "下り坂",
+  "road": "雨・下り坂",
+  "star1": 14,
+  "items": [
+   {
+    "name": "大型ショベル",
+    "emoji": "🚜",
+    "w": 3200
+   },
+   {
+    "name": "クレーン車",
+    "emoji": "🏗️",
+    "w": 2600
+   },
+   {
+    "name": "ミキサー車",
+    "emoji": "🚧",
+    "w": 2100
+   },
+   {
+    "name": "コンテナ",
+    "emoji": "📦",
+    "w": 1800
+   },
+   {
+    "name": "大型タンク",
+    "emoji": "🛢️",
+    "w": 1500
+   },
+   {
+    "name": "大型発電機",
+    "emoji": "🔌",
+    "w": 800
+   },
+   {
+    "name": "中型発電機",
+    "emoji": "🔋",
+    "w": 550
+   }
+  ]
+ }
+];
+
+// ===== 経済 (標準仕様: ハート/コイン/デイリー) =====
+const HEART_MAX = 5;
+const HEART_MS = 10 * 60 * 1000;  // ハート回復: 10分で1つ
+const DAILY_REWARDS = [10, 10, 10, 10, 10, 10, 50]; // 7日周期
+const SAVE_KEY = "truckBrakeSaveV1";
+function defaultSave() {
+  return { hearts: HEART_MAX, heartsAt: Date.now(), coins: 0, stars: {}, cleared: {}, unlocked: 1, lastDaily: "", dailyIdx: 0 };
+}
+let save = defaultSave();
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) save = Object.assign(defaultSave(), JSON.parse(raw));
+  } catch (e) {}
+  regenHearts();
+}
+function regenHearts() {
+  if (save.hearts >= HEART_MAX) { save.heartsAt = Date.now(); return; }
+  const gain = Math.floor((Date.now() - save.heartsAt) / HEART_MS);
+  if (gain > 0) {
+    save.hearts = Math.min(HEART_MAX, save.hearts + gain);
+    save.heartsAt += gain * HEART_MS;
+    if (save.hearts >= HEART_MAX) save.heartsAt = Date.now();
+    persist();
+  }
+}
+function spendHeart() {
+  regenHearts();
+  if (save.hearts <= 0) return false;
+  if (save.hearts >= HEART_MAX) save.heartsAt = Date.now();
+  save.hearts--;
+  persist();
+  return true;
+}
+function nextHeartMs() {
+  if (save.hearts >= HEART_MAX) return 0;
+  return Math.max(0, HEART_MS - (Date.now() - save.heartsAt));
+}
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function dailyAvailable() { return save.lastDaily !== todayStr(); }
+function dailyDayNum() { return (save.dailyIdx % 7) + 1; }
+function claimDaily() {
+  if (!dailyAvailable()) return 0;
+  const reward = DAILY_REWARDS[save.dailyIdx % 7];
+  save.coins += reward;
+  save.dailyIdx++;
+  save.lastDaily = todayStr();
+  persist();
+  return reward;
+}
+const totalStars = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
+const starStr = n => "★".repeat(n) + "☆".repeat(3 - n);
 
 // ===== 状態 =====
 let stageIdx = 0;
 let loaded = new Set();
 let phase = "load"; // load | drive | result
-let progress = { unlocked: 1, cleared: {} };
-try { progress = Object.assign(progress, JSON.parse(localStorage.getItem("truckBrakeProgress") || "{}")); } catch (e) {}
 let lastResult = null;
 
 const st = () => STAGES[stageIdx];
@@ -104,9 +1846,13 @@ const totalLoad = () => [...loaded].reduce((s, i) => s + st().items[i].w, 0);
 const $ = id => document.getElementById(id);
 const cv = $("cv"), ctx = cv.getContext("2d");
 let CW = 0, CH = 0;
+let driveMode = false;
 function fitCanvas() {
   const w = cv.parentElement.clientWidth;
-  const h = Math.round(Math.min(330, Math.max(230, w * 0.58)));
+  const vh = window.innerHeight;
+  const h = driveMode
+    ? Math.round(Math.min(420, Math.max(220, vh * 0.55)))
+    : Math.round(Math.min(300, Math.max(150, Math.min(w * 0.48, vh * (vh < 740 ? 0.22 : 0.32)))));
   const dpr = window.devicePixelRatio || 1;
   cv.width = w * dpr; cv.height = h * dpr;
   cv.style.height = h + "px";
@@ -116,22 +1862,32 @@ function fitCanvas() {
 }
 window.addEventListener("resize", fitCanvas);
 
-function renderTabs() {
-  $("stageTabs").innerHTML = STAGES.map((s, i) => {
-    const locked = s.id > progress.unlocked;
-    const star = progress.cleared[s.id] ? " ★" : "";
-    return `<button class="tab ${i === stageIdx ? "active" : ""} ${locked ? "locked" : ""}" data-i="${i}">${locked ? "🔒" : ""}面${s.id} ${s.truck}${star}</button>`;
-  }).join("");
-  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
-    const i = +b.dataset.i;
-    if (STAGES[i].id <= progress.unlocked) selectStage(i);
-  }));
+function renderEco() {
+  regenHearts();
+  let ht = `❤️×${save.hearts}`;
+  if (save.hearts < HEART_MAX) {
+    const ms = nextHeartMs();
+    const m = Math.floor(ms / 60000), sec = Math.floor((ms % 60000) / 1000);
+    ht += ` <span id="heartTimer">次の回復まで ${m}:${String(sec).padStart(2, "0")}</span>`;
+  }
+  $("heartsBox").innerHTML = ht;
+  $("coinsBox").textContent = `🪙 ${save.coins}`;
+  $("dailyBtn").classList.toggle("ready", dailyAvailable());
+}
+function renderStageBar() {
+  const s = st();
+  const got = save.stars[s.id] || 0;
+  $("stageName").innerHTML = `面${s.id} ／ ${STAGES.length} ・ ${s.truck}` + (got ? `<span class="st">${starStr(got)}</span>` : "");
+  $("prevBtn").disabled = stageIdx <= 0;
+  $("nextBtn2").disabled = !(stageIdx + 1 < STAGES.length && STAGES[stageIdx + 1].id <= save.unlocked);
 }
 function renderMission() {
   const s = st();
+  const roadNote = s.weather === "雨" ? "すべりやすい！いつもより止まりにくいよ" : (s.grade ? "下り坂で止まりにくいよ" : "よく止まる");
   $("mission").innerHTML =
     `お題：時速${s.v}キロの${s.truck}を、白線から ${s.target}メートル で止めろ！` +
-    `<span class="road">路面：${s.road}${s.mu < 1 ? "（すべりやすい！いつもより止まりにくいよ）" : "（よく止まる）"} ／ トラック本体 ${s.M}kg ／ 最大積載 ${s.cap}kg</span>`;
+    `<span class="road">路面：${s.road}（${roadNote}） ／ トラック本体 ${s.M}kg ／ 最大積載 ${s.cap}kg<br>` +
+    `★の帯：ぴったり ±${PERFECT_TOL}m ／ クリア ±${CLEAR_TOL}m ／ セーフ ±${s.star1}m</span>`;
 }
 function renderItems() {
   $("items").innerHTML = st().items.map((it, i) =>
@@ -160,12 +1916,47 @@ function toggleItem(i) {
 
 function selectStage(i) {
   stageIdx = i; loaded = new Set(); phase = "load"; lastResult = null;
+  if (driveMode) { driveMode = false; fitCanvas(); }
   if (window.__truck) window.__truck.lastResult = null;
   $("result").style.display = "none";
   $("startBtn").style.display = "block";
   $("items").style.display = "grid";
-  renderTabs(); renderMission(); renderItems();
+  $("mapOverlay").style.display = "none";
+  renderStageBar(); renderMission(); renderItems(); renderEco();
   drawScene(-999, 0, false, 0);
+}
+
+// ===== マップ (面選択) =====
+function renderMap() {
+  $("starTotal").textContent = `★ 合計 ${totalStars()} ／ ${STAGES.length * 3}`;
+  const groups = [];
+  let curTruck = null, curBtns = [];
+  const flush = () => { if (curTruck) groups.push(`<div class="mapGroup">${curTruck}</div><div class="mapGrid">${curBtns.join("")}</div>`); };
+  for (const s of STAGES) {
+    if (s.truck !== curTruck) { flush(); curTruck = s.truck; curBtns = []; }
+    const locked = s.id > save.unlocked;
+    const got = save.stars[s.id] || 0;
+    curBtns.push(`<button class="mbtn ${locked ? "locked" : ""} ${s.id === st().id ? "current" : ""}" data-id="${s.id}">${locked ? "🔒" : "面" + s.id}<span class="mst">${locked ? "　" : starStr(got)}</span></button>`);
+  }
+  flush();
+  $("mapGroups").innerHTML = groups.join("");
+  document.querySelectorAll(".mbtn").forEach(b => b.addEventListener("click", () => {
+    const id = +b.dataset.id;
+    if (id <= save.unlocked) selectStage(id - 1);
+  }));
+}
+
+// ===== デイリー =====
+function renderDaily() {
+  if (dailyAvailable()) {
+    $("dailyBody").innerHTML = `${dailyDayNum()}日目のボーナス<br><span class="big">🪙 +${DAILY_REWARDS[save.dailyIdx % 7]} コイン</span>`;
+    $("dailyClaim").disabled = false;
+    $("dailyClaim").textContent = "うけとる";
+  } else {
+    $("dailyBody").innerHTML = `今日の分は うけとり済みだよ。<br>明日は ${dailyDayNum()}日目のボーナス（🪙 +${DAILY_REWARDS[save.dailyIdx % 7]}）`;
+    $("dailyClaim").disabled = true;
+    $("dailyClaim").textContent = "うけとり済み";
+  }
 }
 
 // ===== 描画 =====
@@ -272,9 +2063,10 @@ function drawTruck(frontX, groundY, pxm, braking, speedMs, t) {
 
 function drawScene(truckFrontWorldX, speedMs, braking, t) {
   const s = st();
+  const isRain = s.weather === "雨";
   ctx.clearRect(0, 0, CW, CH);
   // 空
-  ctx.fillStyle = s.mu < 1 ? "#9db8c4" : "#bfe6f5";
+  ctx.fillStyle = isRain ? "#9db8c4" : "#bfe6f5";
   ctx.fillRect(0, 0, CW, CH);
   const groundY = CH * 0.80;
   const pxm = CW / 72; // 画面幅 ≒ 72m 分
@@ -286,14 +2078,20 @@ function drawScene(truckFrontWorldX, speedMs, braking, t) {
   for (let m = Math.floor((camX - 50) / 18) * 18; m < camX + 80; m += 18) {
     ctx.fillText(m % 36 === 0 ? "🏠" : "🌳", wx2sx(m - 30), groundY - 46);
   }
+  if (s.grade) { // 下り坂の標識
+    ctx.font = "bold 12px sans-serif"; ctx.fillStyle = "#b3541e";
+    ctx.fillText("⚠️ 下り坂", wx2sx(-20), groundY - 62);
+  }
   // 路面
-  ctx.fillStyle = s.mu < 1 ? "#6c757d" : "#868e96";
+  ctx.fillStyle = isRain ? "#6c757d" : "#868e96";
   ctx.fillRect(0, groundY, CW, CH - groundY);
   ctx.fillStyle = "rgba(255,255,255,.75)";
   for (let m = Math.floor((camX - 50) / 6) * 6; m < camX + 80; m += 6) {
     ctx.fillRect(wx2sx(m), groundY + (CH - groundY) * 0.45, pxm * 2.6, 3);
   }
-  // 停止ゾーン (白線=0m から target±CLEAR が緑, ±PERFECT が金)
+  // 停止ゾーン (白線=0m から target±star1 が☆1, ±8 が☆2, ±2 が☆3)
+  const s1x1 = wx2sx(s.target - s.star1), s1x2 = wx2sx(s.target + s.star1);
+  ctx.fillStyle = "rgba(64,200,120,.28)"; ctx.fillRect(s1x1, groundY, s1x2 - s1x1, CH - groundY);
   const zx1 = wx2sx(s.target - CLEAR_TOL), zx2 = wx2sx(s.target + CLEAR_TOL);
   ctx.fillStyle = "rgba(64,200,120,.55)"; ctx.fillRect(zx1, groundY, zx2 - zx1, CH - groundY);
   const px1 = wx2sx(s.target - PERFECT_TOL), px2 = wx2sx(s.target + PERFECT_TOL);
@@ -320,7 +2118,7 @@ function drawScene(truckFrontWorldX, speedMs, braking, t) {
   // トラック
   drawTruck(frontScreenX, groundY, pxm, braking, speedMs, t);
   // 雨
-  if (s.mu < 1) {
+  if (isRain) {
     ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1;
     for (let i = 0; i < 40; i++) {
       const rx = (i * 53 + t * 700) % (CW + 40) - 20, ry = (i * 91 + t * 900) % CH;
@@ -343,9 +2141,17 @@ function drawScene(truckFrontWorldX, speedMs, braking, t) {
 let anim = null;
 function startDrive() {
   if (phase !== "load") return;
+  if (!spendHeart()) {
+    sayMsg("ハートが足りないよ。10分で1つ回復するよ");
+    renderEco();
+    return;
+  }
+  renderEco();
   phase = "drive";
   $("startBtn").style.display = "none";
   $("items").style.display = "none";
+  driveMode = true;
+  fitCanvas();
   sayMsg("");
   const s = st(), W = totalLoad();
   const v = s.v * 1000 / 3600;
@@ -361,7 +2167,6 @@ function startDrive() {
 }
 function tick(now) {
   if (!anim) return;
-  const s = st();
   const t = (now - anim.start) / 1000 * 1.7; // スケール済み経過秒
   let x, speed, braking = false;
   if (t < 0) { x = anim.v * t; speed = anim.v; }
@@ -376,47 +2181,74 @@ function finishDrive() {
   phase = "result";
   const s = st(), d = anim.d, diff = d - s.target;
   const ad = Math.abs(diff);
-  let verdict, cls, comment;
-  if (ad <= PERFECT_TOL) { verdict = "ぴったり！！🎉"; cls = "perfect"; comment = "すごい！ゾーンの真ん中ピタリだ！パパもビックリ！"; }
-  else if (ad <= CLEAR_TOL) { verdict = "クリア！✨"; cls = "clear"; comment = "ゾーンの中で止まれた！じょうず じょうず！"; }
+  let tier = 0, verdict, cls, comment;
+  if (ad <= PERFECT_TOL) { tier = 3; verdict = "★★★ ぴったり！！🎉"; cls = "perfect"; comment = "すごい！ゾーンの真ん中ピタリだ！パパもビックリ！"; }
+  else if (ad <= CLEAR_TOL) { tier = 2; verdict = "★★ クリア！✨"; cls = "clear"; comment = "ゾーンの中で止まれた！じょうず じょうず！"; }
+  else if (ad <= s.star1) { tier = 1; verdict = "★ クリア！"; cls = "clear"; comment = "セーフの帯で止まれた！あと少しで ★★ だよ"; }
   else if (diff > 0) { verdict = "とまれなかった…"; cls = "fail"; comment = "重すぎたかも。荷物を少し減らしてみよう。"; }
   else { verdict = "手前で止まった…"; cls = "fail"; comment = "軽すぎたかも。荷物をもっと積んでみよう。"; }
-  lastResult = { stage: s.id, W: anim.W, d, diff, verdict: cls, at: Date.now() };
-  if (cls !== "fail") {
-    progress.cleared[s.id] = true;
-    progress.unlocked = Math.max(progress.unlocked, Math.min(3, s.id + 1));
-    localStorage.setItem("truckBrakeProgress", JSON.stringify(progress));
+  const firstClear = tier > 0 && !save.cleared[s.id];
+  lastResult = { stage: s.id, W: anim.W, d, diff, verdict: cls, stars: tier, firstClear, at: Date.now() };
+  if (tier > 0) {
+    if (firstClear) {
+      save.cleared[s.id] = true;
+      save.coins += 5;
+      if (save.hearts < HEART_MAX) save.hearts++;
+      save.unlocked = Math.max(save.unlocked, Math.min(STAGES.length, s.id + 1));
+    }
+    if (tier > (save.stars[s.id] || 0)) save.stars[s.id] = tier;
+    persist();
   }
   $("verdict").textContent = verdict;
   $("verdict").className = cls;
   $("detail").innerHTML =
     `白線から <b>${d.toFixed(1)}m</b> で止まったよ（目標 ${s.target}m）<br>` +
-    (cls === "perfect" ? `ズレは たったの <b>${ad.toFixed(1)}m</b>！` :
-     cls === "clear" ? `ズレは <b>${ad.toFixed(1)}m</b>。` :
+    (tier === 3 ? `ズレは たったの <b>${ad.toFixed(1)}m</b>！` :
+     tier > 0 ? `ズレは <b>${ad.toFixed(1)}m</b>。評価は ${starStr(tier)}` :
      `ズレは <b>${ad.toFixed(1)}m</b> ${diff > 0 ? "オーバー" : "手前"}。`) +
-    `<br>${comment}<br><span style="color:#888">積んだ重さ：${anim.W}kg</span>`;
-  $("nextBtn").disabled = cls === "fail" || s.id === 3;
-  $("nextBtn").textContent = s.id === 3 ? "ぜんぶの面おわり" : "次の面へ ▶";
+    `<br>${comment}` +
+    (firstClear ? `<br>🎉 初クリア！ コイン +5、ハート +1` : "") +
+    `<br><span style="color:#888">積んだ重さ：${anim.W}kg</span>`;
+  $("nextBtn").disabled = tier === 0 || s.id === STAGES.length;
+  $("nextBtn").textContent = s.id === STAGES.length ? "ぜんぶの面おわり" : "次の面へ ▶";
   $("result").style.display = "flex";
-  renderTabs();
+  renderStageBar(); renderEco();
   window.__truck.lastResult = lastResult;
 }
 
 $("startBtn").addEventListener("click", startDrive);
 $("retryBtn").addEventListener("click", () => selectStage(stageIdx));
-$("nextBtn").addEventListener("click", () => { if (stageIdx < 2) selectStage(stageIdx + 1); });
+$("nextBtn").addEventListener("click", () => { if (stageIdx < STAGES.length - 1) selectStage(stageIdx + 1); });
+$("prevBtn").addEventListener("click", () => { if (stageIdx > 0) selectStage(stageIdx - 1); });
+$("nextBtn2").addEventListener("click", () => { if (stageIdx + 1 < STAGES.length && STAGES[stageIdx + 1].id <= save.unlocked) selectStage(stageIdx + 1); });
+$("mapBtn").addEventListener("click", () => { renderMap(); $("mapOverlay").style.display = "flex"; });
+$("mapClose").addEventListener("click", () => { $("mapOverlay").style.display = "none"; });
+$("dailyBtn").addEventListener("click", () => { renderDaily(); $("dailyModal").style.display = "flex"; });
+$("dailyClaim").addEventListener("click", () => {
+  const got = claimDaily();
+  if (got > 0) { renderDaily(); renderEco(); }
+  $("dailyModal").style.display = "none";
+});
 
 // 検証用フック
 window.__truck = {
   stages: STAGES, brakeDist,
   get state() { return { stageIdx, phase, loaded: [...loaded], lastResult }; },
-  selectStage, toggleItem, startDrive,
+  get save() { return JSON.parse(JSON.stringify(save)); },
+  selectStage, toggleItem, startDrive, claimDaily,
+  reloadSave() { loadSave(); renderStageBar(); renderMission(); renderItems(); renderEco(); },
   lastResult: null,
 };
 
 // 初期化
-renderTabs(); renderMission(); renderItems();
+loadSave();
+// 前回クリアした面の次から始める (未クリアの先頭)
+stageIdx = Math.min(STAGES.length - 1, Math.max(0, save.unlocked - 1));
+renderStageBar(); renderMission(); renderItems(); renderEco();
 fitCanvas();
+setInterval(() => { regenHearts(); renderEco(); }, 1000);
+// デイリーが残っていたら起動時に見せる
+if (dailyAvailable()) setTimeout(() => { renderDaily(); $("dailyModal").style.display = "flex"; }, 600);
 </script>
 </body>
 </html>
