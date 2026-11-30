@@ -74,6 +74,17 @@ canvas.globe{display:block;width:100%;background:transparent;margin:6px auto 0}
 #spinBest{text-align:center}
 .bonus-panel{border-color:#c9a44a;background:#2b2413;font-weight:800}
 .bonus-panel i{width:14px;height:14px;border-radius:4px;display:inline-block;vertical-align:-2px;margin-right:6px}
+/* shorter screens: keep the mini-game (and its buttons) on one screen */
+@media (max-height:900px){
+  #spinEarth{height:min(76vw,305px)}
+  .spin-count{font-size:clamp(28px,8vw,38px)}
+  main:has(>#scr-spin:not([hidden])){padding-bottom:12px}
+}
+@media (max-height:720px){
+  #spinEarth{height:min(54vw,205px)}
+  #scr-spin .bonus-panel{padding:10px 12px}
+  #scr-spin .btn-row{margin-top:6px}
+}
 [hidden]{display:none!important}
 </style></head>
 <body><main>
