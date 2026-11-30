@@ -7,11 +7,19 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; background: #fef6e0; color: #333; }
-  #app { max-width: 560px; margin: 0 auto; padding: 8px 10px 20px; }
+  #app { max-width: 560px; margin: 0 auto; padding: 8px 10px 0; display: flex; flex-direction: column; min-height: 100dvh; }
+  /* バナー広告用の予約枠 (積み込み画面の最下部・60px+セーフエリア)。広告自体はまだ入れない */
+  #bannerSlot { margin-top: auto; flex: none; height: calc(60px + env(safe-area-inset-bottom)); }
+  /* マップ画面: カード部分だけスクロールし、バナー予約枠を画面最下部に固定する */
+  #mapOverlay { flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; overflow: hidden; }
+  #mapScroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; align-items: flex-start; justify-content: center; padding: 18px 10px; }
+  #mapBanner { flex: none; height: calc(60px + env(safe-area-inset-bottom)); }
   h1 { font-size: 17px; text-align: center; margin: 6px 0 8px; color: #b3541e; }
   h1 .sub { display: block; font-size: 11px; color: #888; margin-top: 2px; }
-  #topbar { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+  #topbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
   #heartsBox, #coinsBox { background: #fff; border: 2px solid #f0b429; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: bold; white-space: nowrap; }
+  /* ハート欄だけは狭い画面でタイマー表示を欄内に折り返して、トップバーの横はみ出しを防ぐ */
+  #heartsBox { white-space: normal; line-height: 1.3; }
   #heartTimer { font-size: 11px; color: #e63946; font-weight: normal; }
   #topbar button { border: 2px solid #d9a05b; background: #fff; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap; }
   #dailyBtn.ready { background: #ffb84d; color: #fff; border-color: #e08e1a; }
@@ -69,7 +77,7 @@
   #dailyClaim:disabled { opacity: .4; }
   /* 背の低い画面 (375x667級) では詰めて一画面に収める */
   @media (max-height: 740px) {
-    #app { padding-bottom: 8px; }
+    #app { padding-bottom: 0; }
     h1 { font-size: 15px; margin: 2px 0 4px; }
     h1 .sub { display: none; }
     #mission { font-size: 12.5px; padding: 6px 8px; }
@@ -88,7 +96,7 @@
 <div id="app">
   <h1>ミズーパパの 荷物を詰めてトラックを止めろ！！<span class="sub">重さでブレーキのかかりが変わるよ。ぴったり止められる荷物を積もう！</span></h1>
   <div id="topbar">
-    <div id="heartsBox">❤️×5</div>
+    <div id="heartsBox">❤️×10</div>
     <div id="coinsBox">🪙 0</div>
     <button id="dailyBtn">🎁 デイリー</button>
     <button id="mapBtn">🗺️ マップ</button>
@@ -119,14 +127,18 @@
   <div id="items"></div>
   <button id="startBtn">しゅっぱつ！ 🚚💨</button>
   <p class="note">ブレーキは白線で自動でかかるよ。重いほど止まるまでが長くなる。<br>止まる位置の予想はナイショ。感覚で詰めよう！（挑戦するとハート1つ使うよ）</p>
+  <div id="bannerSlot"></div>
 </div>
 
 <div id="mapOverlay" class="overlay">
-  <div class="overlayCard">
-    <h2>面をえらぼう<span class="tot" id="starTotal"></span></h2>
-    <div id="mapGroups"></div>
-    <button class="closeBtn" id="mapClose">とじる</button>
+  <div id="mapScroll">
+    <div class="overlayCard">
+      <h2>面をえらぼう<span class="tot" id="starTotal"></span></h2>
+      <div id="mapGroups"></div>
+      <button class="closeBtn" id="mapClose">とじる</button>
+    </div>
   </div>
+  <div id="mapBanner"></div>
 </div>
 
 <div id="dailyModal" class="overlay">
@@ -1776,9 +1788,10 @@ const STAGES = [
  }
 ];
 
-// ===== 経済 (標準仕様: ハート/コイン/デイリー) =====
-const HEART_MAX = 5;
-const HEART_MS = 10 * 60 * 1000;  // ハート回復: 10分で1つ
+// ===== 経済 (標準仕様ベース + このタイトルの調整: ハート上限10・回復3分) =====
+// このタイトルは1面が短くテンポよく進むため、上限と回復を早くしている (ユーザー決定)
+const HEART_MAX = 10;
+const HEART_MS = 3 * 60 * 1000;  // ハート回復: 3分で1つ
 const DAILY_REWARDS = [10, 10, 10, 10, 10, 10, 50]; // 7日周期
 const SAVE_KEY = "truckBrakeSaveV1";
 function defaultSave() {
@@ -1850,9 +1863,26 @@ let driveMode = false;
 function fitCanvas() {
   const w = cv.parentElement.clientWidth;
   const vh = window.innerHeight;
-  const h = driveMode
-    ? Math.round(Math.min(420, Math.max(220, vh * 0.55)))
-    : Math.round(Math.min(300, Math.max(150, Math.min(w * 0.48, vh * (vh < 740 ? 0.22 : 0.32)))));
+  let h;
+  if (driveMode) {
+    h = Math.round(Math.min(420, Math.max(220, vh * 0.55)));
+  } else {
+    // 積み込み画面: バナー予約枠(60px+セーフエリア)を含めて一画面に収まるよう、
+    // 他の要素の高さを実測し、残りの高さをキャンバスに充てる
+    const appEl = $("app"), slotEl = $("bannerSlot"), wrapEl = $("cvWrap");
+    let others = 0;
+    for (const el of appEl.children) {
+      if (el === wrapEl || el === slotEl) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === "none") continue;
+      others += el.getBoundingClientRect().height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
+    }
+    const appCs = getComputedStyle(appEl);
+    const used = others + (slotEl ? slotEl.offsetHeight : 0)
+      + parseFloat(appCs.paddingTop) + parseFloat(appCs.paddingBottom)
+      + parseFloat(getComputedStyle(wrapEl).marginTop);
+    h = Math.round(Math.max(90, Math.min(300, vh - used - 2)));
+  }
   const dpr = window.devicePixelRatio || 1;
   cv.width = w * dpr; cv.height = h * dpr;
   cv.style.height = h + "px";
@@ -1921,8 +1951,10 @@ function selectStage(i) {
   $("result").style.display = "none";
   $("startBtn").style.display = "block";
   $("items").style.display = "grid";
+  $("bannerSlot").style.display = "";
   $("mapOverlay").style.display = "none";
   renderStageBar(); renderMission(); renderItems(); renderEco();
+  fitCanvas();
   drawScene(-999, 0, false, 0);
 }
 
@@ -2142,7 +2174,7 @@ let anim = null;
 function startDrive() {
   if (phase !== "load") return;
   if (!spendHeart()) {
-    sayMsg("ハートが足りないよ。10分で1つ回復するよ");
+    sayMsg("ハートが足りないよ。3分で1つ回復するよ");
     renderEco();
     return;
   }
@@ -2150,6 +2182,7 @@ function startDrive() {
   phase = "drive";
   $("startBtn").style.display = "none";
   $("items").style.display = "none";
+  $("bannerSlot").style.display = "none"; // バナー枠は走行中の画面には置かない
   driveMode = true;
   fitCanvas();
   sayMsg("");
