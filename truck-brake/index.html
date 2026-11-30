@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ミズーパパの 荷物を詰めてトラックを止めろ！！</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; background: #fef6e0; color: #333; }
+  #app { max-width: 560px; margin: 0 auto; padding: 8px 10px 20px; }
+  h1 { font-size: 17px; text-align: center; margin: 6px 0 8px; color: #b3541e; }
+  h1 .sub { display: block; font-size: 11px; color: #888; margin-top: 2px; }
+  #stageTabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 8px; }
+  .tab { border: 2px solid #d9a05b; background: #fff; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .tab.active { background: #ffb84d; color: #fff; border-color: #e08e1a; }
+  .tab.locked { opacity: .45; cursor: default; }
+  #mission { background: #fff3d6; border: 2px solid #f0b429; border-radius: 12px; padding: 8px 12px; font-size: 14px; font-weight: bold; text-align: center; line-height: 1.5; }
+  #mission .road { display: block; font-size: 12px; color: #666; font-weight: normal; }
+  #cvWrap { position: relative; margin-top: 8px; }
+  canvas { width: 100%; display: block; border-radius: 12px; background: #bfe6f5; }
+  #hud { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; font-weight: bold; }
+  #totalW { background: #fff; border: 2px solid #8ecae6; border-radius: 10px; padding: 5px 10px; }
+  #totalW.over { border-color: #e63946; color: #e63946; }
+  #msg { min-height: 18px; font-size: 12px; color: #e63946; text-align: right; flex: 1; margin-left: 8px; }
+  #items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .card { border: 3px solid #ddd; background: #fff; border-radius: 14px; padding: 8px 4px 6px; text-align: center; cursor: pointer; user-select: none; }
+  .card .em { font-size: 30px; line-height: 1.1; }
+  .card .nm { font-size: 12px; font-weight: bold; margin-top: 2px; }
+  .card .wt { font-size: 12px; color: #888; }
+  .card.on { border-color: #2a9d8f; background: #e2f5f1; }
+  .card.on .wt { color: #2a9d8f; font-weight: bold; }
+  #startBtn { display: block; width: 100%; margin-top: 12px; padding: 14px; font-size: 18px; font-weight: bold; color: #fff; background: #e76f51; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 0 #c1502e; }
+  #startBtn:active { transform: translateY(3px); box-shadow: 0 1px 0 #c1502e; }
+  #result { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(255,255,255,.55); border-radius: 12px; }
+  #resultCard { background: #fff; border-radius: 16px; padding: 16px 18px; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.25); max-width: 88%; }
+  #verdict { font-size: 26px; font-weight: bold; margin-bottom: 6px; }
+  #verdict.perfect { color: #e08e1a; }
+  #verdict.clear { color: #2a9d8f; }
+  #verdict.fail { color: #e63946; }
+  #detail { font-size: 13px; line-height: 1.6; }
+  .rbtns { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+  .rbtns button { padding: 10px 16px; font-size: 14px; font-weight: bold; border-radius: 999px; border: none; cursor: pointer; }
+  #retryBtn { background: #8ecae6; color: #fff; }
+  #nextBtn { background: #e76f51; color: #fff; }
+  #nextBtn:disabled { opacity: .4; }
+  .note { font-size: 11px; color: #999; text-align: center; margin-top: 10px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>ミズーパパの 荷物を詰めてトラックを止めろ！！<span class="sub">重さでブレーキのかかりが変わるよ。ぴったり止められる荷物を積もう！</span></h1>
+  <div id="stageTabs"></div>
+  <div id="mission"></div>
+  <div id="cvWrap">
+    <canvas id="cv"></canvas>
+    <div id="result">
+      <div id="resultCard">
+        <div id="verdict"></div>
+        <div id="detail"></div>
+        <div class="rbtns">
+          <button id="retryBtn">もう一度積む</button>
+          <button id="nextBtn">次の面へ ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="hud">
+    <div id="totalW"></div>
+    <div id="msg"></div>
+  </div>
+  <div id="items"></div>
+  <button id="startBtn">しゅっぱつ！ 🚚💨</button>
+  <p class="note">ブレーキは白線で自動でかかるよ。重いほど止まるまでが長くなる。<br>止まる位置の予想はナイショ。感覚で詰めよう！</p>
+</div>
+
+<script>
+"use strict";
+// ===== 物理モデル =====
+// 減速度 a = A0 * (車両重量M / (M + 積載W)) * 路面μ、制動距離 d = v^2 / (2a)
+const A0 = 6.0;                 // 空車・乾燥路面での減速度 m/s^2
+const PERFECT_TOL = 2;          // 目標 ±2m = ぴったり
+const CLEAR_TOL = 8;            // 目標 ±8m = クリア
+function brakeDist(vKmh, M, W, mu) {
+  const v = vKmh * 1000 / 3600;
+  const a = A0 * (M / (M + W)) * mu;
+  return v * v / (2 * a);
+}
+
+// ===== 面データ (生成時に全組み合わせ検証済み: ぴったり解の存在を保証) =====
+const STAGES = [{"id":1,"truck":"1トン車","M":1500,"cap":1000,"scale":0.8,"v":80,"target":55,"mu":1,"road":"晴れ","items":[{"name":"ピアノ","emoji":"🎹","w":300},{"name":"ピアノ","emoji":"🎹","w":300},{"name":"バイク","emoji":"🏍️","w":200},{"name":"冷蔵庫","emoji":"🧊","w":180},{"name":"洗濯機","emoji":"🌀","w":120},{"name":"ドラム缶","emoji":"🛢️","w":100}]},{"id":2,"truck":"2トン車","M":2500,"cap":2000,"scale":1,"v":100,"target":90,"mu":1,"road":"晴れ","items":[{"name":"小型コンテナ","emoji":"🚚","w":650},{"name":"グランドピアノ","emoji":"🎼","w":450},{"name":"業務用冷凍庫","emoji":"❄️","w":260},{"name":"バイク","emoji":"🏍️","w":200},{"name":"バイク","emoji":"🏍️","w":200},{"name":"大型冷蔵庫","emoji":"🧊","w":180},{"name":"タイヤ","emoji":"🛞","w":70}]},{"id":3,"truck":"4トン車","M":4500,"cap":4000,"scale":1.25,"v":100,"target":110,"mu":0.8,"road":"雨","items":[{"name":"小型ショベル","emoji":"🚜","w":2000},{"name":"乗用車","emoji":"🚗","w":900},{"name":"軽トラ","emoji":"🛻","w":700},{"name":"バイク","emoji":"🏍️","w":200},{"name":"発電機","emoji":"🔌","w":160},{"name":"発電機","emoji":"🔌","w":160},{"name":"冷蔵庫","emoji":"🧊","w":140},{"name":"ベッド","emoji":"🛏️","w":120}]}];
+
+// ===== 状態 =====
+let stageIdx = 0;
+let loaded = new Set();
+let phase = "load"; // load | drive | result
+let progress = { unlocked: 1, cleared: {} };
+try { progress = Object.assign(progress, JSON.parse(localStorage.getItem("truckBrakeProgress") || "{}")); } catch (e) {}
+let lastResult = null;
+
+const st = () => STAGES[stageIdx];
+const totalLoad = () => [...loaded].reduce((s, i) => s + st().items[i].w, 0);
+
+// ===== DOM =====
+const $ = id => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d");
+let CW = 0, CH = 0;
+function fitCanvas() {
+  const w = cv.parentElement.clientWidth;
+  const h = Math.round(Math.min(330, Math.max(230, w * 0.58)));
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = w * dpr; cv.height = h * dpr;
+  cv.style.height = h + "px";
+  CW = w; CH = h;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (phase === "load") drawScene(-999, 0, false, 0);
+}
+window.addEventListener("resize", fitCanvas);
+
+function renderTabs() {
+  $("stageTabs").innerHTML = STAGES.map((s, i) => {
+    const locked = s.id > progress.unlocked;
+    const star = progress.cleared[s.id] ? " ★" : "";
+    return `<button class="tab ${i === stageIdx ? "active" : ""} ${locked ? "locked" : ""}" data-i="${i}">${locked ? "🔒" : ""}面${s.id} ${s.truck}${star}</button>`;
+  }).join("");
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.i;
+    if (STAGES[i].id <= progress.unlocked) selectStage(i);
+  }));
+}
+function renderMission() {
+  const s = st();
+  $("mission").innerHTML =
+    `お題：時速${s.v}キロの${s.truck}を、白線から ${s.target}メートル で止めろ！` +
+    `<span class="road">路面：${s.road}${s.mu < 1 ? "（すべりやすい！いつもより止まりにくいよ）" : "（よく止まる）"} ／ トラック本体 ${s.M}kg ／ 最大積載 ${s.cap}kg</span>`;
+}
+function renderItems() {
+  $("items").innerHTML = st().items.map((it, i) =>
+    `<div class="card ${loaded.has(i) ? "on" : ""}" data-i="${i}"><div class="em">${it.emoji}</div><div class="nm">${it.name}</div><div class="wt">${it.w}kg</div></div>`
+  ).join("");
+  document.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => toggleItem(+c.dataset.i)));
+  renderTotal();
+}
+function renderTotal() {
+  const s = st(), W = totalLoad();
+  $("totalW").textContent = `積んだ重さ： ${W}kg ／ 最大 ${s.cap}kg`;
+  $("totalW").classList.toggle("over", W > s.cap);
+}
+function sayMsg(t) { $("msg").textContent = t; }
+
+function toggleItem(i) {
+  if (phase !== "load") return;
+  if (loaded.has(i)) { loaded.delete(i); sayMsg(""); }
+  else {
+    if (totalLoad() + st().items[i].w > st().cap) { sayMsg("積載オーバー！それ以上 積めないよ"); renderItems(); return; }
+    loaded.add(i); sayMsg("");
+  }
+  renderItems();
+  drawScene(-999, 0, false, 0);
+}
+
+function selectStage(i) {
+  stageIdx = i; loaded = new Set(); phase = "load"; lastResult = null;
+  if (window.__truck) window.__truck.lastResult = null;
+  $("result").style.display = "none";
+  $("startBtn").style.display = "block";
+  $("items").style.display = "grid";
+  renderTabs(); renderMission(); renderItems();
+  drawScene(-999, 0, false, 0);
+}
+
+// ===== 描画 =====
+function drawFace(x, y, r, kind) {
+  // kind: papa | mizu
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffd9b3"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#c98d54"; ctx.stroke();
+  ctx.clip();
+  if (kind === "papa") {
+    ctx.fillStyle = "#2563eb";
+    ctx.fillRect(x - r, y - r, r * 2, r * 0.55); // キャップ
+    ctx.fillRect(x - r, y - r * 0.5, r * 2, r * 0.16);
+    ctx.fillStyle = "#3b2f2f";
+    ctx.fillRect(x - r, y + r * 0.55, r * 2, r * 0.45); // あごひげ風
+  } else {
+    ctx.fillStyle = "#222";
+    ctx.beginPath(); ctx.arc(x, y - r * 0.25, r * 0.95, Math.PI, Math.PI * 2); ctx.fill(); // 黒髪
+  }
+  ctx.restore();
+  // 目と口
+  ctx.fillStyle = "#222";
+  ctx.beginPath(); ctx.arc(x - r * 0.35, y + r * 0.05, r * 0.09, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + r * 0.35, y + r * 0.05, r * 0.09, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#222"; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(x, y + r * 0.3, r * 0.38, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+}
+
+let smoke = [];
+function drawTruck(frontX, groundY, pxm, braking, speedMs, t) {
+  const s = st(), sc = s.scale;
+  const len = CW * 0.36 * sc;               // トラック全長 (見た目: クラスで変わる)
+  const wheelR = len * 0.105;
+  const bodyH = len * 0.44;
+  const rearX = frontX - len;
+  const cabW = len * 0.32;
+  const cabX = frontX - cabW;
+  const bedX = rearX + 3, bedW = cabX - bedX - 3;
+  const bedTop = groundY - wheelR * 2 - bodyH + wheelR * 0.9;
+  const bedBottom = groundY - wheelR * 1.1;
+  ctx.save();
+  if (braking) { ctx.translate(frontX, groundY); ctx.rotate(-0.012); ctx.translate(-frontX, -groundY); }
+  // 荷台
+  ctx.fillStyle = "#f4a261";
+  ctx.fillRect(bedX, bedTop, bedW, bedBottom - bedTop);
+  ctx.strokeStyle = "#bc6c25"; ctx.lineWidth = 2; ctx.strokeRect(bedX, bedTop, bedW, bedBottom - bedTop);
+  // 積んだ荷物 (荷台の中に下から積む)
+  const items = [...loaded].map(i => st().items[i].emoji);
+  if (items.length) {
+    const cell = Math.min(30, bedW / 3);
+    ctx.font = `${Math.round(cell * 0.92)}px serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const cols = Math.max(1, Math.floor(bedW / cell));
+    items.forEach((em, k) => {
+      const cx = bedX + cell / 2 + 5 + (k % cols) * cell;
+      const cy = bedBottom - cell / 2 - 2 - wheelR * 0.3 - Math.floor(k / cols) * cell;
+      ctx.fillText(em, cx, cy);
+    });
+  }
+  // キャブ
+  const cabTop = bedTop + 2;
+  ctx.fillStyle = "#2a9d8f";
+  ctx.beginPath();
+  ctx.moveTo(cabX, bedBottom);
+  ctx.lineTo(cabX, cabTop + 8);
+  ctx.quadraticCurveTo(cabX, cabTop, cabX + 9, cabTop);
+  ctx.lineTo(frontX - 9, cabTop + 3);
+  ctx.quadraticCurveTo(frontX, cabTop + 5, frontX, cabTop + bodyH * 0.42);
+  ctx.lineTo(frontX, bedBottom);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#1d6f65"; ctx.lineWidth = 2; ctx.stroke();
+  // 窓 (パパとミズーの顔)
+  const winX = cabX + 6, winW = cabW - 13, winY = cabTop + bodyH * 0.16, winH = bodyH * 0.44;
+  ctx.fillStyle = "#caf0f8";
+  ctx.fillRect(winX, winY, winW, winH);
+  ctx.strokeStyle = "#1d6f65"; ctx.strokeRect(winX, winY, winW, winH);
+  const fr = winH * 0.40;
+  drawFace(winX + winW * 0.30, winY + winH * 0.54, fr, "papa");
+  drawFace(winX + winW * 0.74, winY + winH * 0.58, fr * 0.76, "mizu");
+  // タイヤ
+  const wy = groundY - wheelR;
+  [[rearX + len * 0.15], [frontX - len * 0.13], ...(sc >= 1.2 ? [[rearX + len * 0.29]] : [])].forEach(([wx]) => {
+    ctx.beginPath(); ctx.arc(wx, wy, wheelR, 0, Math.PI * 2);
+    ctx.fillStyle = "#222"; ctx.fill();
+    ctx.beginPath(); ctx.arc(wx, wy, wheelR * 0.45, 0, Math.PI * 2);
+    ctx.fillStyle = "#adb5bd"; ctx.fill();
+    if (braking && speedMs > 1.5) { // 煙
+      if (Math.random() < 0.5) smoke.push({ x: wx - wheelR, y: wy + wheelR * 0.4, vx: -0.6 - Math.random(), vy: -0.4 - Math.random() * 0.7, life: 1 });
+    }
+  });
+  ctx.restore();
+  // 煙の更新と描画
+  smoke = smoke.filter(p => p.life > 0);
+  for (const p of smoke) {
+    p.x += p.vx; p.y += p.vy; p.life -= 0.03;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 8 * (1.4 - p.life) + 3, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(230,230,230,${0.5 * p.life})`; ctx.fill();
+  }
+  if (braking && speedMs > 2) {
+    ctx.font = "bold 20px sans-serif"; ctx.fillStyle = "#e63946"; ctx.textAlign = "center";
+    ctx.fillText("キーッ！", frontX - 10, bedTop - 24 + Math.sin(t * 30) * 2);
+  }
+}
+
+function drawScene(truckFrontWorldX, speedMs, braking, t) {
+  const s = st();
+  ctx.clearRect(0, 0, CW, CH);
+  // 空
+  ctx.fillStyle = s.mu < 1 ? "#9db8c4" : "#bfe6f5";
+  ctx.fillRect(0, 0, CW, CH);
+  const groundY = CH * 0.80;
+  const pxm = CW / 72; // 画面幅 ≒ 72m 分
+  const frontScreenX = CW * 0.60;
+  const camX = truckFrontWorldX; // カメラはトラック前面に追随
+  const wx2sx = wx => frontScreenX + (wx - camX) * pxm;
+  // 遠景 (家と木): ワールド座標に固定して流す
+  ctx.font = "22px serif"; ctx.textAlign = "center";
+  for (let m = Math.floor((camX - 50) / 18) * 18; m < camX + 80; m += 18) {
+    ctx.fillText(m % 36 === 0 ? "🏠" : "🌳", wx2sx(m - 30), groundY - 46);
+  }
+  // 路面
+  ctx.fillStyle = s.mu < 1 ? "#6c757d" : "#868e96";
+  ctx.fillRect(0, groundY, CW, CH - groundY);
+  ctx.fillStyle = "rgba(255,255,255,.75)";
+  for (let m = Math.floor((camX - 50) / 6) * 6; m < camX + 80; m += 6) {
+    ctx.fillRect(wx2sx(m), groundY + (CH - groundY) * 0.45, pxm * 2.6, 3);
+  }
+  // 停止ゾーン (白線=0m から target±CLEAR が緑, ±PERFECT が金)
+  const zx1 = wx2sx(s.target - CLEAR_TOL), zx2 = wx2sx(s.target + CLEAR_TOL);
+  ctx.fillStyle = "rgba(64,200,120,.55)"; ctx.fillRect(zx1, groundY, zx2 - zx1, CH - groundY);
+  const px1 = wx2sx(s.target - PERFECT_TOL), px2 = wx2sx(s.target + PERFECT_TOL);
+  ctx.fillStyle = "rgba(255,200,40,.75)"; ctx.fillRect(px1, groundY, px2 - px1, CH - groundY);
+  // 白線 (ブレーキ開始線)
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(wx2sx(0) - 3, groundY - 4, 6, CH - groundY + 4);
+  ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fff";
+  ctx.fillText("ブレーキ線", wx2sx(0), groundY - 10);
+  // 距離マーカー (白線から10mごと)
+  ctx.font = "10px sans-serif"; ctx.fillStyle = "#fff";
+  for (let m = -40; m <= s.target + 40; m += 10) {
+    if (m === 0) continue;
+    ctx.fillRect(wx2sx(m) - 1, groundY + 2, 2, 6);
+    ctx.fillText(m + "m", wx2sx(m), CH - 4);
+  }
+  // 目標フラッグ
+  const fx = wx2sx(s.target);
+  ctx.strokeStyle = "#e63946"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(fx, groundY); ctx.lineTo(fx, groundY - 52); ctx.stroke();
+  ctx.fillStyle = "#e63946";
+  ctx.beginPath(); ctx.moveTo(fx, groundY - 52); ctx.lineTo(fx + 20, groundY - 45); ctx.lineTo(fx, groundY - 38); ctx.closePath(); ctx.fill();
+  ctx.font = "bold 11px sans-serif"; ctx.fillText("ここに止めろ！", fx, groundY - 58);
+  // トラック
+  drawTruck(frontScreenX, groundY, pxm, braking, speedMs, t);
+  // 雨
+  if (s.mu < 1) {
+    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1;
+    for (let i = 0; i < 40; i++) {
+      const rx = (i * 53 + t * 700) % (CW + 40) - 20, ry = (i * 91 + t * 900) % CH;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 11); ctx.stroke();
+    }
+  }
+  // 速度表示
+  if (phase === "drive" || phase === "result") {
+    ctx.font = "bold 22px sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#333";
+    ctx.fillText(`${Math.round(speedMs * 3.6)} km/h`, 10, 30);
+    if (braking || phase === "result") {
+      const passed = Math.max(0, truckFrontWorldX);
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText(`白線から ${passed.toFixed(0)}m`, 10, 52);
+    }
+  }
+}
+
+// ===== 走行アニメーション =====
+let anim = null;
+function startDrive() {
+  if (phase !== "load") return;
+  phase = "drive";
+  $("startBtn").style.display = "none";
+  $("items").style.display = "none";
+  sayMsg("");
+  const s = st(), W = totalLoad();
+  const v = s.v * 1000 / 3600;
+  const a = A0 * (s.M / (s.M + W)) * s.mu;
+  const d = brakeDist(s.v, s.M, W, s.mu);
+  const RUNUP = 55;             // 白線までの助走 (m)
+  const TIME_SCALE = 1.7;       // 再生速度
+  const tRun = RUNUP / v;
+  const tBrake = v / a;
+  anim = { v, a, d, W, t: -tRun, tBrake, start: performance.now(), done: false };
+  smoke = [];
+  requestAnimationFrame(tick);
+}
+function tick(now) {
+  if (!anim) return;
+  const s = st();
+  const t = (now - anim.start) / 1000 * 1.7; // スケール済み経過秒
+  let x, speed, braking = false;
+  if (t < 0) { x = anim.v * t; speed = anim.v; }
+  else if (t < anim.tBrake) {
+    braking = true; speed = anim.v - anim.a * t; x = anim.v * t - 0.5 * anim.a * t * t;
+  } else { x = anim.d; speed = 0; }
+  drawScene(x, Math.max(0, speed), braking, now / 1000);
+  if (t < anim.tBrake + 0.4) { requestAnimationFrame(tick); }
+  else { finishDrive(); }
+}
+function finishDrive() {
+  phase = "result";
+  const s = st(), d = anim.d, diff = d - s.target;
+  const ad = Math.abs(diff);
+  let verdict, cls, comment;
+  if (ad <= PERFECT_TOL) { verdict = "ぴったり！！🎉"; cls = "perfect"; comment = "すごい！ゾーンの真ん中ピタリだ！パパもビックリ！"; }
+  else if (ad <= CLEAR_TOL) { verdict = "クリア！✨"; cls = "clear"; comment = "ゾーンの中で止まれた！じょうず じょうず！"; }
+  else if (diff > 0) { verdict = "とまれなかった…"; cls = "fail"; comment = "重すぎたかも。荷物を少し減らしてみよう。"; }
+  else { verdict = "手前で止まった…"; cls = "fail"; comment = "軽すぎたかも。荷物をもっと積んでみよう。"; }
+  lastResult = { stage: s.id, W: anim.W, d, diff, verdict: cls, at: Date.now() };
+  if (cls !== "fail") {
+    progress.cleared[s.id] = true;
+    progress.unlocked = Math.max(progress.unlocked, Math.min(3, s.id + 1));
+    localStorage.setItem("truckBrakeProgress", JSON.stringify(progress));
+  }
+  $("verdict").textContent = verdict;
+  $("verdict").className = cls;
+  $("detail").innerHTML =
+    `白線から <b>${d.toFixed(1)}m</b> で止まったよ（目標 ${s.target}m）<br>` +
+    (cls === "perfect" ? `ズレは たったの <b>${ad.toFixed(1)}m</b>！` :
+     cls === "clear" ? `ズレは <b>${ad.toFixed(1)}m</b>。` :
+     `ズレは <b>${ad.toFixed(1)}m</b> ${diff > 0 ? "オーバー" : "手前"}。`) +
+    `<br>${comment}<br><span style="color:#888">積んだ重さ：${anim.W}kg</span>`;
+  $("nextBtn").disabled = cls === "fail" || s.id === 3;
+  $("nextBtn").textContent = s.id === 3 ? "ぜんぶの面おわり" : "次の面へ ▶";
+  $("result").style.display = "flex";
+  renderTabs();
+  window.__truck.lastResult = lastResult;
+}
+
+$("startBtn").addEventListener("click", startDrive);
+$("retryBtn").addEventListener("click", () => selectStage(stageIdx));
+$("nextBtn").addEventListener("click", () => { if (stageIdx < 2) selectStage(stageIdx + 1); });
+
+// 検証用フック
+window.__truck = {
+  stages: STAGES, brakeDist,
+  get state() { return { stageIdx, phase, loaded: [...loaded], lastResult }; },
+  selectStage, toggleItem, startDrive,
+  lastResult: null,
+};
+
+// 初期化
+renderTabs(); renderMission(); renderItems();
+fitCanvas();
+</script>
+</body>
+</html>
