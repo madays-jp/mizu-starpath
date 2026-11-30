@@ -45826,16 +45826,97 @@ const bgmPlay = new Audio('bgm-play.mp3');
 const bgmFanfare = new Audio('bgm-fanfare.mp3');
 for (const a of [bgmTitle, bgmPlay, bgmFanfare]) { a.loop = true; a.preload = 'auto'; a.volume = 0.5; }
 let fanfareOn = false;
+// ファンファーレは要素loopだと継ぎ目に無音（実測約14ms）が入るため、WebAudioの
+// バッファループで鳴らす。decodeAudioData はMP3のギャップレス情報を反映して
+// 設計長（44.1kHz換算 278536フレーム）ちょうどに復号するので、バッファループで
+// サンプル単位で継ぎ目なく回る。WebAudio不可・復号前は従来の要素再生にフォールバック。
+const FANFARE_DESIGN_FRAMES = 278536;
+const fanfareWa = { ctx: null, gain: null, buffer: null, source: null, loopStart: 0, loopEnd: 0, failed: false, startedAt: 0, offsetBase: 0, resumePos: null };
+let fanfareAbPromise = null;
+function fanfareFetchAb() {
+  if (!fanfareAbPromise) fanfareAbPromise = fetch('bgm-fanfare.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+  return fanfareAbPromise;
+}
+fanfareFetchAb();
+function ensureFanfareWa() {
+  if (fanfareWa.failed) return false;
+  if (!fanfareWa.ctx) {
+    try { fanfareWa.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { fanfareWa.failed = true; return false; }
+    fanfareWa.gain = fanfareWa.ctx.createGain();
+    fanfareWa.gain.gain.value = 0.5; // 要素再生（volume=0.5）と同じ音量。ミュート/BGM設定は playBgm 側で連動
+    fanfareWa.gain.connect(fanfareWa.ctx.destination);
+    fanfareFetchAb().then(ab => ((ab && !fanfareWa.buffer) ? fanfareWa.ctx.decodeAudioData(ab) : null)).then(buf => {
+      if (!buf) return;
+      // デコーダがギャップレス処理しない環境への保険: 先頭の無音パディングを実測し、
+      // 設計長に合わせてループ範囲を決める（想定外の形ならバッファ全長をそのまま使う）。
+      const sr = buf.sampleRate, n = buf.length;
+      const c0 = buf.getChannelData(0), c1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : c0;
+      const maxPad = Math.round(sr * 0.03);
+      let st = 0;
+      while (st < maxPad && Math.abs(c0[st]) < 0.0001 && Math.abs(c1[st]) < 0.0001) st++;
+      const design = Math.round(FANFARE_DESIGN_FRAMES * sr / 44100);
+      let en = st + design;
+      if (en > n || n - en > maxPad) { st = 0; en = n; }
+      fanfareWa.loopStart = st / sr; fanfareWa.loopEnd = en / sr;
+      fanfareWa.buffer = buf;
+      if (fanfareOn) playBgm(); // 復号前にクリアしていた場合は要素再生から引き継ぐ
+    }).catch(() => { fanfareWa.failed = true; });
+  }
+  if (fanfareWa.ctx.state === 'suspended') fanfareWa.ctx.resume();
+  return true;
+}
+function fanfareWaStart(fromTop) {
+  if (!ensureFanfareWa() || !fanfareWa.buffer) return false;
+  if (fanfareWa.source && !fromTop) return true;
+  fanfareWaStop();
+  const src = fanfareWa.ctx.createBufferSource();
+  src.buffer = fanfareWa.buffer;
+  src.loop = true;
+  src.loopStart = fanfareWa.loopStart;
+  src.loopEnd = fanfareWa.loopEnd;
+  src.connect(fanfareWa.gain);
+  const off = fromTop ? fanfareWa.loopStart : (fanfareWa.resumePos != null ? fanfareWa.resumePos : fanfareWa.loopStart);
+  src.start(0, off);
+  fanfareWa.startedAt = fanfareWa.ctx.currentTime;
+  fanfareWa.offsetBase = off;
+  if (fromTop) fanfareWa.resumePos = null;
+  fanfareWa.source = src;
+  return true;
+}
+function fanfareWaStop() {
+  if (fanfareWa.source) {
+    // ミュート等で止めた場合は再開位置を覚えておく（要素再生の一時停止→再開に寄せる）
+    if (fanfareWa.buffer && fanfareWa.ctx) {
+      const len = fanfareWa.loopEnd - fanfareWa.loopStart;
+      if (len > 0) {
+        let pos = fanfareWa.offsetBase + (fanfareWa.ctx.currentTime - fanfareWa.startedAt) - fanfareWa.loopStart;
+        pos = ((pos % len) + len) % len;
+        fanfareWa.resumePos = fanfareWa.loopStart + pos;
+      }
+    }
+    try { fanfareWa.source.stop(); } catch (e) {}
+    try { fanfareWa.source.disconnect(); } catch (e) {}
+    fanfareWa.source = null;
+  }
+}
 function playBgm() {
-  if (save.muted||!save.bgm53) {bgmTitle.pause();bgmPlay.pause();bgmFanfare.pause();return;}
-  const want = fanfareOn ? bgmFanfare : (currentScreen === 'play' ? bgmPlay : bgmTitle);
+  if (save.muted||!save.bgm53) {bgmTitle.pause();bgmPlay.pause();bgmFanfare.pause();fanfareWaStop();return;}
+  ensureFanfareWa();
+  if (fanfareOn) {
+    bgmTitle.pause(); bgmPlay.pause();
+    if (fanfareWaStart(false)) { bgmFanfare.pause(); return; }
+    if (bgmFanfare.paused) { const p = bgmFanfare.play(); if (p) p.catch(() => {}); }
+    return;
+  }
+  fanfareWaStop();
+  const want = currentScreen === 'play' ? bgmPlay : bgmTitle;
   for (const a of [bgmTitle, bgmPlay, bgmFanfare]) if (a !== want) a.pause();
   if (want.paused) { const p = want.play(); if (p) p.catch(() => {}); }
 }
 function startFanfare() {
   if (fanfareOn) return;
   fanfareOn = true;
-  try { bgmFanfare.currentTime = 0; } catch (e) {}
+  if (!fanfareWaStart(true)) { try { bgmFanfare.currentTime = 0; } catch (e) {} }
   playBgm();
 }
 function stopFanfare() {
@@ -45844,7 +45925,7 @@ function stopFanfare() {
   playBgm();
 }
 function applyMute() {
-  if (save.muted) { bgmTitle.pause(); bgmPlay.pause(); bgmFanfare.pause(); } else playBgm();
+  if (save.muted) { bgmTitle.pause(); bgmPlay.pause(); bgmFanfare.pause(); fanfareWaStop(); } else playBgm();
   updateStatusUI();
 }
 function toggleMute() {
