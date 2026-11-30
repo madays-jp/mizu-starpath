@@ -32,7 +32,17 @@ canvas.globe{display:block;width:100%;background:transparent;margin:6px auto 0}
 .cbar-name i{width:14px;height:14px;border-radius:4px;display:inline-block}
 .cbar-track{flex:1;height:10px;border-radius:99px;background:#0d1830;overflow:hidden}
 .cbar-fill{display:block;height:100%;border-radius:99px}
-.cbar-num{flex:0 0 3.6em;text-align:right;color:var(--muted)}
+.cbar-num{flex:0 0 5.6em;text-align:right;color:var(--muted)}
+.ctag{flex:0 0 auto;font-size:12px;font-weight:800;border-radius:99px;padding:2px 8px;border:1px solid var(--line)}
+.ctag.white{color:var(--muted)}
+.ctag.close{color:#0d1830;background:var(--gold);border-color:var(--gold)}
+.ctag.gold{color:var(--gold);border-color:var(--gold)}
+.sdots{display:inline-flex;gap:4px}
+.cdot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.band-head{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:10px}
+.band-label{font-weight:850;font-size:14px;border-radius:99px;padding:3px 12px;color:#0d1830}
+.band-label.lv0{background:#8fd18f}.band-label.lv1{background:#9ae3ef}.band-label.lv2{background:#ffcf6e}.band-label.lv3{background:#ff9d7a}
+.band-note{color:var(--muted);font-size:13px}
 .stagegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .stage-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:56px}
 .stage-btn strong{font-size:17px}
@@ -58,6 +68,12 @@ canvas.globe{display:block;width:100%;background:transparent;margin:6px auto 0}
 .gold{color:var(--gold)}
 .clear-panel{border-color:#c9a44a;background:#2b2413;text-align:center}
 .proto-note{color:var(--muted);font-size:12px;margin-top:14px}
+#spinEarth{height:min(92vw,430px)}
+.spin-count{font-size:clamp(34px,10vw,48px);font-weight:900;text-align:center;color:var(--gold);margin-top:4px}
+.spin-msg{text-align:center;font-weight:750;min-height:1.6em;margin-top:2px}
+#spinBest{text-align:center}
+.bonus-panel{border-color:#c9a44a;background:#2b2413;font-weight:800}
+.bonus-panel i{width:14px;height:14px;border-radius:4px;display:inline-block;vertical-align:-2px;margin-right:6px}
 [hidden]{display:none!important}
 </style></head>
 <body><main>
@@ -79,9 +95,13 @@ canvas.globe{display:block;width:100%;background:transparent;margin:6px auto 0}
     <p id="clearText" style="margin-top:6px"></p>
     <div class="btn-row"><button id="btnClearOk" class="btn-gold">ステージをえらぶ</button></div>
   </div>
+  <p class="coins" id="titleBonus"></p>
   <div class="btn-row">
     <button id="btnToMap" class="btn-main">あそぶ</button>
     <button id="btnToPassport">パスポート</button>
+  </div>
+  <div class="btn-row">
+    <button id="btnToSpin" class="btn-gold">ミニゲーム「何周できる？」</button>
   </div>
   <p class="proto-note">これは v1.2 の作り替え試作です。遊んだ記録はこの端末に保存されます。</p>
 </section>
@@ -90,6 +110,7 @@ canvas.globe{display:block;width:100%;background:transparent;margin:6px auto 0}
 <section id="scr-map" hidden>
   <p class="kicker">STAGE SELECT</p>
   <h2>ステージをえらぶ</h2>
+  <p class="sub">ぜんぶのステージが最初から遊べるよ。得意な国・好きな大陸から染めていこう。番号が大きいほど、小さい国・まぎらわしい国でむずかしくなるよ。</p>
   <p class="progress-line" id="mapProgress"></p>
   <div class="panel">
     <strong>大陸ごとの進み具合</strong>
@@ -115,6 +136,23 @@ canvas.globe{display:block;width:100%;background:transparent;margin:6px auto 0}
   </div>
   <div class="feedback" id="qFeedback"></div>
   <div class="btn-row"><button id="btnQuitStage">ステージ選択へもどる</button></div>
+</section>
+
+<!-- ===== spin mini-game ===== -->
+<section id="scr-spin" hidden>
+  <p class="kicker">MINI GAME</p>
+  <h2>何周できる？</h2>
+  <p class="sub">地球儀を指で1回だけ強く弾いてみよう。勢いで何周回るかな？</p>
+  <div class="panel bonus-panel">
+    <span id="bonusText">今日のボーナス地域</span>
+    <p class="sub" style="margin-top:4px">回っている地球儀がこの地域を通ると、ちょっとだけ加速するよ。通るように弾く向きと高さを狙ってみよう。</p>
+  </div>
+  <canvas id="spinEarth" class="globe" aria-label="ミニゲームの地球儀"></canvas>
+  <p class="spin-count" id="spinCount">0.0 周</p>
+  <p class="spin-msg" id="spinMsg">スタートを押してね</p>
+  <p class="coins" id="spinBest">ベスト記録 0.0 周</p>
+  <div class="btn-row"><button id="btnSpinStart" class="btn-main">スタート</button></div>
+  <div class="btn-row"><button id="btnSpinBack">タイトルへ</button></div>
 </section>
 
 <!-- ===== passport ===== -->
@@ -585,8 +623,26 @@ canvas.globe{display:block;width:100%;background:transparent;margin:6px auto 0}
     }
     function coords(e){const b=canvas.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top];}
     function distance(p,q){return Math.hypot(p.x-q.x,p.y-q.y);}
+    let spin=null;
+    function startSpin(vx,vy){
+      spin={vx,vy,t:performance.now()};
+      const stepFn=now=>{
+        if(!spin)return;
+        const dt=Math.min(Math.max(now-spin.t,0),50);spin.t=now;
+        if(dt>0){
+          lon=wrap(lon+spin.vx*dt);
+          lat=clamp(lat+spin.vy*dt,-80,80);
+          const d=Math.pow(0.97,dt/16.7);spin.vx*=d;spin.vy*=d;
+          schedule();
+        }
+        if(Math.hypot(spin.vx,spin.vy)>0.004)requestAnimationFrame(stepFn);
+        else spin=null;
+      };
+      requestAnimationFrame(stepFn);
+    }
     function down(e){
       if(clearView||detailSuspended)return;
+      spin=null;
       const touch=e.pointerType==='touch';
       if(pointers.has(e.pointerId)||(e.pointerType==='mouse'&&e.button!==0))return;
       if(pointers.size&&(!touch||[...pointers.values()].some(p=>!p.touch)))return;
@@ -606,7 +662,7 @@ canvas.globe{display:block;width:100%;background:transparent;margin:6px auto 0}
         return;
       }
       if(pointers.size>=3){pinch=null;suppress=true;active=null;return;}
-      if(!suppress&&onDisk)active={id:e.pointerId,x,y,lon,lat,drag:false};
+      if(!suppress&&onDisk)active={id:e.pointerId,x,y,lon,lat,drag:false,px:x,py:y,pt:0,vx:0,vy:0};
     }
     function move(e){
       const p=pointers.get(e.pointerId);
@@ -628,6 +684,9 @@ canvas.globe{display:block;width:100%;background:transparent;margin:6px auto 0}
       if(Math.hypot(dx,dy)>=6)active.drag=true;
       if(!active.drag)return;
       const gain=1/Math.max(R,60)/DEG*1.22;
+      const nowT=performance.now(),dtm=Math.max(nowT-(active.pt||nowT),1);
+      if(active.pt){const ivx=-(x-active.px)*gain/dtm,ivy=(y-active.py)*gain/dtm;active.vx=active.vx*0.55+ivx*0.45;active.vy=active.vy*0.55+ivy*0.45;}
+      active.px=x;active.py=y;active.pt=nowT;
       lon=wrap(active.lon-dx*gain);
       lat=clamp(active.lat+dy*gain,-80,80);
       canvas.style.cursor='grabbing';
@@ -645,7 +704,10 @@ canvas.globe{display:block;width:100%;background:transparent;margin:6px auto 0}
       }
       if(active?.id!==e.pointerId)return;
       const [x,y]=coords(e),drag=active.drag||Math.hypot(x-active.x,y-active.y)>=6;
+      const held=performance.now()-(active.pt||0)>120;
+      const fvx=held?0:(active.vx||0),fvy=held?0:(active.vy||0);
       active=null;canvas.style.cursor='grab';
+      if(e.type==='pointerup'&&drag&&Math.hypot(fvx,fvy)>0.04)startSpin(fvx,fvy);
       if(e.type==='pointerup'&&!drag&&Number.isFinite(x)&&Number.isFinite(y)){
         const id=pick(x,y);
         if(id){selected=id.id;selectedPoint=id.point;schedule();onCountry(id.id);}
@@ -663,6 +725,7 @@ canvas.globe{display:block;width:100%;background:transparent;margin:6px auto 0}
     draw();
     return {
       setColored(map){coloredMap=map||new Map();schedule();},
+      boostSpin(f){if(spin&&Number.isFinite(f)){spin.vx*=f;spin.vy*=f;}},
       planScope,
       readView(){return Object.freeze(readView());},
       hasCountry(id){return typeof id==='string'&&aliases.get(id)===id;},
@@ -1145,10 +1208,19 @@ const TOTAL = ALL_IDS.length;
 
 /* ===== save ===== */
 const SAVE_KEY = 'mizu-globe-v12-proto-v1';
-let save = { colored: {}, cleared: 0, coins: 0 };
+let save = { colored: {}, cleared: 0, clearedStages: {}, coins: 0, spinBest: 0 };
 try {
   const raw = localStorage.getItem(SAVE_KEY);
-  if (raw) { const p = JSON.parse(raw); if (p && typeof p === 'object') save = { colored: p.colored || {}, cleared: p.cleared | 0, coins: p.coins | 0 }; }
+  if (raw) {
+    const p = JSON.parse(raw);
+    if (p && typeof p === 'object') {
+      save = { colored: p.colored || {}, cleared: p.cleared | 0, clearedStages: p.clearedStages || {}, coins: p.coins | 0, spinBest: Number(p.spinBest) || 0 };
+      /* migration: saves from the linear-lock era only carry the `cleared`
+         counter (stages 0..cleared-1 done in order). Expand it into the
+         per-stage map so old progress is preserved exactly. */
+      if (!p.clearedStages) for (let i = 0; i < save.cleared; i++) save.clearedStages[i] = 1;
+    }
+  }
 } catch (e) { /* fresh */ }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
@@ -1170,12 +1242,13 @@ const continentStats = () => {
 };
 
 /* ===== screens ===== */
-const SCREENS = ['title', 'map', 'play', 'passport'];
+const SCREENS = ['title', 'map', 'play', 'passport', 'spin'];
 function show(name) {
   for (const s of SCREENS) $('scr-' + s).hidden = s !== name;
   if (name === 'title') renderTitle();
   if (name === 'map') renderMap();
   if (name === 'passport') renderPassport();
+  if (name === 'spin') renderSpin();
   window.scrollTo(0, 0);
 }
 
@@ -1192,28 +1265,57 @@ function renderTitle() {
   const n = coloredCount();
   $('titleProgress').textContent = `世界旅行 ${n} / ${TOTAL} か国（${Math.floor(n / TOTAL * 100)}%）`;
   $('titleCoins').textContent = `コイン ${save.coins}`;
+  $('titleBonus').textContent = `今日のボーナス地域は ${CONTINENTS[dailyBonus()].name}（ミニゲームで通ると加速）`;
 }
 
-/* ===== map / stage select ===== */
+/* ===== map / stage select =====
+   Free selection (user decision 2026-11-30): unlike the standard single-path
+   spec, the globe opens every stage from the start. Players differ in which
+   countries/regions they know, so they can start coloring from a favorite
+   continent instead of stage 1. */
 function renderMap() {
   const st = continentStats();
   $('continentBars').innerHTML = Object.keys(CONTINENTS).map(c => {
     const s = st[c], pct = s.total ? Math.round(s.got / s.total * 100) : 0;
+    const rest = s.total - s.got;
+    const tag = s.got === 0 ? '<span class="ctag white">まだ真っ白</span>'
+      : rest === 0 ? '<span class="ctag gold">制覇！</span>'
+      : rest <= 5 ? `<span class="ctag close">あと${rest}か国！</span>` : '';
     return `<div class="cbar"><span class="cbar-name"><i style="background:${CONTINENTS[c].color}"></i>${CONTINENTS[c].name}</span>` +
       `<span class="cbar-track"><span class="cbar-fill" style="width:${pct}%;background:${CONTINENTS[c].color}"></span></span>` +
-      `<span class="cbar-num">${s.got}/${s.total}</span></div>`;
+      `<span class="cbar-num">${s.got}/${s.total}（${pct}%）</span>${tag}</div>`;
   }).join('');
   const n = coloredCount();
   $('mapProgress').textContent = `世界 ${n} / ${TOTAL} か国（${Math.floor(n / TOTAL * 100)}%）　コイン ${save.coins}`;
   const grid = $('stageGrid');
   grid.innerHTML = '';
+  /* difficulty bands: the existing 65 stages already ramp from famous/big
+     countries (stage 1) to small/confusable ones (stage 65). The data is
+     unchanged; the select screen just makes the gradient visible. */
+  const BANDS = [
+    { until: 15, label: 'やさしい', note: '有名な国・大きな国から' },
+    { until: 35, label: 'ふつう', note: '少しずつマイナーに' },
+    { until: 55, label: 'むずかしい', note: '小さい国が増えてくる' },
+    { until: 65, label: 'かなりむずかしい', note: '小さい国・まぎらわしい国' }
+  ];
+  let bandIdx = -1;
   FD.order.forEach((stageNo, idx) => {
+    const bi = BANDS.findIndex(b => stageNo <= b.until);
+    if (bi !== bandIdx) {
+      bandIdx = bi;
+      const h = document.createElement('div');
+      h.className = 'band-head';
+      h.innerHTML = `<span class="band-label lv${bi}">${BANDS[bi].label}</span><span class="band-note">${BANDS[bi].note}</span>`;
+      grid.appendChild(h);
+    }
     const b = document.createElement('button');
-    const done = idx < save.cleared, openStage = idx <= save.cleared;
+    const done = !!save.clearedStages[idx];
     b.className = 'stage-btn' + (done ? ' done' : '');
-    b.disabled = !openStage;
-    const countries = FD.stages[stageNo].map(q => q.name).join('・');
-    b.innerHTML = `<strong>${stageNo}</strong><small>${done ? 'クリア ' : ''}${countries}</small>`;
+    const qs = FD.stages[stageNo];
+    const countries = qs.map(q => q.name).join('・');
+    const dots = [...new Set(qs.map(q => COUNTRY_CONTINENT[q.id]).filter(Boolean))]
+      .map(c => `<i class="cdot" style="background:${CONTINENTS[c].color}" title="${CONTINENTS[c].name}"></i>`).join('');
+    b.innerHTML = `<strong>${stageNo}</strong><span class="sdots">${dots}</span><small>${done ? 'クリア ' : ''}${countries}</small>`;
     b.addEventListener('click', () => startStage(idx));
     grid.appendChild(b);
   });
@@ -1274,16 +1376,116 @@ function onTapCountry(id) {
 function nextQuestion() {
   if (!cur) return;
   if (cur.qi + 1 < 3) { cur.qi++; renderQuestion(); return; }
-  /* stage clear */
-  const firstClear = cur.stageIdx >= save.cleared;
-  if (firstClear) { save.cleared = cur.stageIdx + 1; save.coins += 10; persist(); }
+  /* stage clear (free selection: any stage can be cleared in any order;
+     coins only on that stage's first clear) */
+  const firstClear = !save.clearedStages[cur.stageIdx];
+  if (firstClear) {
+    save.clearedStages[cur.stageIdx] = 1;
+    save.coins += 10;
+    /* keep the legacy `cleared` counter meaning "contiguous prefix length"
+       so older tooling reading this save still sees a sane value */
+    let prefix = 0; while (save.clearedStages[prefix]) prefix++;
+    save.cleared = prefix;
+    persist();
+  }
   const stageNo = FD.order[cur.stageIdx];
   cur = null;
   $('clearText').innerHTML = `ステージ ${stageNo} クリア！<br>` +
-    (firstClear ? 'コイン +10　次のステージが開いたよ。' : 'もう一度の挑戦もおつかれさま。') +
-    `<br>世界旅行は ${coloredCount()} / ${TOTAL} か国まですすんだよ。`;
+    (firstClear ? 'コイン +10 ゲット！' : 'もう一度の挑戦もおつかれさま。') +
+    `<br>世界旅行は ${coloredCount()} / ${TOTAL} か国まですすんだよ。好きな大陸からつづけよう。`;
   show('title');
   $('clearPanel').hidden = false;
+}
+
+/* ===== spin mini-game 「何周できる？」 + daily bonus region =====
+   The user's top wish: make people want to spin the globe again and again.
+   One flick, count the revolutions. A daily bonus region (rotates by date)
+   gives a small speed boost when the spinning globe passes through it, so
+   there is a reason to open the app every day and a bit of aim to the flick. */
+const BONUS_GOLD = 'rgba(255,205,66,.60)';
+const BONUS_BOX = {
+  AS: { lon: [45, 180], lat: [5, 77] },
+  EU: { lon: [-11, 45], lat: [36, 71] },
+  AF: { lon: [-18, 52], lat: [-35, 36] },
+  NA: { lon: [-168, -52], lat: [15, 72] },
+  SA: { lon: [-80, -34], lat: [-56, 12] },
+  OC: { lon: [110, 180], lat: [-48, 2] }
+};
+function dailyBonus() {
+  const d = new Date();
+  const seed = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
+  return Object.keys(CONTINENTS)[seed % 6];
+}
+
+let spinGlobe = null, sg = null;
+function spinFills() {
+  const m = coloredMapForEngine();
+  const b = dailyBonus();
+  for (const id of ALL_IDS) if (COUNTRY_CONTINENT[id] === b) m.set(id, BONUS_GOLD);
+  return m;
+}
+function mountSpinGlobe() {
+  if (spinGlobe) return;
+  spinGlobe = window.GlobeWorld.mount($('spinEarth'), { coloredFills: spinFills() });
+  $('spinEarth').addEventListener('pointerdown', () => { if (sg && sg.phase === 'armed') sg.phase = 'dragging'; });
+  $('spinEarth').addEventListener('pointerup', () => {
+    if (sg && sg.phase === 'dragging') {
+      sg.phase = 'counting'; sg.total = 0; sg.boosts = 0; sg.still = 0;
+      const view = spinGlobe.readView();
+      sg.lastLon = view.lon;
+      /* if the flick releases already inside the bonus region, that is not
+         a "pass" — arm the edge trigger from the actual starting state */
+      const box = BONUS_BOX[dailyBonus()];
+      sg.inBonus = view.lon >= box.lon[0] && view.lon <= box.lon[1] && view.lat >= box.lat[0] && view.lat <= box.lat[1];
+      $('spinMsg').textContent = '回ってる…！';
+    }
+  });
+  setInterval(spinTick, 30);
+}
+function renderSpin() {
+  mountSpinGlobe();
+  spinGlobe.setColored(spinFills());
+  const b = dailyBonus();
+  $('bonusText').innerHTML = `<i style="background:${BONUS_GOLD}"></i>今日のボーナス地域： ${CONTINENTS[b].name}`;
+  $('spinBest').textContent = `ベスト記録 ${save.spinBest.toFixed(1)} 周`;
+  if (!sg) {
+    sg = { phase: 'idle', total: 0, boosts: 0, inBonus: false, still: 0, lastLon: 0, last: 0 };
+    $('spinCount').textContent = '0.0 周';
+    $('spinMsg').textContent = 'スタートを押してから、地球儀を1回だけ強く弾いてみよう！';
+  }
+}
+function spinTick() {
+  if (!sg || sg.phase !== 'counting' || $('scr-spin').hidden || !spinGlobe) return;
+  const view = spinGlobe.readView();
+  let d = view.lon - sg.lastLon;
+  if (d > 180) d -= 360; if (d < -180) d += 360;
+  sg.lastLon = view.lon;
+  sg.total += Math.abs(d);
+  const revs = sg.total / 360;
+  $('spinCount').textContent = `${revs.toFixed(1)} 周`;
+  const box = BONUS_BOX[dailyBonus()];
+  const inside = view.lon >= box.lon[0] && view.lon <= box.lon[1] && view.lat >= box.lat[0] && view.lat <= box.lat[1];
+  if (inside && !sg.inBonus) {
+    sg.inBonus = true; sg.boosts++;
+    spinGlobe.boostSpin(1.18); /* small boost: noticeable in the total, not blatant */
+    $('spinMsg').textContent = 'ボーナス地域を通過！ ちょっと加速！';
+  }
+  if (!inside) sg.inBonus = false;
+  if (Math.abs(d) < 0.02) sg.still++; else sg.still = 0;
+  if (sg.still >= 8) finishSpin(revs);
+}
+function finishSpin(revs) {
+  sg.phase = 'done';
+  const r = Math.round(revs * 10) / 10;
+  sg.last = r;
+  if (r > save.spinBest) {
+    save.spinBest = r; persist();
+    $('spinMsg').textContent = `結果は ${r.toFixed(1)} 周！ ベスト記録更新！`;
+  } else {
+    $('spinMsg').textContent = `結果は ${r.toFixed(1)} 周！ ベストは ${save.spinBest.toFixed(1)} 周`;
+  }
+  $('spinBest').textContent = `ベスト記録 ${save.spinBest.toFixed(1)} 周`;
+  $('btnSpinStart').textContent = 'もう一度';
 }
 
 /* ===== passport ===== */
@@ -1317,6 +1519,14 @@ function memoFor(id) {
 document.addEventListener('DOMContentLoaded', () => {
   $('btnToMap').addEventListener('click', () => { $('clearPanel').hidden = true; show('map'); });
   $('btnToPassport').addEventListener('click', () => show('passport'));
+  $('btnToSpin').addEventListener('click', () => show('spin'));
+  $('btnSpinBack').addEventListener('click', () => show('title'));
+  $('btnSpinStart').addEventListener('click', () => {
+    sg = { phase: 'armed', total: 0, boosts: 0, inBonus: false, still: 0, lastLon: 0, last: 0 };
+    $('spinCount').textContent = '0.0 周';
+    $('spinMsg').textContent = 'いま！ 地球儀を1回だけ強く弾いて！';
+    $('btnSpinStart').textContent = 'スタート';
+  });
   $('btnMapPassport').addEventListener('click', () => show('passport'));
   $('btnBackTitle').addEventListener('click', () => show('title'));
   $('btnPassBack').addEventListener('click', () => show('title'));
@@ -1338,7 +1548,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* test hooks (used by automated verification only) */
 window.__protoApp = {
-  state: () => ({ colored: Object.keys(save.colored), cleared: save.cleared, coins: save.coins, current: cur ? { stage: FD.order[cur.stageIdx], qi: cur.qi, id: currentQ().id } : null }),
+  state: () => ({ colored: Object.keys(save.colored), cleared: save.cleared, clearedStages: Object.keys(save.clearedStages).map(Number), coins: save.coins, current: cur ? { stage: FD.order[cur.stageIdx], qi: cur.qi, id: currentQ().id } : null }),
+  spin: () => ({ phase: sg ? sg.phase : 'none', revs: sg ? +(sg.total / 360).toFixed(3) : 0, last: sg ? sg.last : 0, boosts: sg ? sg.boosts : 0, best: save.spinBest, bonus: dailyBonus(), box: BONUS_BOX[dailyBonus()] }),
+  spinView: () => spinGlobe ? spinGlobe.readView() : null,
+  spinRotate: (dx, dy) => { if (spinGlobe) spinGlobe.rotate(dx, dy); },
   show
 };
 </script>
