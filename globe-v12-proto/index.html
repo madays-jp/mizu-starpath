@@ -130,10 +130,9 @@ canvas.globe{display:block;width:100%;background:transparent;margin:6px auto 0}
   <p class="qhint" id="qHint"></p>
   <canvas id="playEarth" class="globe" aria-label="地球儀"></canvas>
   <div class="play-tools">
-    <button id="btnZoomOut">－ 小さく</button>
-    <button id="btnScope">近くで見る</button>
-    <button id="btnZoomIn">＋ 大きく</button>
+    <button id="btnScope">ミズーの望遠鏡</button>
   </div>
+  <p class="sub" style="margin-top:6px;font-size:12px">拡大・縮小はピンチ（2本指で広げる・つまむ）でできるよ。</p>
   <div class="feedback" id="qFeedback"></div>
   <div class="btn-row"><button id="btnQuitStage">ステージ選択へもどる</button></div>
 </section>
@@ -1206,15 +1205,27 @@ for (const s of FD.order) for (const q of FD.stages[s]) NAMES[q.id] = q.name;
 const ALL_IDS = Object.keys(NAMES);
 const TOTAL = ALL_IDS.length;
 
+/* ===== telescope item (scope = 「ミズーの望遠鏡」) =====
+   User decision 2026-11-30: the "look closer" scope is not a free button.
+   It is the telescope hint item that already exists in the shipped game
+   (v1.0), treated as a consumable like other titles' hint items.
+   Final name for the finished version: 「ミズーの望遠鏡」.
+   Prototype placeholder values: start with 3, price 20 coins (the price
+   matches the shipped game's telescope). Production follows the shipped
+   game's obtain rules (20 coins / rewarded ad). */
+const SCOPE_ITEM_NAME = 'ミズーの望遠鏡';
+const SCOPE_PRICE = 20;
+const SCOPE_INITIAL = 3;
+
 /* ===== save ===== */
 const SAVE_KEY = 'mizu-globe-v12-proto-v1';
-let save = { colored: {}, cleared: 0, clearedStages: {}, coins: 0, spinBest: 0 };
+let save = { colored: {}, cleared: 0, clearedStages: {}, coins: 0, spinBest: 0, scopeItems: SCOPE_INITIAL };
 try {
   const raw = localStorage.getItem(SAVE_KEY);
   if (raw) {
     const p = JSON.parse(raw);
     if (p && typeof p === 'object') {
-      save = { colored: p.colored || {}, cleared: p.cleared | 0, clearedStages: p.clearedStages || {}, coins: p.coins | 0, spinBest: Number(p.spinBest) || 0 };
+      save = { colored: p.colored || {}, cleared: p.cleared | 0, clearedStages: p.clearedStages || {}, coins: p.coins | 0, spinBest: Number(p.spinBest) || 0, scopeItems: p.scopeItems == null ? SCOPE_INITIAL : Math.max(0, p.scopeItems | 0) };
       /* migration: saves from the linear-lock era only carry the `cleared`
          counter (stages 0..cleared-1 done in order). Expand it into the
          per-stage map so old progress is preserved exactly. */
@@ -1338,6 +1349,14 @@ function startStage(idx) {
   renderQuestion();
 }
 function currentQ() { return FD.stages[FD.order[cur.stageIdx]][cur.qi]; }
+function updateScopeBtn() {
+  const btn = $('btnScope');
+  if (!btn) return;
+  if (playGlobe && playGlobe.readView().scoped) { btn.textContent = 'もどす'; return; }
+  btn.textContent = save.scopeItems > 0
+    ? `${SCOPE_ITEM_NAME}（のこり${save.scopeItems}）`
+    : `${SCOPE_ITEM_NAME}を買う（${SCOPE_PRICE}コイン）`;
+}
 function renderQuestion() {
   const q = currentQ();
   cur.miss = 0; cur.locked = false;
@@ -1348,7 +1367,7 @@ function renderQuestion() {
   $('qHint').textContent = q.coarse;
   $('qFeedback').textContent = '';
   $('qFeedback').className = 'feedback';
-  $('btnScope').textContent = '近くで見る';
+  updateScopeBtn();
 }
 function onTapCountry(id) {
   if (!cur || cur.locked) return;
@@ -1532,23 +1551,46 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnPassBack').addEventListener('click', () => show('title'));
   $('btnQuitStage').addEventListener('click', () => { cur = null; show('map'); });
   $('btnClearOk').addEventListener('click', () => { $('clearPanel').hidden = true; show('map'); });
-  $('btnZoomIn').addEventListener('click', () => playGlobe && playGlobe.adjustZoom(1.35));
-  $('btnZoomOut').addEventListener('click', () => playGlobe && playGlobe.adjustZoom(1 / 1.35));
+  /* zoom is pinch-only (user decision 2026-11-30): no +/- buttons.
+     The engine itself handles two-finger pinch via setZoom. */
   $('btnScope').addEventListener('click', () => {
     if (!playGlobe || !cur) return;
     const view = playGlobe.readView();
-    if (view.scoped) { playGlobe.closeScope(); $('btnScope').textContent = '近くで見る'; }
-    else {
+    if (view.scoped) { playGlobe.closeScope(); updateScopeBtn(); return; }
+    if (cur.locked) return;
+    if (save.scopeItems <= 0) {
+      /* out of items: buy-and-use route. Plan first so a failed scope
+         never charges coins. */
+      if (save.coins < SCOPE_PRICE) {
+        $('qFeedback').className = 'feedback wrong';
+        $('qFeedback').textContent = `コインが足りないよ。${SCOPE_ITEM_NAME}は${SCOPE_PRICE}コイン（いま${save.coins}コイン）。ステージをクリアしてコインをためよう。`;
+        return;
+      }
       const plan = playGlobe.planScope(currentQ().id);
-      if (plan && playGlobe.openScope(plan)) $('btnScope').textContent = 'もどす';
+      if (!plan) return;
+      save.coins -= SCOPE_PRICE;
+      if (playGlobe.openScope(plan)) {
+        persist();
+        $('qFeedback').className = 'feedback';
+        $('qFeedback').textContent = `${SCOPE_ITEM_NAME}を買って使ったよ（${SCOPE_PRICE}コイン払ったので、のこり${save.coins}コイン）。`;
+      } else {
+        save.coins += SCOPE_PRICE; /* refund: the scope did not open */
+      }
+      updateScopeBtn();
+      return;
     }
+    const plan = playGlobe.planScope(currentQ().id);
+    if (plan && playGlobe.openScope(plan)) { save.scopeItems--; persist(); }
+    updateScopeBtn();
   });
   show('title');
 });
 
 /* test hooks (used by automated verification only) */
 window.__protoApp = {
-  state: () => ({ colored: Object.keys(save.colored), cleared: save.cleared, clearedStages: Object.keys(save.clearedStages).map(Number), coins: save.coins, current: cur ? { stage: FD.order[cur.stageIdx], qi: cur.qi, id: currentQ().id } : null }),
+  state: () => ({ colored: Object.keys(save.colored), cleared: save.cleared, clearedStages: Object.keys(save.clearedStages).map(Number), coins: save.coins, scopeItems: save.scopeItems, current: cur ? { stage: FD.order[cur.stageIdx], qi: cur.qi, id: currentQ().id } : null }),
+  playZoom: () => playGlobe ? playGlobe.getZoom() : null,
+  playScoped: () => playGlobe ? !!playGlobe.readView().scoped : false,
   spin: () => ({ phase: sg ? sg.phase : 'none', revs: sg ? +(sg.total / 360).toFixed(3) : 0, last: sg ? sg.last : 0, boosts: sg ? sg.boosts : 0, best: save.spinBest, bonus: dailyBonus(), box: BONUS_BOX[dailyBonus()] }),
   spinView: () => spinGlobe ? spinGlobe.readView() : null,
   spinRotate: (dx, dy) => { if (spinGlobe) spinGlobe.rotate(dx, dy); },
