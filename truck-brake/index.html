@@ -2,12 +2,13 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ミズーパパの 荷物を詰めてトラックを止めろ！！</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; background: #fef6e0; color: #333; }
-  #app { max-width: 560px; margin: 0 auto; padding: 8px 10px 0; display: flex; flex-direction: column; min-height: 100dvh; }
+  #app { margin: 0; padding: 8px 0 0; display: flex; flex-direction: column; min-height: 100dvh; }
   /* バナー広告用の予約枠 (積み込み画面の最下部・60px+セーフエリア)。広告自体はまだ入れない */
   #bannerSlot { margin-top: auto; flex: none; height: calc(60px + env(safe-area-inset-bottom)); }
   /* マップ画面: カード部分だけスクロールし、バナー予約枠を画面最下部に固定する */
@@ -88,25 +89,527 @@
     .card { padding: 4px 2px; }
     .card .em { font-size: 20px; }
     #startBtn { padding: 10px; font-size: 16px; margin-top: 8px; }
-    .note { display: none; }
+    .note { margin-block: 6px 0; }
+    .note-details { display: none; }
   }
-</style>
+
+ #compare {max-width:560px;margin:auto;padding:10px 10px 1px;color:#244865}
+ #compare .lab{font-size:12px;font-weight:800;margin:0 0 5px 3px;letter-spacing:.035em}
+ #compare b{font-size:10px;color:#397f92;background:#e1f2ed;border-radius:4px;padding:2px 5px}
+ #compare .picks{display:flex;gap:7px}
+ #compare button{width:50%;padding:7px 2px;border:1px solid #a5bdc5;border-radius:10px;background:#fffaf0;color:#244865;font-size:14px;font-weight:800;cursor:pointer;min-height:32px}
+ #compare button[aria-pressed=true]{background:#1c5574;color:#fff;border-color:#1c5574}
+ .card .em img{display:block;margin:0 auto;object-fit:contain}
+
+ :root{color-scheme:light}
+ body{background:radial-gradient(ellipse at 50% 8%,#fffbec 0,#edf7f0 54%,#cfe9ea 100%);color:#214761}
+ h1{color:#1c4864;font-weight:950;letter-spacing:.025em}
+ h1 .sub,.note{color:#456578}
+ .note{margin:8px 0 0;font-size:12px;line-height:1.45}
+ .note-key{display:inline-flex;align-items:baseline;gap:.36em;padding:3px 8px;background:#e1f3ec;border:1px solid #9ecac1;border-radius:12px;color:#205765}
+ .note-key::before{content:"✦";color:#126e79;flex:none}
+ .note-details{display:block;margin-top:4px}
+ @media(max-height:740px){.note-details{display:none}.note{margin-top:6px}.note-key{padding:2px 7px}}
+ #compare .lab{color:#285c75}
+ #compare button{box-shadow:0 2px 0 #a8c9cc;background:#f3fcf7}
+ #compare button[aria-pressed=true]{background:linear-gradient(#408c9a,#236070);border-color:#266e81}
+ #mission{background:#fffaf0;border-color:#f0ce85;color:#234b63}
+ #mission .road{color:#3b5b72}
+ canvas{border-radius:15px;outline:2px solid #edf9f4;box-shadow:0 3px 0 #6e9ba9,0 8px 22px #41718d26}
+ .card{background:linear-gradient(#fffdf1,#fff);border-color:#bdced3;box-shadow:0 2px 0 #b7d0d4}
+ .card.on{border-color:#239c89;background:#def6ea;box-shadow:0 2px 0 #66afa1}
+ .card .nm{color:#24475c}
+ #startBtn{background:linear-gradient(#ffac64,#eb744a);box-shadow:0 4px 0 #b5523b;color:#42211f;text-shadow:0 1px #ffe6a5}
+ #result{align-items:flex-start;background:linear-gradient(#122e4d48,transparent 60%);padding-top:9px;pointer-events:none}
+ #resultCard{pointer-events:auto;background:linear-gradient(#fffefa,#f8faeb);border:2px solid #fff5cc;padding:9px 15px;box-shadow:0 4px 0 #2858759f,0 8px 22px #14395b47}
+ #verdict{font-size:clamp(19px,5.3vw,27px);margin-bottom:4px}
+ #detail{line-height:1.33;color:#22445b}
+ .stopDistance{font-size:clamp(15px,4.3vw,23px);color:#153d57}
+ .rbtns{margin-top:8px}
+ .rbtns button{padding:7px 12px}
+
+ [hidden]{display:none!important}
+ .screen{width:100%;min-width:0;margin:0}
+ #titleScreen{min-height:100svh}
+ .cover{
+   min-height:100svh;min-height:100dvh;position:relative;isolation:isolate;
+   display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;
+   background:linear-gradient(#70c7ed 78%,#344049 100%);
+ }
+ .cover::before,.cover::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+ .cover::before{
+   background:
+    linear-gradient(180deg,#b4e8f624,transparent 32%,transparent 79%,#1b30367b),
+    url("title-front-family.webp") center/max(100%,calc(100dvh * .53)) 100% no-repeat;
+ }
+ .cover-copy{text-align:center;padding:max(10px,calc(env(safe-area-inset-top) + 6px)) 8px 0}
+ .cover-kicker{display:inline-block;padding:4px 16px;border-radius:30px;background:#f7ffed;color:#1d5368;border:2px solid #b9f2e3;font-size:clamp(16px,4.75vw,22px);font-weight:950;box-shadow:0 3px 0 #22516e55;letter-spacing:.08em}
+ .cover h1{font-size:clamp(32px,min(13.65vw,7.93dvh),78px);font-weight:1000;line-height:.9;letter-spacing:.005em;color:#173e59;margin:5px 0 0;text-shadow:2px 2px #fffbea,-2px -2px #fffbea,2px -2px #fffbea,-2px 2px #fffbea,0 5px 0 #c3eadb,0 8px 12px #12708955}
+ .cover h1 strong{font-size:1.10em;color:#113f69}
+ .cover-break{display:inline}
+ .cover-copy p{color:#143d53;margin:5px 0 0;font-size:clamp(12px,3.4vw,15px);font-weight:950;text-shadow:0 1px 4px #fff,0 0 4px #fff}
+ @media(min-aspect-ratio: 4/5){
+   .cover::before{background:linear-gradient(180deg,#6bc4eb34 0%,#2f694023 53%,#253743bb 92%),url("valley.webp") center 53%/cover no-repeat;filter:blur(10px);transform:scale(1.04)}
+   .cover::after{background:linear-gradient(180deg,#b4e8f61a,transparent 30%,transparent 78%,#1b303655),url("title-front-family.webp") center/auto 100% no-repeat;mask-image:linear-gradient(90deg,#0000 calc(50% - 33.33dvh),#000 calc(50% - 25.6dvh),#000 calc(50% + 25.6dvh),#0000 calc(50% + 33.33dvh))}
+ }
+ @media(max-height:740px) and (max-aspect-ratio:4/5){
+   .cover::before{background:linear-gradient(180deg,#b4e8f624,transparent 30%,transparent 74%,#344049),url("title-front-family.webp") center top/max(100%,calc(100dvh * .53)) 97% no-repeat;}
+ }
+ .cover-foot{text-align:center;grid-row:3;padding:1px 12px max(9px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:5px}
+ .cover-foot span{font-size:11px;font-weight:700;color:#f5ffef;text-shadow:0 2px 3px #183728}
+ #playBtn{width:min(100%,495px);min-height:86px;padding:9px 26px;border:3px solid #d7fff6;border-radius:99px;background:linear-gradient(#8debe5,#32acba);color:#063544;font-weight:1000;font-size:clamp(36px,11.05vw,51px);box-shadow:0 5px #1c6676,0 9px 22px #10333b65;cursor:pointer}
+ #playBtn:active{transform:translateY(3px);box-shadow:0 2px #1c6676}
+ #mapScreen{min-height:100svh;background:linear-gradient(#dff3e8,#e7efdb)}
+ .map-hero{min-height:150px;padding:12px 13px 16px;background:linear-gradient(#d7f7ef57,#daf8eeeb),url("valley.webp") 46% 65%/cover;border-radius:0 0 22px 22px;border-bottom:3px solid #8dbf9f}
+ .map-navigation,.game-navigation{display:flex;align-items:center;justify-content:space-between;gap:9px}
+ .map-navigation button,.game-navigation button{background:#fff8e6;border:2px solid #a8cabb;border-radius:25px;padding:6px 11px;color:#245e68;font-size:13px;font-weight:900;white-space:nowrap;cursor:pointer}
+ .game-navigation button:disabled{opacity:.52;cursor:default}
+ .map-navigation #starTotal{border-radius:22px;background:#fff4c7;border:2px solid #edcd78;color:#755021;padding:6px 9px;font-weight:900;font-size:13px}
+ .map-hero h1{font-size:clamp(26px,7vw,38px);margin:13px 0 4px;text-shadow:0 2px #f9fff1;font-weight:1000;letter-spacing:.02em}
+ .map-hero p{margin:0;text-align:center;font-size:14px;font-weight:800;color:#2d5c5d}
+ #mapTools{padding:9px 12px 2px}
+ #mapGroups{padding:4px 11px 16px;display:grid;gap:12px}
+ #mapScreen{width:100%;position:relative;background:#dfefe3}
+ #mapScreen .map-hero{padding-bottom:14px;background:linear-gradient(180deg,#d5f7ff80,#deffeb95),url("valley.webp") center 33%/cover no-repeat}
+ #mapTools{padding-top:8px;padding-bottom:8px;background:#e5f4e8}
+ #mapGroups{display:block;padding:0;overflow:hidden;border-top:2px solid #99c8ba}
+ .map-chapter{
+   --terrain:#a8d9b3;--mist:#d7f3dc;--badge:#24746f;position:relative;isolation:isolate;
+   background:linear-gradient(180deg,var(--entry) 0%,transparent 22%,transparent 75%,var(--exit) 100%),
+     linear-gradient(90deg,var(--terrain),transparent 47%,var(--mist)),
+     url("valley.webp") center/auto 92% repeat-x;
+ }
+ .map-chapter.chapter0{--entry:#dbf1dc;--exit:#c0e3d5}
+ .map-chapter.chapter1{--entry:#c0e3d5;--exit:#c9e4c5;--terrain:#a1d9d9;--mist:#c3e9e9;--badge:#22768b;background-position:center,center,61%}
+ .map-chapter.chapter2{--entry:#c9e4c5;--exit:#c5dce2;--terrain:#c8d9a5;--mist:#f5e4b5;--badge:#7d5f27;background-position:center,center,33%}
+ .map-chapter.chapter3{--entry:#c5dce2;--exit:#dce8d5;--terrain:#b5cde8;--mist:#cbd9ed;--badge:#365c8d;background-position:center,center,73%}
+ .map-chapter header{min-height:clamp(219px,calc(66.667vw + 32px),344px);display:flex;align-items:flex-end;justify-content:center;padding:12px 10px;position:relative;isolation:isolate;z-index:2;background:var(--entry)}
+ .chapter-art{position:absolute;inset:0;z-index:-2;width:100%;height:calc(100% - 32px);object-fit:cover;object-position:center 55%}
+ .map-chapter header::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,var(--entry),transparent 15%,transparent 75%,var(--exit));opacity:.86}
+ .map-chapter:first-child header{border-top:0}
+ @media(min-width:840px){.chapter-art{object-fit:contain;mask-image:linear-gradient(90deg,transparent calc(50% - 230px),black calc(50% - 181px),black calc(50% + 181px),transparent calc(50% + 230px))}.map-chapter header{background:linear-gradient(135deg,var(--entry),var(--terrain),var(--exit))}}
+ .map-chapter .chapter-label{display:flex;align-items:center;gap:8px;padding:6px 11px;border-radius:14px;background:#fffdf1;border:2px solid #fbffed;box-shadow:0 3px 0 #315d4a55,0 3px 12px #315d4a30}
+ .map-chapter header span{background:var(--badge);border-radius:7px;padding:4px 7px;color:#fff;font-weight:900;font-size:12px;white-space:nowrap}
+ .map-chapter h2{margin:0;font-size:clamp(15px,4.4vw,22px);color:#21485e;font-weight:950}
+ .map-path{height:var(--road-height);position:relative;isolation:isolate;width:min(100%,860px);margin:auto}
+ .map-cargo{position:absolute;z-index:0;left:var(--x);top:var(--y);width:clamp(40px,13vw,64px);aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--tilt));pointer-events:none}
+ .map-cargo::before{content:"";position:absolute;inset:58% 0 10%;border-radius:47% 53% 43% 52%;background:#527c4744;transform:rotate(-10deg) scale(.94)}
+ .map-cargo img{position:relative;width:100%;height:100%;object-fit:contain;opacity:.94;filter:saturate(.78) drop-shadow(0 2px 0 #53745944)}
+ .map-current-truck{position:absolute;left:50%;top:-19px;width:86px;height:47px;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 3px 2px #5e6b5590);pointer-events:none}
+ #mapGroups .mbtn.current:has(.map-current-truck){padding-top:24px}
+ #mapGroups .mbtn.current:has(.map-current-truck) .stage-number{font-size:27px}
+ .map-road{position:absolute;width:100%;height:100%;inset:0;overflow:visible;pointer-events:none}
+ .map-road path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+ .road-edge{stroke:#fdf2c0;stroke-width:61px}
+ .road-lane{stroke:#587380;stroke-width:53px}
+ .road-dash{stroke:#fcf4d4;stroke-width:2px;stroke-dasharray:9 9;opacity:.85}
+ #mapGroups .mbtn{
+   position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);z-index:1;
+   display:grid;place-items:center;align-content:center;gap:2px;width:84px;min-height:76px;padding:4px 4px;
+   background:#fff9df;border:2px solid #839e80;border-radius:23px;color:#204655;box-shadow:0 4px #526a58a6;font-weight:950;scroll-margin:16px;
+ }
+ .mbtn .stage-number{font-size:31px;line-height:1.08;font-weight:1000}
+ .mbtn .mst{font-size:14px;line-height:1.16;color:#8f560e;margin:0}
+ #mapGroups .mbtn.locked{background:#e6efe7;border-color:#93a99b;color:#3f5855;box-shadow:0 3px #435e60a6;opacity:1;cursor:default}
+ .mbtn.locked .mst{color:#4a6256;font-size:11px}
+ #mapGroups .mbtn.current{background:#fff0a6;border-color:#e68d24;box-shadow:0 4px #bf722b,0 0 0 4px #fff5cb;z-index:2}
+ #mapGroups .mbtn.earned:not(.current){background:#fffae4;border-color:#c89442}
+ .mbtn:focus-visible,#playBtn:focus-visible,.map-navigation button:focus-visible{outline:3px solid #126b89;outline-offset:3px}
+ .game-navigation{justify-content:flex-start;margin:0 0 6px}
+ .game-navigation h1{margin:0;font-size:clamp(15px,4.45vw,22px);text-align:left}
+ #stageBar{justify-content:center}
+ #dailyModal{z-index:55}
+ @media(max-width:345px){.cover h1{font-size:clamp(30px,13vw,45px)}.mbtn{border-radius:15px}}
+ @media(max-height:620px){.cover-copy{padding-top:max(9px,env(safe-area-inset-top))}.cover-copy p{margin-top:6px}.cover-foot{gap:5px}#playBtn{padding-block:5px;min-height:70px}}
+ /* Full bleed on all routes. Keep only touch controls inside device safe zones. */
+ :root{--game-side-left:max(10px,env(safe-area-inset-left));--game-side-right:max(10px,env(safe-area-inset-right));}
+ #app{padding-top:max(7px,env(safe-area-inset-top));}
+ #app> :not(#cvWrap):not(#bannerSlot){margin-inline-start:var(--game-side-left);margin-inline-end:var(--game-side-right);}
+ #app #startBtn{width:auto}
+ #app #mapBtn{margin-left:0}
+ #app #items:has(.card:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}
+ #app #items:has(.card:nth-child(6):last-child) .card .em img{max-width:100%}
+ #cvWrap,#cv{width:100%;border-radius:0}
+ #cv{outline:none;box-shadow:0 2px #6e9ba9;}
+ #result{border-radius:0}
+ #mapScreen{min-height:100dvh}
+ .map-hero{border-radius:0;padding-top:max(12px,env(safe-area-inset-top));}
+ #mapTools,.map-hero{padding-inline:var(--game-side-left) var(--game-side-right)}
+ @media(min-width:840px){
+   #mapTools #topbar{justify-content:center}
+   #app #items{grid-template-columns:repeat(10,minmax(0,1fr))}
+ }
+ @media(max-height:690px){
+   #app .game-navigation{margin-bottom:3px}
+   #app #topbar,#app #stageBar{margin-bottom:4px}
+   #app #mission{padding-block:4px;line-height:1.3}
+   #app #totalW{padding:3px 8px}
+   #app #mission .road{font-size:10.5px}
+   #app #items .card{padding-block:2px}
+   #app #items .card .em img{height:25px}
+ }
+ /* The map is the entire canvas; instruments and controls float over the road. */
+ #mapScreen{height:100dvh;min-height:0;overflow:hidden;isolation:isolate;background:#dcebb6}
+ #mapViewport{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;scroll-padding-block:156px 112px}
+ #mapViewport::-webkit-scrollbar{display:none}
+ #mapGroups{padding-top:calc(132px + env(safe-area-inset-top));border:0;overflow:hidden;background:#d1e6cc}
+ #mapScreen .map-hero{position:absolute;inset:0 0 auto;z-index:6;border:0;background:linear-gradient(#fff2cbe9,#fff5daba 75%,#fff5da00);padding:calc(8px + env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) 16px max(9px,env(safe-area-inset-left));pointer-events:none}
+ #mapScreen .map-hero button{pointer-events:auto}
+ #mapScreen .map-hero h1{font-size:clamp(22px,7.75vw,45px);white-space:nowrap;letter-spacing:.012em;line-height:1;margin:0;text-align:center;color:#124e5d;text-shadow:0 3px #ffe1a4,-2px -2px #fffbe4,2px -2px #fffbe4,2px 2px #fffbe4,-2px 2px #fffbe4}
+ .map-heading-row{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;align-items:center;gap:4px}
+ #mapClose{white-space:nowrap;border:2px solid #4b663f;background:#fff5d0;border-radius:13px;padding:7px 0;color:#34523f;font-weight:950;font-size:12px;box-shadow:0 3px #79875c}
+ #mapTools{background:none;padding:10px 0 0}
+ #mapTools #topbar{margin:0;gap:6px;justify-content:space-between;flex-wrap:nowrap}
+ #mapTools #dailyBtn{display:none}
+ #mapTools #heartsBox,#mapTools #coinsBox,#mapScreen #starTotal{display:flex;min-width:0;flex:1;align-items:center;justify-content:center;min-height:38px;background:linear-gradient(#fff4ba,#ffce76);border:2px solid #935727;border-radius:13px;box-shadow:0 3px #874c2a;color:#683d24;padding:3px 5px;font-size:clamp(15px,4.2vw,22px);line-height:1.05;font-weight:950;white-space:nowrap}
+ #mapTools #heartsBox{flex-direction:column;background:linear-gradient(#fff2cc,#ffa6a5);border-color:#a05547}
+ #mapTools #coinsBox{background:linear-gradient(#fff0a3,#ffc86e)}
+ #mapScreen #starTotal{background:linear-gradient(#d9f3ff,#9bdce8);border-color:#3d7487;color:#244d60;box-shadow:0 3px #3d7487}
+ #mapTools #heartTimer{color:#6a2032;font-size:9px;font-weight:800}
+ .map-chapter{background:var(--entry);--shade:#164b55;--exit:#e3edbb;overflow:hidden}
+ .map-chapter.chapter0{--entry:#e6edbf;--exit:#cde9b5}
+ .map-chapter.chapter1{--entry:#cde9b5;--exit:#eddc9c;--shade:#1d6670}
+ .map-chapter.chapter2{--entry:#eddc9c;--exit:#ddd3ec;--shade:#754524}
+ .map-chapter.chapter3{--entry:#ddd3ec;--exit:#d1e6cc;--shade:#4d4573}
+ .map-chapter .map-terrain{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-2;mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent)}
+ .map-chapter::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--exit),transparent 14%,transparent 83%,var(--entry));z-index:-1;pointer-events:none}
+ .map-chapter header{position:absolute;inset:auto 4px 12px;min-height:0;height:auto;padding:0;display:flex;justify-content:center;z-index:3;background:none;pointer-events:none}
+ .map-chapter header::after{display:none}
+ .map-chapter .chapter-label{padding:5px 9px 6px;background:linear-gradient(#fffbe1,#ffdb8a);border:3px solid #fff9cf;box-shadow:0 4px #7b5a377d,0 0 0 2px #9c6a3b;transform:rotate(-1.5deg);gap:7px}
+ .map-chapter header span{font-size:clamp(11px,3.4vw,17px);background:var(--shade);padding:5px 6px}
+ .map-chapter h2{font-size:clamp(18px,5.3vw,27px);font-weight:1000;letter-spacing:.01em;line-height:1.04;color:#5e3924;text-shadow:0 1px #fff7cc}
+ .map-path{width:min(100%,1020px)}
+ .map-road path{stroke-linecap:round}
+ .road-edge{stroke:#a77b4c;stroke-width:clamp(45px,15vw,74px)}
+ .road-lane{stroke:#58686e;stroke-width:clamp(37px,12vw,62px)}
+ .road-dash{stroke:#fff0aa;stroke-width:3px;stroke-dasharray:12 10}
+ #mapGroups .mbtn{width:clamp(59px,19.6vw,86px);min-height:66px;border:3px solid #845b3c;border-radius:43% 43% 37% 37%;background:linear-gradient(#fffadd,#ffd18b);box-shadow:0 4px #6c4638,0 5px 0 2px #fff5c9;color:#3c3436;text-shadow:0 2px #fff5c3}
+ #mapGroups .mbtn.locked{background:linear-gradient(#f9f4d7,#c9d9c2);border-color:#5d7564;box-shadow:0 4px #4f6157,0 5px 0 2px #f8f3d0;color:#38483c}
+ #mapGroups .mbtn.earned:not(.current){background:linear-gradient(#fff9cf,#ffc558);border-color:#865023}
+ #mapGroups .mbtn.current{background:linear-gradient(#fff7bf,#ffc751);border-color:#a35d19;box-shadow:0 4px #8c5d22,0 0 0 3px #fff6ca;animation:map-pulse 2.4s ease-out infinite}
+ #mapGroups .mbtn .stage-number{font-size:clamp(24px,7vw,37px)}
+ #mapGroups .mbtn .mst{font-size:clamp(10px,3.2vw,15px)}
+ #mapGroups .mbtn.locked .mst{font-size:10px}
+ .map-current-truck{width:clamp(84px,25vw,112px);height:53px;top:-22px}
+ .map-cargo{width:clamp(35px,12vw,61px)}
+ #mapScreen[data-no-motion] .mbtn.current{animation:none}
+ #mapScreen[data-hide-cargo] .map-cargo{display:none}
+ @keyframes map-pulse{55%{box-shadow:0 4px #8c5d22,0 0 0 7px #fff6ca99}}
+ @media(prefers-reduced-motion:reduce){#mapGroups .mbtn.current{animation:none}}
+ #mapBanner{height:calc(108px + env(safe-area-inset-bottom));background:linear-gradient(#e6edbf,#d7e8aa8f),url("map-terrain-1.webp") center bottom/100% auto}
+ .map-dock{position:absolute;inset:auto 0 0;z-index:6;padding:6px max(9px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:linear-gradient(transparent,#245942e8 36%,#1d4735 100%)}
+ .map-dock button{position:relative;display:grid;place-items:center;align-content:center;gap:1px;min-height:73px;border:2px solid #ffedc8;border-radius:19px;background:linear-gradient(#ffd88c,#fb9a69);color:#5b341c;box-shadow:0 4px #693821;text-align:center;font-size:clamp(13px,4vw,20px);font-weight:1000;letter-spacing:.02em;cursor:pointer;line-height:1.16}
+ .map-dock button:nth-child(2){background:linear-gradient(#fff7b1,#edc75a)}
+ .map-dock button:nth-child(3){background:linear-gradient(#d4f8ff,#8dcfe9);color:#244666}
+ .map-dock button svg{width:38px;height:34px;filter:drop-shadow(0 2px 0 #62473133)}
+ .map-dock button.ready::after{content:"";position:absolute;right:9px;top:6px;border-radius:50%;width:10px;height:10px;background:#ed4644;border:2px solid #fff6d5}
+ .map-dock button:focus-visible{outline:3px solid #fff4a9;outline-offset:3px}
+ #mapOptions{width:min(calc(100% - 30px),430px);padding:18px;border:4px solid #ffdb91;border-radius:24px;background:#fff8de;color:#294d56;box-shadow:0 8px #643f2c,0 20px 60px #1a3228a0}
+ #mapOptions::backdrop{background:#173426a8}
+ #mapOptions h2,#dailyCard h2{font-weight:1000;font-size:clamp(24px,7vw,31px);margin:0 0 12px}
+ #mapOptions label{display:flex;gap:9px;align-items:center;padding:10px 1px;font-size:17px;font-weight:800}
+ #mapOptions input{width:21px;height:21px;accent-color:#227785}
+ #mapOptions .closeBtn,#dailyCard .closeBtn,#dailyClaim{min-height:46px;font-size:18px;font-weight:950}
+ #dailyCard{max-width:420px;border:4px solid #f3c86e;border-radius:24px;padding:18px;margin:auto 0}
+ /* Map toys and oversized sticker controls. */
+ .map-current-truck{width:clamp(112px,33vw,154px);height:clamp(71px,22vw,98px);top:-34px;max-width:none;filter:drop-shadow(0 3px 1px #533d3c55)}
+ #mapGroups .mbtn.current:has(.map-current-truck){padding-top:45px;min-height:81px}
+ #mapGroups .mbtn.current:has(.map-current-truck) .stage-number{font-size:22px;line-height:1}
+ #mapGroups .mbtn.current:has(.map-current-truck) .mst{font-size:11px}
+ #mapGroups{padding-top:calc(144px + env(safe-area-inset-top))}
+ #mapViewport{scroll-padding-block:145px 146px}
+ #mapBanner{height:calc(143px + env(safe-area-inset-bottom))}
+ #mapTools #heartsBox,#mapTools #coinsBox,#mapScreen #starTotal{position:relative;isolation:isolate;min-height:49px;flex-direction:row;justify-content:center;gap:3px;padding:2px 3px;font-size:clamp(15px,4.2vw,22px);border-radius:17px;box-shadow:0 4px #82482f9c,inset 0 2px #fff5d8}
+ #mapTools #heartsBox{padding-bottom:3px}
+ #mapTools #heartsBox:has(#heartTimer){padding-bottom:11px}
+ #mapTools #heartTimer{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:8px;white-space:nowrap}
+ .map-hud-icon{width:clamp(32px,10.8vw,49px);height:39px;flex:none;overflow:visible;filter:drop-shadow(0 3px 0 #68413c3f);transform:rotate(-10deg) translateY(-3px)}
+ .map-dock{gap:7px;padding-top:12px}
+ .map-dock button{min-height:99px;gap:0;border-radius:24px;background:linear-gradient(#fff2ad,#ffc67a 54%,#ff9a69);box-shadow:0 4px #693821,inset 0 3px #fff6cd}
+ .map-dock button:nth-child(2){background:linear-gradient(#fffcc9,#f3d071)}
+ .map-dock button:nth-child(3){background:linear-gradient(#eafaff,#8dd8f4)}
+ .map-dock button svg{width:clamp(60px,19vw,83px);height:clamp(53px,16.7vw,72px);overflow:visible;filter:drop-shadow(0 3px 0 #8950374d);transition:transform .18s cubic-bezier(.2,1.55,.6,1)}
+ .map-dock button:active svg{transform:scale(.84) rotate(-7deg)}
+ @media(hover:hover){.map-dock button:hover:not(:active) svg{transform:translateY(-4px) rotate(-5deg) scale(1.06)}}
+ #mapScreen:not([data-no-motion]) .map-dock button:focus-visible svg{animation:map-icon-pop .34s ease-out both}
+ #mapScreen:not([data-no-motion])~#mapOptions[open],#mapScreen:not([hidden]):not([data-no-motion])~#dailyModal #dailyCard{animation:map-panel-pop .32s cubic-bezier(.2,1,.3,1) both}
+ #mapScreen[data-no-motion] .map-dock button svg{transition:none}
+ @keyframes map-icon-pop{45%{transform:translateY(-5px) scale(1.15)}}
+ @keyframes map-panel-pop{from{transform:translateY(12px) scale(.83);opacity:.1}60%{transform:translateY(-3px) scale(1.025)}to{transform:none;opacity:1}}
+ @media(max-height:590px){.map-dock button{min-height:80px}.map-dock button svg{height:43px;width:52px}#mapBanner{height:96px}}
+ @media(prefers-reduced-motion:reduce){#mapScreen .map-dock button svg,#mapScreen~#mapOptions[open],#mapScreen:not([hidden])~#dailyModal #dailyCard{animation:none!important;transition:none!important}}
+ /* Counters are printed directly onto freestanding map stickers. */
+ #mapScreen .map-hero{background:linear-gradient(#fff2d5ef,#fff5dbc8 53%,#fff5db35 82%,transparent);padding-bottom:16px}
+ #mapTools{padding-top:5px}
+ #mapTools #topbar{gap:0;justify-content:space-evenly;align-items:flex-start}
+ #mapTools #heartsBox,#mapTools #coinsBox,#mapScreen #starTotal{
+   padding:0;position:relative;min-height:0;flex:0 1 clamp(72px,25vw,106px);height:auto;display:grid;justify-items:center;
+   border:0;border-radius:0;background:none;box-shadow:none;color:#50392f;
+ }
+ .map-counter-face{position:relative;display:block;width:clamp(69px,21.2vw,98px);height:clamp(64px,19.5vw,87px);line-height:1;text-align:center}
+ .map-counter-face .map-hud-icon{width:100%;height:100%;transform:none;filter:drop-shadow(0 3px 0 #fff3c2) drop-shadow(0 4px 2px #57332e56)}
+ .map-counter-value{position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);font-size:clamp(18px,5.8vw,27px);font-weight:1000;white-space:nowrap;letter-spacing:-.06em;text-shadow:0 1.4px #fff8bd}
+ .map-counter-face.heart .map-counter-value{top:46%;color:#fffdf1;text-shadow:0 1.5px 1px #8a3145}
+ .map-counter-face.coin .map-counter-value{font-size:clamp(13px,calc(8vw - var(--extra-digits,0) * 3px),29px);color:#684416;letter-spacing:-.06em}
+ .map-counter-face.star .map-counter-value{top:57%;display:grid;justify-items:center;color:#674512;font-size:clamp(15px,4.7vw,22px);line-height:.9}
+ .map-counter-face.star small{font-size:.48em;line-height:1.1;margin-top:1px;letter-spacing:0}
+ #mapTools #heartTimer{position:absolute;top:88%;bottom:auto;left:-15px;right:-15px;text-align:center;font-size:9px;color:#784053;text-shadow:0 1px 2px #fff1df}
+ #mapGroups{padding-top:calc(151px + env(safe-area-inset-top))}
+ #mapViewport{scroll-padding-top:151px}
+ /* Keep the map dock inside the visible browser area as the Android browser bars move. */
+ html.map-view,html.map-view body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+ #mapScreen:not([hidden]){position:fixed;top:var(--map-visible-top,0px);right:0;bottom:auto;left:0;height:100svh;height:var(--map-visible-height,100dvh);min-height:0}
+ #mapViewport{touch-action:pan-y;scroll-padding-bottom:calc(151px + env(safe-area-inset-bottom,0px))}
+ .map-dock{bottom:0;z-index:9;padding-bottom:calc(9px + env(safe-area-inset-bottom,0px));pointer-events:auto}
+ #mapScreen[data-compact-dock] .map-dock{padding-top:8px}
+ #mapScreen[data-compact-dock] .map-dock button{min-height:75px}
+ #mapScreen[data-compact-dock] .map-dock button svg{height:43px;width:52px}
+ #mapScreen[data-compact-dock] #mapBanner{height:calc(104px + env(safe-area-inset-bottom,0px))}
+ /* Title-only poster treatment, preserving the approved family illustration. */
+ .cover{background:linear-gradient(180deg,#64c4f4 0%,#8bd5f4 20%,#556a74 78%,#344049)}
+ .cover .cover-logo{display:grid;justify-items:center;gap:1px;width:100%;margin:5px 0 0;font-size:clamp(36px,min(16.8vw,10.25dvh),98px);line-height:.84;letter-spacing:-.032em}
+ .cover-logo>span,.cover-logo>strong{white-space:nowrap}
+ .cover .cover-logo>strong{font-size:1.045em;letter-spacing:-.046em;text-shadow:2px 2px #fff6d7,-2px -2px #fff6d7,2px -2px #fff6d7,-2px 2px #fff6d7,0 6px #c3eadb,0 9px 12px #12708966}
+ @media(max-aspect-ratio:4/5){
+   .cover::before{background:
+    url("title-front-family.webp") center calc(100% - 30px)/max(100%,calc(100dvh * .48)) 84% no-repeat;
+    mask-image:linear-gradient(transparent 12%,#000 20%,#000 86%,transparent 100%);}
+ }
+ @media(min-aspect-ratio:4/5){
+   .cover::after{background-position:center,center calc(100% - 15px);background-size:100% 100%,auto 92%}
+   .cover .cover-logo{font-size:clamp(38px,9.9dvh,103px)}
+ }
+ @media(max-height:730px) and (max-aspect-ratio:4/5){
+   .cover .cover-logo{line-height:.79}
+   .cover::before{background-size:max(100%,calc(100dvh * .48)) 81%;background-position:center calc(100% - 26px);mask-image:linear-gradient(transparent 14%,#000 22%,#000 85%,transparent 100%)}
+ }
+ @media(max-height:580px) and (max-aspect-ratio:4/5){
+   .cover .cover-logo{font-size:clamp(31px,min(16.4vw,9.7dvh),60px)}
+ }
+ /* Stage entrance: a small wooden sign over the live map. */
+ #stageEntry{width:min(calc(100% - 24px),700px);max-width:calc(100% - 24px);max-height:calc(100dvh - 30px);max-height:calc(var(--map-visible-height,100dvh) - 30px);margin:auto;padding:0;color:#21463c;border:3px solid #694534;border-radius:23px;overflow:auto;overscroll-behavior:contain;text-align:center;background:repeating-linear-gradient(4deg,#ffffff00 0 30px,#ffd98348 31px,#ffffff00 33px),linear-gradient(148deg,#c99158,#92502e);box-shadow:0 5px 0 #61422b,inset 0 0 0 3px #ffc97d,0 14px 40px #263a2e73}
+ #stageEntry::backdrop{background:#16322d37}
+ .entry-head{position:relative;isolation:isolate;padding:clamp(9px,2.1dvh,19px) 51px;color:#244738;border:2px solid #5c6650;border-top:0;border-radius:18px 18px 15px 15px;background:linear-gradient(#fff8dd,#dfeed1);box-shadow:0 4px 0 #634a34,inset 0 2px #fff9e2}
+ .entry-head::before,.entry-head::after{content:"";position:absolute;top:1px;width:16%;height:5px;background:#b0d67a;border-radius:50%;left:17%;z-index:-1}
+ .entry-head::after{left:auto;right:17%}
+ .entry-head h2{margin:0;font-size:clamp(27px,min(9.4vw,7.2dvh),61px);line-height:1.13;white-space:nowrap;font-weight:1000;text-shadow:0 2px #fff9e5}
+ .entry-head p{margin:6px -12px 0;font-size:clamp(12px,min(3.95vw,3.3dvh),26px);line-height:1.25;font-weight:850;text-wrap:balance}
+ #stageEntryClose{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:46px;height:46px;display:grid;place-items:center;border:2px solid #668747;border-radius:12px;background:linear-gradient(#f1ffc9,#a9d675);color:#305d39;font:bold 24px/1 sans-serif;cursor:pointer}
+ .entry-art{position:relative;isolation:isolate;display:grid;place-items:center;width:min(96%,600px);height:clamp(92px,calc(60dvh - 122px),410px);margin:clamp(7px,1.8dvh,16px) auto 6px}
+ .entry-art::before{content:"";position:absolute;inset:5% 8% 15%;border-radius:50% 50% 24% 24%;background:radial-gradient(ellipse at 38% 28%,#fffcd8,transparent 62%),linear-gradient(#a4eaf1,#e9f6ca);z-index:-1}
+ .entry-art::after{content:"";position:absolute;inset:auto 5% 6%;height:20%;z-index:-1;border-radius:50%;background:#8fc166;box-shadow:inset 0 -4px #5c9a5d}
+ .entry-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 3px #314c3b55)}
+ .entry-info{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:5px 12px 0;padding:7px;border-radius:13px;background:#743b26;}
+ .entry-info div{display:grid;place-content:center;gap:4px;min-height:clamp(61px,11.5dvh,105px);background:#fff0c9;color:#563620;border-radius:9px;padding:5px 3px;}
+ .entry-info span{font-weight:800;font-size:clamp(13px,min(4.05vw,2.6dvh),23px)}
+ .entry-info strong{font-size:clamp(23px,min(7.25vw,4.4dvh),42px);line-height:1.2;font-weight:950}
+ #stageEntryPlay{display:block;width:calc(100% - 24px);min-height:clamp(58px,11dvh,104px);margin:10px 12px 14px;border:2px solid #45653c;border-radius:14px;background:linear-gradient(#f1ffbc,#a6da67);box-shadow:inset 0 2px #f8ffdb,0 3px #42593c;color:#214b36;font-size:clamp(27px,min(8.4vw,5.8dvh),49px);font-weight:1000;cursor:pointer}
+ #stageEntryPlay:active{box-shadow:inset 0 2px #f8ffdb;transform:translateY(2px)}
+ #stageEntry button:focus-visible{outline:3px solid #307c9a;outline-offset:2px}
+ #mapScreen:not([data-no-motion])~#stageEntry[open]{animation:map-panel-pop .25s ease-out both}
+ @media(prefers-reduced-motion:reduce){#mapScreen~#stageEntry[open]{animation:none!important}}
+ @media(max-height:560px){.entry-art{height:clamp(62px,calc(61dvh - 154px),210px)}.entry-info div{min-height:53px}}
+ /* Game-only type hierarchy. Trade spare sky for legible controls. */
+ #app{min-height:var(--game-visible-height,100dvh);padding-top:max(5px,env(safe-area-inset-top));--game-side-left:max(7px,env(safe-area-inset-left));--game-side-right:max(7px,env(safe-area-inset-right))}
+ #app .game-navigation{margin-bottom:4px;gap:7px}
+ #app .game-navigation h1{font-size:clamp(19px,5.8vw,31px);line-height:1.1;white-space:nowrap;letter-spacing:0}
+ #app #mapBtn{font-size:clamp(14px,4.1vw,20px);padding:4px 8px;min-height:34px;flex:none}
+ #app #topbar{gap:5px;margin-bottom:4px}
+ #app #heartsBox,#app #coinsBox,#app #dailyBtn{font-size:clamp(14px,4.25vw,21px);line-height:1.12;padding:4px 7px;min-height:27px}
+ #app #heartTimer{font-size:clamp(10px,3vw,14px);white-space:nowrap}
+ #app #stageBar{margin-bottom:3px}
+ #app #stageName,#app #stageName .st{font-size:clamp(15px,4.6vw,23px);line-height:1.2}
+ #app #mission{padding:4px 5px;line-height:1.2}
+ #app .game-goal{display:block;font-size:clamp(17px,5.3vw,28px);font-weight:950}
+ #app .game-goal strong{font-size:1.22em;color:#885212;white-space:nowrap}
+ #app #missionDetails summary{width:max-content;max-width:100%;margin:3px auto 0;cursor:pointer;color:#305c71;font-size:clamp(12px,3.6vw,17px);font-weight:800}
+ #app #mission .road{margin-top:4px;font-size:clamp(13px,3.6vw,17px);font-weight:650;line-height:1.38}
+ #app #cvWrap{margin-top:4px}
+ #app #hud{margin-top:5px;display:block;line-height:1.15}
+ #app #totalW{display:inline-block;padding:3px 7px;font-size:clamp(15px,4.45vw,23px);font-weight:900}
+ #app #msg{font-size:clamp(13px,3.7vw,19px);min-height:0;margin:3px 0 0;text-align:left}
+ #app #msg:empty{display:none}
+ #app #items{gap:4px;margin-top:4px;grid-template-columns:repeat(5,minmax(0,1fr))}
+ #app #items .card{min-width:0;min-height:53px;padding:3px 1px;border-width:2px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+ #app #items .card .em img{width:min(29px,100%);height:clamp(17px,3.5dvh,28px)}
+ #app #items .card .nm{font-size:clamp(12px,3.7vw,18px);font-weight:950;line-height:1.12;overflow-wrap:anywhere}
+ #app #items .card .wt{font-size:clamp(12px,3.65vw,17px);color:#486373;line-height:1.16;font-weight:800}
+ #app .note{font-size:clamp(13px,3.75vw,18px);margin-top:4px;line-height:1.2}
+ #app .note-key{padding:2px 5px}
+ #app .note-details{display:none}
+ #app #startBtn{font-size:clamp(22px,7vw,37px);min-height:45px;margin-top:6px;padding:4px 9px 6px;line-height:1.08}
+ #app #resultCard{max-width:calc(100% - 22px)}
+ #app #detail{font-size:clamp(14px,4.15vw,19px)}
+ #app .rbtns button{font-size:clamp(14px,4vw,18px)}
+ @media(min-width:760px){#app #items{grid-template-columns:repeat(10,minmax(0,1fr))}}
+ @media(max-height:580px){
+  #app .game-navigation h1{font-size:clamp(18px,5.35vw,24px)}
+  #app .game-navigation{margin-bottom:2px}
+  #app #topbar{margin-bottom:3px}
+  #app #mapBtn{min-height:30px}
+  #app #mission{padding-block:3px}
+  #app #items .card{min-height:50px;padding-block:2px}
+  #app #items .card .em img{height:13px;width:22px}
+  #app #items .card .nm{margin-top:0;font-size:clamp(12px,3.4vw,15px)}
+  #app #items .card .wt{font-size:clamp(12px,3.4vw,15px)}
+  #app .note{display:none}
+  #app #startBtn{min-height:40px}
+ }
+ @media(max-height:465px){
+  #app #items .card .em{display:none}
+  #app #items .card{min-height:43px}
+ }
+ /* Results use the upper sky; keep the bumper and stop zone visible below. */
+ #app #result{padding:9px 7px 0;background:linear-gradient(#122e4d35,transparent 52%)}
+ #app #resultCard{width:min(94%,590px);max-width:none;padding:clamp(9px,2dvh,21px) clamp(9px,3vw,24px) clamp(10px,1.8dvh,18px);border:3px solid #fff3cf;border-radius:22px;box-shadow:0 5px 0 #2858759f,0 8px 24px #14395b62}
+ #app #verdict{font-size:clamp(30px,9.5vw,51px);font-weight:1000;line-height:1.12;margin:0 0 6px;text-shadow:0 2px #fff}
+ #app #detail{font-size:clamp(14px,4.55vw,22px);line-height:1.22}
+ #app .stopDistance{font-size:clamp(19px,6.1vw,32px);line-height:1.1}
+ #app .result-meta{display:block;margin-top:3px;color:#496577;font-size:.9em}
+ #app .result-reward{display:block;margin-top:4px;color:#8a561c;font-weight:850}
+ #app .rbtns{margin-top:10px;gap:6px}
+ #app .rbtns button{flex:1;min-height:44px;padding:5px 4px;font-size:clamp(15px,4.85vw,25px);line-height:1.12;font-weight:900}
+ #app #retryBtn{color:#19435d}
+ @media(max-height:580px){
+  #app #result{padding-top:5px}
+  #app #resultCard{padding:7px 7px 8px}
+  #app #verdict{font-size:clamp(25px,8.5vw,41px);margin-bottom:3px}
+  #app #detail{font-size:clamp(12px,3.8vw,17px)}
+  #app .stopDistance{font-size:clamp(17px,5.45vw,24px)}
+  #app .rbtns{margin-top:6px}
+  #app .rbtns button{min-height:39px}
+ }
+ /* Borderless HUD across a single continuous sky. */
+ #app{--top-sky:#a9dced;padding-top:0}
+ #app[data-sky="rain"]{--top-sky:#a6c2d4}
+ #app>#gameHead:not(#cvWrap):not(#bannerSlot){margin-inline:0;background:radial-gradient(ellipse at 82% 17%,#f8fdff83,transparent 52%),linear-gradient(#d9f1fa,var(--top-sky));padding:max(5px,env(safe-area-inset-top)) var(--game-side-right) 5px var(--game-side-left);color:#163f56;}
+ #app[data-sky="rain"]>#gameHead{background:linear-gradient(#d6e5eb,var(--top-sky))}
+ #app #cvWrap{margin-top:0}
+ #gameHead .game-navigation h1,#gameHead #stageName,#gameHead #mission{color:#143f55}
+ #gameHead .game-navigation h1,#gameHead #stageName,#gameHead #topbar,#gameHead #mission{text-shadow:0 1px 0 #f6fdff9e}
+ #app #gameHead :is(#mapBtn,#heartsBox,#coinsBox,#dailyBtn,#mission){border:0;background:none;box-shadow:none;border-radius:0}
+ #app #gameHead #mapBtn,#app #gameHead #dailyBtn{color:#184e66;font-weight:900;text-decoration:underline;text-underline-offset:.17em}
+ #app #gameHead #mapBtn:disabled{opacity:.45;text-decoration:none}
+ #app #gameHead #dailyBtn.ready{color:#80491f}
+ #app #gameHead #topbar{gap:7px}
+ #app #gameHead #heartTimer{color:#97334b;font-weight:700}
+ #app #gameHead #mission{padding:3px 0 0}
+ #app #gameHead .game-goal strong{color:#684113}
+ #app #gameHead #missionDetails summary{color:#1c4e66}
+ #app #gameHead #mission .road{color:#1b465c}
+ #app #gameHead button:focus-visible,#app #gameHead summary:focus-visible{outline:2px solid #285977;outline-offset:2px}
+ /* Map side activities share the illustrated delivery-board style. */
+ #mapOptions.activity,#dailyModal.activity{position:fixed;inset:0;margin:auto;width:min(calc(100% - 24px),500px);max-width:none;max-height:calc(100dvh - 30px);overflow:auto;overscroll-behavior:contain;padding:0 14px 15px;border:3px solid #315a61;border-radius:26px;background:linear-gradient(160deg,#fff9e5,#e3f4ed);color:#204b5a;box-shadow:0 6px #294e54,0 18px 45px #193a526b}
+ .activity:not([open]){display:none!important}
+ .activity::backdrop,#mapOptions.activity::backdrop{background:#19383c57}
+ .activity .activity-head{margin:0 -14px 12px;padding:13px 8px 12px;background:radial-gradient(ellipse at 82% 10%,#ffffffc7,transparent 49%),linear-gradient(#c3ecfa,#89d2e0);border-bottom:2px solid #609ead;text-align:center}
+ .activity .activity-head h2,#mapOptions.activity .activity-head h2,#dailyCard .activity-head h2{font-size:clamp(26px,8.4vw,39px);line-height:1.08;margin:2px 0;color:#174653;font-weight:1000;text-shadow:0 2px #e9fbfb}
+ .activity .activity-head small{font-weight:850;font-size:13px;letter-spacing:.12em;color:#285e6b}
+ .activity .activity-lead{font-size:clamp(14px,4vw,17px);font-weight:750;line-height:1.35;text-align:center;text-wrap:balance;margin:0 0 10px}
+ #dailyCard{background:none;box-shadow:none;padding:0;width:auto;border:0;border-radius:0}
+ .activity .activity-btn,#dailyClaim,#dailyClose{display:block;width:100%;min-height:44px;margin:10px 0 0;padding:7px 9px;border:2px solid #347a79;border-radius:13px;background:linear-gradient(#c9f9ed,#85d5cc);color:#174954;font-size:clamp(16px,4.8vw,22px);font-weight:950;box-shadow:0 2px #407775;cursor:pointer}
+ .activity .activity-btn.lead,#dailyClaim{background:linear-gradient(#fff6a9,#ffd36e);border-color:#a36930;color:#633b15;box-shadow:0 3px #996631}
+ .activity button:focus-visible,.activity input:focus-visible{outline:3px solid #2889b2;outline-offset:2px}
+ #mapOptions.activity .option-row{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;background:#fffaf0;border:1px solid #bfd4cb;border-radius:15px;padding:10px;margin-bottom:8px;color:#204452;font-size:17px}
+ .option-row small{display:block;font-size:13px;color:#436673;font-weight:650;margin-top:3px}
+ #mapOptions.activity .option-row input{appearance:none;width:45px;height:26px;margin:0;border:2px solid #6b8b8a;border-radius:15px;background:#dce7e3;cursor:pointer;display:grid;align-items:center;padding:2px}
+ #mapOptions.activity .option-row input::before{content:"";width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #152e4280}
+ #mapOptions.activity .option-row input:checked{background:#28746d;border-color:#28746d;justify-items:end}
+ .daily-week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0;padding:0;list-style:none}
+ .daily-stamp{display:grid;justify-items:center;gap:2px;background:#fff9e5;border:2px solid #d8bd89;border-radius:13px;padding:5px 1px;color:#6d4c2e;font-weight:900;font-size:clamp(12px,3.55vw,16px);line-height:1.15}
+ .daily-stamp b{font-size:clamp(14px,4.75vw,20px)}
+ .daily-stamp.done{background:#d5eddd;border-color:#8bbcaa;color:#28584e}
+ .daily-stamp.today{background:#fff0a2;border-color:#b7791c;box-shadow:0 0 0 2px #ffd46e}
+ .daily-stamp.bonus{background:#ffe4a3;grid-column:span 2}
+ #dailyStatus{color:#28525a;font-weight:850;font-size:clamp(15px,4.5vw,19px);line-height:1.3}
+ @media(max-height:490px){.activity .activity-head{padding-block:7px;margin-bottom:7px}.activity .activity-btn,#dailyClaim,#dailyClose{min-height:37px;margin-top:7px}.activity .activity-lead{margin-bottom:6px}}
+ </style>
+<link rel="stylesheet" href="delivery-map.css?v=28">
+<link rel="preload" as="image" href="title-front-family.webp" fetchpriority="high">
 </head>
-<body>
-<div id="app">
-  <h1>ミズーパパの 荷物を詰めてトラックを止めろ！！<span class="sub">重さでブレーキのかかりが変わるよ。ぴったり止められる荷物を積もう！</span></h1>
+<body data-build="r28">
+<main id="titleScreen" class="screen">
+  <div class="cover">
+    <div class="cover-copy">
+      <span class="cover-kicker">ミズーパパの</span>
+      <h1 class="cover-logo" aria-label="荷物を詰めて トラックを止めろ！！"><span>荷物を</span><span>詰めて</span><strong>トラックを</strong><strong>止めろ！！</strong></h1>
+      <p>積んで、走って、ぴったり止めよう！</p>
+    </div>
+    <div class="cover-foot"><button id="playBtn" type="button">あそぶ</button><span>荷物とブレーキのパズル</span></div>
+  </div>
+</main>
+
+<main id="mapScreen" class="screen" hidden>
+  <div id="mapViewport"><div id="mapGroups" aria-label="全100コース"></div><div id="mapBanner" aria-hidden="true"></div></div>
+  <header class="map-hero">
+    <div class="map-heading-row"><button id="mapClose" type="button">‹ タイトル</button><h1 id="mapHeading" tabindex="-1">おとどけマップ</h1><span aria-hidden="true"></span></div>
+    <div id="mapTools"><span id="starTotal"></span></div>
+  </header>
+  <nav class="map-dock" aria-label="マップメニュー">
+    <button type="button" id="mapDailyBtn"><svg viewBox="0 0 44 38" aria-hidden="true"><path d="M21 12C3 15 6 1 14 4c5 1 8 8 8 8s4-8 10-8c10 0 8 12-10 8" fill="#fff1a3" stroke="#824633" stroke-width="2"/><path d="M7 18h30v16H7z" fill="#ef8152" stroke="#824633" stroke-width="2"/><rect x="5" y="13" width="34" height="8" rx="2" fill="#ffe28a" stroke="#824633" stroke-width="2"/><path d="M22 13v21" stroke="#fff1a3" stroke-width="6"/></svg>デイリー</button>
+    <button type="button" id="mapMiniBtn"><svg viewBox="0 0 44 38" aria-hidden="true"><path d="M2 18 18 12l9 5v15l-15 4-10-6z" fill="#f6bd69" stroke="#885331" stroke-width="2"/><path d="m2 18 10 5 15-6M12 23v13" fill="none" stroke="#885331" stroke-width="2"/><path d="m16 9 16-6 10 5v14l-15 5-11-6z" fill="#ffe292" stroke="#885331" stroke-width="2"/><path d="m16 9 11 5 15-6M27 14v13m-5-16 15-6" fill="none" stroke="#885331" stroke-width="2"/><path d="m7 4 1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#fffcdf" stroke="#b57a2e"/></svg>ミニゲーム</button>
+    <button type="button" id="mapOptionsBtn"><svg viewBox="0 0 44 38" aria-hidden="true"><path d="M18 3h8l2 5 5-1 5 6-3 5 3 5-5 7-5-1-2 6h-8l-2-6-5 1-5-7 3-5-3-5 5-6 5 1z" fill="#f9f6d9" stroke="#3f7895" stroke-width="2"/><circle cx="22" cy="19" r="6.5" fill="#8fd0e5" stroke="#3f7895" stroke-width="2"/></svg>オプション</button>
+  </nav>
+</main>
+
+<dialog id="stageEntry" aria-labelledby="stageEntryTitle" aria-describedby="stageEntryArea">
+  <header class="entry-head">
+    <h2 id="stageEntryTitle">ステージ</h2>
+    <p id="stageEntryArea"></p>
+    <form method="dialog"><button type="submit" id="stageEntryClose" aria-label="とじる" autofocus>×</button></form>
+  </header>
+  <div class="entry-art" aria-hidden="true"><img src="map-mizu-papa-passenger.webp" alt=""></div>
+  <div class="entry-info">
+    <div><span>ブレーキの目標</span><strong id="stageEntryGoal"></strong></div>
+    <div><span>挑戦に必要</span><strong>❤️ 1</strong></div>
+  </div>
+  <button type="button" id="stageEntryPlay">スタート</button>
+</dialog>
+
+<dialog id="mapOptions" class="activity" aria-labelledby="mapOptionsHeading">
+  <header class="activity-head"><h2 id="mapOptionsHeading">オプション</h2><form method="dialog"><button type="submit" class="activity-x" aria-label="とじる">×</button></form></header>
+  <div class="settings-card">
+    <p class="settings-brand">ミズーパパのトラック</p>
+    <div class="settings-wallet"><div>❤️ ハート <b id="optHearts"></b></div><div>🪙 コイン <b id="optCoins"></b></div></div>
+    <div class="settings-rows">
+      <div class="setting-row"><span>BGM</span><span class="not-ready">未収録</span></div>
+      <div class="setting-row"><span>効果音</span><button id="optSound" type="button" role="switch" aria-label="効果音"></button></div>
+      <div class="setting-row"><span>BGM</span><button id="optBgm" type="button" role="switch" aria-label="BGM"></button></div>
+      <label class="setting-row volume"><span>効果音の音量</span><input id="optVolume" type="range" min="0" max="100" step="5" aria-label="効果音の音量"><output id="optVolumeText"></output></label>
+      <div class="setting-row"><span>マップの演出</span><button id="optMotion" type="button" role="switch" aria-label="マップの演出"></button></div>
+      <div class="setting-row"><span>下メニューを小さく</span><button id="optCompact" type="button" role="switch" aria-label="下メニューを小さく"></button></div>
+      <div class="setting-row"><span>道端の荷物</span><button id="optCargo" type="button" role="switch" aria-label="道端の荷物"></button></div>
+    </div>
+  </div>
+  <div class="settings-help">
+   <details><summary>遊び方</summary><p>荷物を積んで出発。白線から自動でブレーキがかかるよ。バンパーの先を光のゾーンで止めよう。</p></details>
+   <details><summary>このゲームについて</summary><p>100コースと配達ミニゲームを遊べるよ。進み具合はこのブラウザに保存されるよ。</p></details>
+  </div>
+  <div class="settings-links"><button type="button" class="activity-btn" id="mapLocateBtn">📍 今いるマスへ</button><button type="button" class="activity-btn" id="optTitle">タイトルにもどる</button></div>
+</dialog>
+
+<main id="deliveryScreen" class="screen delivery-screen" hidden>
+ <header class="delivery-top"><button type="button" id="deliveryBack">‹ マップにもどる</button><div><small>ミニゲーム</small><h1 id="deliveryHeading" tabindex="-1">おとどけドライブ</h1></div></header>
+ <nav id="deliveryRoutes" aria-label="配達コース"></nav>
+ <div class="delivery-place"><b id="deliveryZone"></b><span id="deliveryCount"></span></div>
+ <div id="deliveryBoard" aria-label="配達マップ"></div>
+ <div id="deliveryInfo" class="delivery-info"><div id="deliveryStatus" role="status"></div><div id="deliveryMoves"></div></div>
+ <footer class="delivery-foot"><button type="button" id="deliveryReset">はじめから</button><button type="button" id="deliveryNext" hidden>つぎのコース ›</button></footer>
+</main>
+
+<main id="app" class="screen" hidden>
+  <header id="gameHead">
+  <div class="game-navigation"><button id="mapBtn" type="button">‹ マップ</button><h1 id="gameHeading" tabindex="-1">ミズーパパのトラック</h1></div>
+  <div id="gameTools">
   <div id="topbar">
     <div id="heartsBox">❤️×10</div>
     <div id="coinsBox">🪙 0</div>
     <button id="dailyBtn">🎁 デイリー</button>
-    <button id="mapBtn">🗺️ マップ</button>
   </div>
-  <div id="stageBar">
-    <button id="prevBtn">◀</button>
-    <span id="stageName"></span>
-    <button id="nextBtn2">▶</button>
   </div>
+  <div id="stageBar"><span id="stageName"></span></div>
   <div id="mission"></div>
+  </header>
   <div id="cvWrap">
     <canvas id="cv"></canvas>
     <div id="result">
@@ -115,7 +618,7 @@
         <div id="detail"></div>
         <div class="rbtns">
           <button id="retryBtn">もう一度積む</button>
-          <button id="nextBtn">次の面へ ▶</button>
+          <button id="nextBtn">マップへ</button>
         </div>
       </div>
     </div>
@@ -125,29 +628,20 @@
     <div id="msg"></div>
   </div>
   <div id="items"></div>
+  <p class="note"><strong class="note-key">バンパーの先を光の中で止めよう！</strong><span class="note-details">0から時速100kmまで加速して、白線で自動ブレーキ。重いほど止まるまでが長くなる。<br>止まる位置の予想はナイショ。感覚で詰めよう！（挑戦するとハート1つ使うよ）</span></p>
   <button id="startBtn">しゅっぱつ！ 🚚💨</button>
-  <p class="note">ブレーキは白線で自動でかかるよ。重いほど止まるまでが長くなる。<br>止まる位置の予想はナイショ。感覚で詰めよう！（挑戦するとハート1つ使うよ）</p>
-  <div id="bannerSlot"></div>
-</div>
+  <div id="bannerSlot" aria-hidden="true"></div>
+</main>
 
-<div id="mapOverlay" class="overlay">
-  <div id="mapScroll">
-    <div class="overlayCard">
-      <h2>面をえらぼう<span class="tot" id="starTotal"></span></h2>
-      <div id="mapGroups"></div>
-      <button class="closeBtn" id="mapClose">とじる</button>
-    </div>
+<dialog id="dailyModal" class="activity" aria-labelledby="dailyHeading">
+  <div id="dailyCard">
+    <header class="activity-head"><h2 id="dailyHeading">デイリーボーナス</h2><form method="dialog"><button type="submit" class="activity-x" aria-label="とじる">×</button></form></header>
+    <div class="daily-hero"><img alt="" src="map-mizu-papa-passenger.webp"><div><b>パパのおとどけ便</b><span>7つ目は50コイン！</span></div></div>
+    <div id="dailyBody"><ol id="dailyWeek" class="daily-week" aria-label="7日分の報酬"></ol><div id="dailyStatus" role="status"></div></div>
+    <button id="dailyClaim" type="button">うけとる</button>
+    <form method="dialog"><button class="activity-btn" id="dailyClose" type="submit">とじる</button></form>
   </div>
-  <div id="mapBanner"></div>
-</div>
-
-<div id="dailyModal" class="overlay">
-  <div class="overlayCard" id="dailyCard">
-    <h2>🎁 デイリーボーナス</h2>
-    <div id="dailyBody"></div>
-    <button id="dailyClaim">うけとる</button>
-  </div>
-</div>
+</dialog>
 
 <script>
 "use strict";
@@ -164,8 +658,33 @@ function brakeDist(vKmh, M, W, mu) {
   return v * v / (2 * a);
 }
 
+// One definition feeds the road, boundary labels and the actual result.
+function stopBands(stage) {
+ return [
+   {tol:stage.star1,stars:1,label:"★",color:"#77d9b2"},
+   {tol:stage.star2??CLEAR_TOL,stars:2,label:"★★",color:"#289d85"},
+   {tol:stage.star3??PERFECT_TOL,stars:3,label:"★★★",color:"#ffd56e"}
+ ];
+}
+function stopScore(at,stage){
+ const delta=at-stage.target;
+ const result=stopBands(stage).filter(b=>at>=stage.target-b.tol&&at<=stage.target+b.tol).at(-1);
+ return {delta, stars:result?.stars??0, direction:delta<0?"手前":delta>0?"先":"ぴったり"};
+}
+function displayStop(s,at){
+ const scored=stopScore(at,s), limits=stopBands(s).map(b=>b.tol);
+ const delta=Math.abs(scored.delta);
+ // When a rounded display value would fall on a threshold, use more digits.
+ let n=1;
+ while(n<8 && limits.some(l=>delta.toFixed(n)===l.toFixed(n) && delta!==l))n++;
+ if(n===8 && limits.some(l=>delta.toFixed(n)===l.toFixed(n) && delta!==l)){
+   return {distance:at.toString(),difference:delta.toString(),direction:scored.direction};
+ }
+ return {distance:at.toFixed(n),difference:delta.toFixed(n),direction:scored.direction};
+}
+
 // ===== 面データ (生成時に全組み合わせ検証済み: ☆3の解が1〜8件あることを保証) =====
-const STAGES = [
+const SOURCE_STAGES = [
  {
   "id": 1,
   "truck": "1トン車",
@@ -5641,7 +6160,15 @@ const STAGES = [
    }
   ]
  }
-];
+]
+
+// Convert the course distances, not the road grip, to retain the original difficulty.
+const ENTRY_KMH=100, ENTRY_MS=ENTRY_KMH/3.6;
+const STAGES=SOURCE_STAGES.map(s=>{
+ const ratio=(ENTRY_KMH/s.v)**2;
+ return {...s,v:ENTRY_KMH,target:s.target*ratio,star1:s.star1*ratio,star2:CLEAR_TOL*ratio,star3:PERFECT_TOL*ratio};
+});
+const metersText=x=>Number(x.toFixed(1)).toString();
 
 // ===== 経済 (標準仕様ベース + このタイトルの調整: ハート上限10・回復3分) =====
 // このタイトルは1面が短くテンポよく進むため、上限と回復を早くしている (ユーザー決定)
@@ -5706,7 +6233,6 @@ let stageIdx = 0;
 let loaded = new Set();
 let phase = "load"; // load | drive | result
 let lastResult = null;
-let lastMarker = null; // 検証用: 直近に描いた先端マーカーの位置と状態
 
 const st = () => STAGES[stageIdx];
 const totalLoad = () => [...loaded].reduce((s, i) => s + st().items[i].w, 0);
@@ -5717,74 +6243,90 @@ const cv = $("cv"), ctx = cv.getContext("2d");
 let CW = 0, CH = 0;
 let driveMode = false;
 function fitCanvas() {
-  const w = cv.parentElement.clientWidth;
-  const vh = window.innerHeight;
-  let h;
-  if (driveMode) {
-    h = Math.round(Math.min(420, Math.max(220, vh * 0.55)));
-  } else {
-    // 積み込み画面: バナー予約枠(60px+セーフエリア)を含めて一画面に収まるよう、
-    // 他の要素の高さを実測し、残りの高さをキャンバスに充てる
-    const appEl = $("app"), slotEl = $("bannerSlot"), wrapEl = $("cvWrap");
-    let others = 0;
-    for (const el of appEl.children) {
-      if (el === wrapEl || el === slotEl) continue;
-      const cs = getComputedStyle(el);
-      if (cs.display === "none") continue;
-      others += el.getBoundingClientRect().height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
-    }
-    const appCs = getComputedStyle(appEl);
-    const used = others + (slotEl ? slotEl.offsetHeight : 0)
-      + parseFloat(appCs.paddingTop) + parseFloat(appCs.paddingBottom)
-      + parseFloat(getComputedStyle(wrapEl).marginTop);
-    h = Math.round(Math.max(90, Math.min(300, vh - used - 2)));
+  const appEl=$("app"), wrapEl=$("cvWrap");
+  if(appEl.hidden)return;
+  const w=wrapEl.clientWidth;
+  if(!w)return;
+  const vv=window.visualViewport;
+  const vh=Math.floor(vv&&Math.abs(vv.scale-1)<.05&&vv.height>100?Math.min(window.innerHeight,vv.height):window.innerHeight);
+  appEl.style.setProperty("--game-visible-height",vh+"px");
+  let used=0;
+  for(const el of appEl.children){
+    if(el===wrapEl)continue;
+    const cs=getComputedStyle(el);
+    if(cs.display==="none")continue;
+    used+=el.getBoundingClientRect().height;
+    if(el.id!=="bannerSlot")used+=(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);
   }
-  const dpr = window.devicePixelRatio || 1;
+  const appCs=getComputedStyle(appEl), wrapCs=getComputedStyle(wrapEl);
+  used+=parseFloat(appCs.paddingTop)+parseFloat(appCs.paddingBottom)+(parseFloat(wrapCs.marginTop)||0)+(parseFloat(wrapCs.marginBottom)||0);
+  const h=Math.max(driveMode?160:Math.min(135,Math.max(65,Math.floor(vh*.15))),Math.floor(vh-used-4));
+  const dpr = Math.min(2.5,window.devicePixelRatio || 1);
   cv.width = w * dpr; cv.height = h * dpr;
   cv.style.height = h + "px";
   CW = w; CH = h;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (phase === "load") drawScene(-999, 0, false, 0);
+  else if (phase === "result" && lastResult) drawScene(lastResult.d, 0, false, performance.now()/1000);
 }
 window.addEventListener("resize", fitCanvas);
+window.visualViewport?.addEventListener("resize",fitCanvas,{passive:true});
 
+function mapHudIcon(kind){
+ const shape={
+ heart:'<path d="M22 36C16 31 3 22 3 12 3 2 16 0 22 10 28 0 41 2 41 12c0 10-13 19-19 24z" fill="#fa6a76" stroke="#912f48" stroke-width="2.8"/><path d="M9 13q0-5 6-5" fill="none" stroke="#ffd4cd" stroke-linecap="round" stroke-width="3"/>',
+ coin:'<circle cx="22" cy="20" r="17" fill="#ffb931" stroke="#a16a28" stroke-width="3"/><circle cx="22" cy="20" r="12.5" fill="#ffdc5d" stroke="#ffed99" stroke-width="2"/><path d="M30 13q-1-4-5-5" fill="none" stroke="#fff1ae" stroke-width="2.6" stroke-linecap="round"/>',
+ star:'<path d="M22 2l5.6 11.3 12.3 1.8-8.9 8.7 2.1 12.3L22 30.3l-11.1 5.8L13 23.8l-8.9-8.7 12.3-1.8z" fill="#ffe47a" stroke="#ae792c" stroke-width="2.8" stroke-linejoin="round"/><path d="M20 10l-2.7 6.2-7.1 1.1" fill="none" stroke="#fff6c4" stroke-width="2.9" stroke-linecap="round"/>'
+ }[kind];
+ return `<svg class="map-hud-icon" viewBox="0 0 44 39" aria-hidden="true">${shape}</svg>`;
+}
+function mapCounter(kind,value,max){
+ const label={heart:"ハート",coin:"コイン",star:"星"}[kind];
+ const extra=Math.max(0,String(value).length-2);
+ return `<span class="map-counter-face ${kind}" role="img" aria-label="${label} ${value}${max===undefined?"":" / "+max}" style="--extra-digits:${extra}">${mapHudIcon(kind)}<span class="map-counter-value" aria-hidden="true">${value}${max===undefined?"":`<small>/ ${max}</small>`}</span></span>`;
+}
 function renderEco() {
   regenHearts();
-  let ht = `❤️×${save.hearts}`;
+  const mapMode=screenMode==="map";
+  let ht = mapMode?mapCounter("heart",save.hearts):`❤️×${save.hearts}`;
   if (save.hearts < HEART_MAX) {
     const ms = nextHeartMs();
     const m = Math.floor(ms / 60000), sec = Math.floor((ms % 60000) / 1000);
     ht += ` <span id="heartTimer">次の回復まで ${m}:${String(sec).padStart(2, "0")}</span>`;
   }
   $("heartsBox").innerHTML = ht;
-  $("coinsBox").textContent = `🪙 ${save.coins}`;
+  if(mapMode)$("coinsBox").innerHTML=mapCounter("coin",save.coins);
+  else $("coinsBox").textContent=`🪙 ${save.coins}`;
   $("dailyBtn").classList.toggle("ready", dailyAvailable());
+  $("mapDailyBtn").classList.toggle("ready", dailyAvailable());
 }
 function renderStageBar() {
   const s = st();
   const got = save.stars[s.id] || 0;
   $("stageName").innerHTML = `面${s.id} ／ ${STAGES.length} ・ ${s.truck}` + (got ? `<span class="st">${starStr(got)}</span>` : "");
-  $("prevBtn").disabled = stageIdx <= 0;
-  $("nextBtn2").disabled = !(stageIdx + 1 < STAGES.length && STAGES[stageIdx + 1].id <= save.unlocked);
+
 }
 function renderMission() {
   const s = st();
+  $("app").dataset.sky=s.weather==="雨"?"rain":"clear";
   const roadNote = s.weather === "雨" ? "すべりやすい！いつもより止まりにくいよ" : (s.grade ? "下り坂で止まりにくいよ" : "よく止まる");
   $("mission").innerHTML =
-    `お題：時速${s.v}キロの${s.truck}を、白線から ${s.target}メートル で止めろ！` +
-    `<span class="road">路面：${s.road}（${roadNote}） ／ トラック本体 ${s.M}kg ／ 最大積載 ${s.cap}kg<br>` +
-    `★の帯：ぴったり ±${PERFECT_TOL}m ／ クリア ±${CLEAR_TOL}m ／ セーフ ±${s.star1}m</span>`;
+    `<span class="game-goal">白線から <strong>${metersText(s.target)} m</strong> で止めよう！</span>` +
+    `<details id="missionDetails"><summary>コースのくわしい条件</summary><span class="road">時速${s.v}キロ・${s.truck} ／ 路面：${s.road}（${roadNote}）<br>トラック本体 ${s.M}kg ／ 最大積載 ${s.cap}kg<br>` +
+    `合格は目標の前後 ${metersText(s.star1)}m まで。<br>${stopBands(s).slice().reverse().map(b=>b.label+" ±"+metersText(b.tol)+"m").join(" ／ ")}<br>バンパーの先を光の中で止めよう！</span></details>`;
+  $("missionDetails").addEventListener("toggle",fitCanvas);
 }
 function renderItems() {
   $("items").innerHTML = st().items.map((it, i) =>
     `<div class="card ${loaded.has(i) ? "on" : ""}" data-i="${i}"><div class="em">${it.emoji}</div><div class="nm">${it.name}</div><div class="wt">${it.w}kg</div></div>`
   ).join("");
+  paintCargoCards();
   document.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => toggleItem(+c.dataset.i)));
   renderTotal();
 }
 function renderTotal() {
   const s = st(), W = totalLoad();
-  $("totalW").textContent = `積んだ重さ： ${W}kg ／ 最大 ${s.cap}kg`;
+  $("totalW").textContent = `積んだ重さ：${W}kg ／ ${s.cap}kg`;
   $("totalW").classList.toggle("over", W > s.cap);
 }
 function sayMsg(t) { $("msg").textContent = t; }
@@ -5803,256 +6345,522 @@ function toggleItem(i) {
 function selectStage(i) {
   stageIdx = i; loaded = new Set(); phase = "load"; lastResult = null;
   if (driveMode) { driveMode = false; fitCanvas(); }
-  if (window.__truck) window.__truck.lastResult = null;
   $("result").style.display = "none";
   $("startBtn").style.display = "block";
   $("items").style.display = "grid";
   $("bannerSlot").style.display = "";
-  $("mapOverlay").style.display = "none";
+  $("mapBtn").disabled = false;
   renderStageBar(); renderMission(); renderItems(); renderEco();
   fitCanvas();
   drawScene(-999, 0, false, 0);
 }
 
 // ===== マップ (面選択) =====
+let screenMode="title", focusedMapStage=1;
+const chapters=["町のちいさな道","町から郊外へ","丘をこえて","大きなトラックの道"];
 function renderMap() {
-  $("starTotal").textContent = `★ 合計 ${totalStars()} ／ ${STAGES.length * 3}`;
-  const groups = [];
-  let curTruck = null, curBtns = [];
-  const flush = () => { if (curTruck) groups.push(`<div class="mapGroup">${curTruck}</div><div class="mapGrid">${curBtns.join("")}</div>`); };
-  for (const s of STAGES) {
-    if (s.truck !== curTruck) { flush(); curTruck = s.truck; curBtns = []; }
-    const locked = s.id > save.unlocked;
-    const got = save.stars[s.id] || 0;
-    curBtns.push(`<button class="mbtn ${locked ? "locked" : ""} ${s.id === st().id ? "current" : ""}" data-id="${s.id}">${locked ? "🔒" : "面" + s.id}<span class="mst">${locked ? "　" : starStr(got)}</span></button>`);
+  $("starTotal").innerHTML = mapCounter("star",totalStars(),STAGES.length*3);
+  const groups=[];
+  let truck="",groupId=-1,cur=[];
+  function flush(){
+    if(!truck)return;
+    const coords8=[[205,113],[500,143],[790,182],[777,294],[506,329],[224,363],[222,479],[525,526]];
+    const coordGaps=[30,39,112,35,34,116,47];
+    const raw=[];
+    for(let ci=0;ci<cur.length;ci++){
+      if(ci<coords8.length) raw.push(coords8[ci]);
+      else raw.push([coords8[ci%coords8.length][0], raw[ci-1][1]+coordGaps[(ci-1)%coordGaps.length]]);
+    }
+    const h=raw.at(-1)[1]+79;
+    // Stage IDs remain chronological; only their map positions climb from the bottom.
+    const stops=raw.map(([x,y])=>[x,h-y]);
+    const points=[[500,h+2],...stops,[500,-2]];
+    const road=points.slice(1).reduce((d,[x,y],i)=>{
+      const [px,py]=points[i], [ax,ay]=points[Math.max(0,i-1)], [bx,by]=points[Math.min(i+2,points.length-1)];
+      const f=1/6;
+      return d+` C ${px+(x-ax)*f} ${py+(y-ay)*f}, ${x-(bx-px)*f} ${y-(by-py)*f}, ${x} ${y}`;
+    },`M 500 ${h+2}`);
+    const truckArt="map-mizu-papa-passenger.webp";
+    const scenery=[["段ボール箱","本棚","ドラム缶"],["小型コンテナ","ベッド","洗濯機"],["グランドピアノ","段ボール箱","発電機"],["ドラム缶","大型金庫","スーツケース"]][groupId];
+    const props=[1,3,5].filter(i=>stops[i]).map((i,j)=>{
+      const [x,y]=stops[i], side=[18,19,79][j];
+      const name=scenery[j];
+      if(!cargoImages.has(name))cargoImages.set(name,cargoImage(name));
+      return `<span class="map-cargo" aria-hidden="true" style="--x:${side}%;--y:${y-[57,-48,48][j]}px;--tilt:${[-14,13,-8][j]}deg"><img alt="" src="${cargoImages.get(name)}"></span>`;
+    }).join("");
+    const tiles=cur.map((s,i)=>{
+      const locked=s.id>save.unlocked,got=save.stars[s.id]||0,active=s.id===focusedMapStage;
+      const [x,y]=stops[i];
+      return `<button type="button" class="mbtn ${locked?"locked":""} ${active?"current":""} ${got?"earned":""}" style="--x:${x/10}%;--y:${y}px" data-id="${s.id}" aria-label="${s.id}面${locked?"・未解放":got?"・星"+got:""}" ${locked?"disabled":""} ${active?'aria-current="step"':""}>${active?`<img class="map-current-truck" src="${truckArt}" alt="">`:""}<span class="stage-number">${s.id}</span><span class="mst">${locked?"解放まち":starStr(got)}</span></button>`;
+    }).join("");
+    const art=`map-terrain-${groupId+1}.webp`;
+    groups.push(`<section class="map-chapter chapter${groupId}"><img class="map-terrain" src="${art}" alt="" decoding="async"><header><div class="chapter-label"><span>${truck}</span><h2>${chapters[groupId]}</h2></div></header><div class="map-path" style="--road-height:${h}px"><svg class="map-road" viewBox="0 0 1000 ${h}" preserveAspectRatio="none" aria-hidden="true">${["road-edge","road-lane","road-dash"].map(c=>`<path class="${c}" d="${road}"/>`).join("")}</svg>${props}${tiles}</div></section>`);
+    cur=[];
   }
-  flush();
-  $("mapGroups").innerHTML = groups.join("");
-  document.querySelectorAll(".mbtn").forEach(b => b.addEventListener("click", () => {
-    const id = +b.dataset.id;
-    if (id <= save.unlocked) selectStage(id - 1);
-  }));
+  for(const s of STAGES){if(s.truck!==truck){flush();truck=s.truck;groupId++;}cur.push(s);}flush();
+  $("mapGroups").innerHTML=groups.reverse().join("");
 }
+function showScreen(name,stage){
+ const previous=screenMode;
+ if(name==="map")focusedMapStage=Math.max(1,Math.min(STAGES.length,stage??save.unlocked,save.unlocked));
+ screenMode=name;
+ bgmOnScreen(name);
+ document.documentElement.classList.toggle("map-view",name==="map");
+ $("titleScreen").hidden=name!=="title";
+ $("mapScreen").hidden=name!=="map";
+ $("app").hidden=name!=="game";
+ $("deliveryScreen").hidden=name!=="delivery";
+ $("dailyModal").close();
+ if(name==="map"){
+   syncMapViewport();
+   $("mapTools").append($("topbar"));
+   $("topbar").append($("starTotal"));
+   renderEco();renderMap();
+   if(previous!==name)window.scrollTo(0,0);
+   $("mapViewport").scrollTop=0;
+   const target=$("mapGroups").querySelector('[aria-current="step"]');
+   goToMapTruck(false);
+   target?.focus({preventScroll:true});
+ }else if(name==="delivery"){
+   window.scrollTo(0,0);
+   $("deliveryHeading").focus({preventScroll:true});
+ }else if(name==="game"){
+   $("mapTools").append($("starTotal"));
+   $("gameTools").append($("topbar"));
+   selectStage(stage-1);window.scrollTo(0,0);
+   $("gameHeading").focus({preventScroll:true});
+ }else{
+   window.scrollTo(0,0);
+   if(previous!==name)$("playBtn").focus({preventScroll:true});
+ }
+}
+
+const MAP_PREFS_KEY="truckBrakeMapPrefsV1";
+let mapPrefs={quiet:matchMedia("(prefers-reduced-motion:reduce)").matches,showCargo:true,compact:false,sound:false,volume:75};
+try{const p=JSON.parse(localStorage.getItem(MAP_PREFS_KEY));if(p)mapPrefs={...mapPrefs,quiet:!!p.quiet,showCargo:p.showCargo!==false,compact:!!p.compact,sound:!!p.sound,volume:Number.isFinite(p.volume)?Math.max(0,Math.min(100,p.volume)):75};}catch{}
+function applyMapPrefs(){
+ $("mapScreen").toggleAttribute("data-no-motion",mapPrefs.quiet);
+ $("mapScreen").toggleAttribute("data-hide-cargo",!mapPrefs.showCargo);
+ $("mapScreen").toggleAttribute("data-user-compact",mapPrefs.compact);
+ $("deliveryScreen").toggleAttribute("data-no-motion",mapPrefs.quiet);
+ for(const [id,on] of [["optSound",mapPrefs.sound],["optMotion",!mapPrefs.quiet],["optCompact",mapPrefs.compact],["optCargo",mapPrefs.showCargo]]){$(id).setAttribute("aria-checked",String(on));$(id).textContent=on?"✓ オン":"オフ";}
+ $("optVolume").value=mapPrefs.volume;$("optVolumeText").textContent=mapPrefs.volume+"%";
+ $("optHearts").textContent=save.hearts;$("optCoins").textContent=save.coins;
+}
+function persistPrefs(){try{localStorage.setItem(MAP_PREFS_KEY,JSON.stringify(mapPrefs));}catch{} applyMapPrefs();}
+function syncMapViewport(){
+ if(screenMode!=="map")return;
+ const map=$("mapScreen"), vv=window.visualViewport;
+ const inner=window.innerHeight||document.documentElement.clientHeight;
+ const useVisual=vv&&Math.abs(vv.scale-1)<.05&&vv.height>100;
+ const h=Math.floor(Math.min(inner,useVisual?vv.height:inner));
+ const top=useVisual?Math.max(0,Math.round(vv.offsetTop)):0;
+ if(!Number.isFinite(h)||h<100)return;
+ map.style.setProperty("--map-visible-height",h+"px");
+ $("stageEntry").style.setProperty("--map-visible-height",h+"px");
+ map.style.setProperty("--map-visible-top",top+"px");
+ map.toggleAttribute("data-compact-dock",h<600);
+}
+window.addEventListener("resize",syncMapViewport,{passive:true});
+window.addEventListener("pageshow",syncMapViewport);
+window.visualViewport?.addEventListener("resize",syncMapViewport,{passive:true});
+window.visualViewport?.addEventListener("scroll",syncMapViewport,{passive:true});
+function goToMapTruck(allowMotion){
+ const area=$("mapViewport"), node=area.querySelector('[aria-current="step"]');
+ if(!node)return;
+ const rect=node.getBoundingClientRect(), view=area.getBoundingClientRect();
+ area.scrollTo({top:Math.max(0,area.scrollTop+rect.top-view.top-area.clientHeight*.45+rect.height/2),behavior:allowMotion&&!mapPrefs.quiet?"smooth":"instant"});
+}
+applyMapPrefs();
+$("mapLocateBtn").addEventListener("click",()=>{ $("mapOptions").close();goToMapTruck(true); });
+$("mapOptionsBtn").addEventListener("click",()=>{applyMapPrefs();$("mapOptions").showModal();});
+$("optTitle").addEventListener("click",()=>{$("mapOptions").close();showScreen("title");});
+for(const [id,pref] of [["optSound","sound"],["optMotion","quiet"],["optCompact","compact"],["optCargo","showCargo"]])$(id).addEventListener("click",()=>{mapPrefs[pref]=!mapPrefs[pref];persistPrefs();if(id==="optSound")playUiCue("move");});
+$("optVolume").addEventListener("input",e=>{mapPrefs.volume=Number(e.target.value);persistPrefs();});
+$("optVolume").addEventListener("change",()=>playUiCue("move"));
 
 // ===== デイリー =====
 function renderDaily() {
-  if (dailyAvailable()) {
-    $("dailyBody").innerHTML = `${dailyDayNum()}日目のボーナス<br><span class="big">🪙 +${DAILY_REWARDS[save.dailyIdx % 7]} コイン</span>`;
-    $("dailyClaim").disabled = false;
-    $("dailyClaim").textContent = "うけとる";
-  } else {
-    $("dailyBody").innerHTML = `今日の分は うけとり済みだよ。<br>明日は ${dailyDayNum()}日目のボーナス（🪙 +${DAILY_REWARDS[save.dailyIdx % 7]}）`;
-    $("dailyClaim").disabled = true;
-    $("dailyClaim").textContent = "うけとり済み";
-  }
+  const available=dailyAvailable(),next=save.dailyIdx%DAILY_REWARDS.length;
+  const today=available?next:(next+6)%7;
+  const filled=available?next:(next||7);
+  $("dailyWeek").innerHTML=DAILY_REWARDS.map((coins,i)=>{
+    const done=i<filled,isToday=i===today;
+    return `<li class="daily-stamp ${done?"done":""} ${isToday?"today":""} ${i===6?"bonus":""}" ${isToday?'aria-current="date"':""}><span>${i+1}日目</span><b>${done?"✓":"🪙"} ${coins}</b></li>`;
+  }).join("");
+  $("dailyStatus").textContent=available?`今日のプレゼント：${DAILY_REWARDS[today]} コイン`:"今日の分は受け取り済み。明日また来てね！";
+  $("dailyClaim").disabled=!available;
+  $("dailyClaim").textContent=available?"うけとる":"受け取り済み";
 }
 
-// ===== 描画 =====
-function drawFace(x, y, r, kind) {
-  // kind: papa | mizu
-  ctx.save();
-  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fillStyle = "#ffd9b3"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#c98d54"; ctx.stroke();
-  ctx.clip();
-  if (kind === "papa") {
-    ctx.fillStyle = "#2563eb";
-    ctx.fillRect(x - r, y - r, r * 2, r * 0.55); // キャップ
-    ctx.fillRect(x - r, y - r * 0.5, r * 2, r * 0.16);
-    ctx.fillStyle = "#3b2f2f";
-    ctx.fillRect(x - r, y + r * 0.55, r * 2, r * 0.45); // あごひげ風
-  } else {
-    ctx.fillStyle = "#222";
-    ctx.beginPath(); ctx.arc(x, y - r * 0.25, r * 0.95, Math.PI, Math.PI * 2); ctx.fill(); // 黒髪
-  }
-  ctx.restore();
-  // 目と口
-  ctx.fillStyle = "#222";
-  ctx.beginPath(); ctx.arc(x - r * 0.35, y + r * 0.05, r * 0.09, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(x + r * 0.35, y + r * 0.05, r * 0.09, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = "#222"; ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.arc(x, y + r * 0.3, r * 0.38, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+// ===== 描画: graphics-only layer =====
+const ink = "#173650";
+function box(x,y,w,h,r,c) {ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+function oval(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill();}
+function poly(c,...p){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);ctx.closePath();ctx.fill();}
+function line(c,w,...p){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();ctx.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);ctx.stroke();}
+function grad(y,h,a,b) {const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g;}
+function cargo(name,x,y,size,ctx=artContext) {
+ const box=(x,y,w,h,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();};
+ const oval=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill();};
+ const poly=(c,...p)=>{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);ctx.closePath();ctx.fill();};
+ const line=(c,w,...p)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();ctx.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);ctx.stroke();};
+ ctx.save();ctx.translate(x-size/2,y-size/2);ctx.scale(size/64,size/64);
+ const r=(x,y,w,h,c,d=3)=>box(x,y,w,h,d,c), l=(c,w,...p)=>line(c,w,...p), p=(c,...a)=>poly(c,...a), o=(x,y,a,b,c)=>oval(x,y,a,b,c);
+ o(32,55,27,5,"#24507623");
+ if(name.includes("ピアノ")) {
+   r(10,24,45,25,ink);r(13,27,39,11,"#576782");r(12,39,42,8,"#fff5d9",1);
+   for(let i=15;i<52;i+=4){l("#8b8b9c",.75,i,40,i,46);if(i%3!==0)r(i,40,2,4,ink,0);}
+   r(14,47,5,8,ink);r(46,47,5,8,ink);l("#f7c575",2,16,30,46,30);
+   if(name.startsWith("グランド"))p("#465676",12,24,47,10,52,12,32,24);
+ } else if(/冷蔵|冷凍|洗濯/.test(name)) {
+   r(16,8,34,46,ink,5);r(19,11,27,39,"#bbe8f5",4);p("#69aabc",44,12,47,14,47,47,44,50);
+   if(name.includes("洗濯")) {o(32,33,10,10,ink);o(32,33,7,7,"#78bbd5");r(23,14,17,4,"#fff5d9");}
+   else {l("#467e9d",2,20,26,45,26);r(23,16,3,7,"#497690");r(23,30,3,9,"#497690");l("#e6faff",1.8,23,12,40,12);}
+ } else if(name.includes("ショベル")) {
+   r(9,42,43,11,ink,5);r(13,45,35,5,"#607880",3);for(let i=17;i<47;i+=7)o(i,47,2,2,"#ebaf56");
+   r(13,31,31,12,"#e49228");r(21,20,19,20,ink);r(24,23,12,12,"#95dcea");
+   l(ink,9,36,36,43,15,54,22,56,37);l("#ffbd4c",6,36,36,43,15,54,22,56,37);
+   p(ink,52,35,62,35,60,46,51,47);p("#d58d38",53,37,60,37,58,43,52,45);
+ } else if(/クレーン|ミキサー|軽トラ|乗用車/.test(name)) {
+   const crane=name.includes("クレーン"), mixer=name.includes("ミキサー");
+   r(6,35,52,13,ink);r(8,38,49,7,crane?"#ffd36e":"#a5dded");
+   p(ink,42,27,52,27,58,38,41,38);p("#b8edfa",44,29,51,29,55,35,44,35);
+   if(crane){l(ink,7,17,38,47,12,53,12);l("#f8be49",4,17,38,47,12,53,12);l(ink,1.5,51,12,51,22,55,22);}
+   if(mixer){ctx.save();ctx.translate(25,31);ctx.rotate(-.29);o(0,0,15,9,ink);o(0,0,13,7,"#fff3d2");l("#e77d4a",4,-4,-6,3,6);ctx.restore();}
+   for(const xx of [16,48]){o(xx,48,6,6,ink);o(xx,48,2.7,2.7,"#e2eef0");}
+ } else if(/バイク|自転車/.test(name)) {
+   for(const xx of [13,50]){o(xx,45,9,9,ink);o(xx,45,5,5,"#cfedf3");}
+   l("#d76550",4,13,45,27,31,35,43,13,45);l(ink,3,35,43,44,25,50,45);l(ink,3,21,30,34,30);l(ink,3,42,24,49,24);
+   if(name.includes("バイク")){r(24,35,14,9,"#5e7686");o(34,31,7,4,"#ff9c69");}
+ } else if(/発電/.test(name)){
+   r(8,18,48,35,ink,6);r(12,23,40,23,"#f0ba59");r(15,28,14,13,"#3d5b6f");r(33,27,15,15,"#d18734");
+   for(let i=35;i<48;i+=3)l("#694a33",1,i,29,i,40);
+   p("#fff1b2",22,29,18,35,22,35,20,40,26,33,22,33);r(14,50,6,5,ink);r(44,50,6,5,ink);
+ } else if(name.includes("金庫")) {
+   r(12,14,41,40,ink,5);r(16,17,32,33,"#8197a5");r(19,20,26,27,"#bed1d7");r(42,22,4,7,ink);r(42,37,4,7,ink);o(30,33,7,7,ink);o(30,33,4,4,"#f8cd77");l("#f8cd77",2,33,33,38,33);
+ } else if(name.includes("本棚")) {
+   r(13,10,39,44,"#704534",3);r(17,14,31,35,"#b57852",1);
+   for(let row=0;row<2;row++){[0,1,2,3].forEach((i)=>r(19+i*6,19+row*17-(i%3),5,11+i%3,["#ef8d65","#bde6e3","#a5ca80","#e5bc76"][i],1));l("#593b32",3,17,31+row*17,47,31+row*17);}
+ } else if(name.includes("テレビ")) {
+   r(8,15,48,34,ink,5);r(12,19,40,26,"#73b7cf",2);p("#bbecf6",13,20,40,20,21,41,13,41);l(ink,3,27,49,24,54,43,54);
+ } else if(name.includes("タイヤ")) {
+   o(33,33,19,21,ink);o(29,32,16,20,"#455d6c");o(29,32,8,11,"#112c42");
+   for(let i=18;i<=46;i+=7)l("#7894a0",1.3,39,i,45,i+3);
+ } else if(/ドラム|タンク/.test(name)) {
+   r(12,14,40,38,ink,8);r(15,17,34,32,"#67add0",8);o(32,18,16,5,"#b6e5ed");l("#335c73",3,15,28,49,28);l("#335c73",3,15,41,49,41);
+ } else if(/ベッド|ソファ/.test(name)){
+   r(9,25,46,25,ink,6);r(13,29,38,14,"#6fc0b3",5);r(15,35,34,9,"#abded2");r(14,47,4,7,ink);r(46,47,4,7,ink);r(17,28,13,8,"#edf9e9");
+ } else if(name.includes("鉄骨")){
+   [0,1,2].forEach(i=>{p(ink,8,23+i*10,51,16+i*10,56,20+i*10,14,30+i*10);l("#a6bac9",2,12,25+i*10,51,18+i*10);});
+ } else {
+   const container=name.includes("コンテナ");
+   p(container?"#4b8eac":"#e9b06b",7,24,18,16,56,16,56,45,46,52,7,52);
+   p(container?"#8fd0dc":"#f4cf8d",7,24,18,16,56,16,46,24);r(8,24,39,27,container?"#69aac4":"#cf8c4a",1);
+   if(container){for(let i=13;i<46;i+=6)l("#407e9d",2,i,27,i,48);}
+   else{l("#f6d19a",3,13,47,42,27);l("#f6d19a",3,13,27,42,47);}
+ }
+ ctx.restore();
 }
-
-let smoke = [];
-function drawTruck(frontX, groundY, pxm, braking, speedMs, t) {
-  const s = st(), sc = s.scale;
-  const len = CW * 0.36 * sc;               // トラック全長 (見た目: クラスで変わる)
-  const wheelR = len * 0.105;
-  const bodyH = len * 0.44;
-  const rearX = frontX - len;
-  const cabW = len * 0.32;
-  const cabX = frontX - cabW;
-  const bedX = rearX + 3, bedW = cabX - bedX - 3;
-  const bedTop = groundY - wheelR * 2 - bodyH + wheelR * 0.9;
-  const bedBottom = groundY - wheelR * 1.1;
-  ctx.save();
-  if (braking) { ctx.translate(frontX, groundY); ctx.rotate(-0.012); ctx.translate(-frontX, -groundY); }
-  // 荷台
-  ctx.fillStyle = "#f4a261";
-  ctx.fillRect(bedX, bedTop, bedW, bedBottom - bedTop);
-  ctx.strokeStyle = "#bc6c25"; ctx.lineWidth = 2; ctx.strokeRect(bedX, bedTop, bedW, bedBottom - bedTop);
-  // 積んだ荷物 (荷台の中に下から積む)
-  const items = [...loaded].map(i => st().items[i].emoji);
-  if (items.length) {
-    const cell = Math.min(30, bedW / 3);
-    ctx.font = `${Math.round(cell * 0.92)}px serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    const cols = Math.max(1, Math.floor(bedW / cell));
-    items.forEach((em, k) => {
-      const cx = bedX + cell / 2 + 5 + (k % cols) * cell;
-      const cy = bedBottom - cell / 2 - 2 - wheelR * 0.3 - Math.floor(k / cols) * cell;
-      ctx.fillText(em, cx, cy);
-    });
-  }
-  // キャブ
-  const cabTop = bedTop + 2;
-  ctx.fillStyle = "#2a9d8f";
-  ctx.beginPath();
-  ctx.moveTo(cabX, bedBottom);
-  ctx.lineTo(cabX, cabTop + 8);
-  ctx.quadraticCurveTo(cabX, cabTop, cabX + 9, cabTop);
-  ctx.lineTo(frontX - 9, cabTop + 3);
-  ctx.quadraticCurveTo(frontX, cabTop + 5, frontX, cabTop + bodyH * 0.42);
-  ctx.lineTo(frontX, bedBottom);
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = "#1d6f65"; ctx.lineWidth = 2; ctx.stroke();
-  // 窓 (パパとミズーの顔)
-  const winX = cabX + 6, winW = cabW - 13, winY = cabTop + bodyH * 0.16, winH = bodyH * 0.44;
-  ctx.fillStyle = "#caf0f8";
-  ctx.fillRect(winX, winY, winW, winH);
-  ctx.strokeStyle = "#1d6f65"; ctx.strokeRect(winX, winY, winW, winH);
-  const fr = winH * 0.40;
-  drawFace(winX + winW * 0.30, winY + winH * 0.54, fr, "papa");
-  drawFace(winX + winW * 0.74, winY + winH * 0.58, fr * 0.76, "mizu");
-  // タイヤ
-  const wy = groundY - wheelR;
-  [[rearX + len * 0.15], [frontX - len * 0.13], ...(sc >= 1.2 ? [[rearX + len * 0.29]] : [])].forEach(([wx]) => {
-    ctx.beginPath(); ctx.arc(wx, wy, wheelR, 0, Math.PI * 2);
-    ctx.fillStyle = "#222"; ctx.fill();
-    ctx.beginPath(); ctx.arc(wx, wy, wheelR * 0.45, 0, Math.PI * 2);
-    ctx.fillStyle = "#adb5bd"; ctx.fill();
-    if (braking && speedMs > 1.5) { // 煙
-      if (Math.random() < 0.5) smoke.push({ x: wx - wheelR, y: wy + wheelR * 0.4, vx: -0.6 - Math.random(), vy: -0.4 - Math.random() * 0.7, life: 1 });
-    }
-  });
-  ctx.restore();
-  // 煙の更新と描画
-  smoke = smoke.filter(p => p.life > 0);
-  for (const p of smoke) {
-    p.x += p.vx; p.y += p.vy; p.life -= 0.03;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 8 * (1.4 - p.life) + 3, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(230,230,230,${0.5 * p.life})`; ctx.fill();
-  }
-  if (braking && speedMs > 2) {
-    ctx.font = "bold 20px sans-serif"; ctx.fillStyle = "#e63946"; ctx.textAlign = "center";
-    ctx.fillText("キーッ！", frontX - 10, bedTop - 24 + Math.sin(t * 30) * 2);
-  }
+const artContext = ctx;
+const truckSprites=[
+ {file:"truck-one.webp",inset:3/784,bedStart:.065,bedWidth:.49,bedTop:.56},
+ {file:"truck-two.webp",inset:4/1236,bedStart:.04,bedWidth:.61,bedTop:.545},
+ {file:"truck-four.webp",inset:4/1506,bedStart:.045,bedWidth:.65,bedTop:.538},
+ {file:"truck-ten.webp",inset:11/900,bedStart:.065,bedWidth:.62,bedTop:.54}
+];
+const artTrucks=truckSprites.map(({file})=>{
+ const sprite=new Image();sprite.src=file;return sprite;
+});
+const valleyArt=new Image();
+valleyArt.src="valley.webp";
+for(const asset of [...Object.values(artTrucks),valleyArt])asset.addEventListener("load",()=>{
+ if(!CW)return;
+ if(phase==="load")drawScene(-999,0,false,0);
+ else if(phase==="result"&&lastResult)drawScene(lastResult.d,0,false,performance.now()/1000);
+});
+function cargoImage(name){
+ const c=document.createElement("canvas");c.width=96;c.height=96;
+ cargo(name,48,48,96,c.getContext("2d"));return c.toDataURL();
 }
-
-function drawScene(truckFrontWorldX, speedMs, braking, t) {
-  const s = st();
-  const isRain = s.weather === "雨";
-  ctx.clearRect(0, 0, CW, CH);
-  // 空
-  ctx.fillStyle = isRain ? "#9db8c4" : "#bfe6f5";
-  ctx.fillRect(0, 0, CW, CH);
-  const groundY = CH * 0.80;
-  const pxm = CW / 72; // 画面幅 ≒ 72m 分
-  const frontScreenX = CW * 0.60;
-  const camX = truckFrontWorldX; // カメラはトラック前面に追随
-  const wx2sx = wx => frontScreenX + (wx - camX) * pxm;
-  // 遠景 (家と木): ワールド座標に固定して流す
-  ctx.font = "22px serif"; ctx.textAlign = "center";
-  for (let m = Math.floor((camX - 50) / 18) * 18; m < camX + 80; m += 18) {
-    ctx.fillText(m % 36 === 0 ? "🏠" : "🌳", wx2sx(m - 30), groundY - 46);
-  }
-  if (s.grade) { // 下り坂の標識
-    ctx.font = "bold 12px sans-serif"; ctx.fillStyle = "#b3541e";
-    ctx.fillText("⚠️ 下り坂", wx2sx(-20), groundY - 62);
-  }
-  // 路面
-  ctx.fillStyle = isRain ? "#6c757d" : "#868e96";
-  ctx.fillRect(0, groundY, CW, CH - groundY);
-  ctx.fillStyle = "rgba(255,255,255,.75)";
-  for (let m = Math.floor((camX - 50) / 6) * 6; m < camX + 80; m += 6) {
-    ctx.fillRect(wx2sx(m), groundY + (CH - groundY) * 0.45, pxm * 2.6, 3);
-  }
-  // 停止ゾーン (白線=0m から target±star1 が☆1, ±8 が☆2, ±2 が☆3)
-  const s1x1 = wx2sx(s.target - s.star1), s1x2 = wx2sx(s.target + s.star1);
-  ctx.fillStyle = "rgba(64,200,120,.28)"; ctx.fillRect(s1x1, groundY, s1x2 - s1x1, CH - groundY);
-  const zx1 = wx2sx(s.target - CLEAR_TOL), zx2 = wx2sx(s.target + CLEAR_TOL);
-  ctx.fillStyle = "rgba(64,200,120,.55)"; ctx.fillRect(zx1, groundY, zx2 - zx1, CH - groundY);
-  const px1 = wx2sx(s.target - PERFECT_TOL), px2 = wx2sx(s.target + PERFECT_TOL);
-  ctx.fillStyle = "rgba(255,200,40,.75)"; ctx.fillRect(px1, groundY, px2 - px1, CH - groundY);
-  // 白線 (ブレーキ開始線)
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(wx2sx(0) - 3, groundY - 4, 6, CH - groundY + 4);
-  ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fff";
-  ctx.fillText("ブレーキ線", wx2sx(0), groundY - 10);
-  // 距離マーカー (白線から10mごと)
-  ctx.font = "10px sans-serif"; ctx.fillStyle = "#fff";
-  for (let m = -40; m <= s.target + 40; m += 10) {
-    if (m === 0) continue;
-    ctx.fillRect(wx2sx(m) - 1, groundY + 2, 2, 6);
-    ctx.fillText(m + "m", wx2sx(m), CH - 4);
-  }
-  // 目標フラッグ
-  const fx = wx2sx(s.target);
-  ctx.strokeStyle = "#e63946"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(fx, groundY); ctx.lineTo(fx, groundY - 52); ctx.stroke();
-  ctx.fillStyle = "#e63946";
-  ctx.beginPath(); ctx.moveTo(fx, groundY - 52); ctx.lineTo(fx + 20, groundY - 45); ctx.lineTo(fx, groundY - 38); ctx.closePath(); ctx.fill();
-  ctx.font = "bold 11px sans-serif"; ctx.fillText("ここに止めろ！", fx, groundY - 58);
-  // トラック
-  drawTruck(frontScreenX, groundY, pxm, braking, speedMs, t);
-  // 先端マーカー (判定点の見える化): トラック先端の真下の地面に光る点 + 点線ガイド。
-  // マーカーのワールド座標は判定に使う先端位置 truckFrontWorldX そのもの (ズレない)。
-  if (phase === "drive" || phase === "result") {
-    const mx = wx2sx(truckFrontWorldX);
-    let core = "#ffffff", glow = "rgba(255,255,255,.55)", line = "rgba(255,255,255,.85)";
-    if (phase === "result" && lastResult) {
-      if (lastResult.stars === 3) { core = "#ffcf3f"; glow = "rgba(255,200,40,.65)"; line = core; }
-      else if (lastResult.stars > 0) { core = "#3ddc74"; glow = "rgba(64,200,120,.60)"; line = core; }
-      else { core = "#e0655f"; glow = "rgba(224,101,95,.50)"; line = core; }
-    }
-    const noseY = groundY - (CW * 0.36 * s.scale) * 0.37 + 2;
-    const dotY = groundY + (CH - groundY) * 0.5;
-    ctx.save();
-    ctx.strokeStyle = line; ctx.lineWidth = 2;
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath(); ctx.moveTo(mx, noseY); ctx.lineTo(mx, dotY - 6); ctx.stroke();
-    ctx.setLineDash([]);
-    const pulse = phase === "drive" ? 1 + Math.sin(t * 6) * 0.15 : 1;
-    ctx.beginPath(); ctx.arc(mx, dotY, 17 * pulse, 0, Math.PI * 2);
-    ctx.fillStyle = glow; ctx.fill();
-    ctx.beginPath(); ctx.ellipse(mx, dotY, 10 * pulse, 6 * pulse, 0, 0, Math.PI * 2);
-    ctx.fillStyle = core; ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.stroke();
-    ctx.restore();
-    lastMarker = { worldX: truckFrontWorldX, screenX: mx, dotY, phase, stars: (phase === "result" && lastResult) ? lastResult.stars : null };
-  }
-  // 雨
-  if (isRain) {
-    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1;
-    for (let i = 0; i < 40; i++) {
-      const rx = (i * 53 + t * 700) % (CW + 40) - 20, ry = (i * 91 + t * 900) % CH;
-      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 11); ctx.stroke();
-    }
-  }
-  // 速度表示
-  if (phase === "drive" || phase === "result") {
-    ctx.font = "bold 22px sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#333";
-    ctx.fillText(`${Math.round(speedMs * 3.6)} km/h`, 10, 30);
-    if (braking || phase === "result") {
-      const passed = Math.max(0, truckFrontWorldX);
-      ctx.font = "bold 14px sans-serif";
-      ctx.fillText(`白線から ${passed.toFixed(0)}m`, 10, 52);
-    }
-  }
+const cargoImages = new Map();
+function paintCargoCards() {
+ for(const card of document.querySelectorAll("#items .card")){
+   const name=st().items[Number(card.dataset.i)].name;
+   if(!cargoImages.has(name)){
+     // Render into an isolated pixel buffer without disturbing the game frame.
+     cargoImages.set(name, cargoImage(name));
+   }
+   const holder=card.querySelector(".em");
+   const im=document.createElement("img");im.alt="";im.src=cargoImages.get(name);im.width=40;im.height=31;
+   holder.replaceChildren(im);
+ }
+}
+function driver(x,y,r,papa){
+ ctx.save();ctx.translate(x,y);ctx.scale(r,r);
+ oval(-.06,.80,.94,.82,papa?"#227894":"#e9f1ef");
+ oval(-.9,.06,.22,.30,"#e8986b");
+ oval(-.19,-.06,.83,.83,"#f6b681");
+ oval(.42,.13,.46,.42,"#ffd2a2");
+ poly(papa?"#373c4f":"#26354a",-.99,-.1,-1.01,-.63,-.63,-.92,-.1,-.95,.32,-.74,.61,-.52,.16,-.47,-.17,-.6,-.65,-.34);
+ if(papa){
+   poly("#404253",-.83,.22,-.54,.48,-.12,.56,.43,.41,.67,.43,.39,.72,-.2,.86,-.62,.64);
+   line("#43434e",.13,.15,.36,.4,.29,.57,.31);
+ } else {
+   oval(.53,.36,.19,.10,"#f09589");box(.08,.83,.28,.23,.055,"#eb6b56");
+ }
+ oval(.34,-.13,.085,.12,ink);oval(.62,.09,.16,.13,"#f5ab79");
+ ctx.restore();
+}
+let smoke=[];
+let brakePoseAt=null, releasePoseAt=null, lastPose=0;
+function drawTruck(frontX,groundY,pxm,braking,speedMs,t){
+ const s=st(),sc=s.scale;
+ const tier=s.id>=25?3:s.id>=17?2:s.id>=9?1:0;
+ const worldW=Math.min(CW,groundY*2.66);
+ const len=Math.min(worldW*.58,worldW*.42*sc),rear=frontX-len,K=Math.min(len/260,(groundY-19)/121);
+ const ky=K,kx=len/260, axles=tier===3?[37,76,211]:tier===2?[46,78,211]:[48,211];
+ const wheel=tier===3?16.1:17, cab=tier>=2?174:169;
+ const main=["#43b9ca","#61b6ab","#6596d0","#528cd1"][tier],
+       lit=["#b6f2ef","#c2f1d3","#b9daff","#afdffc"][tier],
+       deep=["#16748e","#247e73","#365e9b","#194a83"][tier];
+ if(phase==="load"){brakePoseAt=null;releasePoseAt=null;lastPose=0;}
+ if(braking&&brakePoseAt===null) brakePoseAt=t;
+ if(braking)releasePoseAt=null;
+ if(!braking&&brakePoseAt!==null&&releasePoseAt===null)releasePoseAt=t;
+ const travel=brakePoseAt===null?0:Math.max(0,t-brakePoseAt);
+ const dip=braking?Math.min(1,travel/.18)*(.65+.35*Math.exp(-travel*2.8)):releasePoseAt===null?0:lastPose*Math.max(0,1-(t-releasePoseAt)/.21);
+ if(braking)lastPose=dip;
+ const sprite=artTrucks[tier];
+ if(sprite?.complete&&sprite.naturalWidth){
+   const H=len*sprite.naturalHeight/sprite.naturalWidth;
+   // Measured opaque edge of the leading bumper (not the mirror or wheel).
+   const {inset:bumperInset,bedStart:rearBedStart,bedWidth:rearBedWidth,bedTop:seatTop}=truckSprites[tier];
+   const artLeft=-len*(1-bumperInset), noseY=groundY-H*.25;
+   const items=[...loaded].map(i=>s.items[i].name);
+   oval(rear+len*.50,groundY+1,len*.50,Math.min(9,len*.043),"#17394d39");
+   oval(rear+len*.49,groundY+1,len*.46,Math.min(5,len*.023),"#112c4644");
+   ctx.save();
+   // Keep the leading bumper as the pivot: the stop marker is the same x used by scoring.
+   ctx.translate(frontX,noseY);ctx.rotate(dip*(tier===3?.043:.062));
+   ctx.drawImage(sprite,artLeft,-H*.75,len,H);
+   const cols=Math.min(4,Math.max(3,items.length)), step=rearBedWidth*len/cols;
+   for(let i=0;i<items.length;i++){
+     let dx=artLeft+rearBedStart*len+(i%4+.5)*step, size=Math.min(step*1.12,H*.56);
+     let dy=H*.25-H*seatTop-size*.18-Math.floor(i/4)*size*.57;
+     ctx.save();ctx.translate(dx+dip*len*.009*Math.sin(travel*10+i*.6),dy);ctx.rotate(dip*.13*Math.cos(travel*11+i*.7));cargo(items[i],0,0,size);ctx.restore();
+   }
+   ctx.restore();return noseY;
+ }
+ ctx.save();ctx.translate(rear,groundY);ctx.scale(kx,ky);
+ oval(128,1,130,10,"#0f304052");oval(126,0,121,5,"#112e4657");
+ for(const x of axles)oval(x+4,-wheel+1,wheel+2,wheel,"#172939");
+ ctx.save();ctx.translate(260,-36);ctx.rotate(dip*(tier===3?.041:.075));ctx.translate(-260,36);
+ const floor=-39, bedTop=tier===3?-77:tier===2?-72:-65;
+ box(4,-34,250,15,5,ink);box(9,-31,239,5,2,"#698698");
+ box(11,bedTop,cab-14,36,4,"#264a5d");
+ box(14,bedTop+3,cab-20,28,2,tier<=1?"#97836c":"#8099a4");
+ line("#e3e3c6",2,16,bedTop+5,cab-9,bedTop+5);
+ const items=[...loaded].map(i=>s.items[i].name);
+ const step=(cab-24)/Math.min(4,Math.max(items.length,3));
+ for(let i=0;i<items.length;i++){
+   const swing=dip*5*Math.sin(travel*11+i*.4);
+   ctx.save();ctx.translate(18+step/2+i%4*step+swing,floor-20-Math.floor(i/4)*25);ctx.rotate(dip*.15*Math.cos(travel*12+i*.4));cargo(items[i],0,0,Math.min(49,step*1.25));ctx.restore();
+ }
+ box(6,-51,cab-7,16,3,ink);box(9,-49,cab-11,11,2,grad(-49,11,lit,main));
+ if(tier>=1)for(let i=18;i<cab-10;i+=19)line(deep,1.5,i,-46,i,-40);
+ for(let i=15;i<cab-10;i+=41)box(i,-41,8,2,1,"#ffcf6c");
+ if(tier===3){box(13,-32,119,8,2,"#283f57");for(let i=22;i<127;i+=20)box(i,-30,11,2,1,"#f3c474");}
+ const roof=tier===3?-112:tier===2?-106:tier===1?-98:-91;
+ poly(ink,cab,-28,cab,roof+5,cab+8,roof,226,roof,242,roof+10,259,roof+35,259,-29);
+ poly(grad(roof,-28-roof,lit,main),cab+3,-32,cab+3,roof+7,cab+10,roof+3,225,roof+3,239,roof+12,256,roof+36,256,-34);
+ poly(deep,cab+3,-51,251,-57,256,-51,256,-33,cab+3,-33);
+ const wy=roof+13;
+ poly(ink,cab+9,wy,227,wy,240,wy+9,248,wy+26,cab+9,wy+26);
+ poly("#bce8f2",cab+12,wy+3,226,wy+3,237,wy+10,243,wy+23,cab+12,wy+23);
+ ctx.save();ctx.beginPath();ctx.rect(cab+13,wy+4,61,19);ctx.clip();
+ driver(cab+23,wy+16,7,false);driver(cab+48,wy+16,9,true);
+ line(ink,1.7,cab+53,wy+21,cab+57,wy+17,cab+59,wy+20);ctx.restore();
+ line("#ffffff8c",2,cab+13,wy+4,224,wy+4);
+ line(deep,1.3,cab+11,wy+30,cab+11,-39,229,-39,232,wy+29);
+ box(cab+16,wy+32,11,2.5,1,"#163c55");
+ box(244,wy+17,9,7,2,ink);box(247,wy+18,4,4,1,"#a7dceb");
+ box(243,-54,14,10,2,ink);box(250,-52,7,3,1,"#fff6cf");
+ box(240,-40,20,8,2,ink);box(244,-39,15,3,1,"#9cb9cd");
+ box(4,-38,9,5,1.6,"#ea6858");
+ if(braking)box(4,-38,5,4,1.5,"#ff9b82");
+ ctx.fillStyle="#fff7d7";ctx.font="900 10px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText(["01","02","04","10"][tier]+" T",cab+37,-44);
+ ctx.restore();
+ for(const x of axles){
+   oval(x,-wheel,wheel,wheel,ink);
+   oval(x,-wheel,wheel*.80,wheel*.81,"#426175");
+   oval(x,-wheel,wheel*.69,wheel*.69,"#233d52");
+   oval(x,-wheel,wheel*.49,wheel*.49,"#b6d5df");
+   oval(x,-wheel,wheel*.25,wheel*.25,"#54788f");
+   for(let i=0;i<5;i++){let a=i*1.257+t*speedMs*.67;oval(x+Math.cos(a)*5,-wheel+Math.sin(a)*5,1.15,1.15,"#294c65");}
+ }
+ ctx.restore();return groundY-36*ky;
+}
+function drawZoneLight(stage,toX,ground,road,rain){
+ const bands=stopBands(stage);
+ const hues=["177,255,220","84,255,183","255,222,117"];
+ const edge=(x,y0,y1,alpha)=>{
+   const g=ctx.createLinearGradient(0,y0,0,y1);
+   g.addColorStop(0,"rgba(249,255,239,.12)");
+   g.addColorStop(.55,"rgba(249,255,239,"+(alpha*.63)+")");
+   g.addColorStop(1,"rgba(249,255,239,"+alpha+")");
+   ctx.fillStyle=g;ctx.fillRect(x-.55,y0,1.1,y1-y0);
+ };
+ for(const [i,{tol,color}] of bands.entries()){
+   const inner=bands[i+1]?.tol;
+   const intervals=inner===undefined?[[stage.target-tol,stage.target+tol]]:[[stage.target-tol,stage.target-inner],[stage.target+inner,stage.target+tol]];
+   const beam=ctx.createLinearGradient(0,0,0,ground+2), rgb=hues[i];
+   const strength=rain?1.11:1;
+   for(const [y,alpha] of [[0,.10],[.30,.17],[.65,i===2?.32:.25],[1,i===2?.52:.37]])beam.addColorStop(y,"rgba("+rgb+","+(alpha*strength)+")");
+   for(const [lo,hi] of intervals){
+     const x=toX(lo),w=toX(hi)-x;
+     if(x>CW||x+w<0)continue;
+     ctx.fillStyle=beam;ctx.fillRect(x,0,w,ground+2);
+     ctx.fillStyle=color;ctx.globalAlpha=.77;ctx.fillRect(x,ground+2,w,road-ground-2);ctx.globalAlpha=1;
+   }
+   for(const x of [toX(stage.target-tol),toX(stage.target+tol)])if(x>=0&&x<=CW)edge(x,0,road,i===0?.80:.52);
+ }
+}
+function drawScene(truckFrontWorldX,speedMs,braking,t,drivePhase="") {
+ const s=st(),rain=s.weather==="雨";
+ // Orthographic view: wheels on the top edge of a narrow asphalt profile.
+ const roadDepth=Math.min(30,Math.max(12,Math.round(CH*.10)));
+ const rulerHeight=phase==="load"?0:18, roadBottom=CH-rulerHeight;
+ const gy=roadBottom-roadDepth, px=Math.min(CW,CH*.80*2.66)/72, front=CW*.60;
+ const load=phase==="load", result=phase==="result";
+ const cam=load?-38:truckFrontWorldX;
+ const toX=m=>front+(m-cam)*px;
+ ctx.clearRect(0,0,CW,CH);ctx.fillStyle=grad(0,gy,rain?"#546d94":"#6bc6e9",rain?"#b9c9d2":"#dff8f5");ctx.fillRect(0,0,CW,gy);
+ if(valleyArt.complete&&valleyArt.naturalWidth){
+   const panoramaW=Math.max(CW,gy*valleyArt.naturalWidth/valleyArt.naturalHeight), shift=cam*px*.53;
+   const k0=Math.floor(shift/panoramaW);
+   ctx.save();
+   for(let k=k0;k<=k0+2;k++){
+     const ox=k*panoramaW-shift;
+     ctx.save();
+     if(k%2){ctx.translate(ox+panoramaW,0);ctx.scale(-1,1);ctx.drawImage(valleyArt,0,0,panoramaW+.35,gy);}
+     else ctx.drawImage(valleyArt,ox,0,panoramaW+.35,gy);
+     ctx.restore();
+   }
+   if(rain){ctx.fillStyle=grad(0,gy,"#3b5f8766","#52789159");ctx.fillRect(0,0,CW,gy);}
+   ctx.restore();
+ }else{
+ if(!rain){oval(CW*.79,gy*.23,26,26,"#ffedb650");oval(CW*.79,gy*.23,15,15,"#fff3bd");}
+ for(let i=0;i<5;i++){
+   const xx=((CW*(i*.247+.06)-cam*.22)%(CW+100)+CW+100)%(CW+100)-40,yy=gy*(.19+.13*(i%3));
+   oval(xx,yy,29,7,rain?"#c9d2dd95":"#f9fffccc");oval(xx-9,yy-5,12,9,rain?"#c9d2dd":"#f6fefa");oval(xx+7,yy-7,15,12,rain?"#c9d2dd":"#fbfffc");
+ }
+ for(let layer=0;layer<2;layer++){
+   ctx.beginPath();ctx.moveTo(0,gy);
+   for(let x=0;x<=CW+8;x+=8)ctx.lineTo(x,gy*.73+layer*gy*.10+Math.sin(x*.020+cam*.027+layer)*gy*.10+Math.cos(x*.013+layer)*gy*.04);
+   ctx.lineTo(CW,gy);ctx.closePath();ctx.fillStyle=rain?["#82a3af","#688e98"][layer]:["#96d7c7","#61b1a3"][layer];ctx.fill();
+ }
+ // Hillside orchard and pasture: three scales of scenery, not repeated icons.
+ for(let i=-1;i<9;i++){
+   const xx=((i*77-cam*.72)%(CW+125)+CW+125)%(CW+125)-32;
+   const y=gy*(.74+.044*Math.sin(i*2.8));
+   const c=rain?"#678895":"#6fb29e";
+   oval(xx,y,17,7,c);oval(xx-7,y-4,7,9,c);oval(xx+5,y-8,10,11,c);
+ }
+ for(let i=-3;i<10;i++){
+   const x=((i*79-cam*px*.68)%(CW+150)+CW+150)%(CW+150)-65;
+   if(i%3===0){box(x,gy-31,31,24,2,rain?"#c7c5b3":"#fff0cb");poly(rain?"#879eae":"#da9070",x-4,gy-29,x+15,gy-42,x+35,gy-29);box(x+8,gy-23,6,8,1,"#76b9cf");box(x+19,gy-23,6,8,1,"#76b9cf");}
+   else{box(x-1,gy-27,4,21,1,"#6d8f81");oval(x,gy-30,13,15,rain?"#618e93":"#348e89");oval(x-5,gy-34,7,10,rain?"#80adb1":"#65b3a2");}
+ }
+ }
+ const blendHeight=Math.min(25,gy*.17);
+ const skyBlend=ctx.createLinearGradient(0,0,0,blendHeight);
+ skyBlend.addColorStop(0,rain?"#a6c2d4":"#a9dced");
+ skyBlend.addColorStop(1,rain?"#a6c2d400":"#a9dced00");
+ ctx.fillStyle=skyBlend;ctx.fillRect(0,0,CW,blendHeight);
+ ctx.fillStyle=grad(gy-6,7,rain?"#75a2ae":"#7fc8a6",rain?"#518498":"#498c7e");ctx.fillRect(0,gy-6,CW,7);
+ ctx.fillStyle=grad(gy,roadDepth,rain?"#4c637d":"#536675",rain?"#233f5f":"#304454");ctx.fillRect(0,gy,CW,roadDepth);
+ line("#bfcbc66e",1,0,gy+.5,CW,gy+.5);
+ for(let i=0;i<36;i++){
+   const xx=((i*97.3-cam*px)%(CW+20)+CW+20)%(CW+20);
+   const y=gy+3+((i*37)%(Math.max(3,roadDepth-5)));
+   box(xx,y,i%4+1,1,0,rain?"#b2e3ff33":"#b0cdd133");
+ }
+ if(!load){
+   drawZoneLight(s,toX,gy,roadBottom,rain);
+   const brakeX=toX(0);
+   ctx.fillStyle="#fff9df";ctx.fillRect(brakeX-3,gy,6,roadDepth);
+   if(brakeX>=0&&brakeX<=CW){
+     ctx.font="bold 13px sans-serif";ctx.textAlign="center";ctx.textBaseline="bottom";
+     const x=Math.max(42,Math.min(CW-42,brakeX));
+     box(x-38,gy-25,76,19,5,"#fff3d5");ctx.fillStyle="#192f47";ctx.fillText("ブレーキ線",x,gy-8);
+   }
+   const fx=toX(s.target);
+   if(!result){
+     box(fx-21,gy-55,42,17,5,"#fff3d5");ctx.fillStyle="#213d57";
+     ctx.font="bold 11px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("目標",fx,gy-46);
+   }
+   // The distance ruler is a HUD strip, not a painted road marking.
+   ctx.fillStyle="#1f3444";ctx.fillRect(0,roadBottom,CW,rulerHeight);
+   line("#cedeeb77",1,0,roadBottom+.5,CW,roadBottom+.5);
+   ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillStyle="#fff7e3";ctx.font="bold 10px sans-serif";
+   for(let m=-40;m<=s.target+40;m+=10){const x=toX(m);if(!m||x<15||x>CW-15)continue;ctx.fillRect(x,roadBottom,1,4);ctx.fillText(m+"m",x,CH-1);}
+ }
+ if(s.grade||rain){box(CW-76,11,65,23,7,rain?"#354e70":"#fff2c9");ctx.fillStyle=rain?"#e6f6fe":"#5a4b37";ctx.font="bold 11px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(rain?"雨・路面注意":"下り坂",CW-43,23);}
+ if(rain){for(let i=0;i<33;i++){const x=(i*47+t*384)%(CW+35),y=(i*83+t*560)%CH;line("#e5f8fb50",1.2,x,y,x-5,y+10);}}
+ const markX=load?front:toX(truckFrontWorldX);
+ drawTruck(markX,gy,px,braking,speedMs,t);
+ if(result){
+   const fx=toX(s.target);
+   // Paint the target callout in the foreground, distinct from the truck bumper.
+   const x=Math.max(34,Math.min(CW-34,fx)), y=gy-47;
+   const edge=fx<24?"‹ 目標":fx>CW-24?"目標 ›":"目標";
+   if(edge==="目標"){
+     poly("#9a692f",x-5,y+8,x+5,y+8,x,y+15);
+     poly("#fff4d8",x-4,y+7,x+4,y+7,x,y+13);
+   }
+   box(x-27,y-11,54,23,7,"#70481f6b");
+   box(x-26,y-12,52,22,7,"#9a692f");
+   box(x-25,y-11,50,20,6,"#fff4d8");
+   ctx.font="900 12px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#263e53";ctx.fillText(edge,x,y-1);
+ }
+ if(!load&&!result){
+   const v=drivePhase==="cruise"?ENTRY_KMH:Math.min(drivePhase==="accel"?99:100,Math.round(speedMs*3.6));
+   const label=drivePhase==="accel"?"加速中":drivePhase==="cruise"?"100 km/h 到達":braking?"ブレーキ中":"停止";
+   const caption=braking?"ブレーキ中 ／ "+Math.max(0,truckFrontWorldX).toFixed(0)+"m":label;
+   const accent=drivePhase==="cruise"?"#98f6d4":braking?"#ffd17d":"#b9eaf9";
+   const speedPanelW=Math.min(190,Math.floor(CW*.57));
+   box(9,9,speedPanelW,66,10,"#15334ce9");
+   ctx.fillStyle=accent;ctx.font="900 28px sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(v+" km/h",17,28,speedPanelW-16);
+   ctx.font="bold 15px sans-serif";ctx.fillStyle="#fff4d1";ctx.fillText(caption,17,54,speedPanelW-16);
+   box(17,64,speedPanelW-16,4,2,"#ffffff38");
+   if(v>0)box(17,64,(speedPanelW-16)*v/ENTRY_KMH,4,2,accent);
+   const status=v+" km/h・"+label;
+   if(cv.dataset.driveStatus!==status){cv.dataset.driveStatus=status;cv.setAttribute("aria-label",status);}
+ }else{
+   const status=result?"停止結果":"積み込み";
+   if(cv.dataset.driveStatus!==status){cv.dataset.driveStatus=status;cv.setAttribute("aria-label",status);}
+ }
 }
 
 // ===== 走行アニメーション =====
 let anim = null;
+const PLAY_RATE=1.7, ACCEL_TIME=4.15, FULL_SPEED_HOLD=1.65;
+function sampleDrive(elapsed,run){
+ const {v,a,d,tBrake}=run;
+ const brakeAt=ACCEL_TIME+FULL_SPEED_HOLD;
+ if(elapsed<ACCEL_TIME){
+   const u=Math.max(0,elapsed)/ACCEL_TIME;
+   const speed=v*(3*u*u-2*u*u*u);
+   const traveled=v*ACCEL_TIME*(u*u*u-.5*u*u*u*u);
+   return {x:traveled-v*(ACCEL_TIME/2+FULL_SPEED_HOLD),speed,braking:false,phase:"accel",done:false};
+ }
+ if(elapsed<brakeAt)return {x:v*(elapsed-brakeAt),speed:v,braking:false,phase:"cruise",done:false};
+ const t=elapsed-brakeAt;
+ if(t<tBrake)return {x:v*t-.5*a*t*t,speed:Math.max(0,v-a*t),braking:true,phase:"brake",done:false};
+ return {x:d,speed:0,braking:false,phase:"settle",done:t>=tBrake+.4};
+}
 function startDrive() {
   if (phase !== "load") return;
   if (!spendHeart()) {
@@ -6062,6 +6870,8 @@ function startDrive() {
   }
   renderEco();
   phase = "drive";
+  playUiCue("move");
+  $("mapBtn").disabled = true;
   $("startBtn").style.display = "none";
   $("items").style.display = "none";
   $("bannerSlot").style.display = "none"; // バナー枠は走行中の画面には置かない
@@ -6069,37 +6879,29 @@ function startDrive() {
   fitCanvas();
   sayMsg("");
   const s = st(), W = totalLoad();
-  const v = s.v * 1000 / 3600;
-  const a = A0 * (s.M / (s.M + W)) * s.mu;
-  const d = brakeDist(s.v, s.M, W, s.mu);
-  const RUNUP = 55;             // 白線までの助走 (m)
-  const TIME_SCALE = 1.7;       // 再生速度
-  const tRun = RUNUP / v;
-  const tBrake = v / a;
-  anim = { v, a, d, W, t: -tRun, tBrake, start: performance.now(), done: false };
-  smoke = [];
+  const v=ENTRY_MS, a=A0*(s.M/(s.M+W))*s.mu;
+  const d=brakeDist(ENTRY_KMH,s.M,W,s.mu);
+  anim={v,a,d,W,tBrake:v/a,start:performance.now()};
+  const first=sampleDrive(0,anim);
+  drawScene(first.x,first.speed,false,anim.start/1000,first.phase);
   requestAnimationFrame(tick);
 }
 function tick(now) {
-  if (!anim) return;
-  const t = (now - anim.start) / 1000 * 1.7; // スケール済み経過秒
-  let x, speed, braking = false;
-  if (t < 0) { x = anim.v * t; speed = anim.v; }
-  else if (t < anim.tBrake) {
-    braking = true; speed = anim.v - anim.a * t; x = anim.v * t - 0.5 * anim.a * t * t;
-  } else { x = anim.d; speed = 0; }
-  drawScene(x, Math.max(0, speed), braking, now / 1000);
-  if (t < anim.tBrake + 0.4) { requestAnimationFrame(tick); }
-  else { finishDrive(); }
+  if(!anim||phase!=="drive")return;
+  const f=sampleDrive((now-anim.start)/1000*PLAY_RATE,anim);
+  drawScene(f.x,f.speed,f.braking,now/1000,f.phase);
+  if(!f.done)requestAnimationFrame(tick);
+  else finishDrive();
 }
 function finishDrive() {
   phase = "result";
   const s = st(), d = anim.d, diff = d - s.target;
   const ad = Math.abs(diff);
+  const score=stopScore(d,s), shown=displayStop(s,d);
   let tier = 0, verdict, cls, comment;
-  if (ad <= PERFECT_TOL) { tier = 3; verdict = "★★★ ぴったり！！🎉"; cls = "perfect"; comment = "すごい！ゾーンの真ん中ピタリだ！パパもビックリ！"; }
-  else if (ad <= CLEAR_TOL) { tier = 2; verdict = "★★ クリア！✨"; cls = "clear"; comment = "ゾーンの中で止まれた！じょうず じょうず！"; }
-  else if (ad <= s.star1) { tier = 1; verdict = "★ クリア！"; cls = "clear"; comment = "セーフの帯で止まれた！あと少しで ★★ だよ"; }
+  if (score.stars === 3) { tier = 3; verdict = "★★★ ぴったり！！🎉"; cls = "perfect"; comment = "すごい！ゾーンの真ん中ピタリだ！パパもビックリ！"; }
+  else if (score.stars === 2) { tier = 2; verdict = "★★ クリア！✨"; cls = "clear"; comment = "ゾーンの中で止まれた！じょうず じょうず！"; }
+  else if (score.stars === 1) { tier = 1; verdict = "★ クリア！"; cls = "clear"; comment = "セーフの帯で止まれた！あと少しで ★★ だよ"; }
   else if (diff > 0) { verdict = "とまれなかった…"; cls = "fail"; comment = "重すぎたかも。荷物を少し減らしてみよう。"; }
   else { verdict = "手前で止まった…"; cls = "fail"; comment = "軽すぎたかも。荷物をもっと積んでみよう。"; }
   const firstClear = tier > 0 && !save.cleared[s.id];
@@ -6114,60 +6916,182 @@ function finishDrive() {
     if (tier > (save.stars[s.id] || 0)) save.stars[s.id] = tier;
     persist();
   }
+  playUiCue(tier>0?"deliver":"pickup");
   $("verdict").textContent = verdict;
   $("verdict").className = cls;
   $("detail").innerHTML =
-    `白線から <b>${d.toFixed(1)}m</b> で止まったよ（目標 ${s.target}m）<br>` +
-    (tier === 3 ? `ズレは たったの <b>${ad.toFixed(1)}m</b>！` :
-     tier > 0 ? `ズレは <b>${ad.toFixed(1)}m</b>。評価は ${starStr(tier)}` :
-     `ズレは <b>${ad.toFixed(1)}m</b> ${diff > 0 ? "オーバー" : "手前"}。`) +
-    `<br>${comment}` +
-    (firstClear ? `<br>🎉 初クリア！ コイン +5、ハート +1` : "") +
-    `<br><span style="color:#888">積んだ重さ：${anim.W}kg</span>`;
-  $("nextBtn").disabled = tier === 0 || s.id === STAGES.length;
-  $("nextBtn").textContent = s.id === STAGES.length ? "ぜんぶの面おわり" : "次の面へ ▶";
+    `<strong class="stopDistance">${diff === 0 ? "目標ぴったり" : `目標より ${shown.difference}m ${shown.direction}`}</strong><br>` +
+    `<span class="result-meta">停止 ${shown.distance}m ／ 目標 ${metersText(s.target)}m</span>` +
+    `<span class="result-meta">合格帯：${metersText(s.target-s.star1)}〜${metersText(s.target+s.star1)}m</span>` +
+    (tier===0 ? `<span class="result-meta">${comment}</span>` : "") +
+    (firstClear ? `<span class="result-reward">🎉 初クリア！ コイン +5、ハート +1</span>` : "");
+  $("mapBtn").disabled = false;
+  $("nextBtn").textContent = "マップへ";
   $("result").style.display = "flex";
+  drawScene(d,0,false,performance.now()/1000);
   renderStageBar(); renderEco();
-  window.__truck.lastResult = lastResult;
-  // 結果の色でマーカーを描き直して保持する (結果画面でも判定点が見えるように)
-  drawScene(anim.d, 0, false, performance.now() / 1000);
 }
 
 $("startBtn").addEventListener("click", startDrive);
 $("retryBtn").addEventListener("click", () => selectStage(stageIdx));
-$("nextBtn").addEventListener("click", () => { if (stageIdx < STAGES.length - 1) selectStage(stageIdx + 1); });
-$("prevBtn").addEventListener("click", () => { if (stageIdx > 0) selectStage(stageIdx - 1); });
-$("nextBtn2").addEventListener("click", () => { if (stageIdx + 1 < STAGES.length && STAGES[stageIdx + 1].id <= save.unlocked) selectStage(stageIdx + 1); });
-$("mapBtn").addEventListener("click", () => { renderMap(); $("mapOverlay").style.display = "flex"; });
-$("mapClose").addEventListener("click", () => { $("mapOverlay").style.display = "none"; });
-$("dailyBtn").addEventListener("click", () => { renderDaily(); $("dailyModal").style.display = "flex"; });
+$("nextBtn").addEventListener("click", () => showScreen("map",stageIdx+(lastResult?.stars>0?2:1)));
+$("mapBtn").addEventListener("click", () => { if(phase!=="drive")showScreen("map",stageIdx+1); });
+$("mapClose").addEventListener("click", () => showScreen("title"));
+$("playBtn").addEventListener("click", () => showScreen("map"));
+$("mapGroups").addEventListener("click",e=>{
+ const tile=e.target.closest(".mbtn");
+ const id=Number(tile?.dataset.id);
+ if(!tile||tile.disabled||!Number.isInteger(id)||id<1||id>save.unlocked||id>STAGES.length)return;
+ const entry=$("stageEntry"),stage=STAGES[id-1];
+ entry.dataset.stageId=String(id);
+ $("stageEntryTitle").textContent="ステージ "+id;
+ $("stageEntryArea").textContent=tile.closest(".map-chapter").querySelector("h2").textContent+" ・ "+stage.truck;
+ $("stageEntryGoal").textContent=metersText(stage.target)+" m";
+ entry.showModal();
+});
+$("stageEntryPlay").addEventListener("click",()=>{
+ const entry=$("stageEntry"),id=Number(entry.dataset.stageId);
+ if(!entry.open||screenMode!=="map"||!Number.isInteger(id)||id<1||id>save.unlocked||id>STAGES.length)return;
+ entry.close();
+ showScreen("game",id);
+});
+for(const id of ["dailyBtn","mapDailyBtn"])$(id).addEventListener("click",()=>{
+ renderDaily();$("dailyModal").showModal();
+});
 $("dailyClaim").addEventListener("click", () => {
-  const got = claimDaily();
-  if (got > 0) { renderDaily(); renderEco(); }
-  $("dailyModal").style.display = "none";
+  const got=claimDaily();
+  if(got>0){playUiCue("deliver");renderDaily();$("dailyStatus").textContent=`🪙 ${got} コインを受け取ったよ！`;renderEco();$("dailyClose").focus();}
 });
 
-// 検証用フック
-window.__truck = {
-  stages: STAGES, brakeDist,
-  get state() { return { stageIdx, phase, loaded: [...loaded], lastResult }; },
-  get marker() { return lastMarker; },
-  get canvasInfo() { const c = document.querySelector("canvas"); const r = c.getBoundingClientRect(); return { CW, CH, rect: { left: r.left, top: r.top, width: r.width, height: r.height } }; },
-  get save() { return JSON.parse(JSON.stringify(save)); },
-  selectStage, toggleItem, startDrive, claimDaily,
-  reloadSave() { loadSave(); renderStageBar(); renderMission(); renderItems(); renderEco(); },
-  lastResult: null,
+let uiAudio;
+function playUiCue(kind){
+ if(!mapPrefs.sound||!mapPrefs.volume)return;
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  uiAudio??=new Audio();
+  if(uiAudio.state==="suspended")uiAudio.resume().catch(()=>{});
+  const notes={move:[523],pickup:[523,659],deliver:[523,659,784]}[kind]??[440];
+  notes.forEach((hz,i)=>{
+   const o=uiAudio.createOscillator(),g=uiAudio.createGain(),t=uiAudio.currentTime+i*.085;
+   o.type="sine";o.frequency.value=hz;g.gain.value=0;
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12*mapPrefs.volume/100,t+.014);g.gain.exponentialRampToValueAtTime(.001,t+.16);
+   o.connect(g);g.connect(uiAudio.destination);o.start(t);o.stop(t+.17);
+  });
+ }catch{}
+}
+
+
+// ===== BGM (WebAudio バッファループ / 設計フレーム数トリム) =====
+// 曲の差し替えは bgm-title.mp3 / bgm-play.mp3 を同名で置き換えるだけ。
+// 長さ (小節数・テンポ) が変わる場合のみ下の frames を作曲側の設計値に合わせる。
+// タイトル曲「あさひの車庫」: 84BPM・8小節 = 1,008,000 samples @44.1kHz
+// プレイ曲「パパのハイウェイ」: 140BPM・16小節 = 1,209,600 samples @44.1kHz
+const BGM_TRACKS = {
+  title: { url: "bgm-title.mp3", frames: 1008000 },
+  play: { url: "bgm-play.mp3", frames: 1209600 },
 };
+const BGM_RATE = 44100;
+const BGM_PREF_KEY = "truckBrakeBgmV1";
+let bgmOn = true;
+try { bgmOn = JSON.parse(localStorage.getItem(BGM_PREF_KEY) ?? "true") !== false; } catch {}
+let bgmCtx = null, bgmGain = null, bgmSrc = null, bgmCurrent = null, bgmWanted = "title", bgmGen = 0;
+const bgmBuffers = {};
+function bgmPersist() { try { localStorage.setItem(BGM_PREF_KEY, JSON.stringify(bgmOn)); } catch {} }
+async function bgmDecode(url, frames) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("bgm fetch " + res.status);
+  const raw = await res.arrayBuffer();
+  let lastErr = null;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const off = new OfflineAudioContext(2, frames, BGM_RATE);
+      const decoded = await off.decodeAudioData(raw.slice(0));
+      const nch = Math.max(1, decoded.numberOfChannels);
+      const out = new AudioBuffer({ length: frames, sampleRate: BGM_RATE, numberOfChannels: nch });
+      for (let ch = 0; ch < nch; ch++) {
+        const src = decoded.getChannelData(ch);
+        out.getChannelData(ch).set(src.subarray(0, Math.min(frames, src.length)));
+      }
+      return out;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+function bgmEnsureCtx() {
+  if (bgmCtx) return true;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  try {
+    bgmCtx = new AC();
+    bgmGain = bgmCtx.createGain();
+    bgmGain.gain.value = 0.9;
+    bgmGain.connect(bgmCtx.destination);
+    return true;
+  } catch { return false; }
+}
+function bgmStopSrc() {
+  if (bgmSrc) { try { bgmSrc.stop(); } catch {} try { bgmSrc.disconnect(); } catch {} bgmSrc = null; }
+  bgmCurrent = null;
+}
+async function bgmPlay(name) {
+  bgmWanted = name;
+  if (!bgmOn) return;
+  if (!bgmEnsureCtx()) return;
+  const gen = ++bgmGen;
+  try {
+    if (!bgmBuffers[name]) bgmBuffers[name] = await bgmDecode(BGM_TRACKS[name].url, BGM_TRACKS[name].frames);
+  } catch { return; }
+  if (gen !== bgmGen || bgmWanted !== name || !bgmOn) return;
+  if (bgmCtx.state === "suspended") { try { await bgmCtx.resume(); } catch {} }
+  if (gen !== bgmGen || bgmWanted !== name || !bgmOn) return;
+  if (bgmCurrent === name && bgmSrc) return;
+  bgmStopSrc();
+  const src = bgmCtx.createBufferSource();
+  src.buffer = bgmBuffers[name];
+  src.loop = true;
+  src.connect(bgmGain);
+  try { src.start(); } catch { return; }
+  bgmSrc = src; bgmCurrent = name;
+  document.documentElement.dataset.bgm = name;
+}
+function bgmOnScreen(name) {
+  // タイトル/マップ/おとどけドライブ = タイトル曲、ゲーム画面 = プレイ曲
+  bgmPlay(name === "game" ? "play" : "title");
+}
+function bgmRenderSwitch() {
+  const b = document.getElementById("optBgm");
+  if (b) { b.setAttribute("aria-checked", String(bgmOn)); b.textContent = bgmOn ? "✓ オン" : "オフ"; }
+}
+document.getElementById("optBgm")?.addEventListener("click", () => {
+  bgmOn = !bgmOn;
+  bgmPersist(); bgmRenderSwitch();
+  if (bgmOn) bgmPlay(bgmWanted);
+  else { bgmGen++; bgmStopSrc(); delete document.documentElement.dataset.bgm; }
+});
+const bgmUnlock = () => {
+  if (!bgmOn) return;
+  if (!bgmCtx) bgmPlay(bgmWanted);
+  else if (bgmCtx.state === "suspended") bgmCtx.resume().catch(() => {});
+};
+window.addEventListener("pointerdown", bgmUnlock);
+window.addEventListener("keydown", bgmUnlock);
+document.addEventListener("visibilitychange", () => {
+  if (!bgmCtx) return;
+  if (document.hidden) bgmCtx.suspend().catch(() => {});
+  else if (bgmOn && bgmSrc) bgmCtx.resume().catch(() => {});
+});
+bgmRenderSwitch();
+bgmPlay("title");
 
 // 初期化
 loadSave();
 // 前回クリアした面の次から始める (未クリアの先頭)
 stageIdx = Math.min(STAGES.length - 1, Math.max(0, save.unlocked - 1));
-renderStageBar(); renderMission(); renderItems(); renderEco();
-fitCanvas();
+renderEco();
+showScreen("title");
 setInterval(() => { regenHearts(); renderEco(); }, 1000);
-// デイリーが残っていたら起動時に見せる
-if (dailyAvailable()) setTimeout(() => { renderDaily(); $("dailyModal").style.display = "flex"; }, 600);
 </script>
+<script src="delivery-map.js?v=28"></script>
 </body>
 </html>
