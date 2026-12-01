@@ -196,6 +196,13 @@
  .map-cargo::before{content:"";position:absolute;inset:58% 0 10%;border-radius:47% 53% 43% 52%;background:#527c4744;transform:rotate(-10deg) scale(.94)}
  .map-cargo img{position:relative;width:100%;height:100%;object-fit:contain;opacity:.94;filter:saturate(.78) drop-shadow(0 2px 0 #53745944)}
  .map-current-truck{position:absolute;left:50%;top:-19px;width:86px;height:47px;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 3px 2px #5e6b5590);pointer-events:none}
+ /* 初回クリア後のマップ移動シーン: 道沿いを走るトラック (JS が transform のみで動かす) */
+ .map-drive-truck{position:absolute;left:0;top:0;z-index:3;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 2px #5e6b5590);will-change:transform}
+ #mapGroups.map-driving .map-current-truck{visibility:hidden}
+ /* 停車中の現在地トラックの小さなアイドル揺れ (transform を使わず margin で避ける) */
+ #mapScreen:not([data-no-motion]) .map-current-truck{animation:truck-idle-bob 1.7s ease-in-out infinite}
+ @keyframes truck-idle-bob{0%,100%{margin-top:0}50%{margin-top:-2.5px}}
+ @media(prefers-reduced-motion:reduce){.map-current-truck{animation:none!important}}
  #mapGroups .mbtn.current:has(.map-current-truck){padding-top:20px}
  #mapGroups .mbtn.current:has(.map-current-truck) .stage-number{font-size:24px}
  .map-road{position:absolute;width:100%;height:100%;inset:0;overflow:visible;pointer-events:none}
@@ -6359,6 +6366,7 @@ function selectStage(i) {
 
 // ===== マップ (面選択) =====
 let screenMode="title", focusedMapStage=1;
+let pendingDrive=null, mapDriving=false, driveClickGuardUntil=0;
 const chapters=["町のちいさな道","町から郊外へ","丘をこえて","大きなトラックの道"];
 function renderMap() {
   $("starTotal").innerHTML = mapCounter("star",totalStars(),STAGES.length*3);
@@ -6423,6 +6431,8 @@ function showScreen(name,stage){
    const target=$("mapGroups").querySelector('[aria-current="step"]');
    goToMapTruck(false);
    target?.focus({preventScroll:true});
+   const pd=pendingDrive; pendingDrive=null;
+   if(pd&&focusedMapStage===pd.to) startMapDrive(pd.from,pd.to);
  }else if(name==="delivery"){
    window.scrollTo(0,0);
    $("deliveryHeading").focus({preventScroll:true});
@@ -6472,6 +6482,98 @@ function goToMapTruck(allowMotion){
  if(!node)return;
  const rect=node.getBoundingClientRect(), view=area.getBoundingClientRect();
  area.scrollTo({top:Math.max(0,area.scrollTop+rect.top-view.top-area.clientHeight*.45+rect.height/2),behavior:allowMotion&&!mapPrefs.quiet?"smooth":"instant"});
+}
+// ===== 初回クリア後のマップ移動シーン =====
+// クリアしたマスから次のマスまで、章の道路 (SVG パス) 沿いに小さなトラックが走る。
+// 章をまたぐ場合は、行き先の章の道路の入口 (下端) から次のマスまで走る。
+function mapStopUnits(tile){
+ return { x: parseFloat(tile.style.getPropertyValue("--x"))*10, y: parseFloat(tile.style.getPropertyValue("--y")) };
+}
+function mapPathLenAt(path, ux, uy){
+ const L=path.getTotalLength(), N=1600;
+ let best=0, bd=Infinity;
+ for(let i=0;i<=N;i++){
+  const l=L*i/N, p=path.getPointAtLength(l), dx=p.x-ux, dy=p.y-uy, d=dx*dx+dy*dy;
+  if(d<bd){bd=d;best=l;}
+ }
+ return best;
+}
+function openStageEntry(id){
+ const tile=$("mapGroups").querySelector(`.mbtn[data-id="${id}"]`);
+ const entry=$("stageEntry"),stage=STAGES[id-1];
+ if(!tile||!stage)return false;
+ entry.dataset.stageId=String(id);
+ $("stageEntryTitle").textContent="ステージ "+id;
+ $("stageEntryArea").textContent=tile.closest(".map-chapter").querySelector("h2").textContent+" ・ "+stage.truck;
+ $("stageEntryGoal").textContent=metersText(stage.target)+" m";
+ entry.showModal();
+ return true;
+}
+function startMapDrive(fromId,toId){
+ const destTile=$("mapGroups").querySelector(`.mbtn[data-id="${toId}"]`);
+ if(!destTile)return;
+ const destPathEl=destTile.closest(".map-path");
+ const svgPath=destPathEl?.querySelector(".map-road path.road-lane");
+ if(!destPathEl||!svgPath){ openStageEntry(toId); return; }
+ if(mapPrefs.quiet||matchMedia("(prefers-reduced-motion: reduce)").matches){
+  goToMapTruck(false); openStageEntry(toId); return;
+ }
+ const destUnits=mapStopUnits(destTile);
+ const toLen=mapPathLenAt(svgPath,destUnits.x,destUnits.y);
+ const fromTile=destPathEl.querySelector(`.mbtn[data-id="${fromId}"]`);
+ let fromLen=0; // 章またぎ: 行き先の章の道路入口 (下端) から出発
+ if(fromTile){ const fu=mapStopUnits(fromTile); fromLen=mapPathLenAt(svgPath,fu.x,fu.y); }
+ const dist=Math.abs(toLen-fromLen);
+ const duration=Math.round(Math.min(1500,Math.max(1000,dist*2.4)));
+ const parked=destTile.querySelector(".map-current-truck");
+ const pr=parked?parked.getBoundingClientRect():null;
+ const truck=document.createElement("img");
+ truck.className="map-drive-truck";
+ truck.src="map-mizu-papa-passenger.webp";
+ truck.alt="";
+ truck.setAttribute("aria-hidden","true");
+ truck.style.width=(pr&&pr.width?pr.width:96)+"px";
+ truck.style.height=(pr&&pr.height?pr.height:61)+"px";
+ destPathEl.appendChild(truck);
+ $("mapGroups").classList.add("map-driving");
+ mapDriving=true;
+ const area=$("mapViewport");
+ // 画像は左向き。進行方向の横成分で向きを決める (右へ進むときだけ反転)。
+ let dir=1, lastX=null, startTs=null, done=false;
+ const ahead=svgPath.getPointAtLength(Math.max(0,Math.min(svgPath.getTotalLength(),fromLen+Math.sign(toLen-fromLen||1)*10)));
+ const startPt=svgPath.getPointAtLength(fromLen);
+ if(ahead.x-startPt.x>0.6) dir=-1; else if(ahead.x-startPt.x<-0.6) dir=1;
+ const place=(len)=>{
+  const pt=svgPath.getPointAtLength(len);
+  const x=pt.x/1000*destPathEl.clientWidth, y=pt.y;
+  if(lastX!==null){ const dx=x-lastX; if(dx>0.6)dir=-1; else if(dx<-0.6)dir=1; }
+  lastX=x;
+  truck.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-96%) scaleX(${dir})`;
+  const r=truck.getBoundingClientRect(), v=area.getBoundingClientRect();
+  area.scrollTop=Math.max(0,area.scrollTop+(r.top+r.height/2)-v.top-area.clientHeight*0.45);
+ };
+ const finish=()=>{
+  if(done)return; done=true;
+  area.removeEventListener("pointerdown",skip,true);
+  truck.remove();
+  $("mapGroups").classList.remove("map-driving");
+  mapDriving=false;
+  driveClickGuardUntil=Date.now()+400;
+  goToMapTruck(false);
+  setTimeout(()=>{ if(screenMode==="map") openStageEntry(toId); },180);
+ };
+ const skip=()=>finish();
+ area.addEventListener("pointerdown",skip,true);
+ place(fromLen);
+ const step=(ts)=>{
+  if(done)return;
+  if(startTs===null)startTs=ts;
+  const t=Math.min(1,(ts-startTs)/duration);
+  const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  place(fromLen+(toLen-fromLen)*e);
+  if(t<1) requestAnimationFrame(step); else finish();
+ };
+ requestAnimationFrame(step);
 }
 applyMapPrefs();
 $("mapLocateBtn").addEventListener("click",()=>{ $("mapOptions").close();goToMapTruck(true); });
@@ -6937,20 +7039,16 @@ function finishDrive() {
 
 $("startBtn").addEventListener("click", startDrive);
 $("retryBtn").addEventListener("click", () => { bgmOnScreen("game"); selectStage(stageIdx); });
-$("nextBtn").addEventListener("click", () => showScreen("map",stageIdx+(lastResult?.stars>0?2:1)));
-$("mapBtn").addEventListener("click", () => { if(phase!=="drive")showScreen("map",stageIdx+1); });
+$("nextBtn").addEventListener("click", () => { if(lastResult?.firstClear&&stageIdx+2<=STAGES.length)pendingDrive={from:stageIdx+1,to:stageIdx+2}; showScreen("map",stageIdx+(lastResult?.stars>0?2:1)); });
+$("mapBtn").addEventListener("click", () => { if(phase==="drive")return; if(phase==="result"&&lastResult?.firstClear&&stageIdx+2<=STAGES.length){pendingDrive={from:stageIdx+1,to:stageIdx+2};showScreen("map",stageIdx+2);} else showScreen("map",stageIdx+1); });
 $("mapClose").addEventListener("click", () => showScreen("title"));
 $("playBtn").addEventListener("click", () => showScreen("map"));
 $("mapGroups").addEventListener("click",e=>{
+ if(mapDriving||Date.now()<driveClickGuardUntil)return;
  const tile=e.target.closest(".mbtn");
  const id=Number(tile?.dataset.id);
  if(!tile||tile.disabled||!Number.isInteger(id)||id<1||id>save.unlocked||id>STAGES.length)return;
- const entry=$("stageEntry"),stage=STAGES[id-1];
- entry.dataset.stageId=String(id);
- $("stageEntryTitle").textContent="ステージ "+id;
- $("stageEntryArea").textContent=tile.closest(".map-chapter").querySelector("h2").textContent+" ・ "+stage.truck;
- $("stageEntryGoal").textContent=metersText(stage.target)+" m";
- entry.showModal();
+ openStageEntry(id);
 });
 $("stageEntryPlay").addEventListener("click",()=>{
  const entry=$("stageEntry"),id=Number(entry.dataset.stageId);
