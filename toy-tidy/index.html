@@ -39,7 +39,20 @@
   .logo { font-size: 36px; font-weight: 900; line-height: 1.15; color: #6b4226;
     text-shadow: 0 3px 0 #ffd98f, 0 6px 14px rgba(150,90,20,.25); margin-top: 2px; }
   .logo .accent { color: #ff7a4d; }
-  .title-mizu { height: 20dvh; max-height: 185px; margin-top: 2px; filter: drop-shadow(0 8px 10px rgba(150,90,20,.3)); }
+  /* title hero: Mizu front and center, ringed by all ten toys */
+  .title-hero { position: relative; width: min(94vw, 410px); height: clamp(235px, 37dvh, 325px); margin-top: 2px; flex: none; }
+  .hero-ring { position: absolute; left: 50%; top: 52%; width: 78%; aspect-ratio: 1; transform: translate(-50%, -50%);
+    border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.75) 0%, rgba(255,255,255,.28) 55%, rgba(255,255,255,0) 72%); }
+  .hero-floor { position: absolute; left: 50%; bottom: 1%; width: 72%; height: 26px; transform: translateX(-50%);
+    border-radius: 50%; background: radial-gradient(ellipse at center, rgba(160,100,40,.35), rgba(160,100,40,0) 70%); }
+  .hero-mizu { position: absolute; left: 50%; bottom: 0; height: 96%; transform: translateX(-50%); z-index: 2;
+    filter: drop-shadow(0 8px 10px rgba(150,90,20,.3)); }
+  .hero-toy { position: absolute; z-index: 1; filter: drop-shadow(0 4px 4px rgba(120,70,20,.3)); animation: heroFloat 3.4s ease-in-out infinite; }
+  .hero-toy.front { z-index: 3; }
+  .hero-toy svg { width: 100%; height: auto; display: block; }
+  @keyframes heroFloat { 0%, 100% { margin-top: 0; } 50% { margin-top: -7px; } }
+  body.motion-off .hero-toy, body.motion-off #map-mizu { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .hero-toy, #map-mizu { animation: none; } }
   .wallet-row { display: flex; gap: 8px; margin-top: 6px; }
   .shelf-box { width: 100%; max-width: 430px; background: rgba(255,255,255,.5); border: 2px solid #e3b96f;
     border-radius: 18px; padding: 7px 10px 4px; box-sizing: border-box; margin-top: 8px; }
@@ -105,6 +118,13 @@
   .spot:active { transform: translate(-50%, 0) scale(.96); }
   #map-mizu { position: absolute; height: 62px; transform: translate(-50%, -88%); z-index: 5; pointer-events: none;
     filter: drop-shadow(0 5px 5px rgba(120,70,20,.35)); animation: mizubob 1.8s ease-in-out infinite; }
+  #map-walker { position: absolute; height: 62px; z-index: 6; pointer-events: none; transform: translate(-50%, -88%);
+    filter: drop-shadow(0 5px 5px rgba(120,70,20,.35)); }
+  #map-walker img { height: 100%; display: none; }
+  #map-walker img.on { display: block; }
+  .panel .mizu-img.celebrate { animation: clearJump .9s cubic-bezier(.3,1.4,.5,1) 2; }
+  @keyframes clearJump { 0% { transform: translateY(8px) scale(1.05,.9); } 30% { transform: translateY(-18px) scale(.96,1.05); }
+    55% { transform: translateY(0) scale(1.06,.93); } 75% { transform: translateY(-9px) scale(1,1.01); } 100% { transform: translateY(0) scale(1); } }
   @keyframes mizubob { 0%, 100% { margin-top: 0; } 50% { margin-top: -6px; } }
   #map-dock { display: flex; gap: 8px; padding: 9px 12px calc(10px + env(safe-area-inset-bottom));
     background: rgba(255,248,232,.92); border-top: 2px solid #e3b96f; }
@@ -245,14 +265,14 @@
   <div class="logo-sub">ミズーの</div>
   <h1 class="logo">おもちゃ<span class="accent">ばこ</span></h1>
   <div class="logo-sub" style="letter-spacing:.2em;">〜 おかたづけパズル 〜</div>
-  <img class="title-mizu" src="mizu-stand.webp" alt="ミズー">
+  <div class="title-hero" id="title-hero">
+    <div class="hero-ring"></div>
+    <div class="hero-floor"></div>
+    <img class="hero-mizu" src="mizu-stand.webp" alt="ミズー">
+  </div>
   <div class="wallet-row">
     <div class="pill"><span class="heart-ic">♥</span><span class="js-hearts">5</span><span class="sub js-heart-timer"></span></div>
     <div class="pill"><span class="coin-ic">●</span><span class="js-coins">0</span><span>コイン</span></div>
-  </div>
-  <div class="shelf-box">
-    <div class="shelf-head"><span>おもちゃ たな</span><b id="coll-count">0/10</b></div>
-    <div class="shelf" id="coll-shelf"></div>
   </div>
   <button class="big-btn" id="btn-play">あそぶ</button>
   <div class="title-subrow">
@@ -279,6 +299,7 @@
   </div>
   <div id="map-dock">
     <button class="dock-btn" id="btn-dock-daily"><span class="ic">🎁</span>デイリー<span class="dot js-daily-dot"></span></button>
+    <button class="dock-btn" id="btn-dock-shelf"><span class="ic">🧸</span>おもちゃたな</button>
     <button class="dock-btn" id="btn-dock-options"><span class="ic">⚙</span>オプション</button>
     <a class="dock-btn" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener"><span class="ic">↗</span>シリーズ</a>
   </div>
@@ -308,7 +329,7 @@
   <div class="overlay" id="overlay-clear">
     <div class="panel">
       <h2>クリア！</h2>
-      <img class="mizu-img" src="mizu-stand.webp" alt="ミズー">
+      <img class="mizu-img" id="clear-mizu" src="mizu-joy.webp" alt="ミズー">
       <p id="clear-text">おへやが すっきり！ ぜんぶ かたづいたよ。</p>
       <div class="gotrow" id="clear-gotrow"></div>
       <div class="newtoy" id="clear-newtoy"></div>
@@ -366,11 +387,26 @@
   </div>
 </div>
 
+<div class="overlay" id="overlay-shelf">
+  <div class="panel">
+    <h2 style="font-size:25px;">おもちゃ たな</h2>
+    <p>かたづけた おもちゃが ここに ならぶよ。</p>
+    <div class="shelf-box">
+      <div class="shelf-head"><span>コレクション</span><b id="coll-count">0/10</b></div>
+      <div class="shelf" id="coll-shelf"></div>
+    </div>
+    <div class="btnrow">
+      <button class="p-btn" id="btn-shelf-close">とじる</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="overlay-options">
   <div class="panel">
     <h2 style="font-size:25px;">オプション</h2>
     <div class="btnrow" style="flex-direction:column; align-items:stretch;">
       <button class="p-btn sub" id="btn-opt-bgm">おんがく：ON</button>
+      <button class="p-btn sub" id="btn-opt-motion">うごき：ON</button>
       <a class="p-btn sub" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener" style="text-decoration:none;">ミズーシリーズ</a>
       <button class="p-btn sub" id="btn-opt-reset">データを リセット</button>
       <button class="p-btn" id="btn-opt-close">とじる</button>
@@ -511,7 +547,7 @@ function tidyBoxSVG() { // a closed, tidy toy box (map: cleared spot)
 /* ================= save / economy ================= */
 const SAVE_KEY = 'toytidy.prod.v1';
 let save = { cleared: [], types: [], hearts: HEART_MAX, nextAt: 0, coins: 0,
-  dailyIdx: 0, dailyLast: '', clearCount: 0, reviewLast: 0, muted: false };
+  dailyIdx: 0, dailyLast: '', clearCount: 0, reviewLast: 0, muted: false, motion: true };
 try {
   const raw = localStorage.getItem(SAVE_KEY);
   if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.cleared)) save = Object.assign(save, p); }
@@ -555,7 +591,6 @@ function show(name) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $('screen-' + name).classList.add('active');
   currentScreen = name;
-  if (name === 'title') renderTitle();
   if (name === 'map') renderMap();
   renderWallet();
   playBgm();
@@ -864,6 +899,7 @@ function onClear() {
   }
   save.clearCount++;
   lastClearInfo = { first, newTypes };
+  pendingWalkFrom = idx; // the map will walk Mizu from here to the next spot
   persist(); renderWallet();
   setTimeout(() => {
     $('clear-gotrow').innerHTML = STAGES[idx].types.map(t => toySVG(t)).join('');
@@ -881,6 +917,16 @@ function onClear() {
     $('review-row').classList.toggle('show', showReview);
     if (showReview) { save.reviewLast = Date.now(); persist(); }
     $('overlay-clear').classList.add('show');
+    // clear-moment celebration: the joy-pose Mizu jumps with the
+    // fanfare (and the last box burst the player just saw)
+    const cm = $('clear-mizu');
+    cm.classList.remove('celebrate'); void cm.offsetWidth;
+    if (motionOn()) {
+      cm.classList.add('celebrate');
+      const cr = rectCenter(cm.getBoundingClientRect());
+      burst(cr.x, cr.y - 10, ['#ffd23f', '#ffb52e', '#fff3d6', '#ff9ecb', '#7fd0ff'], 13, 74);
+      setTimeout(() => burst(cr.x, cr.y - 10, ['#ffd23f', '#ff9ecb', '#7fd0ff'], 9, 56), 200);
+    }
     startFanfare();
   }, 500);
 }
@@ -910,8 +956,38 @@ function tryStart(idx) {
   startStage(idx);
 }
 
-/* ================= title ================= */
-function renderTitle() {
+/* ================= title hero: Mizu ringed by all ten toys ================= */
+const HERO_TOYS = [
+  { t: 0, l: '1%', tp: '4%', w: '19%', r: -12, d: '0s' },
+  { t: 4, rgt: '2%', tp: '0%', w: '17%', r: 10, d: '.5s' },
+  { t: 3, l: '0%', tp: '36%', w: '20%', r: -8, d: '1.1s' },
+  { t: 5, rgt: '0%', tp: '34%', w: '19%', r: 8, d: '.3s' },
+  { t: 6, l: '3%', tp: '66%', w: '20%', r: -14, d: '.8s' },
+  { t: 8, rgt: '4%', tp: '64%', w: '16%', r: 12, d: '1.4s' },
+  { t: 7, l: '21%', tp: '1%', w: '14%', r: -6, d: '1.7s' },
+  { t: 9, rgt: '20%', tp: '3%', w: '19%', r: 6, d: '.95s' },
+  { t: 1, l: '15%', bt: '0%', w: '17%', r: 0, d: '.6s', front: true },
+  { t: 2, rgt: '13%', bt: '0%', w: '21%', r: 0, d: '1.25s', front: true },
+];
+function buildTitleHero() {
+  const hero = $('title-hero');
+  HERO_TOYS.forEach(h => {
+    const d = document.createElement('div');
+    d.className = 'hero-toy' + (h.front ? ' front' : '');
+    d.style.width = h.w;
+    if (h.l) d.style.left = h.l;
+    if (h.rgt) d.style.right = h.rgt;
+    if (h.tp) d.style.top = h.tp;
+    if (h.bt) d.style.bottom = h.bt;
+    d.style.transform = 'rotate(' + h.r + 'deg)';
+    d.style.animationDelay = h.d;
+    d.innerHTML = toySVG(h.t);
+    hero.appendChild(d);
+  });
+}
+
+/* ================= collection shelf (opened from the map dock) ================= */
+function renderShelf() {
   const shelf = $('coll-shelf');
   shelf.innerHTML = '';
   TOYS.forEach((toy, i) => {
@@ -923,6 +999,94 @@ function renderTitle() {
   });
   $('coll-count').textContent = save.types.length + '/' + TOYS.length;
 }
+function openShelf() { renderShelf(); $('overlay-shelf').classList.add('show'); }
+
+/* ================= motion setting + map walk =================
+ * Walk = the proven pattern (hoshimichi / pokopoko): frames are
+ * preloaded and pre-decoded, the walker node is created once, and
+ * during the walk only img display switching + transform change.
+ * The walk pose is a dedicated stride, never the standing pose. */
+function motionOn() {
+  return save.motion !== false && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function applyMotion() { document.body.classList.toggle('motion-off', !motionOn()); }
+const walkState = { active: false, from: null, to: null, done: 0, swaps: 0 };
+let pendingWalkFrom = null, walkToken = 0, walkRaf = 0, walkCtx = null;
+const walkFrameImgs = ['mizu-walk1.webp', 'mizu-walk2.webp'].map(src => {
+  const im = new Image(); im.src = src; if (im.decode) im.decode().catch(() => {});
+  return im;
+});
+function placeMapMizu(centers, cur) {
+  const mizu = document.createElement('img');
+  mizu.id = 'map-mizu';
+  mizu.src = 'mizu-stand.webp';
+  mizu.alt = 'ミズー';
+  mizu.style.left = centers[cur].x + '%';
+  mizu.style.top = (centers[cur].top - 40) + 'px';
+  $('room').appendChild(mizu);
+}
+function cancelWalk() {
+  walkToken++;
+  if (walkRaf) cancelAnimationFrame(walkRaf);
+  walkRaf = 0;
+  walkState.active = false;
+  const w = $('map-walker'); if (w) w.remove();
+}
+function startWalk(centers, from, to) {
+  const room = $('room');
+  const W = room.clientWidth;
+  const pts = [];
+  for (let i = from; i <= to; i++) pts.push({ x: W * centers[i].x / 100, y: centers[i].top - 40 });
+  const cum = [0];
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) { total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); cum.push(total); }
+  if (total < 1) { placeMapMizu(centers, to); return; }
+  const walker = document.createElement('div');
+  walker.id = 'map-walker';
+  const f1 = document.createElement('img'); f1.src = walkFrameImgs[0].src; f1.alt = ''; f1.className = 'on';
+  const f2 = document.createElement('img'); f2.src = walkFrameImgs[1].src; f2.alt = '';
+  walker.appendChild(f1); walker.appendChild(f2);
+  walker.style.left = pts[0].x + 'px';
+  walker.style.top = pts[0].y + 'px';
+  room.appendChild(walker);
+  walkCtx = { centers, to };
+  const token = ++walkToken;
+  walkState.active = true; walkState.from = from; walkState.to = to; walkState.swaps = 0;
+  const dur = Math.min(2400, Math.max(850, total / 0.30)); // ~300 px/s
+  const t0 = performance.now();
+  const scrollEl = $('room-scroll');
+  let lastSwap = 0, frame = 0;
+  function step(now) {
+    if (token !== walkToken) return;
+    const p = Math.min(1, (now - t0) / dur);
+    const dist = total * p;
+    let i = 1; while (i < cum.length - 1 && cum[i] < dist) i++;
+    const segLen = (cum[i] - cum[i - 1]) || 1;
+    const sp = Math.min(1, Math.max(0, (dist - cum[i - 1]) / segLen));
+    const x = pts[i - 1].x + (pts[i].x - pts[i - 1].x) * sp;
+    const y = pts[i - 1].y + (pts[i].y - pts[i - 1].y) * sp;
+    const bob = Math.sin(p * Math.PI * 2 * Math.max(2, pts.length)) * 3;
+    walker.style.left = x + 'px';
+    walker.style.top = y + 'px';
+    walker.style.transform = 'translate(-50%,-88%) translateY(' + bob.toFixed(1) + 'px)';
+    if (now - lastSwap > 140 && p < 1) {
+      lastSwap = now; frame = 1 - frame; walkState.swaps++;
+      f1.className = frame ? '' : 'on';
+      f2.className = frame ? 'on' : '';
+    }
+    scrollEl.scrollTop = Math.max(0, y - scrollEl.clientHeight * 0.45);
+    if (p < 1) { walkRaf = requestAnimationFrame(step); return; }
+    finishWalk();
+  }
+  walkRaf = requestAnimationFrame(step);
+}
+function finishWalk() {
+  if (!walkState.active || !walkCtx) return;
+  const ctx = walkCtx;
+  cancelWalk();
+  walkState.done++;
+  placeMapMizu(ctx.centers, ctx.to);
+}
 
 /* ================= map: children's room ================= */
 const MAP_COLS_X = [17, 50, 83], MAP_ROW_H = 124, MAP_SPOT_H = 100;
@@ -931,8 +1095,9 @@ function currentStage() {
   return STAGES.length - 1;
 }
 function renderMap() {
+  cancelWalk();
   const room = $('room');
-  room.querySelectorAll('.spot, #map-mizu, .room-band').forEach(el => el.remove());
+  room.querySelectorAll('.spot, #map-mizu, #map-walker, .room-band').forEach(el => el.remove());
   const rows = Math.ceil(STAGES.length / 3);
   const roomH = rows * MAP_ROW_H + 80;
   room.style.height = roomH + 'px';
@@ -972,14 +1137,12 @@ function renderMap() {
     room.appendChild(b);
     centers.push({ x, top: top + 46, el: b });
   });
-  // Mizu stands at the current spot
-  const mizu = document.createElement('img');
-  mizu.id = 'map-mizu';
-  mizu.src = 'mizu-stand.webp';
-  mizu.alt = 'ミズー';
-  mizu.style.left = centers[cur].x + '%';
-  mizu.style.top = (centers[cur].top - 40) + 'px';
-  room.appendChild(mizu);
+  // Mizu stands at the current spot — or, right after a clear, walks
+  // here from the stage just cleared (consumed once, map opens only)
+  const from = pendingWalkFrom;
+  pendingWalkFrom = null;
+  const willWalk = from !== null && from !== cur && from >= 0 && from < centers.length && motionOn();
+  if (!willWalk) placeMapMizu(centers, cur);
   // dashed path through the spots (drawn after layout)
   requestAnimationFrame(() => {
     const svg = $('room-path');
@@ -991,6 +1154,7 @@ function renderMap() {
       return (r.left - rr.left + r.width / 2) + ',' + (r.top - rr.top + 52);
     });
     svg.innerHTML = '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#d9a05f" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" opacity="0.55"/>';
+    if (willWalk) { startWalk(centers, from, cur); return; }
     // auto-scroll so the current spot is in view
     const spot = centers[cur].el;
     $('room-scroll').scrollTop = Math.max(0, spot.offsetTop - $('room-scroll').clientHeight * 0.45);
@@ -1141,8 +1305,9 @@ $('btn-map-back').addEventListener('click', () => show('title'));
 $('btn-play-back').addEventListener('click', () => show('map'));
 $('btn-play-map').addEventListener('click', () => show('map'));
 $('btn-restart').addEventListener('click', () => { if (G) tryStart(G.stageIdx); });
-$('btn-clear-map').addEventListener('click', () => { $('overlay-clear').classList.remove('show'); stopFanfare(); show('map'); });
-$('btn-clear-next').addEventListener('click', () => { $('overlay-clear').classList.remove('show'); stopFanfare(); if (G) tryStart(G.stageIdx + 1); });
+function clearParticles() { document.querySelectorAll('.particle, .ring').forEach(e => e.remove()); }
+$('btn-clear-map').addEventListener('click', () => { $('overlay-clear').classList.remove('show'); stopFanfare(); clearParticles(); show('map'); });
+$('btn-clear-next').addEventListener('click', () => { $('overlay-clear').classList.remove('show'); stopFanfare(); clearParticles(); if (G) tryStart(G.stageIdx + 1); });
 $('btn-fail-map').addEventListener('click', () => { $('overlay-fail').classList.remove('show'); show('map'); });
 $('btn-fail-retry').addEventListener('click', () => { $('overlay-fail').classList.remove('show'); if (G) tryStart(G.stageIdx); });
 $('btn-review-close').addEventListener('click', () => { $('review-row').classList.remove('show'); });
@@ -1156,6 +1321,17 @@ $('btn-heart-coins').addEventListener('click', () => {
 $('btn-daily-claim').addEventListener('click', claimDaily);
 $('btn-daily-close').addEventListener('click', () => $('overlay-daily').classList.remove('show'));
 $('btn-opt-close').addEventListener('click', () => $('overlay-options').classList.remove('show'));
+$('btn-opt-motion').addEventListener('click', () => {
+  save.motion = save.motion === false ? true : false; persist();
+  $('btn-opt-motion').textContent = 'うごき：' + (save.motion ? 'ON' : 'OFF');
+  applyMotion();
+});
+$('btn-dock-shelf').addEventListener('click', openShelf);
+$('btn-shelf-close').addEventListener('click', () => $('overlay-shelf').classList.remove('show'));
+// a tap anywhere on the room skips the walk (capture: before spot taps)
+$('room-scroll').addEventListener('click', e => {
+  if (walkState.active) { e.stopPropagation(); e.preventDefault(); finishWalk(); }
+}, true);
 $('btn-opt-bgm').addEventListener('click', () => {
   save.muted = !save.muted; persist();
   $('btn-opt-bgm').textContent = 'おんがく：' + (save.muted ? 'OFF' : 'ON');
@@ -1168,7 +1344,11 @@ $('btn-opt-reset').addEventListener('click', () => {
   }
 });
 function openDaily() { renderDaily(); $('overlay-daily').classList.add('show'); }
-function openOptions() { $('btn-opt-bgm').textContent = 'おんがく：' + (save.muted ? 'OFF' : 'ON'); $('overlay-options').classList.add('show'); }
+function openOptions() {
+  $('btn-opt-bgm').textContent = 'おんがく：' + (save.muted ? 'OFF' : 'ON');
+  $('btn-opt-motion').textContent = 'うごき：' + (save.motion === false ? 'OFF' : 'ON');
+  $('overlay-options').classList.add('show');
+}
 $('btn-title-daily').addEventListener('click', openDaily);
 $('btn-dock-daily').addEventListener('click', openDaily);
 $('btn-title-options').addEventListener('click', openOptions);
@@ -1190,6 +1370,8 @@ window.__toy = {
   get screen() { return currentScreen; },
   get audio() { return { titlePaused: bgmTitle.paused, playPaused: bgmPlay.paused }; },
   get fanfare() { return { ready: fanfareWa.ready, playing: fanfarePlaying, diag: fanfareWa.diag }; },
+  get walk() { return walkState; },
+  get motion() { return motionOn(); },
   start: tryStart,
   showMap: () => show('map'),
   showTitle: () => show('title'),
@@ -1199,7 +1381,8 @@ window.__toy = {
 
 /* ================= init ================= */
 tickHearts();
-renderTitle();
+buildTitleHero();
+applyMotion();
 renderWallet();
 prepareFanfareBuffer();
 </script>
