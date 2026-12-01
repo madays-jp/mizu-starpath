@@ -129,6 +129,29 @@
     transform: translate(-50%, -50%); border: 3px solid rgba(255,150,40,.85); border-radius: 50%;
     animation: pulse 1.6s ease-out infinite; pointer-events: none; }
   @keyframes pulse { 0% { transform: translate(-50%,-50%) scale(.75); opacity: .95; } 100% { transform: translate(-50%,-50%) scale(1.25); opacity: 0; } }
+  /* first-clear arrival: the next spot's toy box opens its lid */
+  .spot.door-open .spot-art { visibility: hidden; }
+  .spot-door { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: 68px; height: 60px;
+    z-index: 4; pointer-events: none; }
+  .spot-door .d-body { position: absolute; left: 0; right: 0; bottom: 0; height: 68%; border-radius: 6px 6px 11px 11px;
+    background: linear-gradient(180deg, #e8b96c, #d9a05f); border: 2.5px solid #a5712f; box-sizing: border-box; overflow: hidden; }
+  .spot-door .d-body::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 18%;
+    background: rgba(122,77,33,.35); }
+  .spot-door .d-toy { position: absolute; left: 50%; bottom: 32%; width: 46px; z-index: 1;
+    transform: translate(-50%, 26%) scale(.35); opacity: 0; }
+  .spot-door .d-toy svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 2px 2px rgba(120,70,20,.3)); }
+  .spot-door .d-lid { position: absolute; left: -4%; right: -4%; top: 0; height: 36%; z-index: 2;
+    background: linear-gradient(180deg, #dca860, #c98d45); border: 2.5px solid #a5712f; border-radius: 8px;
+    box-sizing: border-box; transform-origin: 50% 8%; display: flex; align-items: center; justify-content: center; }
+  .spot-door .d-lid .d-star { color: #ffd23f; font-size: 15px; line-height: 1; text-shadow: 0 1px 2px rgba(120,70,20,.5); }
+  .spot-door.open { animation: doorHop .5s ease; }
+  .spot-door.open .d-lid { animation: doorLid .55s ease-out forwards; }
+  .spot-door.open .d-toy { animation: doorToy .45s .22s cubic-bezier(.3,1.5,.5,1) forwards; }
+  .spot-door.static .d-lid { transform: perspective(140px) rotateX(-52deg); }
+  .spot-door.static .d-toy { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  @keyframes doorLid { 0% { transform: perspective(140px) rotateX(0deg); } 60% { transform: perspective(140px) rotateX(-64deg); } 100% { transform: perspective(140px) rotateX(-52deg); } }
+  @keyframes doorToy { to { transform: translate(-50%, 0) scale(1); opacity: 1; } }
+  @keyframes doorHop { 0% { margin-top: 0; } 35% { margin-top: -5px; } 100% { margin-top: 0; } }
   .spot:active { transform: translate(-50%, 0) scale(.96); }
   #map-mizu { position: absolute; height: 62px; transform: translate(-50%, -88%); z-index: 5; pointer-events: none;
     filter: drop-shadow(0 5px 5px rgba(120,70,20,.35)); animation: mizubob 1.8s ease-in-out infinite; }
@@ -414,6 +437,18 @@
   </div>
 </div>
 
+<div class="overlay" id="overlay-intro">
+  <div class="panel">
+    <h2 style="font-size:25px;" id="intro-title">ステージ 2</h2>
+    <p id="intro-text">つぎの おへやが あいたよ！</p>
+    <div class="gotrow" id="intro-gotrow"></div>
+    <div class="btnrow">
+      <button class="p-btn sub" id="btn-intro-map" data-i18n="stayMap">マップに のこる</button>
+      <button class="p-btn" id="btn-intro-start" data-i18n="start">スタート</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="overlay-options">
   <div class="panel">
     <h2 style="font-size:25px;" data-i18n="options">オプション</h2>
@@ -630,6 +665,7 @@ const I18N = {
     clearText: 'おへやが すっきり！ ぜんぶ かたづいたよ。',
     clearTextLast: 'さいごの おへやまで すっきり！ ほんとうに おつかれさま！',
     newToy: 'たなに ふえたよ：{list}', firstReward: '初回クリア +5コイン　ハート +1',
+    introOpen: 'つぎの おへやが あいたよ！', start: 'スタート', stayMap: 'マップに のこる',
   },
   en: {
     docTitle: "Mizu's Toy Box ~ Tidying Puzzle ~",
@@ -660,6 +696,7 @@ const I18N = {
     clearText: 'The room is all tidy! Everything is put away.',
     clearTextLast: 'Even the very last room is tidy! Great job!',
     newToy: 'New on the shelf: {list}', firstReward: 'First clear +5 coins, Heart +1',
+    introOpen: 'The next room is open!', start: 'Start', stayMap: 'Stay on map',
   },
 };
 function lang() { return save.lang === 'en' ? 'en' : 'ja'; }
@@ -1013,6 +1050,9 @@ function onClear() {
   save.clearCount++;
   lastClearInfo = { first, newTypes };
   pendingWalkFrom = idx; // the map will walk Mizu from here to the next spot
+  // first clear only: after the walk, the next spot's toy box opens and
+  // a start / stay-on-map confirmation appears (the all-apps standard)
+  if (first && idx + 1 < STAGES.length) pendingIntroTo = idx + 1;
   persist(); renderWallet();
   setTimeout(() => {
     $('clear-gotrow').innerHTML = STAGES[idx].types.map(t => toySVG(t)).join('');
@@ -1053,6 +1093,8 @@ function startStage(idx) {
   busy = false; clearedFlag = false; failedFlag = false;
   $('overlay-clear').classList.remove('show');
   $('overlay-fail').classList.remove('show');
+  $('overlay-intro').classList.remove('show');
+  introShown = false; introStage = null; cleanupSpotDoor();
   stopFanfare();
   $('play-stage-name').textContent = stageNameText();
   show('play');
@@ -1169,6 +1211,7 @@ function motionOn() {
 function applyMotion() { document.body.classList.toggle('motion-off', !motionOn()); }
 const walkState = { active: false, from: null, to: null, done: 0, swaps: 0 };
 let pendingWalkFrom = null, walkToken = 0, walkRaf = 0, walkCtx = null;
+let pendingIntroTo = null, introStage = null, introShown = false;
 const walkFrameImgs = ['mizu-walk1.webp', 'mizu-walk2.webp'].map(src => {
   const im = new Image(); im.src = src; if (im.decode) im.decode().catch(() => {});
   return im;
@@ -1243,6 +1286,57 @@ function finishWalk() {
   cancelWalk();
   walkState.done++;
   placeMapMizu(ctx.centers, ctx.to);
+  if (pendingIntroTo === ctx.to) startIntro();
+}
+
+/* ============ first-clear arrival: door + confirmation ============
+ * After a FIRST clear, once Mizu has walked to the next spot, that
+ * spot's toy box pops its lid open (this game's "door") and a
+ * confirmation asks: start the next stage, or stay on the map.
+ * Re-clears and ordinary map visits never trigger it. */
+function cleanupSpotDoor() {
+  document.querySelectorAll('.spot-door').forEach(el => el.remove());
+  document.querySelectorAll('.spot.door-open').forEach(el => el.classList.remove('door-open'));
+}
+function openSpotDoor(spotEl, idx) {
+  cleanupSpotDoor();
+  const wrap = document.createElement('div');
+  wrap.className = 'spot-door' + (motionOn() ? '' : ' static');
+  wrap.innerHTML =
+    '<span class="d-toy">' + toySVG(STAGES[idx].types[0]) + '</span>' +
+    '<div class="d-body"></div>' +
+    '<div class="d-lid"><span class="d-star">★</span></div>';
+  spotEl.appendChild(wrap);
+  spotEl.classList.add('door-open');
+  if (motionOn()) {
+    requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('open')));
+    const c = rectCenter(spotEl.getBoundingClientRect());
+    setTimeout(() => burst(c.x, c.y - 8, ['#ffd23f', '#ffb52e', '#fff3d6', '#ff9ecb'], 10, 52), 260);
+  }
+  return wrap;
+}
+function startIntro() {
+  const idx = pendingIntroTo;
+  pendingIntroTo = null;
+  if (idx === null || idx === undefined || currentScreen !== 'map') return;
+  introStage = idx;
+  const def = STAGES[idx];
+  $('intro-title').textContent = tx('stageName').replace('{n}', idx + 1) + (def.hard ? tx('hardSuffix') : '');
+  $('intro-text').textContent = tx('introOpen');
+  $('intro-gotrow').innerHTML = def.types.map(t => toySVG(t)).join('');
+  const spot = document.querySelectorAll('#room .spot')[idx];
+  if (spot) openSpotDoor(spot, idx);
+  setTimeout(() => {
+    if (introStage !== idx || currentScreen !== 'map') return;
+    introShown = true;
+    $('overlay-intro').classList.add('show');
+  }, motionOn() ? 820 : 200);
+}
+function closeIntro() {
+  $('overlay-intro').classList.remove('show');
+  introShown = false;
+  introStage = null;
+  cleanupSpotDoor();
 }
 
 /* ================= map: children's room ================= */
@@ -1315,6 +1409,9 @@ function renderMap() {
     // auto-scroll so the current spot is in view
     const spot = centers[cur].el;
     $('room-scroll').scrollTop = Math.max(0, spot.offsetTop - $('room-scroll').clientHeight * 0.45);
+    // no walk (motion off / already there): the first-clear door +
+    // confirmation still fires, right here on the map
+    if (pendingIntroTo !== null) startIntro();
   });
 }
 
@@ -1464,7 +1561,19 @@ $('btn-play-map').addEventListener('click', () => show('map'));
 $('btn-restart').addEventListener('click', () => { if (G) tryStart(G.stageIdx); });
 function clearParticles() { document.querySelectorAll('.particle, .ring').forEach(e => e.remove()); }
 $('btn-clear-map').addEventListener('click', () => { $('overlay-clear').classList.remove('show'); stopFanfare(); clearParticles(); show('map'); });
-$('btn-clear-next').addEventListener('click', () => { $('overlay-clear').classList.remove('show'); stopFanfare(); clearParticles(); if (G) tryStart(G.stageIdx + 1); });
+$('btn-clear-next').addEventListener('click', () => {
+  $('overlay-clear').classList.remove('show'); stopFanfare(); clearParticles();
+  // first clear: the standard flow — go to the map, walk to the next
+  // spot, its box opens, and the start / stay confirmation appears
+  if (lastClearInfo && lastClearInfo.first && G && G.stageIdx + 1 < STAGES.length) { show('map'); return; }
+  if (G) tryStart(G.stageIdx + 1);
+});
+$('btn-intro-start').addEventListener('click', () => {
+  const idx = introStage;
+  closeIntro();
+  if (idx !== null && idx !== undefined) tryStart(idx);
+});
+$('btn-intro-map').addEventListener('click', closeIntro);
 $('btn-fail-map').addEventListener('click', () => { $('overlay-fail').classList.remove('show'); show('map'); });
 $('btn-fail-retry').addEventListener('click', () => { $('overlay-fail').classList.remove('show'); if (G) tryStart(G.stageIdx); });
 $('btn-review-close').addEventListener('click', () => { $('review-row').classList.remove('show'); });
@@ -1530,6 +1639,7 @@ window.__toy = {
   get audio() { return { titlePaused: bgmTitle.paused, playPaused: bgmPlay.paused }; },
   get fanfare() { return { ready: fanfareWa.ready, playing: fanfarePlaying, diag: fanfareWa.diag }; },
   get walk() { return walkState; },
+  get intro() { return { pending: pendingIntroTo, stage: introStage, shown: introShown }; },
   get motion() { return motionOn(); },
   start: tryStart,
   showMap: () => show('map'),
