@@ -250,9 +250,9 @@
  }
  /* The map is the entire canvas; instruments and controls float over the road. */
  #mapScreen{height:100dvh;min-height:0;overflow:hidden;isolation:isolate;background:#dcebb6}
- #mapViewport{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;scroll-padding-block:156px 112px}
+ #mapViewport{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;scroll-padding-block:156px 168px}
  #mapViewport::-webkit-scrollbar{display:none}
- #mapGroups{padding-top:calc(132px + env(safe-area-inset-top));border:0;overflow:hidden;background:#d1e6cc}
+ #mapGroups{padding-top:calc(132px + env(safe-area-inset-top));padding-bottom:calc(150px + env(safe-area-inset-bottom));border:0;overflow:hidden;background:#d1e6cc}
  #mapScreen .map-hero{position:absolute;inset:0 0 auto;z-index:6;border:0;background:linear-gradient(#fff2cbe9,#fff5daba 75%,#fff5da00);padding:calc(8px + env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) 16px max(9px,env(safe-area-inset-left));pointer-events:none}
  #mapScreen .map-hero button{pointer-events:auto}
  #mapScreen .map-hero h1{font-size:clamp(22px,7.75vw,45px);white-space:nowrap;letter-spacing:.012em;line-height:1;margin:0;text-align:center;color:#124e5d;text-shadow:0 3px #ffe1a4,-2px -2px #fffbe4,2px -2px #fffbe4,2px 2px #fffbe4,-2px 2px #fffbe4}
@@ -271,7 +271,7 @@
  .map-chapter.chapter1{--entry:#cde9b5;--exit:#eddc9c;--shade:#1d6670}
  .map-chapter.chapter2{--entry:#eddc9c;--exit:#ddd3ec;--shade:#754524}
  .map-chapter.chapter3{--entry:#ddd3ec;--exit:#d1e6cc;--shade:#4d4573}
- .map-chapter .map-terrain{position:absolute;inset:0;z-index:-2;pointer-events:none;background-size:100% auto;background-repeat:repeat-y;background-position:center top;mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent)}
+ .map-chapter .map-terrain{position:absolute;inset:0;z-index:-2;pointer-events:none;background-size:cover;background-repeat:no-repeat;background-position:center;mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
  .map-chapter::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--exit),transparent 14%,transparent 83%,var(--entry));z-index:-1;pointer-events:none}
  .map-chapter header{position:absolute;inset:auto 4px 12px;min-height:0;height:auto;padding:0;display:flex;justify-content:center;z-index:3;background:none;pointer-events:none}
  .map-chapter header::after{display:none}
@@ -6364,12 +6364,12 @@ function renderMap() {
   let truck="",groupId=-1,cur=[];
   function flush(){
     if(!truck)return;
-    const coords8=[[205,113],[500,143],[790,182],[777,294],[506,329],[224,363],[222,479],[525,526]];
-    const coordGaps=[30,39,112,35,34,116,47];
-    const raw=[];
+    const motifX=[205,500,790,777,506,224,222,525];
+    const coordSteps=[34,44,136,40,44,136,52,95];
+    const raw=[]; let mapY=113;
     for(let ci=0;ci<cur.length;ci++){
-      if(ci<coords8.length) raw.push(coords8[ci]);
-      else raw.push([coords8[ci%coords8.length][0], raw[ci-1][1]+coordGaps[(ci-1)%coordGaps.length]]);
+      if(ci>0) mapY+=coordSteps[(ci-1)%coordSteps.length];
+      raw.push([motifX[ci%motifX.length], mapY]);
     }
     const h=raw.at(-1)[1]+79;
     // Stage IDs remain chronological; only their map positions climb from the bottom.
@@ -6393,7 +6393,7 @@ function renderMap() {
       const [x,y]=stops[i];
       return `<button type="button" class="mbtn ${locked?"locked":""} ${active?"current":""} ${got?"earned":""}" style="--x:${x/10}%;--y:${y}px" data-id="${s.id}" aria-label="${s.id}面${locked?"・未解放":got?"・星"+got:""}" ${locked?"disabled":""} ${active?'aria-current="step"':""}>${active?`<img class="map-current-truck" src="${truckArt}" alt="">`:""}<span class="stage-number">${s.id}</span><span class="mst">${locked?"解放まち":starStr(got)}</span></button>`;
     }).join("");
-    const art=`map-terrain-${groupId+1}.webp`;
+    const art=`map-terrain-tall-${groupId+1}.webp`;
     groups.push(`<section class="map-chapter chapter${groupId}"><div class="map-terrain" style="background-image:url('${art}')" aria-hidden="true"></div><header><div class="chapter-label"><span>${truck}</span><h2>${chapters[groupId]}</h2></div></header><div class="map-path" style="--road-height:${h}px"><svg class="map-road" viewBox="0 0 1000 ${h}" preserveAspectRatio="none" aria-hidden="true">${["road-edge","road-lane","road-dash"].map(c=>`<path class="${c}" d="${road}"/>`).join("")}</svg>${props}${tiles}</div></section>`);
     cur=[];
   }
