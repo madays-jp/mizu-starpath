@@ -367,9 +367,9 @@
  #mapScreen[data-compact-dock] #mapBanner{height:calc(104px + env(safe-area-inset-bottom,0px))}
  /* Title-only poster treatment, preserving the approved family illustration. */
  .cover{background:linear-gradient(180deg,#64c4f4 0%,#8bd5f4 20%,#556a74 78%,#344049)}
- .cover .cover-logo{display:grid;justify-items:center;gap:1px;width:100%;margin:5px 0 0;font-size:clamp(36px,min(16.8vw,10.25dvh),98px);line-height:.84;letter-spacing:-.032em}
+ .cover .cover-logo{display:grid;justify-items:center;gap:1px;width:100%;margin:4px 0 0;font-size:clamp(32px,min(13.4vw,6.45dvh),62px);line-height:1.05;letter-spacing:.01em}
  .cover-logo>span,.cover-logo>strong{white-space:nowrap}
- .cover .cover-logo>strong{font-size:1.045em;letter-spacing:-.046em;text-shadow:2px 2px #fff6d7,-2px -2px #fff6d7,2px -2px #fff6d7,-2px 2px #fff6d7,0 6px #c3eadb,0 9px 12px #12708966}
+ .cover .cover-logo>strong{font-size:1.045em;letter-spacing:0;text-shadow:2px 2px #fff6d7,-2px -2px #fff6d7,2px -2px #fff6d7,-2px 2px #fff6d7,0 6px #c3eadb,0 9px 12px #12708966}
  @media(max-aspect-ratio:4/5){
    .cover::before{background:
     url("title-front-family.webp") center calc(100% - 30px)/auto 84% no-repeat;
@@ -380,11 +380,11 @@
    .cover .cover-logo{font-size:clamp(38px,9.9dvh,103px)}
  }
  @media(max-height:730px) and (max-aspect-ratio:4/5){
-   .cover .cover-logo{line-height:.79}
+   .cover .cover-logo{line-height:1.05}
    .cover::before{background-size:auto 84%;background-position:center calc(100% - 26px);mask-image:linear-gradient(transparent 14%,#000 22%,#000 85%,transparent 100%)}
  }
  @media(max-height:580px) and (max-aspect-ratio:4/5){
-   .cover .cover-logo{font-size:clamp(31px,min(16.4vw,9.7dvh),60px)}
+   .cover .cover-logo{font-size:clamp(28px,min(12.5vw,6.4dvh),52px)}
  }
  /* Stage entrance: a small wooden sign over the live map. */
  #stageEntry{width:min(calc(100% - 24px),700px);max-width:calc(100% - 24px);max-height:calc(100dvh - 30px);max-height:calc(var(--map-visible-height,100dvh) - 30px);margin:auto;padding:0;color:#21463c;border:3px solid #694534;border-radius:23px;overflow:auto;overscroll-behavior:contain;text-align:center;background:repeating-linear-gradient(4deg,#ffffff00 0 30px,#ffd98348 31px,#ffffff00 33px),linear-gradient(148deg,#c99158,#92502e);box-shadow:0 5px 0 #61422b,inset 0 0 0 3px #ffc97d,0 14px 40px #263a2e73}
