@@ -367,9 +367,11 @@
  #mapScreen[data-compact-dock] #mapBanner{height:calc(104px + env(safe-area-inset-bottom,0px))}
  /* Title-only poster treatment, preserving the approved family illustration. */
  .cover{background:linear-gradient(180deg,#64c4f4 0%,#8bd5f4 20%,#556a74 78%,#344049)}
- .cover .cover-logo{display:grid;justify-items:center;gap:1px;width:100%;margin:4px 0 0;font-size:clamp(26px,min(10.7vw,5.2dvh),50px);line-height:1.2;letter-spacing:.01em}
+ .cover .cover-logo{display:grid;justify-items:center;gap:2px;width:100%;margin:4px 0 0;font-size:clamp(24px,min(8.6vw,5dvh),46px);line-height:1.25;letter-spacing:.01em}
  .cover-logo>span,.cover-logo>strong{white-space:nowrap}
  .cover .cover-logo>strong{font-size:1.045em;letter-spacing:0;text-shadow:2px 2px #fff6d7,-2px -2px #fff6d7,2px -2px #fff6d7,-2px 2px #fff6d7,0 6px #c3eadb,0 9px 12px #12708966}
+ .cover .cover-logo>.l1{font-size:.92em}
+ .cover .cover-logo>.l2{font-size:1.045em}
  @media(max-aspect-ratio:4/5){
    .cover::before{background:
     url("title-front-family.webp") center calc(100% - 30px)/auto 84% no-repeat;
@@ -377,14 +379,14 @@
  }
  @media(min-aspect-ratio:4/5){
    .cover::after{background-position:center,center calc(100% - 15px);background-size:100% 100%,auto 92%}
-   .cover .cover-logo{font-size:clamp(30px,7.9dvh,82px)}
+   .cover .cover-logo{font-size:clamp(24px,6.3dvh,66px)}
  }
  @media(max-height:730px) and (max-aspect-ratio:4/5){
-   .cover .cover-logo{line-height:1.2}
+   .cover .cover-logo{line-height:1.25}
    .cover::before{background-size:auto 84%;background-position:center calc(100% - 26px);mask-image:linear-gradient(transparent 14%,#000 22%,#000 85%,transparent 100%)}
  }
  @media(max-height:580px) and (max-aspect-ratio:4/5){
-   .cover .cover-logo{font-size:clamp(22px,min(10vw,5.1dvh),42px)}
+   .cover .cover-logo{font-size:clamp(18px,min(8vw,4.1dvh),34px)}
  }
  /* Stage entrance: a small wooden sign over the live map. */
  #stageEntry{width:min(calc(100% - 24px),700px);max-width:calc(100% - 24px);max-height:calc(100dvh - 30px);max-height:calc(var(--map-visible-height,100dvh) - 30px);margin:auto;padding:0;color:#21463c;border:3px solid #694534;border-radius:23px;overflow:auto;overscroll-behavior:contain;text-align:center;background:repeating-linear-gradient(4deg,#ffffff00 0 30px,#ffd98348 31px,#ffffff00 33px),linear-gradient(148deg,#c99158,#92502e);box-shadow:0 5px 0 #61422b,inset 0 0 0 3px #ffc97d,0 14px 40px #263a2e73}
@@ -532,7 +534,7 @@
   <div class="cover">
     <div class="cover-copy">
       <span class="cover-kicker">ミズーパパの</span>
-      <h1 class="cover-logo" aria-label="荷物を詰めて トラックを止めろ！！"><span>荷物を</span><span>詰めて</span><strong>トラックを</strong><strong>止めろ！！</strong></h1>
+      <h1 class="cover-logo" aria-label="荷物を詰めて トラックを止めろ！！"><span class="l1">荷物を詰めて</span><strong class="l2">トラックを止めろ！！</strong></h1>
       <p>積んで、走って、ぴったり止めよう！</p>
     </div>
     <div class="cover-foot"><button id="playBtn" type="button">あそぶ</button><span>荷物とブレーキのパズル</span></div>
