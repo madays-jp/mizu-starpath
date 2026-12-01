@@ -35,24 +35,37 @@
 
   /* ---------- title ---------- */
   #screen-title { align-items: center; text-align: center; padding: 14px 16px 10px; box-sizing: border-box; }
-  .logo-sub { font-size: 13px; letter-spacing: .35em; color: #b07a35; margin-top: 4px; font-weight: 700; }
+  #screen-title > *:not(#title-decor) { position: relative; z-index: 1; }
+  /* full-screen toy overflow behind the title content: toys spill down
+     the sides and pile up along the bottom edge of the screen */
+  #title-decor { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .decor-toy { position: absolute; filter: drop-shadow(0 4px 4px rgba(120,70,20,.28)); }
+  .decor-toy svg { width: 100%; height: auto; display: block; }
+  .decor-toy.float { animation: heroFloat 3.4s ease-in-out infinite; }
+  .decor-veil-top { position: absolute; left: 0; right: 0; top: 0; height: 128px;
+    background: linear-gradient(180deg, rgba(255,243,221,.92), rgba(255,243,221,0)); }
+  .decor-veil-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 118px;
+    background: linear-gradient(0deg, rgba(255,233,196,.88), rgba(255,233,196,0)); }
+  #screen-title .pill { background: rgba(255,255,255,.88); }
+  .logo-sub { font-size: 13px; letter-spacing: .35em; color: #b07a35; margin-top: 4px; font-weight: 700;
+    text-shadow: 0 0 8px rgba(255,243,221,.95), 0 1px 0 rgba(255,243,221,.85); }
   .logo { font-size: 36px; font-weight: 900; line-height: 1.15; color: #6b4226;
-    text-shadow: 0 3px 0 #ffd98f, 0 6px 14px rgba(150,90,20,.25); margin-top: 2px; }
+    text-shadow: 0 3px 0 #ffd98f, 0 6px 14px rgba(150,90,20,.25), 0 0 16px rgba(255,243,221,.95), 0 0 5px rgba(255,243,221,.95); margin-top: 2px; }
   .logo .accent { color: #ff7a4d; }
-  /* title hero: Mizu front and center, ringed by all ten toys */
-  .title-hero { position: relative; width: min(94vw, 410px); height: clamp(235px, 37dvh, 325px); margin-top: 2px; flex: none; }
-  .hero-ring { position: absolute; left: 50%; top: 52%; width: 78%; aspect-ratio: 1; transform: translate(-50%, -50%);
-    border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.75) 0%, rgba(255,255,255,.28) 55%, rgba(255,255,255,0) 72%); }
-  .hero-floor { position: absolute; left: 50%; bottom: 1%; width: 72%; height: 26px; transform: translateX(-50%);
-    border-radius: 50%; background: radial-gradient(ellipse at center, rgba(160,100,40,.35), rgba(160,100,40,0) 70%); }
-  .hero-mizu { position: absolute; left: 50%; bottom: 0; height: 96%; transform: translateX(-50%); z-index: 2;
-    filter: drop-shadow(0 8px 10px rgba(150,90,20,.3)); }
-  .hero-toy { position: absolute; z-index: 1; filter: drop-shadow(0 4px 4px rgba(120,70,20,.3)); animation: heroFloat 3.4s ease-in-out infinite; }
-  .hero-toy.front { z-index: 3; }
+  /* title hero: Mizu buried in a full-frame toy pile; the hero grows to
+     fill whatever vertical space the rest of the title leaves */
+  .title-hero { position: relative; width: min(96vw, 430px); flex: 1 1 auto; min-height: 185px; margin-top: 2px;
+    display: flex; align-items: stretch; justify-content: center; overflow: hidden; }
+  .hero-ring { position: absolute; left: 50%; top: 46%; width: 86%; aspect-ratio: 1; transform: translate(-50%, -50%);
+    border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.7) 0%, rgba(255,255,255,.25) 55%, rgba(255,255,255,0) 72%); }
+  .hero-pile { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: center 26%; }
+  /* short screens crop the pile harder; keep the teddy on Mizu's head in frame */
+  @media (max-height: 720px) { .hero-pile { object-position: center 6%; } }
+  .hero-toy { position: absolute; z-index: 2; filter: drop-shadow(0 4px 4px rgba(120,70,20,.3)); animation: heroFloat 3.4s ease-in-out infinite; }
   .hero-toy svg { width: 100%; height: auto; display: block; }
   @keyframes heroFloat { 0%, 100% { margin-top: 0; } 50% { margin-top: -7px; } }
-  body.motion-off .hero-toy, body.motion-off #map-mizu { animation: none; }
-  @media (prefers-reduced-motion: reduce) { .hero-toy, #map-mizu { animation: none; } }
+  body.motion-off .hero-toy, body.motion-off .decor-toy.float, body.motion-off #map-mizu { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .hero-toy, .decor-toy.float, #map-mizu { animation: none; } }
   .wallet-row { display: flex; gap: 8px; margin-top: 6px; }
   .shelf-box { width: 100%; max-width: 430px; background: rgba(255,255,255,.5); border: 2px solid #e3b96f;
     border-radius: 18px; padding: 7px 10px 4px; box-sizing: border-box; margin-top: 8px; }
@@ -69,12 +82,13 @@
     padding: 12px 58px; border-radius: 999px; box-shadow: 0 5px 0 #c77f0a, 0 10px 18px rgba(150,90,20,.3); }
   .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c77f0a; }
   .title-subrow { display: flex; gap: 8px; margin-top: 11px; }
-  .sub-btn { position: relative; background: rgba(255,255,255,.65); border: 1.5px solid #dfb56e; border-radius: 999px;
+  .sub-btn { position: relative; background: rgba(255,255,255,.9); border: 1.5px solid #dfb56e; border-radius: 999px;
     padding: 8px 13px; font-size: 13.5px; font-weight: 800; color: #7a4d21; text-decoration: none; display: inline-block; white-space: nowrap; }
   .sub-btn .dot { position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%;
     background: #e2543e; border: 2px solid #fff3dd; display: none; }
   .sub-btn .dot.on { display: block; }
-  .title-note { margin-top: 9px; font-size: 12px; color: rgba(122,77,33,.85); line-height: 1.5; }
+  .title-note { margin-top: 9px; font-size: 12px; color: rgba(110,66,26,.95); line-height: 1.5;
+    background: rgba(255,248,232,.88); border-radius: 12px; padding: 6px 14px; }
 
   /* ---------- map: children's room ---------- */
   .topbar { display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px; }
@@ -262,13 +276,13 @@
 
 <!-- ================= TITLE ================= -->
 <section id="screen-title" class="screen active">
+  <div id="title-decor"></div>
   <div class="logo-sub">ミズーの</div>
   <h1 class="logo">おもちゃ<span class="accent">ばこ</span></h1>
   <div class="logo-sub" style="letter-spacing:.2em;">〜 おかたづけパズル 〜</div>
   <div class="title-hero" id="title-hero">
     <div class="hero-ring"></div>
-    <div class="hero-floor"></div>
-    <img class="hero-mizu" src="mizu-stand.webp" alt="ミズー">
+    <img class="hero-pile" src="mizu-pile.webp" alt="おもちゃの山に埋もれるミズー">
   </div>
   <div class="wallet-row">
     <div class="pill"><span class="heart-ic">♥</span><span class="js-hearts">5</span><span class="sub js-heart-timer"></span></div>
@@ -956,24 +970,24 @@ function tryStart(idx) {
   startStage(idx);
 }
 
-/* ================= title hero: Mizu ringed by all ten toys ================= */
+/* ============ title: Mizu buried in a full-frame toy pile ============
+ * The hero illustration (mizu-pile.webp) carries the "about to be
+ * crushed" scene; a few game toys float over its corners, and a decor
+ * layer behind the content spills toys down both sides and piles them
+ * along the bottom edge, so the whole screen overflows with toys. */
 const HERO_TOYS = [
-  { t: 0, l: '1%', tp: '4%', w: '19%', r: -12, d: '0s' },
-  { t: 4, rgt: '2%', tp: '0%', w: '17%', r: 10, d: '.5s' },
-  { t: 3, l: '0%', tp: '36%', w: '20%', r: -8, d: '1.1s' },
-  { t: 5, rgt: '0%', tp: '34%', w: '19%', r: 8, d: '.3s' },
-  { t: 6, l: '3%', tp: '66%', w: '20%', r: -14, d: '.8s' },
-  { t: 8, rgt: '4%', tp: '64%', w: '16%', r: 12, d: '1.4s' },
-  { t: 7, l: '21%', tp: '1%', w: '14%', r: -6, d: '1.7s' },
-  { t: 9, rgt: '20%', tp: '3%', w: '19%', r: 6, d: '.95s' },
-  { t: 1, l: '15%', bt: '0%', w: '17%', r: 0, d: '.6s', front: true },
-  { t: 2, rgt: '13%', bt: '0%', w: '21%', r: 0, d: '1.25s', front: true },
+  { t: 4, l: '-2%', tp: '2%', w: '17%', r: -10, d: '.4s' },
+  { t: 7, rgt: '-1%', tp: '5%', w: '15%', r: 9, d: '1.2s' },
+  { t: 8, l: '-3%', tp: '44%', w: '14%', r: 14, d: '.9s' },
+  { t: 0, rgt: '-3%', tp: '46%', w: '16%', r: -8, d: '1.6s' },
+  { t: 1, l: '4%', bt: '-2%', w: '15%', r: 0, d: '.2s' },
+  { t: 3, rgt: '5%', bt: '-1%', w: '16%', r: -6, d: '1.05s' },
 ];
 function buildTitleHero() {
   const hero = $('title-hero');
   HERO_TOYS.forEach(h => {
     const d = document.createElement('div');
-    d.className = 'hero-toy' + (h.front ? ' front' : '');
+    d.className = 'hero-toy';
     d.style.width = h.w;
     if (h.l) d.style.left = h.l;
     if (h.rgt) d.style.right = h.rgt;
@@ -983,6 +997,52 @@ function buildTitleHero() {
     d.style.animationDelay = h.d;
     d.innerHTML = toySVG(h.t);
     hero.appendChild(d);
+  });
+}
+/* decor layer: bottom pile rows (two staggered rows), side spill and
+ * top corners, all behind the content (z-index 0) */
+const DECOR_TOYS = [
+  // bottom row 1: sitting on the screen's bottom edge
+  { t: 2, l: '-3%', bt: '-14px', w: '21%', r: -7 },
+  { t: 9, l: '13%', bt: '-16px', w: '22%', r: 4 },
+  { t: 6, l: '31%', bt: '-12px', w: '19%', r: -12 },
+  { t: 3, l: '47%', bt: '-15px', w: '20%', r: 6 },
+  { t: 5, l: '63%', bt: '-13px', w: '20%', r: -5 },
+  { t: 0, l: '80%', bt: '-14px', w: '21%', r: 11 },
+  { t: 7, l: '93%', bt: '-12px', w: '17%', r: -9 },
+  // bottom row 2: stacked behind row 1
+  { t: 8, l: '5%', bt: '38px', w: '16%', r: 13 },
+  { t: 1, l: '24%', bt: '34px', w: '15%', r: -6 },
+  { t: 4, l: '56%', bt: '36px', w: '17%', r: 8 },
+  { t: 2, l: '74%', bt: '33px', w: '16%', r: -13 },
+  // side spill, peeking in from the edges
+  { t: 5, l: '-9%', tp: '31%', w: '17%', r: 16, fl: true, d: '.7s' },
+  { t: 6, rgt: '-9%', tp: '35%', w: '17%', r: -14, fl: true, d: '1.3s' },
+  { t: 9, l: '-8%', tp: '58%', w: '16%', r: -8 },
+  { t: 3, rgt: '-8%', tp: '60%', w: '16%', r: 10 },
+  // top corners
+  { t: 7, l: '-4%', tp: '-8px', w: '15%', r: 12 },
+  { t: 1, rgt: '-4%', tp: '-6px', w: '14%', r: -11 },
+];
+function buildTitleDecor() {
+  const decor = $('title-decor');
+  DECOR_TOYS.forEach(h => {
+    const d = document.createElement('div');
+    d.className = 'decor-toy' + (h.fl ? ' float' : '');
+    d.style.width = h.w;
+    if (h.l) d.style.left = h.l;
+    if (h.rgt) d.style.right = h.rgt;
+    if (h.tp) d.style.top = h.tp;
+    if (h.bt) d.style.bottom = h.bt;
+    d.style.transform = 'rotate(' + h.r + 'deg)';
+    if (h.d) d.style.animationDelay = h.d;
+    d.innerHTML = toySVG(h.t);
+    decor.appendChild(d);
+  });
+  ['decor-veil-top', 'decor-veil-bottom'].forEach(cls => {
+    const v = document.createElement('div');
+    v.className = cls;
+    decor.appendChild(v);
   });
 }
 
@@ -1382,6 +1442,7 @@ window.__toy = {
 /* ================= init ================= */
 tickHearts();
 buildTitleHero();
+buildTitleDecor();
 applyMotion();
 renderWallet();
 prepareFanfareBuffer();
