@@ -20,53 +20,102 @@
   }
   h1, h2, p { margin: 0; }
   button { font-family: inherit; border: none; background: none; color: inherit; cursor: pointer; padding: 0; }
+  a { color: inherit; }
 
   .screen { display: none; flex-direction: column; height: 100dvh; position: relative; }
   .screen.active { display: flex; }
 
-  /* ---------- title ---------- */
-  #screen-title { align-items: center; text-align: center; padding: 18px 16px 12px; box-sizing: border-box; }
-  .logo-sub { font-size: 13px; letter-spacing: .35em; color: #b07a35; margin-top: 6px; font-weight: 700; }
-  .logo { font-size: 36px; font-weight: 900; line-height: 1.15; color: #6b4226;
-    text-shadow: 0 3px 0 #ffd98f, 0 6px 14px rgba(150,90,20,.25); margin-top: 2px; }
-  .logo .accent { color: #ff7a4d; }
-  .title-mizu { height: 23dvh; max-height: 205px; margin-top: 4px; filter: drop-shadow(0 8px 10px rgba(150,90,20,.3)); }
-  .shelf-box { width: 100%; max-width: 430px; background: rgba(255,255,255,.5); border: 2px solid #e3b96f;
-    border-radius: 18px; padding: 8px 10px 4px; box-sizing: border-box; margin-top: 4px; }
-  .shelf-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: #8a5a24; padding: 0 2px 2px; font-weight: 700; }
-  .shelf-head b { color: #e8740f; font-size: 14px; }
-  .shelf { position: relative; height: 92px; border-radius: 10px;
-    background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 70%); }
-  .shelf::after { content: ''; position: absolute; left: 2%; right: 2%; bottom: 6px; height: 9px; border-radius: 5px;
-    background: linear-gradient(180deg, #c68a4b, #a06a30); box-shadow: 0 3px 5px rgba(120,70,20,.35); }
-  .shelf-toy { position: absolute; width: 46px; bottom: 15px; }
-  .shelf-toy svg { width: 100%; height: auto; display: block; }
-  .shelf-toy.locked { filter: brightness(0) opacity(.25); }
-  .big-btn { margin-top: 13px; background: linear-gradient(180deg, #ffd94d, #ffb52e); color: #5b3a00; font-size: 22px; font-weight: 900;
-    padding: 13px 58px; border-radius: 999px; box-shadow: 0 5px 0 #c77f0a, 0 10px 18px rgba(150,90,20,.3); }
-  .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c77f0a; }
-  .title-note { margin-top: 10px; font-size: 12px; color: rgba(122,77,33,.85); line-height: 1.5; }
-
-  /* ---------- map ---------- */
-  .topbar { display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px; }
-  .topbar .spacer { flex: 1; }
-  .bar-title { font-size: 19px; font-weight: 900; color: #6b4226; text-shadow: 0 2px 0 rgba(255,217,143,.8); }
-  .icon-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.6); border: 1.5px solid #dfb56e;
-    font-size: 19px; display: flex; align-items: center; justify-content: center; flex: none; color: #8a5a24; }
+  /* ---------- shared: wallet pills ---------- */
   .pill { background: rgba(255,255,255,.55); border: 1.5px solid #dfb56e; border-radius: 999px;
     padding: 5px 12px; font-size: 13px; display: flex; align-items: center; gap: 5px; font-weight: 700; color: #8a5a24; }
   .pill svg { width: 22px; height: 17px; }
-  #map-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 16px 18px;
-    align-content: start; overflow-y: auto; }
-  .stage-card { background: rgba(255,255,255,.55); border: 2px solid #e3b96f; border-radius: 18px;
-    padding: 10px 8px 9px; text-align: center; position: relative; color: #6b4226; }
-  .stage-card .no { font-size: 12px; color: #b07a35; letter-spacing: .15em; font-weight: 700; }
-  .stage-card .num { font-size: 30px; font-weight: 900; line-height: 1.1; }
-  .stage-card .toyrow { display: flex; justify-content: center; gap: 1px; margin-top: 2px; min-height: 24px; flex-wrap: wrap; }
-  .stage-card .toyrow svg { width: 27px; height: 20px; }
-  .stage-card .star { position: absolute; top: 6px; right: 10px; font-size: 17px; color: #ffb52e; text-shadow: 0 1px 3px rgba(120,70,20,.4); }
-  .stage-card.locked { opacity: .45; }
-  .stage-card:not(.locked):active { transform: scale(.97); }
+  .pill .heart-ic { color: #e2543e; font-size: 15px; line-height: 1; }
+  .pill .coin-ic { color: #e8a20c; font-size: 14px; line-height: 1; }
+  .pill .sub { font-size: 10.5px; color: #b07a35; font-weight: 700; }
+
+  /* ---------- title ---------- */
+  #screen-title { align-items: center; text-align: center; padding: 14px 16px 10px; box-sizing: border-box; }
+  .logo-sub { font-size: 13px; letter-spacing: .35em; color: #b07a35; margin-top: 4px; font-weight: 700; }
+  .logo { font-size: 36px; font-weight: 900; line-height: 1.15; color: #6b4226;
+    text-shadow: 0 3px 0 #ffd98f, 0 6px 14px rgba(150,90,20,.25); margin-top: 2px; }
+  .logo .accent { color: #ff7a4d; }
+  .title-mizu { height: 20dvh; max-height: 185px; margin-top: 2px; filter: drop-shadow(0 8px 10px rgba(150,90,20,.3)); }
+  .wallet-row { display: flex; gap: 8px; margin-top: 6px; }
+  .shelf-box { width: 100%; max-width: 430px; background: rgba(255,255,255,.5); border: 2px solid #e3b96f;
+    border-radius: 18px; padding: 7px 10px 4px; box-sizing: border-box; margin-top: 8px; }
+  .shelf-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: #8a5a24; padding: 0 2px 2px; font-weight: 700; }
+  .shelf-head b { color: #e8740f; font-size: 14px; }
+  .shelf { position: relative; height: 84px; border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 70%); }
+  .shelf::after { content: ''; position: absolute; left: 2%; right: 2%; bottom: 6px; height: 9px; border-radius: 5px;
+    background: linear-gradient(180deg, #c68a4b, #a06a30); box-shadow: 0 3px 5px rgba(120,70,20,.35); }
+  .shelf-toy { position: absolute; width: 40px; bottom: 15px; }
+  .shelf-toy svg { width: 100%; height: auto; display: block; }
+  .shelf-toy.locked { filter: brightness(0) opacity(.25); }
+  .big-btn { margin-top: 11px; background: linear-gradient(180deg, #ffd94d, #ffb52e); color: #5b3a00; font-size: 22px; font-weight: 900;
+    padding: 12px 58px; border-radius: 999px; box-shadow: 0 5px 0 #c77f0a, 0 10px 18px rgba(150,90,20,.3); }
+  .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c77f0a; }
+  .title-subrow { display: flex; gap: 8px; margin-top: 11px; }
+  .sub-btn { position: relative; background: rgba(255,255,255,.65); border: 1.5px solid #dfb56e; border-radius: 999px;
+    padding: 8px 13px; font-size: 13.5px; font-weight: 800; color: #7a4d21; text-decoration: none; display: inline-block; white-space: nowrap; }
+  .sub-btn .dot { position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%;
+    background: #e2543e; border: 2px solid #fff3dd; display: none; }
+  .sub-btn .dot.on { display: block; }
+  .title-note { margin-top: 9px; font-size: 12px; color: rgba(122,77,33,.85); line-height: 1.5; }
+
+  /* ---------- map: children's room ---------- */
+  .topbar { display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px; }
+  .topbar .spacer { flex: 1; }
+  .bar-title { font-size: 19px; font-weight: 900; color: #6b4226; text-shadow: 0 2px 0 rgba(255,217,143,.8); white-space: nowrap; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.6); border: 1.5px solid #dfb56e;
+    font-size: 19px; display: flex; align-items: center; justify-content: center; flex: none; color: #8a5a24; }
+  #room-scroll { flex: 1; overflow-y: auto; position: relative; -webkit-overflow-scrolling: touch; }
+  #room { position: relative; margin: 0 auto; max-width: 460px;
+    background:
+      radial-gradient(ellipse 70% 90px at 50% 12%, rgba(255,255,255,.35), rgba(255,255,255,0) 70%),
+      radial-gradient(rgba(165,113,47,.10) 1.6px, rgba(165,113,47,0) 1.8px),
+      linear-gradient(180deg, #ffe9c4 0%, #ffdfae 30%, #ffd9a3 100%);
+    background-size: auto, 26px 26px, auto; }
+  .room-band { position: absolute; left: 0; right: 0; background: rgba(255,255,255,.15);
+    border-top: 2px solid rgba(255,255,255,.28); pointer-events: none; }
+  #room-path { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .spot { position: absolute; width: 96px; height: 100px; transform: translate(-50%, 0); text-align: center; }
+  .spot .spot-num { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); z-index: 3;
+    background: #fffdf6; border: 2px solid #dfb56e; color: #7a4d21; font-size: 13px; font-weight: 900;
+    border-radius: 999px; padding: 1px 9px; box-shadow: 0 2px 4px rgba(120,70,20,.25); white-space: nowrap; }
+  .spot .spot-art { position: absolute; left: 0; right: 0; top: 12px; height: 62px; }
+  .spot .spot-art svg { position: absolute; width: 48px; height: auto; filter: drop-shadow(0 3px 3px rgba(120,70,20,.3)); }
+  .spot .spot-art .a1 { left: 4px; top: 10px; transform: rotate(-13deg); }
+  .spot .spot-art .a2 { right: 4px; top: 0; transform: rotate(11deg); }
+  .spot .spot-lock { position: absolute; top: 36px; right: 4px; font-size: 13px; z-index: 3;
+    background: rgba(255,253,246,.85); border-radius: 50%; width: 21px; height: 21px;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(120,70,20,.3); }
+  .spot .spot-box { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); width: 62px; }
+  .spot .spot-box svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 3px rgba(120,70,20,.3)); }
+  .spot .spot-star { position: absolute; top: 2px; right: 2px; font-size: 18px; color: #ffb52e; text-shadow: 0 1px 3px rgba(120,70,20,.5); z-index: 3; }
+  .spot .spot-hard { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); z-index: 3;
+    background: #c0392b; color: #fff; font-size: 10.5px; font-weight: 900; letter-spacing: .08em;
+    border-radius: 999px; padding: 1px 8px; box-shadow: 0 2px 4px rgba(120,30,20,.4); white-space: nowrap; }
+  .spot.locked .spot-art svg { filter: saturate(.25) opacity(.5); }
+  .spot.current .spot-num { background: #ffd94d; border-color: #c77f0a; }
+  .spot.current::after { content: ''; position: absolute; left: 50%; top: 44px; width: 74px; height: 74px;
+    transform: translate(-50%, -50%); border: 3px solid rgba(255,150,40,.85); border-radius: 50%;
+    animation: pulse 1.6s ease-out infinite; pointer-events: none; }
+  @keyframes pulse { 0% { transform: translate(-50%,-50%) scale(.75); opacity: .95; } 100% { transform: translate(-50%,-50%) scale(1.25); opacity: 0; } }
+  .spot:active { transform: translate(-50%, 0) scale(.96); }
+  #map-mizu { position: absolute; height: 62px; transform: translate(-50%, -88%); z-index: 5; pointer-events: none;
+    filter: drop-shadow(0 5px 5px rgba(120,70,20,.35)); animation: mizubob 1.8s ease-in-out infinite; }
+  @keyframes mizubob { 0%, 100% { margin-top: 0; } 50% { margin-top: -6px; } }
+  #map-dock { display: flex; gap: 8px; padding: 9px 12px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255,248,232,.92); border-top: 2px solid #e3b96f; }
+  .dock-btn { position: relative; flex: 1; background: linear-gradient(180deg, #fffdf6, #ffefd2); border: 2px solid #dfb56e;
+    border-radius: 16px; padding: 9px 4px 7px; font-size: 13.5px; font-weight: 900; color: #7a4d21;
+    display: flex; flex-direction: column; align-items: center; gap: 1px; text-decoration: none; }
+  .dock-btn .ic { font-size: 19px; line-height: 1.15; }
+  .dock-btn .dot { position: absolute; top: 6px; right: calc(50% - 22px); width: 11px; height: 11px; border-radius: 50%;
+    background: #e2543e; border: 2px solid #fff8e8; display: none; }
+  .dock-btn .dot.on { display: block; }
+  .dock-btn:active { transform: scale(.97); }
 
   /* ---------- play: boxes ---------- */
   #boxes { display: flex; gap: 8px; padding: 2px 12px 0; align-items: flex-start; }
@@ -124,25 +173,30 @@
     background: linear-gradient(180deg, rgba(255,255,255,0) 88%, rgba(198,138,75,.55) 88%, rgba(176,118,54,.75) 100%); }
   #field.wrap { flex-wrap: wrap; align-content: flex-end; row-gap: 6px; }
   #field.wrap .pile-wrap { flex: 0 0 31.5%; max-width: 31.5%; }
-  .pile-wrap { flex: 1; max-width: 118px; display: flex; flex-direction: column; align-items: center; }
+  #field.wrap4 .pile-wrap { flex: 0 0 23.8%; max-width: 23.8%; }
+  .pile-wrap { flex: 1; max-width: 118px; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; }
+  #field.wrap4 .pile-wrap { max-width: 96px; }
   .pile { position: relative; width: 100%; }
   .pile::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: -7px; height: 13px; border-radius: 50%;
     background: radial-gradient(ellipse at center, rgba(120,70,20,.35), rgba(120,70,20,0) 70%); }
-  .ptoy { position: absolute; left: 50%; width: 93%; transform: translateX(-50%); pointer-events: none; }
+  .ptoy { position: absolute; left: 50%; width: 93%; transform: translateX(calc(-50% + var(--jx, 0%))) rotate(var(--rot, 0deg)) scale(var(--sc, 1)); pointer-events: none; }
   button.ptoy { pointer-events: auto; }
   .ptoy svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 3px rgba(120,70,20,.3)); }
   button.ptoy:active svg { transform: scale(1.1); }
   .ptoy.pop-in { animation: poyopop .34s cubic-bezier(.3,1.5,.5,1); }
-  @keyframes poyopop { 0% { transform: translateX(-50%) scale(.55); } 60% { transform: translateX(-50%) scale(1.1); } 100% { transform: translateX(-50%) scale(1); } }
+  @keyframes poyopop { 0% { transform: translateX(calc(-50% + var(--jx, 0%))) rotate(var(--rot, 0deg)) scale(.55); } 60% { transform: translateX(calc(-50% + var(--jx, 0%))) rotate(var(--rot, 0deg)) scale(1.1); } 100% { transform: translateX(calc(-50% + var(--jx, 0%))) rotate(var(--rot, 0deg)) scale(var(--sc, 1)); } }
   .ptoy.nope { animation: nope .25s ease; }
   @keyframes nope { 0%, 100% { margin-left: 0; } 30% { margin-left: -4px; } 65% { margin-left: 4px; } }
   .depth { margin-top: 3px; font-size: 10.5px; white-space: nowrap; color: #8a5a24; background: rgba(255,255,255,.55);
     border-radius: 999px; padding: 1px 8px; min-height: 15px; font-weight: 700; }
   .depth.empty { visibility: hidden; }
+  .scatter { position: absolute; bottom: 46px; width: 40px; z-index: 0; pointer-events: none; opacity: .92; }
+  .scatter svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 2px 2px rgba(120,70,20,.3)); }
 
   #playbottom { display: flex; justify-content: space-between; align-items: center; padding: 5px 14px 10px;
     background: rgba(176,118,54,.75); }
-  #playbottom .note { font-size: 12px; color: #fff7e8; font-weight: 700; }
+  #playbottom .note { font-size: 12px; color: #fff7e8; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+  #playbottom .note img { height: 40px; filter: drop-shadow(0 3px 3px rgba(80,45,10,.4)); }
   .text-btn { background: rgba(255,255,255,.75); border: 1.5px solid #dfb56e; border-radius: 999px;
     padding: 8px 18px; font-size: 14px; font-weight: 700; color: #7a4d21; }
 
@@ -151,17 +205,31 @@
     background: rgba(74, 46, 16, .5); z-index: 40; padding: 20px; box-sizing: border-box; }
   .overlay.show { display: flex; }
   .panel { background: linear-gradient(180deg, #fffdf6, #ffefd2); color: #6b4226; border-radius: 24px; padding: 20px 22px 18px;
-    text-align: center; max-width: 340px; width: 100%; box-shadow: 0 18px 40px rgba(80,45,10,.5); }
+    text-align: center; max-width: 340px; width: 100%; box-shadow: 0 18px 40px rgba(80,45,10,.5); max-height: calc(100dvh - 40px); overflow-y: auto; }
   .panel h2 { font-size: 30px; font-weight: 900; color: #e8740f; }
   .panel .mizu-img { height: 150px; margin: 2px auto; display: block; }
   .panel p { font-size: 14px; line-height: 1.55; margin-top: 4px; }
   .panel .newtoy { margin-top: 8px; font-size: 13px; font-weight: 800; color: #e8740f; }
-  .panel .btnrow { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+  .panel .reward { margin-top: 8px; font-size: 14px; font-weight: 900; color: #e8a20c; }
+  .panel .btnrow { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
   .panel .p-btn { background: linear-gradient(180deg, #ffd94d, #ffb52e); color: #5b3a00; font-weight: 900; font-size: 16px;
     padding: 11px 22px; border-radius: 999px; box-shadow: 0 4px 0 #c77f0a; }
   .panel .p-btn.sub { background: #fdf3e0; color: #a5712f; box-shadow: 0 4px 0 #e3c491; }
+  .panel .p-btn:disabled { opacity: .45; box-shadow: none; }
   .panel .gotrow { display: flex; justify-content: center; gap: 2px; margin-top: 6px; flex-wrap: wrap; }
   .panel .gotrow svg { width: 42px; height: 32px; }
+  .panel .review-row { margin-top: 14px; padding-top: 12px; border-top: 1.5px dashed #e3c491; display: none; }
+  .panel .review-row.show { display: block; }
+  .panel .review-row .stars { color: #ffb52e; font-size: 20px; letter-spacing: .2em; }
+  .panel .review-row p { font-size: 12.5px; }
+  .daily-grid { display: flex; gap: 5px; justify-content: center; margin-top: 12px; }
+  .day-cell { flex: 1; max-width: 42px; background: rgba(255,255,255,.65); border: 2px solid #e3c491; border-radius: 12px;
+    padding: 6px 2px 5px; font-size: 10.5px; font-weight: 800; color: #a5712f; }
+  .day-cell .amt { display: block; font-size: 14px; color: #e8a20c; margin-top: 2px; }
+  .day-cell.done { background: #ffe9b8; border-color: #ffb52e; }
+  .day-cell.today { border-color: #e2543e; background: #fff; box-shadow: 0 0 0 2px rgba(226,84,62,.25); }
+  .hearts-big { font-size: 26px; color: #e2543e; letter-spacing: .15em; margin-top: 6px; }
+  .hearts-big .off { color: rgba(90,64,48,.25); }
 
   /* flying toy + particles */
   .fly { position: fixed; z-index: 60; pointer-events: none; }
@@ -178,11 +246,20 @@
   <h1 class="logo">おもちゃ<span class="accent">ばこ</span></h1>
   <div class="logo-sub" style="letter-spacing:.2em;">〜 おかたづけパズル 〜</div>
   <img class="title-mizu" src="mizu-stand.webp" alt="ミズー">
+  <div class="wallet-row">
+    <div class="pill"><span class="heart-ic">♥</span><span class="js-hearts">5</span><span class="sub js-heart-timer"></span></div>
+    <div class="pill"><span class="coin-ic">●</span><span class="js-coins">0</span><span>コイン</span></div>
+  </div>
   <div class="shelf-box">
-    <div class="shelf-head"><span>おもちゃ たな</span><b id="coll-count">0/8</b></div>
+    <div class="shelf-head"><span>おもちゃ たな</span><b id="coll-count">0/10</b></div>
     <div class="shelf" id="coll-shelf"></div>
   </div>
   <button class="big-btn" id="btn-play">あそぶ</button>
+  <div class="title-subrow">
+    <button class="sub-btn" id="btn-title-daily">デイリー<span class="dot js-daily-dot"></span></button>
+    <button class="sub-btn" id="btn-title-options">オプション</button>
+    <a class="sub-btn" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener">ミズーシリーズ</a>
+  </div>
   <p class="title-note">ちらかった おもちゃを タップ！<br>おなじ おもちゃを はこに 3つ かたづけよう。</p>
 </section>
 
@@ -190,11 +267,21 @@
 <section id="screen-map" class="screen">
   <div class="topbar">
     <button class="icon-btn" id="btn-map-back">←</button>
-    <div class="bar-title">ステージを えらぶ</div>
+    <div class="bar-title">おへやマップ</div>
     <div class="spacer"></div>
-    <div class="pill" id="map-coll-pill"></div>
+    <div class="pill"><span class="heart-ic">♥</span><span class="js-hearts">5</span><span class="sub js-heart-timer"></span></div>
+    <div class="pill"><span class="coin-ic">●</span><span class="js-coins">0</span></div>
   </div>
-  <div id="map-grid"></div>
+  <div id="room-scroll">
+    <div id="room">
+      <svg id="room-path"></svg>
+    </div>
+  </div>
+  <div id="map-dock">
+    <button class="dock-btn" id="btn-dock-daily"><span class="ic">🎁</span>デイリー<span class="dot js-daily-dot"></span></button>
+    <button class="dock-btn" id="btn-dock-options"><span class="ic">⚙</span>オプション</button>
+    <a class="dock-btn" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener"><span class="ic">↗</span>シリーズ</a>
+  </div>
 </section>
 
 <!-- ================= PLAY ================= -->
@@ -203,6 +290,7 @@
     <button class="icon-btn" id="btn-play-back">←</button>
     <div class="bar-title" id="play-stage-name">ステージ 1</div>
     <div class="spacer"></div>
+    <div class="pill"><span class="heart-ic">♥</span><span class="js-hearts">5</span></div>
     <button class="icon-btn" id="btn-restart">↻</button>
   </div>
   <div id="boxes"></div>
@@ -213,7 +301,7 @@
   </div>
   <div id="field"></div>
   <div id="playbottom">
-    <span class="note">かりおきは 5つまで</span>
+    <span class="note"><img src="mizu-stand.webp" alt="">かりおきは 5つまで</span>
     <button class="text-btn" id="btn-play-map">マップへ</button>
   </div>
 
@@ -224,9 +312,18 @@
       <p id="clear-text">おへやが すっきり！ ぜんぶ かたづいたよ。</p>
       <div class="gotrow" id="clear-gotrow"></div>
       <div class="newtoy" id="clear-newtoy"></div>
+      <div class="reward" id="clear-reward"></div>
       <div class="btnrow">
         <button class="p-btn sub" id="btn-clear-map">マップ</button>
         <button class="p-btn" id="btn-clear-next">つぎへ</button>
+      </div>
+      <div class="review-row" id="review-row">
+        <div class="stars">★★★★★</div>
+        <p>たのしんでくれたら、シリーズページで<br>ほかのゲームも のぞいてみてね！</p>
+        <div class="btnrow">
+          <a class="p-btn sub" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener" style="text-decoration:none;">シリーズを みる</a>
+          <button class="p-btn sub" id="btn-review-close">とじる</button>
+        </div>
       </div>
     </div>
   </div>
@@ -242,17 +339,63 @@
   </div>
 </section>
 
+<!-- ================= SHARED OVERLAYS ================= -->
+<div class="overlay" id="overlay-hearts">
+  <div class="panel">
+    <h2 style="font-size:25px;">ハートが ないよ</h2>
+    <div class="hearts-big" id="hearts-big"></div>
+    <p id="hearts-timer-text">つぎの ハートまで あと ―</p>
+    <div class="btnrow" style="flex-direction:column; align-items:stretch;">
+      <button class="p-btn" id="btn-heart-coins">コインで 全回復（50コイン）</button>
+      <button class="p-btn sub" id="btn-heart-ad">動画を みて 回復</button>
+      <button class="p-btn sub" id="btn-heart-close">マップへ もどる</button>
+    </div>
+    <p style="font-size:12px;" id="hearts-coin-note"></p>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-daily">
+  <div class="panel">
+    <h2 style="font-size:25px;">デイリーぼーなす</h2>
+    <p>まいにち あそんで コインを あつめよう！</p>
+    <div class="daily-grid" id="daily-grid"></div>
+    <div class="btnrow">
+      <button class="p-btn sub" id="btn-daily-close">とじる</button>
+      <button class="p-btn" id="btn-daily-claim">うけとる</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-options">
+  <div class="panel">
+    <h2 style="font-size:25px;">オプション</h2>
+    <div class="btnrow" style="flex-direction:column; align-items:stretch;">
+      <button class="p-btn sub" id="btn-opt-bgm">おんがく：ON</button>
+      <a class="p-btn sub" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener" style="text-decoration:none;">ミズーシリーズ</a>
+      <button class="p-btn sub" id="btn-opt-reset">データを リセット</button>
+      <button class="p-btn" id="btn-opt-close">とじる</button>
+    </div>
+    <p style="font-size:11.5px; margin-top:10px;">ミズーのおもちゃばこ 〜おかたづけパズル〜<br>MADAYS</p>
+  </div>
+</div>
+
 <script>
 'use strict';
 /* ================= data ================= */
-const STAGES = [{"piles":[[0,2,3,1],[2,0,2,3],[1,3,0,1]],"boxes":[2,0,1,3],"total":12,"types":[0,1,2,3]},{"piles":[[2,1,3,3],[1,4,2,0],[1,0,4],[2,4,3,0]],"boxes":[2,1,3,0,4],"total":15,"types":[0,1,2,3,4]},{"piles":[[1,5,3,2],[5,4,3,2],[4,3,1,2],[5,4,1]],"boxes":[2,4,1,3,5],"total":15,"types":[1,2,3,4,5]},{"piles":[[0,2,4,5,6],[4,5,3,5],[0,2,0,6,6],[3,3,2,4]],"boxes":[0,2,5,3,4,6],"total":18,"types":[0,2,3,4,5,6]},{"piles":[[3,5,4,6],[6,5,4],[0,5,6,4],[0,1,1,3],[0,1,3]],"boxes":[3,5,1,4,0,6],"total":18,"types":[0,1,3,4,5,6]},{"piles":[[7,5,4,6],[2,3,2,6,6],[5,3,7,3],[5,1,1,7],[4,4,2,1]],"boxes":[5,2,4,6,1,3,7],"total":21,"types":[1,2,3,4,5,6,7]},{"piles":[[7,6,1,1],[2,5,0,4],[7,5,6,2],[2,6,0,1,4],[0,5,7,4]],"boxes":[5,6,1,0,2,4,7],"total":21,"types":[0,1,2,4,5,6,7]},{"piles":[[1,4,0,6],[4,2,0,7],[7,6,5,1],[5,1,0,3],[2,4,5,3],[2,7,6,3]],"boxes":[4,2,0,6,1,5,3,7],"total":24,"types":[0,1,2,3,4,5,6,7]}];
+const STAGES = [{"piles":[[5,3,4,6],[3,5,4,6],[3,4,5,6]],"boxes":[3,5,4,6],"total":12,"types":[3,4,5,6]},{"piles":[[9,8,6],[7,8,6],[8,7,9],[9,7,6]],"boxes":[7,6,8,9],"total":12,"types":[6,7,8,9]},{"piles":[[9,2,1],[1,0,9],[2,0,9],[2,0,1]],"boxes":[1,2,0,9],"total":12,"types":[0,1,2,9]},{"piles":[[3,4,5],[2,2,5],[5,4,2],[3,3,4]],"boxes":[4,3,2,5],"total":12,"types":[2,3,4,5]},{"piles":[[6,7,5],[6,8,5],[7,7,8],[8,6,5]],"boxes":[5,6,7,8],"total":12,"types":[5,6,7,8]},{"piles":[[8,9,2,1],[8,9,2,1],[9,2,0],[0,8,1,0]],"boxes":[0,8,2,1,9],"total":15,"types":[0,1,2,8,9]},{"piles":[[4,3,2,2],[2,1,1,3],[5,3,4,1],[4,5,5]],"boxes":[1,4,2,3,5],"total":15,"types":[1,2,3,4,5]},{"piles":[[7,5,8,4],[5,7,4,4],[6,6,6],[8,7,5,8]],"boxes":[7,6,5,4,8],"total":15,"types":[4,5,6,7,8]},{"piles":[[0,9,9],[9,7,8,7],[8,1,8,1],[7,1,0,0]],"boxes":[7,8,0,1,9],"total":15,"types":[0,1,7,8,9]},{"piles":[[4,1,1,2],[0,1,3],[3,4,0,2],[4,0,2,3]],"boxes":[1,0,3,2,4],"total":15,"types":[0,1,2,3,4],"hard":true},{"piles":[[5,4,4,7],[4,6,6,3],[6,5,3,7],[3,7,5]],"boxes":[6,5,3,4,7],"total":15,"types":[3,4,5,6,7]},{"piles":[[6,7,9],[0,6,7,9],[8,6,0,9],[7,0,8,8]],"boxes":[6,0,7,8,9],"total":15,"types":[0,6,7,8,9]},{"piles":[[3,1,3,0],[4,2,1,4],[2,0,3,0],[9,4,1],[9,2,9]],"boxes":[1,2,3,4,0,9],"total":18,"types":[0,1,2,3,4,9]},{"piles":[[4,3,4,7],[7,3,2,2],[4,7,5,2],[5,6,6],[6,3,5]],"boxes":[4,3,6,5,2,7],"total":18,"types":[2,3,4,5,6,7]},{"piles":[[8,0,9,7],[5,8,0,7],[9,6,5],[0,6,8,7],[5,6,9]],"boxes":[0,6,8,5,7,9],"total":18,"types":[0,5,6,7,8,9],"hard":true},{"piles":[[2,0,1],[9,8,3],[2,0,1,8],[9,0,2,3],[9,8,1,3]],"boxes":[0,8,2,1,3,9],"total":18,"types":[0,1,2,3,8,9]},{"piles":[[3,1,3,1],[4,1,6,5],[2,4,5],[6,4,2],[6,3,5,2]],"boxes":[4,1,3,5,2,6],"total":18,"types":[1,2,3,4,5,6]},{"piles":[[7,6,6,9],[9,5,4,9],[8,7,4],[5,4,5],[7,8,8,6]],"boxes":[7,5,6,8,4,9],"total":18,"types":[4,5,6,7,8,9]},{"piles":[[0,7,7],[1,0,1,2],[8,8,7,2],[8,0,9],[9,9,1,2]],"boxes":[8,1,7,2,0,9],"total":18,"types":[0,1,2,7,8,9]},{"piles":[[2,3,4,1],[3,0,1],[5,0,4,4],[2,0,3],[5,2,5,1]],"boxes":[0,3,4,2,1,5],"total":18,"types":[0,1,2,3,4,5],"hard":true},{"piles":[[5,8,7,9,8],[5,3,7,3],[3,4,9,6],[9,4,6,7],[4,5,8,6]],"boxes":[4,5,7,8,6,3,9],"total":21,"types":[3,4,5,6,7,8,9]},{"piles":[[8,0,6,9,9],[7,0,2,1],[7,2,2,9],[0,1,6,8],[8,6,7,1]],"boxes":[2,0,6,7,1,8,9],"total":21,"types":[0,1,2,6,7,8,9]},{"piles":[[2,3,5,1],[0,4,5,9],[2,0,4,9,9],[4,5,3,1],[0,3,1,2]],"boxes":[0,5,3,1,4,2,9],"total":21,"types":[0,1,2,3,4,5,9]},{"piles":[[2,6,3,3],[2,7,4,4],[5,7,3,8,8],[5,6,4,2],[5,7,6,8]],"boxes":[5,7,4,3,6,2,8],"total":21,"types":[2,3,4,5,6,7,8]},{"piles":[[8,6,7,8,5],[1,0,5,9],[0,0,7,6],[9,1,1,6],[9,5,7,8]],"boxes":[0,8,1,7,5,6,9],"total":21,"types":[0,1,5,6,7,8,9],"hard":true},{"piles":[[3,0,4,2],[8,0,4,9],[3,1,4,9],[3,0,2,1],[8,1,8,9,2]],"boxes":[1,0,4,3,8,2,9],"total":21,"types":[0,1,2,3,4,8,9]},{"piles":[[6,4,7,7,5],[6,1,3,2],[4,5,3,7],[5,4,1,3],[2,1,6,2]],"boxes":[4,5,1,6,2,3,7],"total":21,"types":[1,2,3,4,5,6,7]},{"piles":[[8,8,0,9],[8,7,4,4],[9,6,5,0,0],[5,9,4,6],[5,7,7,6]],"boxes":[8,6,7,5,4,0,9],"total":21,"types":[0,4,5,6,7,8,9]},{"piles":[[1,2,3,8],[0,1,3,7],[2,0,8,3,7],[2,1,9,9],[8,9,7,0]],"boxes":[1,2,3,8,0,7,9],"total":21,"types":[0,1,2,3,7,8,9]},{"piles":[[1,6,3,6,1],[4,4,5,2],[2,6,3,0],[5,5,0,1],[2,4,0,3]],"boxes":[4,5,0,3,1,2,6],"total":21,"types":[0,1,2,3,4,5,6],"hard":true},{"piles":[[3,6,4,9],[5,7,5,3],[0,6,8,9],[3,7,0,0],[7,6,5,9],[8,4,4,8]],"boxes":[6,7,4,5,8,0,3,9],"total":24,"types":[0,3,4,5,6,7,8,9]},{"piles":[[2,3,6,0],[1,1,7,8],[1,3,0,9],[8,7,6,9],[0,2,7,6],[3,2,8,9]],"boxes":[2,3,7,0,6,8,1,9],"total":24,"types":[0,1,2,3,6,7,8,9]},{"piles":[[9,6,1,3],[3,5,2,9],[2,0,9,1],[5,4,2,6],[5,4,0,1],[6,4,0,3]],"boxes":[5,4,0,2,3,1,6,9],"total":24,"types":[0,1,2,3,4,5,6,9]},{"piles":[[6,3,7,8],[2,7,7,9],[8,5,6,4],[2,3,6,5],[9,3,9,8],[2,4,5,4]],"boxes":[2,3,6,7,4,5,8,9],"total":24,"types":[2,3,4,5,6,7,8,9]},{"piles":[[2,6,2,0],[5,7,9,1],[9,0,2,8],[6,0,1,9],[7,7,5,8],[5,6,1,8]],"boxes":[6,7,1,2,5,0,8,9],"total":24,"types":[0,1,2,5,6,7,8,9],"hard":true},{"piles":[[3,1,8,0],[4,3,3,8],[5,4,4,0],[5,5,2,2],[1,2,8,0],[9,9,1,9]],"boxes":[5,4,1,2,8,0,3,9],"total":24,"types":[0,1,2,3,4,5,8,9]},{"piles":[[5,2,8,3],[7,2,5,8],[6,1,7,3],[1,6,6,3],[5,7,1,8],[4,2,4,4]],"boxes":[2,7,6,1,5,3,4,8],"total":24,"types":[1,2,3,4,5,6,7,8]},{"piles":[[0,5,0,8],[8,5,1,6],[9,0,4,9],[8,6,1,4],[7,5,7,6],[4,7,9,1]],"boxes":[5,7,0,1,4,6,8,9],"total":24,"types":[0,1,4,5,6,7,8,9]},{"piles":[[9,1,1,0],[8,8,4,9],[0,7,4,2],[0,7,2,4],[3,8,1,2],[9,7,3,3]],"boxes":[8,7,1,0,4,2,3,9],"total":24,"types":[0,1,2,3,4,7,8,9]},{"piles":[[3,6,1,7],[7,4,2,1],[5,2,4,7],[3,6,1,5],[6,0,2,4],[0,0,5,3]],"boxes":[6,0,4,2,1,5,3,7],"total":24,"types":[0,1,2,3,4,5,6,7],"hard":true},{"piles":[[0,8,8,9],[7,0,9,5,5],[0,1,5,8],[3,4,6,6],[7,4,7,9,1],[3,4,6,1,3]],"boxes":[4,0,8,7,6,3,5,1,9],"total":27,"types":[0,1,3,4,5,6,7,8,9]},{"piles":[[1,8,9,7,0],[7,6,1,0],[9,2,3,1],[6,6,8,9],[3,2,4,4,4],[0,2,8,3,7]],"boxes":[6,2,3,8,1,4,7,0,9],"total":27,"types":[0,1,2,3,4,6,7,8,9]},{"piles":[[1,3,5,7],[7,3,3,1],[0,4,5,6],[4,4,2,6,9],[0,2,0,1,9],[6,2,5,7,9]],"boxes":[4,3,2,5,6,1,7,0,9],"total":27,"types":[0,1,2,3,4,5,6,7,9]},{"piles":[[6,3,8,7],[0,3,7,9,2],[2,3,4,0,9],[0,6,4,8],[9,4,7,5,5],[6,2,8,5]],"boxes":[3,6,7,4,8,2,0,5,9],"total":27,"types":[0,2,3,4,5,6,7,8,9]},{"piles":[[2,0,3,9],[6,1,8,7],[5,1,5,2,3],[0,1,8,9,7],[2,7,8,6,3],[5,0,9,6]],"boxes":[0,1,6,8,5,3,2,7,9],"total":27,"types":[0,1,2,3,5,6,7,8,9],"hard":true},{"piles":[[0,1,8,3,0],[6,5,0,8,4],[1,5,4,3],[6,5,2,8],[3,1,6,9],[4,2,2,9,9]],"boxes":[5,1,2,6,8,3,0,4,9],"total":27,"types":[0,1,2,3,4,5,6,8,9]},{"piles":[[9,8,1,1],[9,5,4,4,2],[5,8,3,4],[3,5,6,1,7],[9,8,6,2,7],[2,6,3,7]],"boxes":[5,8,6,4,3,1,7,2,9],"total":27,"types":[1,2,3,4,5,6,7,8,9]},{"piles":[[7,6,9,6,0],[7,1,4,0],[2,2,8,5],[8,2,7,8],[4,1,5,9,0],[4,1,6,5,9]],"boxes":[6,2,1,7,8,0,4,5,9],"total":27,"types":[0,1,2,4,5,6,7,8,9]},{"piles":[[1,3,2,0,0],[9,5,4,9,7],[1,1,7,9],[0,2,4,7,8],[8,2,3,5],[8,3,4,5]],"boxes":[1,3,2,4,5,7,8,0,9],"total":27,"types":[0,1,2,3,4,5,7,8,9]},{"piles":[[1,4,0,6,7],[8,5,1,7],[1,4,2,3],[4,3,3,6,7],[6,5,2,0],[8,5,2,0,8]],"boxes":[5,4,2,1,7,6,0,3,8],"total":27,"types":[0,1,2,3,4,5,6,7,8],"hard":true},{"piles":[[0,2,1,9],[5,8,3,3],[4,7,6,3,4],[8,5,2,9],[0,5,6,1],[1,7,6,4],[0,8,7,2,9]],"boxes":[8,5,7,2,6,1,0,3,4,9],"total":30,"types":[0,1,2,3,4,5,6,7,8,9]},{"piles":[[1,7,2,9],[0,6,4,6],[9,2,3,8,4],[0,7,3,9],[0,7,1,6],[5,5,8,8],[5,2,3,1,4]],"boxes":[5,7,6,2,0,3,8,1,4,9],"total":30,"types":[0,1,2,3,4,5,6,7,8,9]},{"piles":[[6,2,4,1],[5,2,8,0,7],[5,3,1,6],[8,2,8,6],[0,5,1,4],[0,3,9,9],[9,3,4,7,7]],"boxes":[5,2,3,1,8,4,7,0,6,9],"total":30,"types":[0,1,2,3,4,5,6,7,8,9]},{"piles":[[8,6,2,9],[4,3,5,9],[3,6,5,8],[4,0,7,9,1],[6,3,2,4,1],[0,7,5,8],[7,0,2,1]],"boxes":[3,6,2,0,5,4,8,1,7,9],"total":30,"types":[0,1,2,3,4,5,6,7,8,9]},{"piles":[[0,1,7,0],[5,1,2,4,9],[8,7,2,3],[5,7,8,6],[9,2,3,0,4],[8,5,6,4],[1,6,3,9]],"boxes":[5,2,1,7,3,6,4,8,0,9],"total":30,"types":[0,1,2,3,4,5,6,7,8,9],"hard":true},{"piles":[[0,4,8,9,7],[4,3,1,2],[6,4,0,8],[0,5,3,7],[8,6,3,9,9],[1,5,1,5],[2,6,2,7]],"boxes":[6,4,3,5,1,0,2,7,8,9],"total":30,"types":[0,1,2,3,4,5,6,7,8,9]},{"piles":[[0,6,8,4],[7,7,1,4,9],[2,7,2,5],[0,6,8,2,9],[0,3,8,5],[3,6,1,9],[4,3,1,5]],"boxes":[3,7,6,1,8,4,2,0,5,9],"total":30,"types":[0,1,2,3,4,5,6,7,8,9]},{"piles":[[5,1,8,9],[6,3,8,9,2],[6,8,4,7],[4,7,1,0],[6,5,3,0],[5,1,3,4,2],[0,9,2,7]],"boxes":[5,6,8,1,2,3,7,0,4,9],"total":30,"types":[0,1,2,3,4,5,6,7,8,9]},{"piles":[[0,7,1,5],[2,1,3,8],[0,4,4,8,6],[2,7,5,9],[7,9,3,5,6],[6,4,1,9],[2,0,3,8]],"boxes":[1,2,0,4,3,8,5,6,7,9],"total":30,"types":[0,1,2,3,4,5,6,7,8,9]},{"piles":[[9,2,0,4],[5,8,7,1],[4,2,0,9],[9,8,0,1,1],[3,8,6,5,5],[3,6,6,7],[4,3,2,7]],"boxes":[3,8,2,6,0,7,1,4,5,9],"total":30,"types":[0,1,2,3,4,5,6,7,8,9],"hard":true}];
 const TRAY_CAP = 5, BOX_SLOTS = 2;
+const HEART_MAX = 5, HEART_RECOVER_MS = 10 * 60 * 1000;
+const HEART_REFILL_COINS = 50, FIRST_CLEAR_COINS = 5;
+const DAILY_REWARDS = [10, 10, 10, 10, 10, 10, 50];
+const ADS_ENABLED = false; // ad slots are frames only until AdMob approval
+const REVIEW_CLEAR_TRIGGER = 10, REVIEW_COOLDOWN_MS = 180 * 24 * 60 * 60 * 1000;
 
 /* Toy art: one unified flat style (thick warm outline, single highlight),
    species distinguished by shape + color + pattern. viewBox 0 0 120 90. */
 const TOYS = [
   { name: 'ブロック' }, { name: 'ボール' }, { name: 'ミニカー' }, { name: 'くまさん' },
   { name: 'ロケット' }, { name: 'ロボット' }, { name: 'ラッパ' }, { name: 'リング' },
+  { name: 'ヨーヨー' }, { name: 'きしゃ' },
 ];
 const OUT = '#6b4a2f';
 function toySVG(t, cls) {
@@ -322,7 +465,7 @@ function toySVG(t, cls) {
       '<rect x="76" y="34" width="7" height="11" rx="3" fill="#a678f0" ' + sw + '/>' +
       '<path d="M90,43 C99,43 104,47 104,52 C104,57 99,61 90,61" fill="none" ' + sw + '/>' +
       '<ellipse cx="30" cy="38" rx="7" ry="3.4" fill="#fff" opacity=".5" transform="rotate(24 30 38)"/>';
-  } else { // stacking rings
+  } else if (t === 7) { // stacking rings
     inner =
       '<ellipse cx="60" cy="78" rx="27" ry="6" fill="#5ecb6b" ' + sw + '/>' +
       '<rect x="57" y="22" width="6" height="52" rx="3" fill="#c08a54" ' + sw + '/>' +
@@ -331,61 +474,99 @@ function toySVG(t, cls) {
       '<rect x="46" y="36" width="28" height="12" rx="6" fill="#3f8cff" ' + sw + '/>' +
       '<circle cx="60" cy="24" r="8" fill="#ff6b5e" ' + sw + '/>' +
       '<ellipse cx="45" cy="66" rx="6" ry="2.6" fill="#fff" opacity=".45"/>';
+  } else if (t === 8) { // yo-yo: red discs, cream hub, string to a finger loop
+    inner =
+      '<path d="M60,30 L60,10" stroke="' + OUT + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="60" cy="6" r="4.5" fill="none" ' + sw + '/>' +
+      '<circle cx="60" cy="54" r="24" fill="#ff6b5e" ' + sw + '/>' +
+      '<circle cx="60" cy="54" r="16" fill="#fff3d6" ' + sw + '/>' +
+      '<circle cx="60" cy="54" r="7" fill="#ffb52e" ' + sw + '/>' +
+      '<path d="M44,42 A17,17 0 0 1 54,38" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>';
+  } else { // toy train: green locomotive
+    inner =
+      '<rect x="18" y="18" width="10" height="18" rx="3" fill="#3a3a44" ' + sw + '/>' +
+      '<rect x="14" y="14" width="18" height="7" rx="3" fill="#c0392b" ' + sw + '/>' +
+      '<path d="M24,36 L62,36 C68,36 70,40 70,45 L70,58 L24,58 Z" fill="#3e9b4f" ' + sw + '/>' +
+      '<path d="M66,24 L84,24 C88,24 90,27 90,31 L90,58 L66,58 Z" fill="#357f43" ' + sw + '/>' +
+      '<rect x="71" y="30" width="13" height="12" rx="2" fill="#bfeaff" ' + sw + '/>' +
+      '<circle cx="52" cy="27" r="6" fill="#ffd23f" ' + sw + '/>' +
+      '<rect x="14" y="58" width="88" height="6" rx="3" fill="#c0392b" ' + sw + '/>' +
+      '<circle cx="34" cy="70" r="9" fill="#3a3a44" ' + sw + '/><circle cx="34" cy="70" r="3.6" fill="#dfe6ee"/>' +
+      '<circle cx="58" cy="70" r="9" fill="#3a3a44" ' + sw + '/><circle cx="58" cy="70" r="3.6" fill="#dfe6ee"/>' +
+      '<circle cx="82" cy="70" r="9" fill="#3a3a44" ' + sw + '/><circle cx="82" cy="70" r="3.6" fill="#dfe6ee"/>' +
+      '<ellipse cx="40" cy="41" rx="8" ry="3" fill="#fff" opacity=".35"/>';
   }
   return '<svg class="' + (cls || '') + '" viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
 }
+function tidyBoxSVG() { // a closed, tidy toy box (map: cleared spot)
+  const sw = 'stroke="' + OUT + '" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+  return '<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="22" y="34" width="76" height="42" rx="7" fill="#e8b96c" ' + sw + '/>' +
+    '<rect x="17" y="24" width="86" height="14" rx="6" fill="#d9a05f" ' + sw + '/>' +
+    '<path d="M60,40 L63.5,47.5 L71.5,48.2 L65.5,53 L67.6,60.5 L60,56 L52.4,60.5 L54.5,53 L48.5,48.2 L56.5,47.5 Z" fill="#ffd23f" stroke="' + OUT + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<circle cx="34" cy="18" r="3" fill="#ffb52e"/><circle cx="88" cy="12" r="2.4" fill="#ff9ecb"/><circle cx="98" cy="22" r="2" fill="#7fd0ff"/>' +
+    '</svg>';
+}
 
-/* ================= save ================= */
-const SAVE_KEY = 'toytidy.proto.v1';
-let save = { cleared: [], types: [] };
+/* ================= save / economy ================= */
+const SAVE_KEY = 'toytidy.prod.v1';
+let save = { cleared: [], types: [], hearts: HEART_MAX, nextAt: 0, coins: 0,
+  dailyIdx: 0, dailyLast: '', clearCount: 0, reviewLast: 0, muted: false };
 try {
   const raw = localStorage.getItem(SAVE_KEY);
-  if (raw) save = Object.assign(save, JSON.parse(raw));
-} catch (e) { /* ignore */ }
+  if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.cleared)) save = Object.assign(save, p); }
+} catch (e) { /* fresh save */ }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
-function isUnlocked(i) { return i === 0 || !!save.cleared[i - 1]; }
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function tickHearts() {
+  const now = Date.now();
+  let changed = false;
+  while (save.hearts < HEART_MAX && save.nextAt && now >= save.nextAt) {
+    save.hearts++; changed = true;
+    save.nextAt = save.hearts < HEART_MAX ? save.nextAt + HEART_RECOVER_MS : 0;
+  }
+  if (save.hearts >= HEART_MAX && save.nextAt) { save.nextAt = 0; changed = true; }
+  if (changed) { persist(); renderWallet(); }
+}
+function spendHeart() {
+  if (save.hearts <= 0) return false;
+  save.hearts--;
+  if (save.hearts < HEART_MAX && !save.nextAt) save.nextAt = Date.now() + HEART_RECOVER_MS;
+  persist(); renderWallet();
+  return true;
+}
+function renderWallet() {
+  document.querySelectorAll('.js-hearts').forEach(el => { el.textContent = save.hearts; });
+  document.querySelectorAll('.js-coins').forEach(el => { el.textContent = save.coins; });
+  const canClaim = save.dailyLast !== todayStr();
+  document.querySelectorAll('.js-daily-dot').forEach(el => { el.classList.toggle('on', canClaim); });
+  const t = save.hearts < HEART_MAX && save.nextAt ? Math.max(0, save.nextAt - Date.now()) : 0;
+  const mm = Math.floor(t / 60000), ss = Math.floor((t % 60000) / 1000);
+  document.querySelectorAll('.js-heart-timer').forEach(el => {
+    el.textContent = t > 0 ? 'あと ' + mm + ':' + String(ss).padStart(2, '0') : '';
+  });
+}
+setInterval(() => { tickHearts(); renderWallet(); }, 1000);
 
 /* ================= screens ================= */
-const screens = { title: document.getElementById('screen-title'), map: document.getElementById('screen-map'), play: document.getElementById('screen-play') };
+const $ = id => document.getElementById(id);
+let currentScreen = 'title';
 function show(name) {
-  for (const k in screens) screens[k].classList.toggle('active', k === name);
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('screen-' + name).classList.add('active');
+  currentScreen = name;
   if (name === 'title') renderTitle();
   if (name === 'map') renderMap();
+  renderWallet();
+  playBgm();
 }
 
-/* ================= title / map ================= */
-function renderTitle() {
-  const shelf = document.getElementById('coll-shelf');
-  shelf.innerHTML = '';
-  TOYS.forEach((toy, i) => {
-    const d = document.createElement('div');
-    d.className = 'shelf-toy' + (save.types.includes(i) ? '' : ' locked');
-    d.innerHTML = toySVG(i);
-    d.style.left = (3 + i * 12.1) + '%';
-    shelf.appendChild(d);
-  });
-  document.getElementById('coll-count').textContent = save.types.length + '/8';
-}
-function renderMap() {
-  document.getElementById('map-coll-pill').innerHTML = toySVG(0) + '<span>あつめた おもちゃ ' + save.types.length + '/8</span>';
-  const grid = document.getElementById('map-grid');
-  grid.innerHTML = '';
-  STAGES.forEach((st, i) => {
-    const card = document.createElement('button');
-    card.className = 'stage-card' + (isUnlocked(i) ? '' : ' locked');
-    card.innerHTML = '<div class="no">ステージ</div><div class="num">' + (i + 1) + '</div>' +
-      '<div class="toyrow">' + st.types.map(t => toySVG(t)).join('') + '</div>' +
-      (save.cleared[i] ? '<div class="star">★</div>' : '') +
-      (!isUnlocked(i) ? '<div style="font-size:12px;">🔒 まえを クリアしてね</div>' : '');
-    if (isUnlocked(i)) card.addEventListener('click', () => startStage(i));
-    grid.appendChild(card);
-  });
-}
-
-/* ================= game state & rules (mirror of tools/gen.js) ================= */
+/* ================= play engine — a faithful port of tools/gen.js =================
+ * Piles are arrays with index 0 = TOP. Boxes are 2 slots; a completed
+ * box's slot empties and the next queued box opens into a free slot.
+ * Only TRAY toys auto-move into a newly opened box — pile tops move
+ * only when tapped. This is exactly the model the solver proves. */
 let G = null; // {stageIdx, piles, boxes, queue, tray, collected, total}
-let busy = false;
-
 function openBoxes(ev) {
   for (let i = 0; i < G.boxes.length; i++) {
     if (G.boxes[i] || !G.queue.length) continue;
@@ -448,55 +629,104 @@ function isFailed() {
   return !G.piles.some(p => p.length && openTypes.has(p[0]));
 }
 
-/* ================= play rendering ================= */
-function startStage(i) {
-  const st = STAGES[i];
-  G = {
-    stageIdx: i,
-    piles: st.piles.map(p => p.slice()),
-    boxes: Array(BOX_SLOTS).fill(null),
-    queue: st.boxes.slice(),
-    tray: [],
-    collected: 0,
-    total: st.total,
-  };
-  openBoxes(null);
-  busy = false;
-  document.getElementById('overlay-clear').classList.remove('show');
-  document.getElementById('overlay-fail').classList.remove('show');
-  document.getElementById('play-stage-name').textContent = 'ステージ ' + (i + 1);
-  show('play');
-  renderPlay({});
+/* ================= deterministic messy look ================= */
+function jhash(a, b, c, d) {
+  let h = (a * 73856093) ^ (b * 19349663) ^ (c * 83492791) ^ (d * 2971215073);
+  h = (h ^ (h >> 13)) >>> 0;
+  return h;
+}
+function toyJitter(stageIdx, pi, depthFromBottom, t, isTop) {
+  const h = jhash(stageIdx + 1, pi + 1, depthFromBottom + 1, t + 1);
+  let rot = ((h % 15) - 7) * 1.5;                 // -10.5 .. +10.5 deg
+  if (isTop) rot *= 0.35;                          // the top toy stays readable
+  if (depthFromBottom === 0) rot *= 1.25;          // the bottom one leans the most
+  const jx = ((h >> 4) % 13) - 6;                  // -6 .. +6 %
+  const sc = 0.95 + ((h >> 8) % 10) / 100;         // 0.95 .. 1.04
+  return { rot: Math.round(rot * 10) / 10, jx, sc };
+}
+
+/* ================= toy flight (rect-based, as proven in the prototype) ================= */
+const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+function rectCenter(r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+function flyToy(t, fromRect, toRect, dur) {
+  return new Promise(res => {
+    if (!fromRect || !toRect) { res(); return; }
+    const a = rectCenter(fromRect), b = rectCenter(toRect);
+    const el = document.createElement('div');
+    el.className = 'fly';
+    const w = Math.max(30, fromRect.width);
+    el.style.width = w + 'px';
+    el.style.left = (a.x - w / 2) + 'px';
+    el.style.top = (a.y - w * 0.375) + 'px';
+    el.innerHTML = toySVG(t);
+    document.body.appendChild(el);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const anim = el.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: 'translate(' + dx * 0.5 + 'px,' + (dy * 0.5 - 46) + 'px) scale(1.06)', opacity: 1, offset: 0.55 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.92)', opacity: 1 },
+    ], { duration: dur || 260, easing: 'cubic-bezier(.3,.6,.4,1)' });
+    anim.onfinish = () => { el.remove(); res(); };
+  });
+}
+function burst(x, y, colors, n, spread) {
+  for (let i = 0; i < (n || 10); i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const sz = 5 + Math.random() * 5;
+    p.style.cssText = 'width:' + sz + 'px;height:' + sz + 'px;left:' + x + 'px;top:' + y + 'px;background:' + colors[i % colors.length];
+    document.body.appendChild(p);
+    const ang = Math.random() * Math.PI * 2, dist = (spread || 40) * (0.5 + Math.random() * 0.7);
+    p.animate([
+      { transform: 'translate(-50%,-50%)', opacity: 1 },
+      { transform: 'translate(' + (Math.cos(ang) * dist - sz / 2) + 'px,' + (Math.sin(ang) * dist - sz / 2 + 12) + 'px)', opacity: 0 },
+    ], { duration: 480, easing: 'ease-out' }).onfinish = () => p.remove();
+  }
+  const ring = document.createElement('div');
+  ring.className = 'ring';
+  ring.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:10px;height:10px;';
+  document.body.appendChild(ring);
+  ring.animate([
+    { transform: 'translate(-50%,-50%) scale(1)', opacity: .9 },
+    { transform: 'translate(-50%,-50%) scale(6)', opacity: 0 },
+  ], { duration: 420, easing: 'ease-out' }).onfinish = () => ring.remove();
+}
+
+/* ================= play rendering (marks = animation hints) ================= */
+const TOY_H = 0.70;
+function pileStep(n, wrap) {
+  if (n <= 1) return 0;
+  const maxTotal = wrap ? 1.62 : 2.05;
+  return Math.min(0.30, (maxTotal - TOY_H) / (n - 1));
 }
 function boxHtml(slot, marks) {
   const closing = marks.closing && marks.closing[slot];
   if (closing) {
     const minis = [[8, 6], [36, 0], [62, 6]].map(p =>
-      toySVG(closing.type).replace('<svg', '<svg style="left:' + p[0] + '%;top:' + p[1] + '%;"')).join('');
-    return '<div class="box closing"><div class="flap l"></div><div class="flap r"></div>' +
-      '<div class="minis">' + minis + '</div><div class="body"></div>' +
-      '<div class="face-icon">' + toySVG(closing.type) + '</div></div>' +
+      toySVG(closing.type).replace('<svg class=""', '<svg style="left:' + p[0] + '%;top:' + p[1] + '%;" class=""')).join('');
+    return '<div class="box closing"><div class="minis">' + minis + '</div><div class="flap l"></div><div class="flap r"></div>' +
+      '<div class="body"></div><div class="face-icon">' + toySVG(closing.type) + '</div></div>' +
       '<div class="chip">' + toySVG(closing.type) + '<span>3/3</span></div>';
   }
   const b = G.boxes[slot];
-  if (!b) {
-    return '<div class="box empty"><div class="body"></div></div><div class="chip none"><span>―</span></div>';
-  }
-  const minis = [];
+  if (!b) return '<div class="box empty"><div class="body"></div></div><div class="chip none"><span>―</span></div>';
   const pos = [[10, 8], [38, 2], [62, 8]];
+  let minis = '';
   for (let k = 0; k < b.n; k++) {
-    const hide = marks.arriveBox === slot && k === b.n - 1 ? ' arriving' : '';
-    minis.push('<span class="' + hide.trim() + '">' +
-      toySVG(b.type).replace('<svg', '<svg style="left:' + pos[k][0] + '%;top:' + pos[k][1] + '%;"') + '</span>');
+    const hide = marks.arriveBox === slot && k === b.n - 1;
+    minis += toySVG(b.type).replace('<svg class=""',
+      '<svg style="left:' + pos[k][0] + '%;top:' + pos[k][1] + '%;" class="' + (hide ? 'arriving' : '') + '"');
   }
-  return '<div class="box' + (marks.newBox === slot ? ' pop-in' : '') + '"><div class="flap l"></div><div class="flap r"></div>' +
-    '<div class="minis">' + minis.join('') + '</div><div class="body"></div>' +
+  return '<div class="box' + (marks.newBox === slot ? ' pop-in' : '') + '"><div class="minis">' + minis + '</div>' +
+    '<div class="flap l"></div><div class="flap r"></div><div class="body"></div>' +
     '<div class="face-icon">' + toySVG(b.type) + '</div></div>' +
     '<div class="chip">' + toySVG(b.type) + '<span>' + b.n + '/3</span></div>';
 }
 function renderPlay(marks) {
-  // boxes + queue
-  const boxesEl = document.getElementById('boxes');
+  marks = marks || {};
+  const def = STAGES[G.stageIdx];
+  // boxes + queue (queue display capped; the row must not grow tall)
+  const boxesEl = $('boxes');
   boxesEl.innerHTML = '';
   for (let i = 0; i < BOX_SLOTS; i++) {
     const d = document.createElement('div');
@@ -507,122 +737,86 @@ function renderPlay(marks) {
   }
   const q = document.createElement('div');
   q.id = 'queue';
-  q.innerHTML = (G.queue.length ? '<div class="queue-label">つぎのはこ</div>' : '') +
-    G.queue.slice(0, 3).map(t => '<div class="qchip">' + toySVG(t) + '</div>').join('');
+  q.innerHTML = (G.queue.length ? '<div class="queue-label">つぎ</div>' : '') +
+    G.queue.slice(0, 3).map(t => '<div class="qchip">' + toySVG(t) + '</div>').join('') +
+    (G.queue.length > 3 ? '<div class="qchip" style="justify-content:center;font-weight:900;color:#a5712f;">+' + (G.queue.length - 3) + '</div>' : '');
   boxesEl.appendChild(q);
   // counter + tray
-  document.getElementById('counter').innerHTML = toySVG(1) + '<span>' + G.collected + '/' + G.total + '</span>';
-  const trayEl = document.getElementById('tray');
+  $('counter').innerHTML = toySVG(def.types[0]) + '<span>' + G.collected + '/' + G.total + '</span>';
+  const trayEl = $('tray');
   trayEl.innerHTML = '';
   for (let i = 0; i < TRAY_CAP; i++) {
     const d = document.createElement('div');
     d.className = 'slot' + (i < G.tray.length ? ' filled' : '');
-    if (i < G.tray.length) d.innerHTML = '<span class="' + (marks.arriveTray === i ? 'arriving' : '') + '">' + toySVG(G.tray[i]) + '</span>';
+    if (i < G.tray.length) d.innerHTML = '<span' + (marks.arriveTray === i ? ' class="arriving"' : '') + '>' + toySVG(G.tray[i]) + '</span>';
     trayEl.appendChild(d);
   }
-  // field: piles of toys (index 0 = top, rendered highest)
-  const field = document.getElementById('field');
-  field.classList.toggle('wrap', G.piles.length >= 5);
+  // field: messy piles (array index 0 = top, rendered highest)
+  const field = $('field');
   field.innerHTML = '';
+  const nPiles = G.piles.length;
+  const wrapMode = nPiles >= 5;
+  field.className = wrapMode ? (nPiles >= 7 ? 'wrap wrap4' : 'wrap') : '';
   G.piles.forEach((pile, pi) => {
-    const wrap = document.createElement('div');
-    wrap.className = 'pile-wrap';
+    const pw = document.createElement('div');
+    pw.className = 'pile-wrap';
+    const n = pile.length;
+    const step = pileStep(n, wrapMode);
+    const totalH = TOY_H + Math.max(0, n - 1) * step;
     const pileEl = document.createElement('div');
     pileEl.className = 'pile';
-    const n = pile.length;
-    // Toys stack upward from the floor: each toy overlaps the one below by
-    // ~half, so the top half of every toy (head / cabin / tip) stays readable.
-    // Heights in pile-width units: toy height = 0.75 * 0.93 = 0.6975.
-    const TOY_H = 0.70, STEP = 0.30;
-    const totalH = TOY_H + Math.max(0, n - 1) * STEP;
     pileEl.style.aspectRatio = '1 / ' + totalH.toFixed(3);
     pile.forEach((t, idx) => {
-      const fromBottom = n - 1 - idx;   // idx 0 = top toy = highest in the stack
-      const el = document.createElement(idx === 0 ? 'button' : 'div');
-      el.className = 'ptoy' + (idx === 0 && marks.popPile === pi ? ' pop-in' : '');
-      const jitterX = (fromBottom % 2 === 0 ? -1 : 1) * Math.min(4 + fromBottom * 1.6, 11);
-      const rot = (fromBottom % 2 === 0 ? -1 : 1) * Math.min(fromBottom * 2, 6);
-      el.style.bottom = (fromBottom * STEP / totalH * 100) + '%';
-      el.style.transform = 'translateX(calc(-50% + ' + jitterX + '%)) rotate(' + rot + 'deg)';
-      el.style.zIndex = String(10 - idx);
+      const fromBottom = n - 1 - idx; // idx 0 = top toy = highest in the stack
+      const isTop = idx === 0;
+      const jit = toyJitter(G.stageIdx, pi, fromBottom, t, isTop);
+      const el = document.createElement(isTop ? 'button' : 'div');
+      el.className = 'ptoy' + (isTop ? ' top' : '') + (isTop && marks.popPile === pi ? ' pop-in' : '');
+      el.style.bottom = (fromBottom * step / totalH * 100) + '%';
+      el.style.setProperty('--jx', jit.jx + '%');
+      el.style.setProperty('--rot', jit.rot + 'deg');
+      el.style.setProperty('--sc', jit.sc);
+      el.style.zIndex = String(fromBottom + 1);
       el.innerHTML = toySVG(t);
-      if (idx === 0) { el.dataset.pile = pi; el.setAttribute('aria-label', TOYS[t].name); }
+      if (isTop) {
+        el.dataset.pile = pi;
+        el.setAttribute('aria-label', TOYS[t].name);
+        el.addEventListener('click', () => onTap(pi, el));
+      }
       pileEl.appendChild(el);
     });
-    wrap.appendChild(pileEl);
+    pw.appendChild(pileEl);
     const depth = document.createElement('div');
     depth.className = 'depth' + (n > 1 ? '' : ' empty');
     depth.textContent = n > 1 ? 'したに あと ' + (n - 1) + 'つ' : '・';
-    wrap.appendChild(depth);
-    field.appendChild(wrap);
+    pw.appendChild(depth);
+    field.appendChild(pw);
   });
-}
-
-/* ================= effects ================= */
-function rectCenter(r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
-function flyToy(t, fromRect, toRect, dur) {
-  return new Promise(res => {
-    const d = document.createElement('div');
-    d.className = 'fly';
-    d.innerHTML = toySVG(t);
-    const w0 = Math.max(fromRect.width, 30), w1 = Math.max(toRect.width * 0.5, 26);
-    d.style.width = w0 + 'px';
-    d.style.left = (fromRect.left + fromRect.width / 2 - w0 / 2) + 'px';
-    d.style.top = (fromRect.top + fromRect.height / 2 - w0 * 0.375) + 'px';
-    document.body.appendChild(d);
-    const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
-    const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
-    const anim = d.animate([
-      { transform: 'translate(0,0) scale(1) rotate(0deg)' },
-      { transform: 'translate(' + dx * 0.5 + 'px,' + (dy * 0.5 - 30) + 'px) scale(' + (w1 / w0 * 1.05) + ') rotate(6deg)', offset: 0.55 },
-      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + (w1 / w0) + ') rotate(0deg)' },
-    ], { duration: dur || 260, easing: 'cubic-bezier(.4,.7,.4,1)' });
-    anim.finished.then(() => { d.remove(); res(); }).catch(() => { d.remove(); res(); });
-  });
-}
-function burst(x, y, colors, n, spread) {
-  for (let i = 0; i < (n || 9); i++) {
-    const p = document.createElement('div');
-    p.className = 'particle';
-    const sz = 4 + Math.random() * 6;
-    p.style.width = p.style.height = sz + 'px';
-    p.style.background = colors[i % colors.length];
-    p.style.left = x + 'px'; p.style.top = y + 'px';
-    document.body.appendChild(p);
-    const ang = Math.random() * Math.PI * 2, dist = (spread || 44) * (0.5 + Math.random() * 0.8);
-    const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 14;
-    p.animate([
-      { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
-      { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(.4)', opacity: 0 },
-    ], { duration: 420 + Math.random() * 180, easing: 'ease-out' }).finished.then(() => p.remove()).catch(() => p.remove());
+  // a couple of toys spilled on the floor at the edges (decoration)
+  if (nPiles <= 6) {
+    const types = def.types;
+    const d1 = document.createElement('div');
+    d1.className = 'scatter'; d1.style.left = '1%'; d1.style.transform = 'rotate(-24deg)';
+    d1.innerHTML = toySVG(types[G.stageIdx % types.length]);
+    const d2 = document.createElement('div');
+    d2.className = 'scatter'; d2.style.right = '1%'; d2.style.transform = 'rotate(21deg)';
+    d2.innerHTML = toySVG(types[(G.stageIdx + 2) % types.length]);
+    field.appendChild(d1); field.appendChild(d2);
   }
-  const r = document.createElement('div');
-  r.className = 'ring';
-  r.style.width = r.style.height = '46px';
-  r.style.left = x + 'px'; r.style.top = y + 'px';
-  document.body.appendChild(r);
-  r.animate([
-    { transform: 'translate(-50%,-50%) scale(.2)', opacity: .9 },
-    { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 0 },
-  ], { duration: 380, easing: 'ease-out' }).finished.then(() => r.remove()).catch(() => r.remove());
 }
-const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ================= tap handling ================= */
-document.getElementById('field').addEventListener('click', e => {
-  const btn = e.target.closest('button.ptoy');
-  if (!btn || busy || !G) return;
-  onTap(Number(btn.dataset.pile), btn);
-});
+/* ================= play flow ================= */
+let busy = false, clearedFlag = false, failedFlag = false, lastClearInfo = null;
+
 async function onTap(pi, btnEl) {
+  if (busy || clearedFlag || failedFlag || !G) return;
   const srcRect = btnEl.getBoundingClientRect();
   const trayRects = [...document.querySelectorAll('#tray .slot')].map(el => el.getBoundingClientRect());
   const boxRects = [...document.querySelectorAll('.boxslot')].map(el => el.getBoundingClientRect());
   const ev = logicTap(pi);
   if (!ev.length) return;
   if (ev[0].type === 'nope') {
-    btnEl.classList.add('nope');
-    setTimeout(() => btnEl.classList.remove('nope'), 280);
+    btnEl.classList.remove('nope'); void btnEl.offsetWidth; btnEl.classList.add('nope');
     return;
   }
   busy = true;
@@ -637,7 +831,6 @@ async function onTap(pi, btnEl) {
   if (revealEv) marks.popPile = revealEv.pile;
   const newBoxSlots = ev.filter(x => x.type === 'newBox').map(x => x.slot);
   renderPlay(marks);
-  // flights
   if (ev[0].type === 'toBox') await flyToy(t, srcRect, boxRects[ev[0].slot], 260);
   if (ev[0].type === 'toTray') await flyToy(t, srcRect, trayRects[ev[0].trayIndex], 260);
   document.querySelectorAll('.arriving').forEach(el => el.classList.remove('arriving'));
@@ -651,50 +844,364 @@ async function onTap(pi, btnEl) {
       const ctr = rectCenter(boxRects[c.slot]);
       burst(ctr.x, ctr.y, ['#ffd23f', '#ffb52e', '#fff3d6', '#ff9ecb'], 11, 54);
     }
-    await sleep(430); // let the lids close
+    await sleepMs(430); // let the lids close
     renderPlay(newBoxSlots.length ? { newBox: newBoxSlots[newBoxSlots.length - 1] } : {});
   }
   busy = false;
   if (isCleared()) onClear();
-  else if (isFailed()) document.getElementById('overlay-fail').classList.add('show');
+  else if (isFailed()) onFail();
 }
 function onClear() {
-  const st = STAGES[G.stageIdx];
-  const newOnes = st.types.filter(t => !save.types.includes(t));
-  save.cleared[G.stageIdx] = true;
-  for (const t of st.types) if (!save.types.includes(t)) save.types.push(t);
-  persist();
-  document.getElementById('clear-gotrow').innerHTML = st.types.map(t => toySVG(t)).join('');
-  document.getElementById('clear-newtoy').textContent = newOnes.length ? 'あたらしい おもちゃ が たなに ふえた！' : '';
-  document.getElementById('btn-clear-next').style.display = G.stageIdx + 1 < STAGES.length ? '' : 'none';
-  const idxAtClear = G.stageIdx;
+  clearedFlag = true;
+  const idx = G.stageIdx;
+  const first = !save.cleared.includes(idx);
+  const newTypes = [];
+  if (first) {
+    save.cleared.push(idx);
+    STAGES[idx].types.forEach(t => { if (!save.types.includes(t)) { save.types.push(t); newTypes.push(t); } });
+    save.coins += FIRST_CLEAR_COINS;
+    if (save.hearts < HEART_MAX) { save.hearts++; if (save.hearts >= HEART_MAX) save.nextAt = 0; }
+  }
+  save.clearCount++;
+  lastClearInfo = { first, newTypes };
+  persist(); renderWallet();
   setTimeout(() => {
-    if (G && G.stageIdx === idxAtClear && isCleared()) document.getElementById('overlay-clear').classList.add('show');
-  }, 300);
+    $('clear-gotrow').innerHTML = STAGES[idx].types.map(t => toySVG(t)).join('');
+    $('clear-newtoy').textContent = newTypes.length
+      ? 'たなに ふえたよ：' + newTypes.map(t => TOYS[t].name).join('・') : '';
+    $('clear-reward').textContent = first ? '初回クリア +5コイン　ハート +1' : '';
+    $('clear-text').textContent = idx + 1 >= STAGES.length
+      ? 'さいごの おへやまで すっきり！ ほんとうに おつかれさま！'
+      : 'おへやが すっきり！ ぜんぶ かたづいたよ。';
+    $('btn-clear-next').style.display = idx + 1 < STAGES.length ? '' : 'none';
+    // review prompt: standard placement (clear screen, once after 10
+    // cumulative clears, then a 180-day cooldown; never mid-play)
+    const showReview = save.clearCount >= REVIEW_CLEAR_TRIGGER &&
+      Date.now() - (save.reviewLast || 0) > REVIEW_COOLDOWN_MS;
+    $('review-row').classList.toggle('show', showReview);
+    if (showReview) { save.reviewLast = Date.now(); persist(); }
+    $('overlay-clear').classList.add('show');
+    startFanfare();
+  }, 500);
+}
+function onFail() {
+  failedFlag = true;
+  setTimeout(() => { $('overlay-fail').classList.add('show'); }, 350);
+}
+function startStage(idx) {
+  const def = STAGES[idx];
+  G = { stageIdx: idx, piles: def.piles.map(p => p.slice()), boxes: Array(BOX_SLOTS).fill(null),
+    queue: def.boxes.slice(), tray: [], collected: 0, total: def.total };
+  openBoxes(null);
+  busy = false; clearedFlag = false; failedFlag = false;
+  $('overlay-clear').classList.remove('show');
+  $('overlay-fail').classList.remove('show');
+  stopFanfare();
+  $('play-stage-name').textContent = 'ステージ ' + (idx + 1) + (def.hard ? '（ハード）' : '');
+  show('play');
+  renderPlay({});
+}
+function tryStart(idx) {
+  if (idx < 0 || idx >= STAGES.length) return;
+  if (idx > 0 && !save.cleared.includes(idx - 1)) return; // single path
+  tickHearts();
+  if (save.hearts <= 0) { renderHeartsOverlay(); $('overlay-hearts').classList.add('show'); return; }
+  if (!spendHeart()) { renderHeartsOverlay(); $('overlay-hearts').classList.add('show'); return; }
+  startStage(idx);
+}
+
+/* ================= title ================= */
+function renderTitle() {
+  const shelf = $('coll-shelf');
+  shelf.innerHTML = '';
+  TOYS.forEach((toy, i) => {
+    const d = document.createElement('div');
+    d.className = 'shelf-toy' + (save.types.includes(i) ? '' : ' locked');
+    d.style.left = (2 + i * 9.8) + '%';
+    d.innerHTML = toySVG(i);
+    shelf.appendChild(d);
+  });
+  $('coll-count').textContent = save.types.length + '/' + TOYS.length;
+}
+
+/* ================= map: children's room ================= */
+const MAP_COLS_X = [17, 50, 83], MAP_ROW_H = 124, MAP_SPOT_H = 100;
+function currentStage() {
+  for (let i = 0; i < STAGES.length; i++) if (!save.cleared.includes(i)) return i;
+  return STAGES.length - 1;
+}
+function renderMap() {
+  const room = $('room');
+  room.querySelectorAll('.spot, #map-mizu, .room-band').forEach(el => el.remove());
+  const rows = Math.ceil(STAGES.length / 3);
+  const roomH = rows * MAP_ROW_H + 80;
+  room.style.height = roomH + 'px';
+  for (let r = 0; r < rows; r++) {
+    if (r % 2 === 0) continue;
+    const band = document.createElement('div');
+    band.className = 'room-band';
+    band.style.bottom = (34 + r * MAP_ROW_H - 8) + 'px';
+    band.style.height = MAP_ROW_H + 'px';
+    room.appendChild(band);
+  }
+  const cur = currentStage();
+  const centers = [];
+  STAGES.forEach((def, i) => {
+    const row = Math.floor(i / 3), pos = i % 3;
+    const col = row % 2 === 0 ? pos : 2 - pos;
+    const x = MAP_COLS_X[col];
+    const bottom = 34 + row * MAP_ROW_H;
+    const top = roomH - bottom - MAP_SPOT_H;
+    const isCleared = save.cleared.includes(i);
+    const isLocked = i > 0 && !save.cleared.includes(i - 1);
+    const b = document.createElement('button');
+    b.className = 'spot' + (isCleared ? ' cleared' : '') + (isLocked ? ' locked' : '') + (i === cur ? ' current' : '');
+    b.style.left = x + '%';
+    b.style.top = top + 'px';
+    let art;
+    if (isCleared) art = '<span class="spot-box">' + tidyBoxSVG() + '</span>';
+    else {
+      const t1 = def.types[0], t2 = def.types[1 % def.types.length];
+      art = '<span class="spot-art"><span class="a1">' + toySVG(t1) + '</span><span class="a2">' + toySVG(t2) + '</span></span>';
+    }
+    b.innerHTML = '<span class="spot-num">' + (i + 1) + '</span>' + art +
+      (isCleared ? '<span class="spot-star">★</span>' : '') +
+      (isLocked ? '<span class="spot-lock">🔒</span>' : '') +
+      (def.hard ? '<span class="spot-hard">ハード</span>' : '');
+    if (!isLocked) b.addEventListener('click', () => tryStart(i));
+    room.appendChild(b);
+    centers.push({ x, top: top + 46, el: b });
+  });
+  // Mizu stands at the current spot
+  const mizu = document.createElement('img');
+  mizu.id = 'map-mizu';
+  mizu.src = 'mizu-stand.webp';
+  mizu.alt = 'ミズー';
+  mizu.style.left = centers[cur].x + '%';
+  mizu.style.top = (centers[cur].top - 40) + 'px';
+  room.appendChild(mizu);
+  // dashed path through the spots (drawn after layout)
+  requestAnimationFrame(() => {
+    const svg = $('room-path');
+    const w = room.clientWidth, h = room.clientHeight;
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.setAttribute('width', w); svg.setAttribute('height', h);
+    const pts = centers.map(c => {
+      const r = c.el.getBoundingClientRect(), rr = room.getBoundingClientRect();
+      return (r.left - rr.left + r.width / 2) + ',' + (r.top - rr.top + 52);
+    });
+    svg.innerHTML = '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#d9a05f" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" opacity="0.55"/>';
+    // auto-scroll so the current spot is in view
+    const spot = centers[cur].el;
+    $('room-scroll').scrollTop = Math.max(0, spot.offsetTop - $('room-scroll').clientHeight * 0.45);
+  });
+}
+
+/* ================= overlays: hearts / daily / options ================= */
+function renderHeartsOverlay() {
+  tickHearts();
+  let heartsHtml = '';
+  for (let i = 0; i < HEART_MAX; i++) heartsHtml += '<span class="' + (i < save.hearts ? '' : 'off') + '">♥</span>';
+  $('hearts-big').innerHTML = heartsHtml;
+  const t = save.hearts < HEART_MAX && save.nextAt ? Math.max(0, save.nextAt - Date.now()) : 0;
+  const mm = Math.floor(t / 60000), ss = Math.floor((t % 60000) / 1000);
+  $('hearts-timer-text').textContent = save.hearts >= HEART_MAX ? 'ハートは まんたんだよ' :
+    'つぎの ハートまで あと ' + mm + '分 ' + ss + '秒';
+  $('btn-heart-coins').disabled = save.coins < HEART_REFILL_COINS || save.hearts >= HEART_MAX;
+  $('btn-heart-coins').textContent = 'コインで 全回復（' + HEART_REFILL_COINS + 'コイン）';
+  $('btn-heart-ad').disabled = !ADS_ENABLED;
+  $('btn-heart-ad').textContent = ADS_ENABLED ? '動画を みて 回復' : '動画を みて 回復（じゅんび中）';
+  $('hearts-coin-note').textContent = 'いまの コイン：' + save.coins;
+}
+function renderDaily() {
+  const grid = $('daily-grid');
+  grid.innerHTML = '';
+  const canClaim = save.dailyLast !== todayStr();
+  DAILY_REWARDS.forEach((amt, i) => {
+    const d = document.createElement('div');
+    d.className = 'day-cell' + (i < save.dailyIdx || (!canClaim && i === save.dailyIdx) ? ' done' : '') +
+      (canClaim && i === save.dailyIdx ? ' today' : '');
+    d.innerHTML = (i + 1) + '日目<span class="amt">' + amt + '</span>';
+    grid.appendChild(d);
+  });
+  $('btn-daily-claim').disabled = !canClaim;
+  $('btn-daily-claim').textContent = canClaim ? DAILY_REWARDS[save.dailyIdx % 7] + 'コイン うけとる' : 'あした また きてね';
+}
+function claimDaily() {
+  if (save.dailyLast === todayStr()) return;
+  save.coins += DAILY_REWARDS[save.dailyIdx % 7];
+  save.dailyIdx = (save.dailyIdx + 1) % 7;
+  save.dailyLast = todayStr();
+  persist(); renderWallet(); renderDaily();
+}
+
+/* ================= audio: BGM elements + fanfare (WebAudio) ================= */
+const bgmTitle = new Audio('bgm-title.mp3');
+const bgmPlay = new Audio('bgm-play.mp3');
+[bgmTitle, bgmPlay].forEach(a => { a.loop = true; a.volume = 0.5; a.preload = 'auto'; });
+let audioUnlocked = false;
+function sceneTrack() {
+  if (currentScreen === 'play') return bgmPlay;
+  return bgmTitle; // title + map share the music-box theme
+}
+function playBgm() {
+  if (!audioUnlocked || save.muted) return;
+  const want = sceneTrack(), other = want === bgmTitle ? bgmPlay : bgmTitle;
+  if (!other.paused) other.pause();
+  if (fanfarePlaying) return; // the fanfare owns the clear screen
+  if (want.paused) want.play().catch(() => {});
+}
+function stopBgm() { [bgmTitle, bgmPlay].forEach(a => { if (!a.paused) a.pause(); }); }
+document.addEventListener('pointerdown', () => {
+  if (!audioUnlocked) { audioUnlocked = true; playBgm(); }
+}, { capture: true });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { stopBgm(); if (fanfareCtx && fanfareCtx.state === 'running') fanfareCtx.suspend().catch(() => {}); }
+  else { playBgm(); if (fanfarePlaying && fanfareCtx && fanfareCtx.state === 'suspended') fanfareCtx.resume().catch(() => {}); }
+});
+
+/* Clear fanfare: seamless WebAudio buffer loop (the nyorotto standard).
+ * The buffer is decoded at the DESIGN sample rate with an
+ * OfflineAudioContext and trimmed to exactly the design frame count,
+ * because a live-context decode can carry encoder padding / lead-in /
+ * tail-fade that breaks the loop seam. Decode failures retry; they
+ * never fall back permanently to a gappy element loop. */
+const FANFARE_GAIN = 0.5; // measured: fanfare -17.79 LUFS vs play BGM
+                          // -18.47 LUFS, so the same nominal gain puts
+                          // the fanfare ~+0.7 LU ahead — celebration level
+const FANFARE_DESIGN_RATE = 44100, FANFARE_DESIGN_FRAMES = 282240; // 6.400 s
+let fanfareCtx = null, fanfareSrc = null, fanfarePlaying = false;
+const fanfareWa = { buffer: null, failed: 0, ready: false, diag: {} };
+function ensureFanfareCtx() {
+  if (!fanfareCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    fanfareCtx = new AC();
+  }
+  if (fanfareCtx.state === 'suspended') fanfareCtx.resume().catch(() => {});
+  return fanfareCtx;
+}
+async function decodeFanfareBuffer() {
+  const resp = await fetch('bgm-fanfare.wav');
+  const bytes = await resp.arrayBuffer();
+  const off = new OfflineAudioContext(2, FANFARE_DESIGN_FRAMES, FANFARE_DESIGN_RATE);
+  const decoded = await off.decodeAudioData(bytes);
+  const sr = decoded.sampleRate, total = decoded.length;
+  const want = Math.round(FANFARE_DESIGN_FRAMES * sr / FANFARE_DESIGN_RATE);
+  const ch0 = decoded.getChannelData(0), ch1 = decoded.numberOfChannels > 1 ? decoded.getChannelData(1) : ch0;
+  const TH = 1e-4;
+  let first = -1;
+  const scanCap = Math.min(total - 1, Math.floor(want / 2));
+  for (let i = 0; i <= scanCap; i++) { if (Math.abs(ch0[i]) > TH || Math.abs(ch1[i]) > TH) { first = i; break; } }
+  let start = 0;
+  if (first > 0 && first + want <= total) start = first;
+  else if (first > 0) start = Math.max(0, total - want);
+  const out = new AudioBuffer({ length: want, sampleRate: sr, numberOfChannels: 2 });
+  const o0 = out.getChannelData(0), o1 = out.getChannelData(1);
+  for (let i = 0; i < want; i++) { o0[i] = ch0[start + i] || 0; o1[i] = ch1[start + i] || 0; }
+  fanfareWa.diag = { decodedFrames: total, decodedRate: sr, start, want };
+  return out;
+}
+function prepareFanfareBuffer(attempt) {
+  attempt = attempt || 1;
+  if (fanfareWa.ready || fanfareWa.failed >= 3) return;
+  decodeFanfareBuffer().then(buf => {
+    fanfareWa.buffer = buf; fanfareWa.ready = true;
+    if (fanfarePlaying && !fanfareSrc) startFanfareSource();
+  }).catch(() => {
+    fanfareWa.failed++;
+    if (attempt < 3) setTimeout(() => prepareFanfareBuffer(attempt + 1), 600);
+  });
+}
+function startFanfareSource() {
+  const ctx = ensureFanfareCtx();
+  if (!ctx || !fanfareWa.buffer || fanfareSrc) return;
+  const src = ctx.createBufferSource();
+  src.buffer = fanfareWa.buffer; src.loop = true;
+  const g = ctx.createGain(); g.gain.value = FANFARE_GAIN;
+  src.connect(g); g.connect(ctx.destination);
+  src.start();
+  fanfareSrc = src;
+}
+function startFanfare() {
+  if (save.muted) return;
+  stopBgm();
+  fanfarePlaying = true;
+  if (fanfareWa.ready) startFanfareSource();
+  else prepareFanfareBuffer();
+}
+function stopFanfare() {
+  fanfarePlaying = false;
+  if (fanfareSrc) { try { fanfareSrc.stop(); } catch (e) {} fanfareSrc.disconnect(); fanfareSrc = null; }
 }
 
 /* ================= buttons ================= */
-document.getElementById('btn-play').addEventListener('click', () => show('map'));
-document.getElementById('btn-map-back').addEventListener('click', () => show('title'));
-document.getElementById('btn-play-back').addEventListener('click', () => show('map'));
-document.getElementById('btn-play-map').addEventListener('click', () => show('map'));
-document.getElementById('btn-restart').addEventListener('click', () => { if (G && !busy) startStage(G.stageIdx); });
-document.getElementById('btn-clear-map').addEventListener('click', () => show('map'));
-document.getElementById('btn-fail-map').addEventListener('click', () => show('map'));
-document.getElementById('btn-fail-retry').addEventListener('click', () => startStage(G.stageIdx));
-document.getElementById('btn-clear-next').addEventListener('click', () => startStage(Math.min(G.stageIdx + 1, STAGES.length - 1)));
+$('btn-play').addEventListener('click', () => show('map'));
+$('btn-map-back').addEventListener('click', () => show('title'));
+$('btn-play-back').addEventListener('click', () => show('map'));
+$('btn-play-map').addEventListener('click', () => show('map'));
+$('btn-restart').addEventListener('click', () => { if (G) tryStart(G.stageIdx); });
+$('btn-clear-map').addEventListener('click', () => { $('overlay-clear').classList.remove('show'); stopFanfare(); show('map'); });
+$('btn-clear-next').addEventListener('click', () => { $('overlay-clear').classList.remove('show'); stopFanfare(); if (G) tryStart(G.stageIdx + 1); });
+$('btn-fail-map').addEventListener('click', () => { $('overlay-fail').classList.remove('show'); show('map'); });
+$('btn-fail-retry').addEventListener('click', () => { $('overlay-fail').classList.remove('show'); if (G) tryStart(G.stageIdx); });
+$('btn-review-close').addEventListener('click', () => { $('review-row').classList.remove('show'); });
+$('btn-heart-close').addEventListener('click', () => { $('overlay-hearts').classList.remove('show'); if (currentScreen === 'play') show('map'); });
+$('btn-heart-coins').addEventListener('click', () => {
+  if (save.coins < HEART_REFILL_COINS || save.hearts >= HEART_MAX) return;
+  save.coins -= HEART_REFILL_COINS; save.hearts = HEART_MAX; save.nextAt = 0;
+  persist(); renderWallet(); renderHeartsOverlay();
+  $('overlay-hearts').classList.remove('show');
+});
+$('btn-daily-claim').addEventListener('click', claimDaily);
+$('btn-daily-close').addEventListener('click', () => $('overlay-daily').classList.remove('show'));
+$('btn-opt-close').addEventListener('click', () => $('overlay-options').classList.remove('show'));
+$('btn-opt-bgm').addEventListener('click', () => {
+  save.muted = !save.muted; persist();
+  $('btn-opt-bgm').textContent = 'おんがく：' + (save.muted ? 'OFF' : 'ON');
+  if (save.muted) { stopBgm(); stopFanfare(); } else { audioUnlocked = true; playBgm(); }
+});
+$('btn-opt-reset').addEventListener('click', () => {
+  if (confirm('データを ぜんぶ けして、はじめからに しますか？')) {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    location.reload();
+  }
+});
+function openDaily() { renderDaily(); $('overlay-daily').classList.add('show'); }
+function openOptions() { $('btn-opt-bgm').textContent = 'おんがく：' + (save.muted ? 'OFF' : 'ON'); $('overlay-options').classList.add('show'); }
+$('btn-title-daily').addEventListener('click', openDaily);
+$('btn-dock-daily').addEventListener('click', openDaily);
+$('btn-title-options').addEventListener('click', openOptions);
+$('btn-dock-options').addEventListener('click', openOptions);
+let roomResizeT = null;
+window.addEventListener('resize', () => {
+  if (currentScreen !== 'map') return;
+  clearTimeout(roomResizeT);
+  roomResizeT = setTimeout(renderMap, 200);
+});
 
-renderTitle();
-
-/* test hook for the verification bot */
+/* ================= test hook (web production; removed in store builds) ================= */
 window.__toy = {
-  state: () => JSON.parse(JSON.stringify(G)),
-  busy: () => busy,
-  cleared: () => isCleared(),
-  failed: () => isFailed(),
-  start: i => startStage(i),
+  get state() { return G; },
+  get busy() { return busy; },
+  get cleared() { return clearedFlag; },
+  get failed() { return failedFlag; },
+  get save() { return save; },
+  get screen() { return currentScreen; },
+  get audio() { return { titlePaused: bgmTitle.paused, playPaused: bgmPlay.paused }; },
+  get fanfare() { return { ready: fanfareWa.ready, playing: fanfarePlaying, diag: fanfareWa.diag }; },
+  start: tryStart,
   showMap: () => show('map'),
+  showTitle: () => show('title'),
+  grant(h, c) { save.hearts = Math.min(HEART_MAX, save.hearts + (h || 0)); save.coins += (c || 0); persist(); renderWallet(); },
+  setSave(patch) { Object.assign(save, patch); persist(); renderWallet(); },
 };
+
+/* ================= init ================= */
+tickHearts();
+renderTitle();
+renderWallet();
+prepareFanfareBuffer();
 </script>
 </body>
 </html>
