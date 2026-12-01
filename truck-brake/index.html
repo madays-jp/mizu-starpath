@@ -6930,12 +6930,13 @@ function finishDrive() {
   $("mapBtn").disabled = false;
   $("nextBtn").textContent = "マップへ";
   $("result").style.display = "flex";
+  if (tier > 0 && typeof bgmFanfare === "function") bgmFanfare();
   drawScene(d,0,false,performance.now()/1000);
   renderStageBar(); renderEco();
 }
 
 $("startBtn").addEventListener("click", startDrive);
-$("retryBtn").addEventListener("click", () => selectStage(stageIdx));
+$("retryBtn").addEventListener("click", () => { bgmOnScreen("game"); selectStage(stageIdx); });
 $("nextBtn").addEventListener("click", () => showScreen("map",stageIdx+(lastResult?.stars>0?2:1)));
 $("mapBtn").addEventListener("click", () => { if(phase!=="drive")showScreen("map",stageIdx+1); });
 $("mapClose").addEventListener("click", () => showScreen("title"));
@@ -6985,13 +6986,15 @@ function playUiCue(kind){
 
 
 // ===== BGM (WebAudio バッファループ / 設計フレーム数トリム) =====
-// 曲の差し替えは bgm-title.mp3 / bgm-play.mp3 を同名で置き換えるだけ。
+// 曲の差し替えは bgm-title.mp3 / bgm-play.mp3 / bgm-fanfare.mp3 を同名で置き換えるだけ。
 // 長さ (小節数・テンポ) が変わる場合のみ下の frames を作曲側の設計値に合わせる。
 // タイトル曲「あさひの車庫」: 84BPM・8小節 = 1,008,000 samples @44.1kHz
 // プレイ曲「パパのハイウェイ」: 140BPM・16小節 = 1,209,600 samples @44.1kHz
+// ファンファーレ「パパのファンファーレ」: 150BPM・8小節 = 564,480 samples @44.1kHz
 const BGM_TRACKS = {
   title: { url: "bgm-title.mp3", frames: 1008000 },
   play: { url: "bgm-play.mp3", frames: 1209600 },
+  fanfare: { url: "bgm-fanfare.mp3", frames: 564480 },
 };
 const BGM_RATE = 44100;
 const BGM_PREF_KEY = "truckBrakeBgmV1";
@@ -7060,6 +7063,11 @@ async function bgmPlay(name) {
 function bgmOnScreen(name) {
   // タイトル/マップ/おとどけドライブ = タイトル曲、ゲーム画面 = プレイ曲
   bgmPlay(name === "game" ? "play" : "title");
+}
+function bgmFanfare() {
+  // クリア結果画面の間だけファンファーレをループ再生する。
+  // 画面遷移 (bgmOnScreen) やリトライで通常の曲に戻る。
+  bgmPlay("fanfare");
 }
 function bgmRenderSwitch() {
   const b = document.getElementById("optBgm");
