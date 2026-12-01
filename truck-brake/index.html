@@ -140,7 +140,7 @@
  .cover::before{
    background:
     linear-gradient(180deg,#b4e8f624,transparent 32%,transparent 79%,#1b30367b),
-    url("title-front-family.webp") center/max(100%,calc(100dvh * .53)) 100% no-repeat;
+    url("title-front-family.webp") center/max(100%,calc(100dvh * .56)) auto no-repeat;
  }
  .cover-copy{text-align:center;padding:max(10px,calc(env(safe-area-inset-top) + 6px)) 8px 0}
  .cover-kicker{display:inline-block;padding:4px 16px;border-radius:30px;background:#f7ffed;color:#1d5368;border:2px solid #b9f2e3;font-size:clamp(16px,4.75vw,22px);font-weight:950;box-shadow:0 3px 0 #22516e55;letter-spacing:.08em}
@@ -153,7 +153,7 @@
    .cover::after{background:linear-gradient(180deg,#b4e8f61a,transparent 30%,transparent 78%,#1b303655),url("title-front-family.webp") center/auto 100% no-repeat;mask-image:linear-gradient(90deg,#0000 calc(50% - 33.33dvh),#000 calc(50% - 25.6dvh),#000 calc(50% + 25.6dvh),#0000 calc(50% + 33.33dvh))}
  }
  @media(max-height:740px) and (max-aspect-ratio:4/5){
-   .cover::before{background:linear-gradient(180deg,#b4e8f624,transparent 30%,transparent 74%,#344049),url("title-front-family.webp") center top/max(100%,calc(100dvh * .53)) 97% no-repeat;}
+   .cover::before{background:linear-gradient(180deg,#b4e8f624,transparent 30%,transparent 74%,#344049),url("title-front-family.webp") center top/max(100%,calc(100dvh * .56)) auto no-repeat;}
  }
  .cover-foot{text-align:center;grid-row:3;padding:1px 12px max(9px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:5px}
  .cover-foot span{font-size:11px;font-weight:700;color:#f5ffef;text-shadow:0 2px 3px #183728}
@@ -271,7 +271,7 @@
  .map-chapter.chapter1{--entry:#cde9b5;--exit:#eddc9c;--shade:#1d6670}
  .map-chapter.chapter2{--entry:#eddc9c;--exit:#ddd3ec;--shade:#754524}
  .map-chapter.chapter3{--entry:#ddd3ec;--exit:#d1e6cc;--shade:#4d4573}
- .map-chapter .map-terrain{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-2;mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent)}
+ .map-chapter .map-terrain{position:absolute;inset:0;z-index:-2;pointer-events:none;background-size:100% auto;background-repeat:repeat-y;background-position:center top;mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent)}
  .map-chapter::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--exit),transparent 14%,transparent 83%,var(--entry));z-index:-1;pointer-events:none}
  .map-chapter header{position:absolute;inset:auto 4px 12px;min-height:0;height:auto;padding:0;display:flex;justify-content:center;z-index:3;background:none;pointer-events:none}
  .map-chapter header::after{display:none}
@@ -372,7 +372,7 @@
  .cover .cover-logo>strong{font-size:1.045em;letter-spacing:-.046em;text-shadow:2px 2px #fff6d7,-2px -2px #fff6d7,2px -2px #fff6d7,-2px 2px #fff6d7,0 6px #c3eadb,0 9px 12px #12708966}
  @media(max-aspect-ratio:4/5){
    .cover::before{background:
-    url("title-front-family.webp") center calc(100% - 30px)/max(100%,calc(100dvh * .48)) 84% no-repeat;
+    url("title-front-family.webp") center calc(100% - 30px)/max(100%,calc(100dvh * .56)) auto no-repeat;
     mask-image:linear-gradient(transparent 12%,#000 20%,#000 86%,transparent 100%);}
  }
  @media(min-aspect-ratio:4/5){
@@ -381,7 +381,7 @@
  }
  @media(max-height:730px) and (max-aspect-ratio:4/5){
    .cover .cover-logo{line-height:.79}
-   .cover::before{background-size:max(100%,calc(100dvh * .48)) 81%;background-position:center calc(100% - 26px);mask-image:linear-gradient(transparent 14%,#000 22%,#000 85%,transparent 100%)}
+   .cover::before{background-size:max(100%,calc(100dvh * .56)) auto;background-position:center calc(100% - 26px);mask-image:linear-gradient(transparent 14%,#000 22%,#000 85%,transparent 100%)}
  }
  @media(max-height:580px) and (max-aspect-ratio:4/5){
    .cover .cover-logo{font-size:clamp(31px,min(16.4vw,9.7dvh),60px)}
@@ -6394,7 +6394,7 @@ function renderMap() {
       return `<button type="button" class="mbtn ${locked?"locked":""} ${active?"current":""} ${got?"earned":""}" style="--x:${x/10}%;--y:${y}px" data-id="${s.id}" aria-label="${s.id}面${locked?"・未解放":got?"・星"+got:""}" ${locked?"disabled":""} ${active?'aria-current="step"':""}>${active?`<img class="map-current-truck" src="${truckArt}" alt="">`:""}<span class="stage-number">${s.id}</span><span class="mst">${locked?"解放まち":starStr(got)}</span></button>`;
     }).join("");
     const art=`map-terrain-${groupId+1}.webp`;
-    groups.push(`<section class="map-chapter chapter${groupId}"><img class="map-terrain" src="${art}" alt="" decoding="async"><header><div class="chapter-label"><span>${truck}</span><h2>${chapters[groupId]}</h2></div></header><div class="map-path" style="--road-height:${h}px"><svg class="map-road" viewBox="0 0 1000 ${h}" preserveAspectRatio="none" aria-hidden="true">${["road-edge","road-lane","road-dash"].map(c=>`<path class="${c}" d="${road}"/>`).join("")}</svg>${props}${tiles}</div></section>`);
+    groups.push(`<section class="map-chapter chapter${groupId}"><div class="map-terrain" style="background-image:url('${art}')" aria-hidden="true"></div><header><div class="chapter-label"><span>${truck}</span><h2>${chapters[groupId]}</h2></div></header><div class="map-path" style="--road-height:${h}px"><svg class="map-road" viewBox="0 0 1000 ${h}" preserveAspectRatio="none" aria-hidden="true">${["road-edge","road-lane","road-dash"].map(c=>`<path class="${c}" d="${road}"/>`).join("")}</svg>${props}${tiles}</div></section>`);
     cur=[];
   }
   for(const s of STAGES){if(s.truck!==truck){flush();truck=s.truck;groupId++;}cur.push(s);}flush();
