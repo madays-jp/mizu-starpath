@@ -140,7 +140,7 @@
  .cover::before{
    background:
     linear-gradient(180deg,#b4e8f624,transparent 32%,transparent 79%,#1b30367b),
-    url("title-front-family.webp") center/max(100%,calc(100dvh * .56)) auto no-repeat;
+    url("title-front-family.webp") center/auto 84% no-repeat;
  }
  .cover-copy{text-align:center;padding:max(10px,calc(env(safe-area-inset-top) + 6px)) 8px 0}
  .cover-kicker{display:inline-block;padding:4px 16px;border-radius:30px;background:#f7ffed;color:#1d5368;border:2px solid #b9f2e3;font-size:clamp(16px,4.75vw,22px);font-weight:950;box-shadow:0 3px 0 #22516e55;letter-spacing:.08em}
@@ -153,7 +153,7 @@
    .cover::after{background:linear-gradient(180deg,#b4e8f61a,transparent 30%,transparent 78%,#1b303655),url("title-front-family.webp") center/auto 100% no-repeat;mask-image:linear-gradient(90deg,#0000 calc(50% - 33.33dvh),#000 calc(50% - 25.6dvh),#000 calc(50% + 25.6dvh),#0000 calc(50% + 33.33dvh))}
  }
  @media(max-height:740px) and (max-aspect-ratio:4/5){
-   .cover::before{background:linear-gradient(180deg,#b4e8f624,transparent 30%,transparent 74%,#344049),url("title-front-family.webp") center top/max(100%,calc(100dvh * .56)) auto no-repeat;}
+   .cover::before{background:linear-gradient(180deg,#b4e8f624,transparent 30%,transparent 74%,#344049),url("title-front-family.webp") center top/auto 84% no-repeat;}
  }
  .cover-foot{text-align:center;grid-row:3;padding:1px 12px max(9px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:5px}
  .cover-foot span{font-size:11px;font-weight:700;color:#f5ffef;text-shadow:0 2px 3px #183728}
@@ -196,8 +196,8 @@
  .map-cargo::before{content:"";position:absolute;inset:58% 0 10%;border-radius:47% 53% 43% 52%;background:#527c4744;transform:rotate(-10deg) scale(.94)}
  .map-cargo img{position:relative;width:100%;height:100%;object-fit:contain;opacity:.94;filter:saturate(.78) drop-shadow(0 2px 0 #53745944)}
  .map-current-truck{position:absolute;left:50%;top:-19px;width:86px;height:47px;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 3px 2px #5e6b5590);pointer-events:none}
- #mapGroups .mbtn.current:has(.map-current-truck){padding-top:24px}
- #mapGroups .mbtn.current:has(.map-current-truck) .stage-number{font-size:27px}
+ #mapGroups .mbtn.current:has(.map-current-truck){padding-top:20px}
+ #mapGroups .mbtn.current:has(.map-current-truck) .stage-number{font-size:24px}
  .map-road{position:absolute;width:100%;height:100%;inset:0;overflow:visible;pointer-events:none}
  .map-road path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
  .road-edge{stroke:#fdf2c0;stroke-width:61px}
@@ -252,7 +252,7 @@
  #mapScreen{height:100dvh;min-height:0;overflow:hidden;isolation:isolate;background:#dcebb6}
  #mapViewport{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;scroll-padding-block:156px 168px}
  #mapViewport::-webkit-scrollbar{display:none}
- #mapGroups{padding-top:calc(132px + env(safe-area-inset-top));padding-bottom:calc(150px + env(safe-area-inset-bottom));border:0;overflow:hidden;background:#d1e6cc}
+ #mapGroups{padding-top:calc(132px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));border:0;overflow:hidden;background:#d1e6cc}
  #mapScreen .map-hero{position:absolute;inset:0 0 auto;z-index:6;border:0;background:linear-gradient(#fff2cbe9,#fff5daba 75%,#fff5da00);padding:calc(8px + env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) 16px max(9px,env(safe-area-inset-left));pointer-events:none}
  #mapScreen .map-hero button{pointer-events:auto}
  #mapScreen .map-hero h1{font-size:clamp(22px,7.75vw,45px);white-space:nowrap;letter-spacing:.012em;line-height:1;margin:0;text-align:center;color:#124e5d;text-shadow:0 3px #ffe1a4,-2px -2px #fffbe4,2px -2px #fffbe4,2px 2px #fffbe4,-2px 2px #fffbe4}
@@ -280,18 +280,18 @@
  .map-chapter h2{font-size:clamp(18px,5.3vw,27px);font-weight:1000;letter-spacing:.01em;line-height:1.04;color:#5e3924;text-shadow:0 1px #fff7cc}
  .map-path{width:min(100%,1020px)}
  .map-road path{stroke-linecap:round}
- .road-edge{stroke:#a77b4c;stroke-width:clamp(45px,15vw,74px)}
- .road-lane{stroke:#58686e;stroke-width:clamp(37px,12vw,62px)}
+ .road-edge{stroke:#a77b4c;stroke-width:clamp(38px,12.6vw,64px)}
+ .road-lane{stroke:#58686e;stroke-width:clamp(31px,10.2vw,53px)}
  .road-dash{stroke:#fff0aa;stroke-width:3px;stroke-dasharray:12 10}
- #mapGroups .mbtn{width:clamp(59px,19.6vw,86px);min-height:66px;border:3px solid #845b3c;border-radius:43% 43% 37% 37%;background:linear-gradient(#fffadd,#ffd18b);box-shadow:0 4px #6c4638,0 5px 0 2px #fff5c9;color:#3c3436;text-shadow:0 2px #fff5c3}
+ #mapGroups .mbtn{width:clamp(52px,16.8vw,76px);min-height:58px;border:3px solid #845b3c;border-radius:43% 43% 37% 37%;background:linear-gradient(#fffadd,#ffd18b);box-shadow:0 4px #6c4638,0 5px 0 2px #fff5c9;color:#3c3436;text-shadow:0 2px #fff5c3}
  #mapGroups .mbtn.locked{background:linear-gradient(#f9f4d7,#c9d9c2);border-color:#5d7564;box-shadow:0 4px #4f6157,0 5px 0 2px #f8f3d0;color:#38483c}
  #mapGroups .mbtn.earned:not(.current){background:linear-gradient(#fff9cf,#ffc558);border-color:#865023}
  #mapGroups .mbtn.current{background:linear-gradient(#fff7bf,#ffc751);border-color:#a35d19;box-shadow:0 4px #8c5d22,0 0 0 3px #fff6ca;animation:map-pulse 2.4s ease-out infinite}
- #mapGroups .mbtn .stage-number{font-size:clamp(24px,7vw,37px)}
- #mapGroups .mbtn .mst{font-size:clamp(10px,3.2vw,15px)}
+ #mapGroups .mbtn .stage-number{font-size:clamp(21px,6.1vw,33px)}
+ #mapGroups .mbtn .mst{font-size:clamp(9px,2.9vw,13px)}
  #mapGroups .mbtn.locked .mst{font-size:10px}
- .map-current-truck{width:clamp(84px,25vw,112px);height:53px;top:-22px}
- .map-cargo{width:clamp(35px,12vw,61px)}
+ .map-current-truck{width:clamp(72px,21vw,98px);height:46px;top:-19px}
+ .map-cargo{width:clamp(30px,10.2vw,53px)}
  #mapScreen[data-no-motion] .mbtn.current{animation:none}
  #mapScreen[data-hide-cargo] .map-cargo{display:none}
  @keyframes map-pulse{55%{box-shadow:0 4px #8c5d22,0 0 0 7px #fff6ca99}}
@@ -339,7 +339,7 @@
  @media(max-height:590px){.map-dock button{min-height:80px}.map-dock button svg{height:43px;width:52px}#mapBanner{height:96px}}
  @media(prefers-reduced-motion:reduce){#mapScreen .map-dock button svg,#mapScreen~#mapOptions[open],#mapScreen:not([hidden])~#dailyModal #dailyCard{animation:none!important;transition:none!important}}
  /* Counters are printed directly onto freestanding map stickers. */
- #mapScreen .map-hero{background:linear-gradient(#fff2d5ef,#fff5dbc8 53%,#fff5db35 82%,transparent);padding-bottom:16px}
+ #mapScreen .map-hero{background:linear-gradient(#fff2d5fa,#fff5daf2 58%,#fff5da8c 80%,transparent);padding-bottom:22px}
  #mapTools{padding-top:5px}
  #mapTools #topbar{gap:0;justify-content:space-evenly;align-items:flex-start}
  #mapTools #heartsBox,#mapTools #coinsBox,#mapScreen #starTotal{
@@ -372,7 +372,7 @@
  .cover .cover-logo>strong{font-size:1.045em;letter-spacing:-.046em;text-shadow:2px 2px #fff6d7,-2px -2px #fff6d7,2px -2px #fff6d7,-2px 2px #fff6d7,0 6px #c3eadb,0 9px 12px #12708966}
  @media(max-aspect-ratio:4/5){
    .cover::before{background:
-    url("title-front-family.webp") center calc(100% - 30px)/max(100%,calc(100dvh * .56)) auto no-repeat;
+    url("title-front-family.webp") center calc(100% - 30px)/auto 84% no-repeat;
     mask-image:linear-gradient(transparent 12%,#000 20%,#000 86%,transparent 100%);}
  }
  @media(min-aspect-ratio:4/5){
@@ -381,7 +381,7 @@
  }
  @media(max-height:730px) and (max-aspect-ratio:4/5){
    .cover .cover-logo{line-height:.79}
-   .cover::before{background-size:max(100%,calc(100dvh * .56)) auto;background-position:center calc(100% - 26px);mask-image:linear-gradient(transparent 14%,#000 22%,#000 85%,transparent 100%)}
+   .cover::before{background-size:auto 84%;background-position:center calc(100% - 26px);mask-image:linear-gradient(transparent 14%,#000 22%,#000 85%,transparent 100%)}
  }
  @media(max-height:580px) and (max-aspect-ratio:4/5){
    .cover .cover-logo{font-size:clamp(31px,min(16.4vw,9.7dvh),60px)}
@@ -6365,7 +6365,7 @@ function renderMap() {
   function flush(){
     if(!truck)return;
     const motifX=[205,500,790,777,506,224,222,525];
-    const coordSteps=[34,44,136,40,44,136,52,95];
+    const coordSteps=[27,35,109,32,35,109,42,76];
     const raw=[]; let mapY=113;
     for(let ci=0;ci<cur.length;ci++){
       if(ci>0) mapY+=coordSteps[(ci-1)%coordSteps.length];
