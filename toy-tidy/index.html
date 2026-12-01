@@ -277,31 +277,30 @@
 <!-- ================= TITLE ================= -->
 <section id="screen-title" class="screen active">
   <div id="title-decor"></div>
-  <div class="logo-sub">ミズーの</div>
+  <div class="logo-sub" id="logo-sub-top">ミズーの</div>
   <h1 class="logo">おもちゃ<span class="accent">ばこ</span></h1>
-  <div class="logo-sub" style="letter-spacing:.2em;">〜 おかたづけパズル 〜</div>
+  <div class="logo-sub" id="logo-sub-bottom" style="letter-spacing:.2em;">〜 おかたづけパズル 〜</div>
   <div class="title-hero" id="title-hero">
     <div class="hero-ring"></div>
-    <img class="hero-pile" src="mizu-pile.webp" alt="おもちゃの山に埋もれるミズー">
+    <img class="hero-pile" id="hero-pile-img" src="mizu-pile.webp" alt="おもちゃの山に埋もれるミズー">
   </div>
   <div class="wallet-row">
     <div class="pill"><span class="heart-ic">♥</span><span class="js-hearts">5</span><span class="sub js-heart-timer"></span></div>
-    <div class="pill"><span class="coin-ic">●</span><span class="js-coins">0</span><span>コイン</span></div>
+    <div class="pill"><span class="coin-ic">●</span><span class="js-coins">0</span><span data-i18n="coins">コイン</span></div>
   </div>
-  <button class="big-btn" id="btn-play">あそぶ</button>
+  <button class="big-btn" id="btn-play" data-i18n="play">あそぶ</button>
   <div class="title-subrow">
-    <button class="sub-btn" id="btn-title-daily">デイリー<span class="dot js-daily-dot"></span></button>
-    <button class="sub-btn" id="btn-title-options">オプション</button>
-    <a class="sub-btn" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener">ミズーシリーズ</a>
+    <button class="sub-btn" id="btn-title-options" data-i18n="options">オプション</button>
+    <a class="sub-btn" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener" data-i18n="seriesLong">ミズーシリーズ</a>
   </div>
-  <p class="title-note">ちらかった おもちゃを タップ！<br>おなじ おもちゃを はこに 3つ かたづけよう。</p>
+  <p class="title-note" id="title-note">ちらかった おもちゃを タップ！<br>おなじ おもちゃを はこに 3つ かたづけよう。</p>
 </section>
 
 <!-- ================= MAP ================= -->
 <section id="screen-map" class="screen">
   <div class="topbar">
     <button class="icon-btn" id="btn-map-back">←</button>
-    <div class="bar-title">おへやマップ</div>
+    <div class="bar-title" data-i18n="roomMap">おへやマップ</div>
     <div class="spacer"></div>
     <div class="pill"><span class="heart-ic">♥</span><span class="js-hearts">5</span><span class="sub js-heart-timer"></span></div>
     <div class="pill"><span class="coin-ic">●</span><span class="js-coins">0</span></div>
@@ -312,10 +311,10 @@
     </div>
   </div>
   <div id="map-dock">
-    <button class="dock-btn" id="btn-dock-daily"><span class="ic">🎁</span>デイリー<span class="dot js-daily-dot"></span></button>
-    <button class="dock-btn" id="btn-dock-shelf"><span class="ic">🧸</span>おもちゃたな</button>
-    <button class="dock-btn" id="btn-dock-options"><span class="ic">⚙</span>オプション</button>
-    <a class="dock-btn" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener"><span class="ic">↗</span>シリーズ</a>
+    <button class="dock-btn" id="btn-dock-daily"><span class="ic">🎁</span><span class="lbl" data-i18n="daily">デイリー</span><span class="dot js-daily-dot"></span></button>
+    <button class="dock-btn" id="btn-dock-shelf"><span class="ic">🧸</span><span class="lbl" data-i18n="shelf">おもちゃたな</span></button>
+    <button class="dock-btn" id="btn-dock-options"><span class="ic">⚙</span><span class="lbl" data-i18n="options">オプション</span></button>
+    <a class="dock-btn" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener"><span class="ic">↗</span><span class="lbl" data-i18n="seriesShort">シリーズ</span></a>
   </div>
 </section>
 
@@ -331,44 +330,44 @@
   <div id="boxes"></div>
   <div id="traybar">
     <div id="counter"></div>
-    <div class="tray-label">かりおき</div>
+    <div class="tray-label" data-i18n="holding">かりおき</div>
     <div id="tray"></div>
   </div>
   <div id="field"></div>
   <div id="playbottom">
-    <span class="note"><img src="mizu-stand.webp" alt="">かりおきは 5つまで</span>
-    <button class="text-btn" id="btn-play-map">マップへ</button>
+    <span class="note"><img src="mizu-stand.webp" alt=""><span data-i18n="holdingNote">かりおきは 5つまで</span></span>
+    <button class="text-btn" id="btn-play-map" data-i18n="toMap">マップへ</button>
   </div>
 
   <div class="overlay" id="overlay-clear">
     <div class="panel">
-      <h2>クリア！</h2>
+      <h2 data-i18n="clear">クリア！</h2>
       <img class="mizu-img" id="clear-mizu" src="mizu-joy.webp" alt="ミズー">
       <p id="clear-text">おへやが すっきり！ ぜんぶ かたづいたよ。</p>
       <div class="gotrow" id="clear-gotrow"></div>
       <div class="newtoy" id="clear-newtoy"></div>
       <div class="reward" id="clear-reward"></div>
       <div class="btnrow">
-        <button class="p-btn sub" id="btn-clear-map">マップ</button>
-        <button class="p-btn" id="btn-clear-next">つぎへ</button>
+        <button class="p-btn sub" id="btn-clear-map" data-i18n="map">マップ</button>
+        <button class="p-btn" id="btn-clear-next" data-i18n="next">つぎへ</button>
       </div>
       <div class="review-row" id="review-row">
         <div class="stars">★★★★★</div>
-        <p>たのしんでくれたら、シリーズページで<br>ほかのゲームも のぞいてみてね！</p>
+        <p id="review-text">たのしんでくれたら、シリーズページで<br>ほかのゲームも のぞいてみてね！</p>
         <div class="btnrow">
-          <a class="p-btn sub" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener" style="text-decoration:none;">シリーズを みる</a>
-          <button class="p-btn sub" id="btn-review-close">とじる</button>
+          <a class="p-btn sub" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener" style="text-decoration:none;" data-i18n="seeSeries">シリーズを みる</a>
+          <button class="p-btn sub" id="btn-review-close" data-i18n="close">とじる</button>
         </div>
       </div>
     </div>
   </div>
   <div class="overlay" id="overlay-fail">
     <div class="panel">
-      <h2 style="color:#d65a4a;">いっぱい…</h2>
-      <p>かりおきが いっぱいで、うごかせなくなっちゃった。<br>もういちど やってみよう！</p>
+      <h2 style="color:#d65a4a;" data-i18n="failTitle">いっぱい…</h2>
+      <p id="fail-text">かりおきが いっぱいで、うごかせなくなっちゃった。<br>もういちど やってみよう！</p>
       <div class="btnrow">
-        <button class="p-btn sub" id="btn-fail-map">マップ</button>
-        <button class="p-btn" id="btn-fail-retry">リトライ</button>
+        <button class="p-btn sub" id="btn-fail-map" data-i18n="map">マップ</button>
+        <button class="p-btn" id="btn-fail-retry" data-i18n="retry">リトライ</button>
       </div>
     </div>
   </div>
@@ -377,13 +376,13 @@
 <!-- ================= SHARED OVERLAYS ================= -->
 <div class="overlay" id="overlay-hearts">
   <div class="panel">
-    <h2 style="font-size:25px;">ハートが ないよ</h2>
+    <h2 style="font-size:25px;" data-i18n="noHearts">ハートが ないよ</h2>
     <div class="hearts-big" id="hearts-big"></div>
     <p id="hearts-timer-text">つぎの ハートまで あと ―</p>
     <div class="btnrow" style="flex-direction:column; align-items:stretch;">
       <button class="p-btn" id="btn-heart-coins">コインで 全回復（50コイン）</button>
       <button class="p-btn sub" id="btn-heart-ad">動画を みて 回復</button>
-      <button class="p-btn sub" id="btn-heart-close">マップへ もどる</button>
+      <button class="p-btn sub" id="btn-heart-close" data-i18n="backToMap">マップへ もどる</button>
     </div>
     <p style="font-size:12px;" id="hearts-coin-note"></p>
   </div>
@@ -391,11 +390,11 @@
 
 <div class="overlay" id="overlay-daily">
   <div class="panel">
-    <h2 style="font-size:25px;">デイリーぼーなす</h2>
-    <p>まいにち あそんで コインを あつめよう！</p>
+    <h2 style="font-size:25px;" data-i18n="dailyBonus">デイリーぼーなす</h2>
+    <p data-i18n="dailyText">まいにち あそんで コインを あつめよう！</p>
     <div class="daily-grid" id="daily-grid"></div>
     <div class="btnrow">
-      <button class="p-btn sub" id="btn-daily-close">とじる</button>
+      <button class="p-btn sub" id="btn-daily-close" data-i18n="close">とじる</button>
       <button class="p-btn" id="btn-daily-claim">うけとる</button>
     </div>
   </div>
@@ -403,29 +402,30 @@
 
 <div class="overlay" id="overlay-shelf">
   <div class="panel">
-    <h2 style="font-size:25px;">おもちゃ たな</h2>
-    <p>かたづけた おもちゃが ここに ならぶよ。</p>
+    <h2 style="font-size:25px;" data-i18n="shelfTitle">おもちゃ たな</h2>
+    <p data-i18n="shelfText">かたづけた おもちゃが ここに ならぶよ。</p>
     <div class="shelf-box">
-      <div class="shelf-head"><span>コレクション</span><b id="coll-count">0/10</b></div>
+      <div class="shelf-head"><span data-i18n="collection">コレクション</span><b id="coll-count">0/10</b></div>
       <div class="shelf" id="coll-shelf"></div>
     </div>
     <div class="btnrow">
-      <button class="p-btn" id="btn-shelf-close">とじる</button>
+      <button class="p-btn" id="btn-shelf-close" data-i18n="close">とじる</button>
     </div>
   </div>
 </div>
 
 <div class="overlay" id="overlay-options">
   <div class="panel">
-    <h2 style="font-size:25px;">オプション</h2>
+    <h2 style="font-size:25px;" data-i18n="options">オプション</h2>
     <div class="btnrow" style="flex-direction:column; align-items:stretch;">
       <button class="p-btn sub" id="btn-opt-bgm">おんがく：ON</button>
       <button class="p-btn sub" id="btn-opt-motion">うごき：ON</button>
-      <a class="p-btn sub" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener" style="text-decoration:none;">ミズーシリーズ</a>
-      <button class="p-btn sub" id="btn-opt-reset">データを リセット</button>
-      <button class="p-btn" id="btn-opt-close">とじる</button>
+      <button class="p-btn sub" id="btn-opt-lang">げんご：日本語</button>
+      <a class="p-btn sub" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener" style="text-decoration:none;" data-i18n="seriesLong">ミズーシリーズ</a>
+      <button class="p-btn sub" id="btn-opt-reset" data-i18n="resetData">データを リセット</button>
+      <button class="p-btn" id="btn-opt-close" data-i18n="close">とじる</button>
     </div>
-    <p style="font-size:11.5px; margin-top:10px;">ミズーのおもちゃばこ 〜おかたづけパズル〜<br>MADAYS</p>
+    <p style="font-size:11.5px; margin-top:10px;" id="opt-footer">ミズーのおもちゃばこ 〜おかたづけパズル〜<br>MADAYS</p>
   </div>
 </div>
 
@@ -443,10 +443,11 @@ const REVIEW_CLEAR_TRIGGER = 10, REVIEW_COOLDOWN_MS = 180 * 24 * 60 * 60 * 1000;
 /* Toy art: one unified flat style (thick warm outline, single highlight),
    species distinguished by shape + color + pattern. viewBox 0 0 120 90. */
 const TOYS = [
-  { name: 'ブロック' }, { name: 'ボール' }, { name: 'ミニカー' }, { name: 'くまさん' },
-  { name: 'ロケット' }, { name: 'ロボット' }, { name: 'ラッパ' }, { name: 'リング' },
-  { name: 'ヨーヨー' }, { name: 'きしゃ' },
+  { name: 'ブロック', en: 'Block' }, { name: 'ボール', en: 'Ball' }, { name: 'ミニカー', en: 'Mini Car' }, { name: 'くまさん', en: 'Teddy Bear' },
+  { name: 'ロケット', en: 'Rocket' }, { name: 'ロボット', en: 'Robot' }, { name: 'ラッパ', en: 'Trumpet' }, { name: 'リング', en: 'Rings' },
+  { name: 'ヨーヨー', en: 'Yo-yo' }, { name: 'きしゃ', en: 'Train' },
 ];
+function toyName(t) { return lang() === 'en' ? TOYS[t].en : TOYS[t].name; }
 const OUT = '#6b4a2f';
 function toySVG(t, cls) {
   const sw = 'stroke="' + OUT + '" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
@@ -561,7 +562,7 @@ function tidyBoxSVG() { // a closed, tidy toy box (map: cleared spot)
 /* ================= save / economy ================= */
 const SAVE_KEY = 'toytidy.prod.v1';
 let save = { cleared: [], types: [], hearts: HEART_MAX, nextAt: 0, coins: 0,
-  dailyIdx: 0, dailyLast: '', clearCount: 0, reviewLast: 0, muted: false, motion: true };
+  dailyIdx: 0, dailyLast: '', clearCount: 0, reviewLast: 0, muted: false, motion: true, lang: 'ja' };
 try {
   const raw = localStorage.getItem(SAVE_KEY);
   if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.cleared)) save = Object.assign(save, p); }
@@ -593,10 +594,108 @@ function renderWallet() {
   const t = save.hearts < HEART_MAX && save.nextAt ? Math.max(0, save.nextAt - Date.now()) : 0;
   const mm = Math.floor(t / 60000), ss = Math.floor((t % 60000) / 1000);
   document.querySelectorAll('.js-heart-timer').forEach(el => {
-    el.textContent = t > 0 ? 'あと ' + mm + ':' + String(ss).padStart(2, '0') : '';
+    el.textContent = t > 0 ? tx('heartTimer').replace('{t}', mm + ':' + String(ss).padStart(2, '0')) : '';
   });
 }
 setInterval(() => { tickHearts(); renderWallet(); }, 1000);
+
+/* ================= language (ja / en, chosen in Options) ================= */
+const I18N = {
+  ja: {
+    docTitle: 'ミズーのおもちゃばこ 〜おかたづけパズル〜',
+    logoSubTop: 'ミズーの', logoHtml: 'おもちゃ<span class="accent">ばこ</span>', logoSubBottom: '〜 おかたづけパズル 〜',
+    heroAlt: 'おもちゃの山に埋もれるミズー', mizuName: 'ミズー',
+    coins: 'コイン', play: 'あそぶ', options: 'オプション', seriesLong: 'ミズーシリーズ', seriesShort: 'シリーズ',
+    titleNote: 'ちらかった おもちゃを タップ！<br>おなじ おもちゃを はこに 3つ かたづけよう。',
+    roomMap: 'おへやマップ', daily: 'デイリー', shelf: 'おもちゃたな',
+    holding: 'かりおき', holdingNote: 'かりおきは 5つまで', toMap: 'マップへ',
+    clear: 'クリア！', map: 'マップ', next: 'つぎへ', close: 'とじる',
+    seeSeries: 'シリーズを みる',
+    reviewText: 'たのしんでくれたら、シリーズページで<br>ほかのゲームも のぞいてみてね！',
+    failTitle: 'いっぱい…', failText: 'かりおきが いっぱいで、うごかせなくなっちゃった。<br>もういちど やってみよう！',
+    retry: 'リトライ',
+    noHearts: 'ハートが ないよ', backToMap: 'マップへ もどる',
+    dailyBonus: 'デイリーぼーなす', dailyText: 'まいにち あそんで コインを あつめよう！',
+    shelfTitle: 'おもちゃ たな', shelfText: 'かたづけた おもちゃが ここに ならぶよ。', collection: 'コレクション',
+    resetData: 'データを リセット',
+    optFooter: 'ミズーのおもちゃばこ 〜おかたづけパズル〜<br>MADAYS',
+    heartTimer: 'あと {t}', heartsFull: 'ハートは まんたんだよ', heartsTimer: 'つぎの ハートまで あと {m}分 {s}秒',
+    refillCoins: 'コインで 全回復（{n}コイン）', watchAd: '動画を みて 回復', watchAdSoon: '動画を みて 回復（じゅんび中）',
+    coinsNow: 'いまの コイン：{n}',
+    dayN: '{n}日目', claimCoins: '{n}コイン うけとる', comeTomorrow: 'あした また きてね',
+    musicOpt: 'おんがく：{s}', motionOpt: 'うごき：{s}', langOpt: 'げんご：日本語',
+    resetConfirm: 'データを ぜんぶ けして、はじめからに しますか？',
+    queueNext: 'つぎ', depthMore: 'したに あと {n}つ',
+    stageName: 'ステージ {n}', hardSuffix: '（ハード）', hardBadge: 'ハード',
+    clearText: 'おへやが すっきり！ ぜんぶ かたづいたよ。',
+    clearTextLast: 'さいごの おへやまで すっきり！ ほんとうに おつかれさま！',
+    newToy: 'たなに ふえたよ：{list}', firstReward: '初回クリア +5コイン　ハート +1',
+  },
+  en: {
+    docTitle: "Mizu's Toy Box ~ Tidying Puzzle ~",
+    logoSubTop: "Mizu's", logoHtml: 'Toy<span class="accent">box</span>', logoSubBottom: '~ Tidying Puzzle ~',
+    heroAlt: 'Mizu buried in a pile of toys', mizuName: 'Mizu',
+    coins: 'Coins', play: 'Play', options: 'Options', seriesLong: 'Mizu Series', seriesShort: 'Series',
+    titleNote: 'Tap the messy toys!<br>Put 3 of the same toy into a box.',
+    roomMap: 'Room Map', daily: 'Daily', shelf: 'Toy Shelf',
+    holding: 'Holding', holdingNote: 'Holding holds up to 5', toMap: 'Map',
+    clear: 'Clear!', map: 'Map', next: 'Next', close: 'Close',
+    seeSeries: 'See the series',
+    reviewText: 'Having fun? Take a look at<br>our other games on the series page!',
+    failTitle: 'All full…', failText: "The holding tray is full and nothing can move.<br>Let's try again!",
+    retry: 'Retry',
+    noHearts: 'Out of hearts', backToMap: 'Back to map',
+    dailyBonus: 'Daily Bonus', dailyText: 'Play every day and collect coins!',
+    shelfTitle: 'Toy Shelf', shelfText: 'Toys you tidy up line up here.', collection: 'Collection',
+    resetData: 'Reset data',
+    optFooter: "Mizu's Toy Box ~ Tidying Puzzle ~<br>MADAYS",
+    heartTimer: '{t} left', heartsFull: 'Your hearts are full', heartsTimer: 'Next heart in {m}:{ss}',
+    refillCoins: 'Refill all ({n} coins)', watchAd: 'Watch a video to refill', watchAdSoon: 'Watch a video to refill (soon)',
+    coinsNow: 'Your coins: {n}',
+    dayN: 'Day {n}', claimCoins: 'Get {n} coins', comeTomorrow: 'Come back tomorrow',
+    musicOpt: 'Music: {s}', motionOpt: 'Motion: {s}', langOpt: 'Language: English',
+    resetConfirm: 'Erase all data and start over?',
+    queueNext: 'Next', depthMore: '{n} more below',
+    stageName: 'Stage {n}', hardSuffix: ' (Hard)', hardBadge: 'HARD',
+    clearText: 'The room is all tidy! Everything is put away.',
+    clearTextLast: 'Even the very last room is tidy! Great job!',
+    newToy: 'New on the shelf: {list}', firstReward: 'First clear +5 coins, Heart +1',
+  },
+};
+function lang() { return save.lang === 'en' ? 'en' : 'ja'; }
+function tx(key) { const d = I18N[lang()]; return d[key] !== undefined ? d[key] : I18N.ja[key]; }
+function stageNameText() {
+  const def = STAGES[G.stageIdx];
+  return tx('stageName').replace('{n}', G.stageIdx + 1) + (def.hard ? tx('hardSuffix') : '');
+}
+function refreshOptionLabels() {
+  $('btn-opt-bgm').textContent = tx('musicOpt').replace('{s}', save.muted ? 'OFF' : 'ON');
+  $('btn-opt-motion').textContent = tx('motionOpt').replace('{s}', save.motion === false ? 'OFF' : 'ON');
+  $('btn-opt-lang').textContent = tx('langOpt');
+}
+/* Re-render every text surface in the current language. Static labels
+ * ride on data-i18n; a few rich-text spots are set by id. Dynamic
+ * surfaces that may be visible are re-rendered in place. */
+function applyLang() {
+  document.documentElement.lang = lang();
+  document.title = tx('docTitle');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tx(el.dataset.i18n); });
+  $('logo-sub-top').textContent = tx('logoSubTop');
+  document.querySelector('.logo').innerHTML = tx('logoHtml');
+  $('logo-sub-bottom').textContent = tx('logoSubBottom');
+  $('title-note').innerHTML = tx('titleNote');
+  $('review-text').innerHTML = tx('reviewText');
+  $('fail-text').innerHTML = tx('failText');
+  $('opt-footer').innerHTML = tx('optFooter');
+  $('hero-pile-img').alt = tx('heroAlt');
+  $('clear-mizu').alt = tx('mizuName');
+  renderWallet();
+  if (currentScreen === 'map') renderMap();
+  if (G && currentScreen === 'play') { $('play-stage-name').textContent = stageNameText(); renderPlay({}); }
+  if ($('overlay-daily').classList.contains('show')) renderDaily();
+  if ($('overlay-hearts').classList.contains('show')) renderHeartsOverlay();
+  if ($('overlay-options').classList.contains('show')) refreshOptionLabels();
+}
 
 /* ================= screens ================= */
 const $ = id => document.getElementById(id);
@@ -786,7 +885,7 @@ function renderPlay(marks) {
   }
   const q = document.createElement('div');
   q.id = 'queue';
-  q.innerHTML = (G.queue.length ? '<div class="queue-label">つぎ</div>' : '') +
+  q.innerHTML = (G.queue.length ? '<div class="queue-label">' + tx('queueNext') + '</div>' : '') +
     G.queue.slice(0, 3).map(t => '<div class="qchip">' + toySVG(t) + '</div>').join('') +
     (G.queue.length > 3 ? '<div class="qchip" style="justify-content:center;font-weight:900;color:#a5712f;">+' + (G.queue.length - 3) + '</div>' : '');
   boxesEl.appendChild(q);
@@ -829,7 +928,7 @@ function renderPlay(marks) {
       el.innerHTML = toySVG(t);
       if (isTop) {
         el.dataset.pile = pi;
-        el.setAttribute('aria-label', TOYS[t].name);
+        el.setAttribute('aria-label', toyName(t));
         el.addEventListener('click', () => onTap(pi, el));
       }
       pileEl.appendChild(el);
@@ -837,7 +936,7 @@ function renderPlay(marks) {
     pw.appendChild(pileEl);
     const depth = document.createElement('div');
     depth.className = 'depth' + (n > 1 ? '' : ' empty');
-    depth.textContent = n > 1 ? 'したに あと ' + (n - 1) + 'つ' : '・';
+    depth.textContent = n > 1 ? tx('depthMore').replace('{n}', n - 1) : '・';
     pw.appendChild(depth);
     field.appendChild(pw);
   });
@@ -918,11 +1017,9 @@ function onClear() {
   setTimeout(() => {
     $('clear-gotrow').innerHTML = STAGES[idx].types.map(t => toySVG(t)).join('');
     $('clear-newtoy').textContent = newTypes.length
-      ? 'たなに ふえたよ：' + newTypes.map(t => TOYS[t].name).join('・') : '';
-    $('clear-reward').textContent = first ? '初回クリア +5コイン　ハート +1' : '';
-    $('clear-text').textContent = idx + 1 >= STAGES.length
-      ? 'さいごの おへやまで すっきり！ ほんとうに おつかれさま！'
-      : 'おへやが すっきり！ ぜんぶ かたづいたよ。';
+      ? tx('newToy').replace('{list}', newTypes.map(t => toyName(t)).join(lang() === 'en' ? ', ' : '・')) : '';
+    $('clear-reward').textContent = first ? tx('firstReward') : '';
+    $('clear-text').textContent = idx + 1 >= STAGES.length ? tx('clearTextLast') : tx('clearText');
     $('btn-clear-next').style.display = idx + 1 < STAGES.length ? '' : 'none';
     // review prompt: standard placement (clear screen, once after 10
     // cumulative clears, then a 180-day cooldown; never mid-play)
@@ -957,7 +1054,7 @@ function startStage(idx) {
   $('overlay-clear').classList.remove('show');
   $('overlay-fail').classList.remove('show');
   stopFanfare();
-  $('play-stage-name').textContent = 'ステージ ' + (idx + 1) + (def.hard ? '（ハード）' : '');
+  $('play-stage-name').textContent = stageNameText();
   show('play');
   renderPlay({});
 }
@@ -1080,7 +1177,7 @@ function placeMapMizu(centers, cur) {
   const mizu = document.createElement('img');
   mizu.id = 'map-mizu';
   mizu.src = 'mizu-stand.webp';
-  mizu.alt = 'ミズー';
+  mizu.alt = tx('mizuName');
   mizu.style.left = centers[cur].x + '%';
   mizu.style.top = (centers[cur].top - 40) + 'px';
   $('room').appendChild(mizu);
@@ -1192,7 +1289,7 @@ function renderMap() {
     b.innerHTML = '<span class="spot-num">' + (i + 1) + '</span>' + art +
       (isCleared ? '<span class="spot-star">★</span>' : '') +
       (isLocked ? '<span class="spot-lock">🔒</span>' : '') +
-      (def.hard ? '<span class="spot-hard">ハード</span>' : '');
+      (def.hard ? '<span class="spot-hard">' + tx('hardBadge') + '</span>' : '');
     if (!isLocked) b.addEventListener('click', () => tryStart(i));
     room.appendChild(b);
     centers.push({ x, top: top + 46, el: b });
@@ -1229,13 +1326,13 @@ function renderHeartsOverlay() {
   $('hearts-big').innerHTML = heartsHtml;
   const t = save.hearts < HEART_MAX && save.nextAt ? Math.max(0, save.nextAt - Date.now()) : 0;
   const mm = Math.floor(t / 60000), ss = Math.floor((t % 60000) / 1000);
-  $('hearts-timer-text').textContent = save.hearts >= HEART_MAX ? 'ハートは まんたんだよ' :
-    'つぎの ハートまで あと ' + mm + '分 ' + ss + '秒';
+  $('hearts-timer-text').textContent = save.hearts >= HEART_MAX ? tx('heartsFull') :
+    tx('heartsTimer').replace('{m}', mm).replace('{ss}', String(ss).padStart(2, '0')).replace('{s}', ss);
   $('btn-heart-coins').disabled = save.coins < HEART_REFILL_COINS || save.hearts >= HEART_MAX;
-  $('btn-heart-coins').textContent = 'コインで 全回復（' + HEART_REFILL_COINS + 'コイン）';
+  $('btn-heart-coins').textContent = tx('refillCoins').replace('{n}', HEART_REFILL_COINS);
   $('btn-heart-ad').disabled = !ADS_ENABLED;
-  $('btn-heart-ad').textContent = ADS_ENABLED ? '動画を みて 回復' : '動画を みて 回復（じゅんび中）';
-  $('hearts-coin-note').textContent = 'いまの コイン：' + save.coins;
+  $('btn-heart-ad').textContent = ADS_ENABLED ? tx('watchAd') : tx('watchAdSoon');
+  $('hearts-coin-note').textContent = tx('coinsNow').replace('{n}', save.coins);
 }
 function renderDaily() {
   const grid = $('daily-grid');
@@ -1245,11 +1342,11 @@ function renderDaily() {
     const d = document.createElement('div');
     d.className = 'day-cell' + (i < save.dailyIdx || (!canClaim && i === save.dailyIdx) ? ' done' : '') +
       (canClaim && i === save.dailyIdx ? ' today' : '');
-    d.innerHTML = (i + 1) + '日目<span class="amt">' + amt + '</span>';
+    d.innerHTML = tx('dayN').replace('{n}', i + 1) + '<span class="amt">' + amt + '</span>';
     grid.appendChild(d);
   });
   $('btn-daily-claim').disabled = !canClaim;
-  $('btn-daily-claim').textContent = canClaim ? DAILY_REWARDS[save.dailyIdx % 7] + 'コイン うけとる' : 'あした また きてね';
+  $('btn-daily-claim').textContent = canClaim ? tx('claimCoins').replace('{n}', DAILY_REWARDS[save.dailyIdx % 7]) : tx('comeTomorrow');
 }
 function claimDaily() {
   if (save.dailyLast === todayStr()) return;
@@ -1383,8 +1480,12 @@ $('btn-daily-close').addEventListener('click', () => $('overlay-daily').classLis
 $('btn-opt-close').addEventListener('click', () => $('overlay-options').classList.remove('show'));
 $('btn-opt-motion').addEventListener('click', () => {
   save.motion = save.motion === false ? true : false; persist();
-  $('btn-opt-motion').textContent = 'うごき：' + (save.motion ? 'ON' : 'OFF');
+  refreshOptionLabels();
   applyMotion();
+});
+$('btn-opt-lang').addEventListener('click', () => {
+  save.lang = lang() === 'en' ? 'ja' : 'en'; persist();
+  applyLang();
 });
 $('btn-dock-shelf').addEventListener('click', openShelf);
 $('btn-shelf-close').addEventListener('click', () => $('overlay-shelf').classList.remove('show'));
@@ -1394,22 +1495,20 @@ $('room-scroll').addEventListener('click', e => {
 }, true);
 $('btn-opt-bgm').addEventListener('click', () => {
   save.muted = !save.muted; persist();
-  $('btn-opt-bgm').textContent = 'おんがく：' + (save.muted ? 'OFF' : 'ON');
+  refreshOptionLabels();
   if (save.muted) { stopBgm(); stopFanfare(); } else { audioUnlocked = true; playBgm(); }
 });
 $('btn-opt-reset').addEventListener('click', () => {
-  if (confirm('データを ぜんぶ けして、はじめからに しますか？')) {
+  if (confirm(tx('resetConfirm'))) {
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
     location.reload();
   }
 });
 function openDaily() { renderDaily(); $('overlay-daily').classList.add('show'); }
 function openOptions() {
-  $('btn-opt-bgm').textContent = 'おんがく：' + (save.muted ? 'OFF' : 'ON');
-  $('btn-opt-motion').textContent = 'うごき：' + (save.motion === false ? 'OFF' : 'ON');
+  refreshOptionLabels();
   $('overlay-options').classList.add('show');
 }
-$('btn-title-daily').addEventListener('click', openDaily);
 $('btn-dock-daily').addEventListener('click', openDaily);
 $('btn-title-options').addEventListener('click', openOptions);
 $('btn-dock-options').addEventListener('click', openOptions);
@@ -1445,6 +1544,7 @@ buildTitleHero();
 buildTitleDecor();
 applyMotion();
 renderWallet();
+applyLang();
 prepareFanfareBuffer();
 </script>
 </body>
