@@ -8,7 +8,7 @@
   html,body{margin:0;padding:0;height:100%;background:#2b1c10;overflow:hidden;touch-action:none;
     font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
     -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-  #cv{display:block;width:100vw;height:100dvh}
+  #cv{display:block;width:100vw;height:100dvh;touch-action:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -197,10 +197,13 @@ let clearInfo=null;
 const ptr={ down:false, id:null, sx:0, sy:0, st:0, moved:0, lx:0 };
 let chargePtrId=null;
 function toLogical(e){ const r=cv.getBoundingClientRect();
-  return { x:(e.clientX-r.left)*(cv.width/r.width)-view.ox, y:(e.clientY-r.top)*(cv.height/r.height)-view.oy };
+  const dx=(e.clientX-r.left)*(cv.width/r.width), dy=(e.clientY-r.top)*(cv.height/r.height);
+  return { x:(dx-view.ox)/view.s, y:(dy-view.oy)/view.s };
 }
 function shootBtnPos(){ return { x:W-58, y:H-64, r:40 }; }
+cv.addEventListener('contextmenu', e=>{ e.preventDefault(); });
 cv.addEventListener('pointerdown', e=>{
+  e.preventDefault();
   audio();
   const p=toLogical(e);
   if(screen==='game'&&G){
