@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ミズーのドリブル！溢れたおもちゃを蹴散らせ！！（試作v3）</title>
+<title>ミズーのドリブル！溢れたおもちゃを蹴散らせ！！（試作v4）</title>
 <style>
   html,body{margin:0;padding:0;height:100%;background:#2b1c10;overflow:hidden;touch-action:none;
     font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
@@ -22,7 +22,8 @@ const VIEW_Z=42;                     // 見える奥行き(m)
 const COURSE_LEN=300;                // コース全長(m)
 const BASE_SPEED=9.0;                // 前進速度(m/s)
 const LANE=1.25;                     // プレイヤーの左右可動域
-const LVL=4.2, LVLP=3.9;             // v3: 積み上げ1段の高さ（壁・左右／フィナーレ山）
+const LVL=4.2, LVLP=3.9;             // 積み上げ1段の高さ（壁・左右／フィナーレ山）
+const BALL_R=36;                     // v4: ボールの半径(px@z=0)。ミズー(158px)の下半身くらい
 const cv=document.getElementById('cv');
 const ctx=cv.getContext('2d');
 let view={s:1,ox:0,oy:0};
@@ -76,57 +77,73 @@ function sfxScatter(n){ noiseBurst(0.3,0.22);
 function sfxBump(){ beep(140,60,0.2,'sine',0.18); noiseBurst(0.12,0.10); }
 function sfxIn(){ beep(880,1320,0.12,'triangle',0.10); }
 function sfxClear(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,f,0.22,'triangle',0.10),i*130)); }
+function sfxKick(){ beep(620,1180,0.07,'triangle',0.06); noiseBurst(0.05,0.05); }
+function sfxGold(){ [880,1174,1568].forEach((f,i)=>setTimeout(()=>beep(f,f,0.11,'triangle',0.08),i*60)); }
+function sfxFull(){ [659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,f,0.16,'triangle',0.09),i*80)); }
 
-// ===== おもちゃ定義（v2: 大きめ・種類追加） =====
+// ===== おもちゃ定義（v4: 種類ごとにポイントが違う） =====
 const TOY_TYPES=['block','ball','car','bear','donut','robot','rocket'];
 const TOY_COLORS=['#ef5350','#42a5f5','#ffca28','#66bb6a','#ab47bc','#ffa726','#ec407a','#26a69a'];
+const TOY_POINTS={ ball:10, block:10, car:20, bear:20, donut:20, rocket:30, robot:30, gold:100 };
+function ptsFor(type){ return TOY_POINTS[type]||10; }
 function pickToy(rng){ return TOY_TYPES[Math.floor(rng()*TOY_TYPES.length)]; }
 function pickColor(rng){ return TOY_COLORS[Math.floor(rng()*TOY_COLORS.length)]; }
 
 // ===== コース生成 =====
-// 山の壁: 通路いっぱいに積まれた壁。シュートで崩す。
+// 山の壁: 通路いっぱいに積まれた壁。チャージシュートで崩す。
 function makeWall(dist,rng){
   const toys=[];
   const cols=[-1.42,-0.85,-0.28,0.28,0.85,1.42];
   for(let ci=0;ci<cols.length;ci++){
     const hgt=3+(rng()>0.55?1:0);
     for(let lvl=0;lvl<hgt;lvl++){
+      const type=pickToy(rng);
       toys.push({ dx:cols[ci]+(rng()-0.5)*0.14, dz:(rng()-0.5)*0.5, lvl:lvl,
-        type:pickToy(rng), color:pickColor(rng),
-        size:104+rng()*28, rot:(rng()-0.5)*0.4 });
+        type:type, color:pickColor(rng), pts:ptsFor(type),
+        size:104+rng()*28, rot:(rng()-0.5)*0.4, broken:false });
     }
   }
   toys.sort((a,b)=>(b.dz-a.dz)||(a.lvl-b.lvl));
-  return { dist:dist, toys:toys, hit:false, wobbleT:0 };
+  return { dist:dist, toys:toys, state:'stand', wobbleT:0, toppleT:0 };
 }
-// 床の単体おもちゃ: 避ける障害物
-function makeObstacles(walls,rng){
-  const obs=[];
-  let d=24;
-  while(d<272){
-    const nearWall=walls.some(w=>Math.abs(w.dist-d)<7);
-    if(!nearWall){
-      obs.push({ dist:d, x:(rng()*2-1)*0.95, type:pickToy(rng), color:pickColor(rng),
-        size:104+rng()*28, rot:(rng()-0.5)*0.6, bumped:false, fallT:0 });
-      if(rng()>0.72){
-        const x2=(rng()*2-1)*0.95;
-        obs.push({ dist:d+1.6, x:x2, type:pickToy(rng), color:pickColor(rng),
-          size:104+rng()*28, rot:(rng()-0.5)*0.6, bumped:false, fallT:0 });
-      }
+// 流れてくるおもちゃ: 単体＆小グループで次々出現。触れるとキックで吹っ飛ばす。
+function makeStream(walls,rng){
+  const toys=[];
+  const nearWall=d=>walls.some(w=>d>w.dist-11&&d<w.dist+6);
+  let d=12;
+  while(d<276){
+    if(nearWall(d)){ d+=2; continue; }
+    const r=rng();
+    const n=r<0.55?1:(r<0.85?2:3);
+    const bx=(rng()*2-1)*0.8;
+    for(let i=0;i<n;i++){
+      const type=pickToy(rng);
+      toys.push({ dist:d+i*1.3,
+        x:Math.max(-1.1,Math.min(1.1, bx+(i-(n-1)/2)*0.75+(rng()-0.5)*0.2)),
+        type:type, color:pickColor(rng), pts:ptsFor(type),
+        size:104+rng()*28, rot:(rng()-0.5)*0.6, state:'wait' });
     }
-    d+=6.5+rng()*5;
+    d+=5.5+rng()*3.2;
   }
-  return obs;
+  // 金のおもちゃ（レア・少し取りにくい端の位置に）
+  for(const gd of [40,90,140,190,240]){
+    for(let i=toys.length-1;i>=0;i--) if(Math.abs(toys[i].dist-gd)<3) toys.splice(i,1);
+    toys.push({ dist:gd, x:(gd%4===0?1:-1)*1.05, type:'gold', color:'#ffca28', pts:100,
+      size:112, rot:0, state:'wait' });
+  }
+  toys.sort((a,b)=>a.dist-b.dist);
+  return toys;
 }
-// フィナーレ用: 箱の手前の山
+// フィナーレ用: 箱の手前の大きな山
 function makeFinalPile(rng){
   const toys=[];
   const n=16;
   for(let i=0;i<n;i++){
     const a=rng()*Math.PI*2, r=rng()*0.55;
     const lvl=(i>=n*0.6)?(i>=n*0.87?2:1):0;
+    const type=pickToy(rng);
     toys.push({ dx:Math.cos(a)*r, dz:Math.sin(a)*r*0.7, lvl:lvl,
-      type:pickToy(rng), color:pickColor(rng),
+      type:type, color:pickColor(rng), pts:ptsFor(type),
       size:102+rng()*28, rot:(rng()-0.5)*0.5 });
   }
   toys.sort((a,b)=>(b.dz-a.dz)||(a.lvl-b.lvl));
@@ -137,7 +154,7 @@ function sideSegToys(si,side){
   const toys=[];
   for(let col=0;col<2;col++){
     const seed=si*13.7+side*7.3+col*3.1;
-    const hgt=4+Math.floor(hr(seed)*3);           // v3: 4〜6段（谷の壁のように高く）
+    const hgt=4+Math.floor(hr(seed)*3);           // 4〜6段（谷の壁のように高く）
     for(let lvl=0;lvl<hgt;lvl++){
       const s2=seed+lvl*1.7;
       toys.push({
@@ -158,34 +175,45 @@ let G=null;
 function newGame(){
   const rng=mulberry(20261202);
   const walls=[55,105,155,205,252].map(d=>makeWall(d,rng));
-  const obstacles=makeObstacles(walls,rng);
+  const stream=makeStream(walls,rng);
   const finalPile=makeFinalPile(rng);
-  const total=walls.reduce((s,w)=>s+w.toys.length,0)+finalPile.toys.length;
+  const totalBase=stream.reduce((s,t)=>s+t.pts,0)
+    +walls.reduce((s,w)=>s+w.toys.reduce((a,t)=>a+t.pts,0),0)
+    +finalPile.toys.reduce((a,t)=>a+t.pts,0);
   G={ state:'play', p:0, speed:BASE_SPEED, slowT:0, shakeT:0, bumpCool:0,
       playerX:0, targetX:0, runT:0,
-      walls:walls, obstacles:obstacles, finalPile:finalPile,
-      parts:[], sparks:[],
-      ball:{ mode:'dribble', gx:0, gz:0, h:0.4, t:0, dur:0, fromX:0, toX:0, toZ:0, target:null },
-      scattered:0, total:total, combo:null, finaleStage:0, finaleT:0, boxBounce:0, boxIn:0 };
+      walls:walls, stream:stream, finalPile:finalPile,
+      parts:[], sparks:[], popups:[], bonusMsg:null,
+      ball:{ mode:'dribble', gx:0, gz:0, h:0.4, t:0, dur:0, fromX:0, toX:0, toZ:0, target:null, power:3 },
+      scattered:0, totalBase:totalBase,
+      score:0, chain:0, mult:1, kicks:0, maxChain:0,
+      charge:{ active:false, t:0, stage:0 },
+      finaleStage:0, finaleT:0, boxBounce:0, boxIn:0 };
 }
 let screen='title';   // title / game
 let clearInfo=null;
 
 // ===== 入力 =====
 const ptr={ down:false, id:null, sx:0, sy:0, st:0, moved:0, lx:0 };
+let chargePtrId=null;
 function toLogical(e){ const r=cv.getBoundingClientRect();
   return { x:(e.clientX-r.left)*(cv.width/r.width)-view.ox, y:(e.clientY-r.top)*(cv.height/r.height)-view.oy };
 }
 function shootBtnPos(){ return { x:W-58, y:H-64, r:40 }; }
 cv.addEventListener('pointerdown', e=>{
   audio();
-  const p=toLogical(e); ptr.down=true; ptr.id=e.pointerId; ptr.sx=p.x; ptr.sy=p.y; ptr.lx=p.x;
-  ptr.st=performance.now(); ptr.moved=0;
+  const p=toLogical(e);
   if(screen==='game'&&G){
     const b=shootBtnPos();
-    if(Math.hypot(p.x-b.x,p.y-b.y)<b.r+8){ tryShoot(); ptr.down=false; return; }
+    if(Math.hypot(p.x-b.x,p.y-b.y)<b.r+10){
+      chargePtrId=e.pointerId; startCharge();
+      try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+      return;
+    }
   }
-  cv.setPointerCapture(e.pointerId);
+  ptr.down=true; ptr.id=e.pointerId; ptr.sx=p.x; ptr.sy=p.y; ptr.lx=p.x;
+  ptr.st=performance.now(); ptr.moved=0;
+  try{ cv.setPointerCapture(e.pointerId); }catch(err){}
 });
 cv.addEventListener('pointermove', e=>{
   if(!ptr.down||e.pointerId!==ptr.id) return;
@@ -196,79 +224,132 @@ cv.addEventListener('pointermove', e=>{
   ptr.lx=p.x;
 });
 cv.addEventListener('pointerup', e=>{
+  if(e.pointerId===chargePtrId){ chargePtrId=null; releaseShot(); return; }
   if(e.pointerId!==ptr.id) return; ptr.down=false;
-  const p=toLogical(e), quick=performance.now()-ptr.st<300, still=ptr.moved<14;
+  const p=toLogical(e);
   if(screen==='title'){ startGame(); return; }
-  if(screen==='game'&&G){
-    if(G.state==='clear'){ handleClearTap(p); return; }
-    if(quick&&still) tryShoot();
-  }
+  if(screen==='game'&&G&&G.state==='clear'){ handleClearTap(p); }
 });
-cv.addEventListener('pointercancel', ()=>{ ptr.down=false; });
+cv.addEventListener('pointercancel', e=>{
+  if(e.pointerId===chargePtrId){ chargePtrId=null; releaseShot(); }
+  if(e.pointerId===ptr.id) ptr.down=false;
+});
 addEventListener('keydown', e=>{
-  if(screen==='title'&&(e.code==='Space'||e.code==='Enter')){ audio(); startGame(); }
+  if(screen==='title'&&(e.code==='Space'||e.code==='Enter')){ audio(); startGame(); return; }
   if(screen==='game'&&G){
-    if(e.code==='Space'){ e.preventDefault(); tryShoot(); }
+    if(e.code==='Space'){ e.preventDefault(); if(!e.repeat) startCharge(); }
     if(e.code==='ArrowLeft') G.targetX=Math.max(-LANE,G.targetX-0.35);
     if(e.code==='ArrowRight') G.targetX=Math.min(LANE,G.targetX+0.35);
   }
 });
+addEventListener('keyup', e=>{
+  if(e.code==='Space') releaseShot();
+});
 function startGame(){ newGame(); screen='game'; }
 
-// ===== シュート＆蹴散らし =====
+// ===== チャージ＆シュート =====
 function nearestWall(maxZ){
   let best=null;
   for(const w of G.walls){
-    if(w.hit) continue;
+    if(w.state==='gone') continue;
     const z=w.dist-G.p;
     if(z>-0.5&&z<=maxZ&&(!best||z<best.z)) best={wall:w,z:z};
   }
   return best;
 }
-function tryShoot(){
+function chargeStageOf(t){ return t<0.4?1:(t<0.9?2:3); }
+function startCharge(){
   if(!G||G.ball.mode!=='dribble') return;
+  if(G.state!=='play'&&!(G.state==='finale'&&G.finaleStage===1)) return;
+  if(G.charge.active) return;
+  G.charge.active=true; G.charge.t=0; G.charge.stage=1;
+}
+function releaseShot(){
+  if(!G||!G.charge.active) return;
+  const power=G.charge.stage;
+  G.charge.active=false; G.charge.t=0; G.charge.stage=0;
+  if(G.ball.mode!=='dribble') return;
   if(G.state==='play'){
-    const t=nearestWall(18);
-    if(!t) return;
-    launchBall(t.wall, t.z, 0.15+t.z*0.012);
+    const t=nearestWall(20);
+    if(!t){ hopBall(); return; }
+    launchBall(t.wall, t.z, (0.16+t.z*0.011)*(1.15-power*0.13), power);
   }else if(G.state==='finale'&&G.finaleStage===1){
     if(G.finalPile.hit) return;
-    launchBall(G.finalPile, G.finalPile.dist-G.p, 0.30);
+    launchBall(G.finalPile, G.finalPile.dist-G.p, 0.34-power*0.03, power);
   }
 }
-function launchBall(target,toZ,dur){
+function hopBall(){
+  const b=G.ball; b.mode='bump'; b.t=0; b.dur=0.35; b.fromX=G.playerX;
+  beep(400,700,0.08,'triangle',0.05);
+}
+function launchBall(target,toZ,dur,power){
   const b=G.ball;
-  b.mode='fly'; b.t=0; b.dur=dur; b.target=target;
+  b.mode='fly'; b.t=0; b.dur=dur; b.target=target; b.power=power;
   b.fromX=G.playerX; b.toX=G.playerX*0.35; b.toZ=toZ;
   sfxShoot();
 }
-function scatterWall(wall){
-  wall.hit=true;
+// 山の壁を崩す: チャージ段階で崩れる割合が変わる。残りは点にならず崩れ落ちる。
+function breakWall(wall,power){
+  const frac=[0,0.45,0.75,1][power];
   const pz=wall.dist-G.p;
-  for(const ty of wall.toys){
-    const gx=ty.dx, gz=pz+ty.dz;
-    G.parts.push({ gx:gx, gz:gz, h:0.35+ty.lvl*LVL, vgx:gx*2.4+(Math.random()-0.5)*5.5,
+  const sorted=wall.toys.slice().sort((a,b)=>(a.lvl-b.lvl)||(a.dz-b.dz));
+  const nBreak=Math.ceil(sorted.length*frac);
+  let gained=0;
+  sorted.forEach((ty,i)=>{
+    if(i>=nBreak) return;
+    ty.broken=true; gained+=ty.pts*G.mult;
+    G.parts.push({ gx:ty.dx, gz:pz+ty.dz, h:0.35+ty.lvl*LVL, vgx:ty.dx*2.4+(Math.random()-0.5)*5.5,
       vgz:-(4+Math.random()*8.5), vh:5.5+Math.random()*6.5+ty.lvl*1.3,
       rot:ty.rot, vrot:(Math.random()-0.5)*15, size:ty.size,
-      type:ty.type, color:ty.color, counted:true, finale:false,
+      type:ty.type, color:ty.color, pts:0, toBox:false, finale:false,
       rest:false, restT:0, gone:false });
+  });
+  G.score+=gained; G.scattered+=nBreak;
+  G.popups.push({ x:screenX(0,pz), y:groundY(pz)-300*persp(pz), text:'+'+gained, t:0, gold:power>=3, size:26 });
+  if(power>=3){
+    wall.state='gone';
+    G.score+=200;
+    G.bonusMsg={ text:'ぜんぶ蹴散らした！ +200', t:0 };
+    G.chain+=3; if(G.chain>G.maxChain) G.maxChain=G.chain;
+    G.mult=Math.min(5,1+Math.floor(G.chain/5));
+    G.shakeT=Math.max(G.shakeT,0.45);
+    sfxScatter(nBreak); sfxFull();
+  }else{
+    wall.state='partial'; wall.toppleT=0.55; wall.wobbleT=0.5;
+    G.shakeT=Math.max(G.shakeT,0.3);
+    sfxScatter(nBreak);
   }
-  G.scattered+=wall.toys.length;
-  G.combo={ n:wall.toys.length, t:0 };
-  G.shakeT=Math.max(G.shakeT,0.35);
-  sfxScatter(wall.toys.length);
 }
-function scatterFinalPile(pile){
+// フィナーレの山: チャージ最大で全部、弱いと一部だけ箱に入る
+function scatterFinalPile(pile,power){
   pile.hit=true;
+  const frac=[0,0.45,0.75,1][power];
   const pz=pile.dist-G.p;
-  for(const ty of pile.toys){
+  const sorted=pile.toys.slice().sort((a,b)=>(a.lvl-b.lvl)||(a.dz-b.dz));
+  const nIn=Math.ceil(sorted.length*frac);
+  sorted.forEach((ty,i)=>{
     const gx=ty.dx, gz=pz+ty.dz;
-    G.parts.push({ gx:gx, gz:gz, h:0.35+ty.lvl*LVLP,
-      vgx:(0-gx)*2.2+(Math.random()-0.5)*2.8,
-      vgz:8.5+Math.random()*4, vh:5+Math.random()*3.5+ty.lvl*0.8,
-      rot:ty.rot, vrot:(Math.random()-0.5)*12, size:ty.size,
-      type:ty.type, color:ty.color, counted:false, finale:true,
-      rest:false, restT:0, gone:false });
+    if(i<nIn){
+      G.parts.push({ gx:gx, gz:gz, h:0.35+ty.lvl*LVLP,
+        vgx:(0-gx)*2.2+(Math.random()-0.5)*2.8,
+        vgz:8.5+Math.random()*4, vh:5+Math.random()*3.5+ty.lvl*0.8,
+        rot:ty.rot, vrot:(Math.random()-0.5)*12, size:ty.size,
+        type:ty.type, color:ty.color, pts:ty.pts, toBox:true, finale:true,
+        rest:false, restT:0, gone:false });
+    }else{
+      const dir=gx>=0?1:-1;
+      G.parts.push({ gx:gx, gz:gz, h:0.35+ty.lvl*LVLP,
+        vgx:dir*(2.5+Math.random()*1.5)+(Math.random()-0.5),
+        vgz:6+Math.random()*2, vh:4+Math.random()*2,
+        rot:ty.rot, vrot:(Math.random()-0.5)*12, size:ty.size,
+        type:ty.type, color:ty.color, pts:0, toBox:false, finale:true,
+        rest:false, restT:0, gone:false });
+    }
+  });
+  if(power>=3){
+    G.score+=200;
+    G.bonusMsg={ text:'ぜんぶ はいった！ +200', t:0 };
+    sfxFull();
   }
   G.finaleStage=2; G.finaleT=0;
   sfxScatter(pile.toys.length);
@@ -284,12 +365,50 @@ function doBump(ballToo){
   G.slowT=Math.max(G.slowT,0.55); G.shakeT=Math.max(G.shakeT,0.2);
   sfxBump();
 }
+// 流れてきたおもちゃをキック（種類×コンボ倍率のポイント）
+function kickToy(toy){
+  toy.state='gone';
+  const pts=toy.pts*G.mult;
+  G.score+=pts; G.kicks++;
+  G.popups.push({ x:screenX(toy.x,0.4), y:groundY(0.4)-76, text:'+'+pts, t:0,
+    gold:toy.type==='gold', size:toy.type==='gold'?30:21 });
+  G.parts.push({ gx:toy.x, gz:0.3, h:0.4,
+    vgx:(toy.x-G.playerX)*3+(Math.random()-0.5)*2.5,
+    vgz:-(3.5+Math.random()*3.5), vh:6.5+Math.random()*3.5,
+    rot:toy.rot, vrot:(Math.random()-0.5)*16, size:toy.size,
+    type:toy.type, color:toy.color, pts:0, toBox:false, finale:false,
+    rest:false, restT:0, gone:false });
+  const oldMult=G.mult;
+  G.chain++; if(G.chain>G.maxChain) G.maxChain=G.chain;
+  G.mult=Math.min(5,1+Math.floor(G.chain/5));
+  if(G.mult>oldMult)
+    G.popups.push({ x:W/2, y:252, text:'コンボ ×'+G.mult+'！', t:0, gold:true, size:30 });
+  if(toy.type==='gold') sfxGold(); else sfxKick();
+}
+// 取りこぼし: コンボが切れるだけ（失敗にはならない）
+function missToy(toy){
+  toy.state='gone';
+  if(G.chain>=3)
+    G.popups.push({ x:W/2, y:252, text:'コンボ とぎれた…', t:0, gold:false, size:19 });
+  G.chain=0; G.mult=1;
+  G.parts.push({ gx:toy.x, gz:-0.8, h:0.3,
+    vgx:toy.x*0.8, vgz:-(1+Math.random()), vh:1.5,
+    rot:toy.rot, vrot:(Math.random()-0.5)*6, size:toy.size,
+    type:toy.type, color:toy.color, pts:0, toBox:false, finale:false,
+    rest:false, restT:0, gone:false });
+}
 
 // ===== 更新 =====
 function update(dt){
   if(!G) return;
   const b=G.ball;
   if(G.bumpCool>0) G.bumpCool-=dt;
+  // チャージ
+  if(G.charge.active){
+    G.charge.t+=dt;
+    const st=chargeStageOf(G.charge.t);
+    if(st>G.charge.stage){ G.charge.stage=st; beep(500+st*220,700+st*260,0.08,'triangle',0.07); }
+  }
   // 前進
   if(G.state==='play'){
     let sp=BASE_SPEED;
@@ -316,8 +435,8 @@ function update(dt){
     }else if(G.finaleStage===3){
       if(G.finaleT>0.9){
         G.state='clear';
-        const r=G.scattered/G.total;
-        clearInfo={ n:G.scattered, total:G.total, stars:(r>=0.93?3:(r>=0.8?2:1)) };
+        clearInfo={ score:G.score, kicks:G.kicks, maxChain:G.maxChain,
+          stars:(G.score>=G.totalBase*1.5?3:(G.score>=G.totalBase*0.95?2:1)) };
         sfxClear();
       }
     }
@@ -325,21 +444,40 @@ function update(dt){
   G.runT+=dt*(G.state==='play'?G.speed/BASE_SPEED:0.25);
   G.playerX+=(G.targetX-G.playerX)*Math.min(1,dt*10);
   if(G.shakeT>0) G.shakeT-=dt;
-  if(G.combo){ G.combo.t+=dt; if(G.combo.t>1.1) G.combo=null; }
   if(G.boxBounce>0) G.boxBounce-=dt*3;
-  for(const w of G.walls) if(w.wobbleT>0) w.wobbleT-=dt;
-
-  // 床のおもちゃとの衝突（軽く跳ね返るだけ）
-  if(G.state==='play'){
-    for(const ob of G.obstacles){
-      if(ob.bumped) { if(ob.fallT<1) ob.fallT+=dt*3; continue; }
-      const z=ob.dist-G.p;
-      if(z<0.6&&z>-0.5&&Math.abs(G.playerX-ob.x)<0.55){
-        ob.bumped=true; ob.fallT=0;
-        if(G.bumpCool<=0){ doBump(true); G.bumpCool=0.35; }
+  for(const w of G.walls){
+    if(w.wobbleT>0) w.wobbleT-=dt;
+    if(w.state==='partial'){
+      w.toppleT-=dt;
+      if(w.toppleT<=0){
+        w.state='gone';
+        const pz=w.dist-G.p;
+        for(const ty of w.toys){
+          if(ty.broken) continue;
+          ty.broken=true;
+          G.parts.push({ gx:ty.dx, gz:pz+ty.dz, h:0.35+ty.lvl*LVL,
+            vgx:ty.dx*1.5+(Math.random()-0.5)*2, vgz:-(1+Math.random()*2), vh:1.5+Math.random()*2,
+            rot:ty.rot, vrot:(Math.random()-0.5)*8, size:ty.size,
+            type:ty.type, color:ty.color, pts:0, toBox:false, finale:false,
+            rest:false, restT:0, gone:false });
+        }
+        noiseBurst(0.15,0.10);
       }
     }
   }
+  // 流れてくるおもちゃ: 触れたらキック、通り過ぎたら取りこぼし
+  if(G.state==='play'){
+    for(const toy of G.stream){
+      if(toy.state!=='wait') continue;
+      const z=toy.dist-G.p;
+      if(z<0.8&&z>-0.7&&Math.abs(G.playerX-toy.x)<0.62) kickToy(toy);
+      else if(z<-1.4) missToy(toy);
+    }
+  }
+  // ポップ表示
+  for(const pp of G.popups){ pp.t+=dt; pp.y-=34*dt; }
+  G.popups=G.popups.filter(pp=>pp.t<0.9);
+  if(G.bonusMsg){ G.bonusMsg.t+=dt; if(G.bonusMsg.t>1.3) G.bonusMsg=null; }
 
   // ボール
   if(b.mode==='dribble'){ b.gx=G.playerX; b.gz=0; b.h=0.35; }
@@ -347,10 +485,10 @@ function update(dt){
     b.t+=dt; const k=Math.min(1,b.t/b.dur);
     b.gx=b.fromX+(b.toX-b.fromX)*k;
     b.gz=b.toZ*k;
-    b.h=0.35+Math.sin(k*Math.PI)*1.5+(b.toZ*0.02)*k;
+    b.h=0.35+Math.sin(k*Math.PI)*(1.2+b.power*0.35)+(b.toZ*0.02)*k;
     if(k>=1){
       const t=b.target;
-      if(t&&!t.hit){ if(t.final) scatterFinalPile(t); else scatterWall(t); }
+      if(t&&!t.hit&&(t.final||t.state==='stand')){ if(t.final) scatterFinalPile(t,b.power); else breakWall(t,b.power); }
       ballBack();
     }
   }
@@ -376,8 +514,11 @@ function update(dt){
     pt.gx+=pt.vgx*dt; pt.gz+=pt.vgz*dt; pt.h+=pt.vh*dt;
     pt.rot+=pt.vrot*dt;
     if(pt.finale&&pt.gz>=boxZ-0.9){
-      if(Math.abs(pt.gx)<=1.5&&pt.h<9.5){
-        pt.rest=true; pt.gone=true; G.boxIn++; G.scattered++; G.boxBounce=1; sfxIn();
+      if(pt.toBox&&Math.abs(pt.gx)<=1.5&&pt.h<9.5){
+        pt.rest=true; pt.gone=true; G.boxIn++; G.scattered++; G.boxBounce=1;
+        const pts=pt.pts*G.mult; G.score+=pts;
+        G.popups.push({ x:screenX(pt.gx,boxZ), y:groundY(boxZ)-300*persp(boxZ), text:'+'+pts, t:0, gold:false, size:19 });
+        sfxIn();
         for(let i=0;i<5;i++) G.sparks.push({ gx:(Math.random()-0.5)*1.4, gz:boxZ-0.6,
           h:5.5+Math.random()*2.5, vgx:(Math.random()-0.5)*3, vgz:(Math.random()-0.5)*2,
           vh:2+Math.random()*3, t:0 });
@@ -398,8 +539,8 @@ function update(dt){
   G.sparks=G.sparks.filter(sp=>sp.t<0.7);
 }
 function handleClearTap(p){
-  if(p.x>W/2-95&&p.x<W/2+95&&p.y>512&&p.y<572){ startGame(); }
-  else if(p.x>W/2-70&&p.x<W/2+70&&p.y>586&&p.y<626){ screen='title'; G=null; clearInfo=null; }
+  if(p.x>W/2-95&&p.x<W/2+95&&p.y>524&&p.y<580){ startGame(); }
+  else if(p.x>W/2-70&&p.x<W/2+70&&p.y>590&&p.y<622){ screen='title'; G=null; clearInfo=null; }
 }
 
 // ===== 描画ヘルパー =====
@@ -439,6 +580,19 @@ function drawToyShape(g,type,color,s,rot){
     g.fillStyle=color; g.beginPath(); g.arc(0,0,s/2,0,7); g.fill(); g.stroke();
     g.strokeStyle='rgba(255,255,255,0.9)'; g.lineWidth=s*0.12;
     g.beginPath(); g.arc(0,0,s*0.30,-0.4,1.7); g.stroke();
+  }else if(type==='gold'){
+    const grad=g.createRadialGradient(-s*0.15,-s*0.18,s*0.08,0,0,s*0.55);
+    grad.addColorStop(0,'#fff59d'); grad.addColorStop(0.55,'#ffca28'); grad.addColorStop(1,'#ff8f00');
+    g.fillStyle=grad; g.beginPath(); g.arc(0,0,s/2,0,7); g.fill();
+    g.lineWidth=Math.max(1.5,s*0.06); g.strokeStyle='rgba(150,90,0,0.8)'; g.stroke();
+    g.fillStyle='rgba(255,255,255,0.95)';
+    g.beginPath();
+    for(let i=0;i<10;i++){
+      const a=-Math.PI/2+i*Math.PI/5, rad=(i%2===0)?s*0.24:s*0.11;
+      const px=Math.cos(a)*rad, py=Math.sin(a)*rad;
+      i===0?g.moveTo(px,py):g.lineTo(px,py);
+    }
+    g.closePath(); g.fill();
   }else if(type==='car'){
     g.fillStyle=color;
     rr(g,-s*0.55,-s*0.05,s*1.1,s*0.34,s*0.12); g.fill(); g.stroke();
@@ -490,10 +644,9 @@ function drawToyShape(g,type,color,s,rot){
   }
   g.restore();
 }
-// おもちゃスプライト（v3: 巨大化に伴う描画負荷対策。種類×色ごとに事前描画し drawImage で使い回す）
+// おもちゃスプライト（描画負荷対策。種類×色ごとに事前描画し drawImage で使い回す）
 // 静止おもちゃは回転まで焼き込んだスプライトを使い、描画時の回転変換をなくす（spin=true の飛散中だけ回転描画）
-// 種類ごとの実高さの正規化係数（どの種類も「高さ≒size」になるよう図形サイズを調整）
-const TYPE_HF={ block:1, ball:1, donut:1, car:1.30, bear:0.95, robot:0.85, rocket:0.88 };
+const TYPE_HF={ block:1, ball:1, donut:1, gold:1, car:1.30, bear:0.95, robot:0.85, rocket:0.88 };
 const SPR={};
 function toySprite(type,color){
   const key=type+'|'+color;
@@ -529,7 +682,6 @@ function drawToyImg(type,color,cx,cy,drawn,rot,spin){
   ctx.restore();
 }
 // 世界座標のおもちゃを1個描く（h=床からの高さ単位）
-// v3: ty.size は「z=0で描く高さ(px)÷1.3」。ミズー(158px)の0.8〜1.2倍になる寸法で生成側が設定する
 function drawToyWorld(gx,gz,h,ty,spin){
   const s=persp(gz);
   const sx=screenX(gx,gz);
@@ -541,7 +693,7 @@ function drawToyWorld(gx,gz,h,ty,spin){
 function drawBallAt(sx,sy,r,spin){
   ctx.save(); ctx.translate(sx,sy); ctx.rotate(spin);
   ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill();
-  ctx.lineWidth=Math.max(1,r*0.09); ctx.strokeStyle='#444'; ctx.stroke();
+  ctx.lineWidth=Math.max(1.5,r*0.07); ctx.strokeStyle='#444'; ctx.stroke();
   ctx.fillStyle='#333';
   ctx.beginPath();
   for(let i=0;i<5;i++){ const a=i*Math.PI*2/5-Math.PI/2;
@@ -593,7 +745,6 @@ function drawSideWalls(p){
       const baseZ=si*3-p;
       const toys=sideSegToys(si,side);
       items.push({ z:baseZ+1.4, f:()=>{
-        // 影
         ctx.fillStyle='rgba(60,30,5,0.20)';
         ctx.beginPath();
         ctx.ellipse(screenX(side*2.2,baseZ+1.2),groundY(baseZ+1.2)+3,200*persp(baseZ+1.2),12*persp(baseZ+1.2),0,0,7);
@@ -628,7 +779,7 @@ function drawBox(z,bounce){
   txt('おもちゃ箱',cx,gy-bh*0.45,Math.max(11,30*s),'#fff');
 }
 function drawWall(wall){
-  const z=wall.dist-G.p; if(z<-1||z>VIEW_Z) return;
+  const z=wall.dist-G.p; if(z<-1||z>VIEW_Z||wall.state==='gone') return;
   const wob=wall.wobbleT>0? Math.sin(wall.wobbleT*40)*0.02*(wall.wobbleT/0.45):0;
   ctx.fillStyle='rgba(60,30,5,0.25)';
   ctx.beginPath();
@@ -636,20 +787,18 @@ function drawWall(wall){
   ctx.fill();
   ctx.save();
   if(wob){ ctx.translate(screenX(0,z),groundY(z)); ctx.rotate(wob); ctx.translate(-screenX(0,z),-groundY(z)); }
-  for(const ty of wall.toys) drawToyWorld(ty.dx, z+ty.dz, 0.3+ty.lvl*LVL, ty);
+  for(const ty of wall.toys){ if(!ty.broken) drawToyWorld(ty.dx, z+ty.dz, 0.3+ty.lvl*LVL, ty); }
   ctx.restore();
 }
-function drawObstacle(ob){
-  const z=ob.dist-G.p; if(z<-1||z>VIEW_Z) return;
+function drawStreamToy(toy){
+  const z=toy.dist-G.p; if(z<-1||z>VIEW_Z) return;
   const s=persp(z);
   ctx.fillStyle='rgba(60,30,5,0.22)';
-  ctx.beginPath(); ctx.ellipse(screenX(ob.x,z),groundY(z)+3,ob.size*s*0.75,7*s,0,0,7); ctx.fill();
-  if(ob.bumped){
-    const k=Math.min(1,ob.fallT), dir=ob.x>=0?1:-1;
-    const ty={ type:ob.type, color:ob.color, size:ob.size, rot:ob.rot+dir*1.35*k };
-    drawToyWorld(ob.x, z, 0.02, ty, true);
-  }else{
-    drawToyWorld(ob.x, z, 0.05, ob);
+  ctx.beginPath(); ctx.ellipse(screenX(toy.x,z),groundY(z)+3,toy.size*s*0.75,7*s,0,0,7); ctx.fill();
+  drawToyWorld(toy.x, z, 0.05, toy);
+  if(toy.type==='gold'){
+    const tw=0.75+0.25*Math.sin(performance.now()/160);
+    star(screenX(toy.x,z), groundY(z)-toy.size*s*1.45, 8*s*tw, '#ffeb3b');
   }
 }
 function drawFinalPile(pile){
@@ -682,48 +831,90 @@ function drawBall(){
   const b=G.ball;
   if(b.mode==='dribble'){
     const ph=G.runT*9;
-    const bx=screenX(G.playerX,0)+Math.sin(ph)*15;
-    const by=PY+4-Math.abs(Math.sin(ph))*22;
-    drawBallAt(bx,by,12,ph*0.8);
+    const bx=screenX(G.playerX,0)+Math.sin(ph)*22;
+    const by=PY+2-BALL_R-Math.abs(Math.sin(ph))*18;
+    ctx.fillStyle='rgba(60,30,5,0.25)';
+    ctx.beginPath(); ctx.ellipse(bx,PY+8,BALL_R*0.8,8,0,0,7); ctx.fill();
+    drawBallAt(bx,by,BALL_R,ph*0.8);
   }else{
     const s=persp(b.gz);
     const sx=screenX(b.gx,b.gz);
-    const sy=groundY(b.gz)-b.h*30*s-9*s;
-    drawBallAt(sx,sy,Math.max(4,13*s),G.runT*6);
+    const r=Math.max(6,BALL_R*s);
+    const sy=groundY(b.gz)-b.h*30*s-r*0.9;
+    drawBallAt(sx,sy,r,G.runT*6);
   }
 }
 function drawHUD(){
-  ctx.fillStyle='rgba(60,35,10,0.55)'; rr(ctx,10,10,168,34,17); ctx.fill();
-  ctx.save(); ctx.translate(30,27); drawToyShape(ctx,'block','#ffca28',17,0.2); ctx.restore();
-  txt('蹴散らした '+G.scattered+' / '+G.total,104,28,16,'#fff');
-  ctx.fillStyle='rgba(60,35,10,0.4)'; rr(ctx,196,17,178,12,6); ctx.fill();
+  // スコア（常時表示）
+  ctx.fillStyle='rgba(60,35,10,0.55)'; rr(ctx,10,10,196,40,20); ctx.fill();
+  txt('スコア '+G.score,108,31,19,'#fff');
+  // コンボ倍率
+  if(G.chain>=2){
+    ctx.fillStyle='rgba(60,35,10,0.45)'; rr(ctx,10,56,168,28,14); ctx.fill();
+    txt('コンボ ×'+G.mult+'（'+G.chain+'れんぞく）',94,71,14,'#ffeb3b');
+  }
+  // 進み具合
+  ctx.fillStyle='rgba(60,35,10,0.4)'; rr(ctx,222,20,140,11,6); ctx.fill();
   const pr=Math.min(1,G.p/COURSE_LEN);
-  ctx.fillStyle='#ffd54f'; if(pr>0){ rr(ctx,198,19,174*pr,8,4); ctx.fill(); }
-  txt('ゴール',392,23,11,'#fff');
-  if(G.combo){
-    const t=G.combo.t, sc=t<0.15? t/0.15 : 1, a=t>0.75? Math.max(0,1-(t-0.75)/0.35):1;
+  ctx.fillStyle='#ffd54f'; if(pr>0){ rr(ctx,224,22,136*pr,7,4); ctx.fill(); }
+  txt('ゴール',390,26,11,'#fff');
+  // ボーナス表示
+  if(G.bonusMsg){
+    const t=G.bonusMsg.t, sc=t<0.15? t/0.15 : 1, a=t>0.95? Math.max(0,1-(t-0.95)/0.35):1;
     ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2,238); ctx.scale(sc,sc);
-    txt(G.combo.n+' コンボ！',0,0,44,'#ffeb3b');
+    txt(G.bonusMsg.text,0,0,34,'#ffeb3b');
     ctx.restore();
   }
-  const wallNear=(G.state==='play'&&nearestWall(18));
-  if(wallNear||(G.state==='finale'&&G.finaleStage===1)){
-    const bp=shootBtnPos(), pulse=1+0.08*Math.sin(performance.now()/120);
-    ctx.save(); ctx.translate(bp.x,bp.y); ctx.scale(pulse,pulse);
-    ctx.fillStyle='rgba(239,83,80,0.92)';
-    ctx.beginPath(); ctx.arc(0,0,bp.r,0,7); ctx.fill();
-    ctx.lineWidth=4; ctx.strokeStyle='#fff'; ctx.stroke();
-    txt('シュート',0,2,17,'#fff');
+  // ポップ表示（+○○点）
+  for(const pp of G.popups){
+    const a=pp.t>0.6? Math.max(0,1-(pp.t-0.6)/0.3):1;
+    ctx.save(); ctx.globalAlpha=a;
+    txt(pp.text,pp.x,pp.y,pp.size,pp.gold?'#ffb300':'#ffffff');
     ctx.restore();
-    if(wallNear&&G.ball.mode==='dribble'){
-      const pz=wallNear.z;
-      txt('タップでシュート！',screenX(0,pz),groundY(pz)-470*persp(pz)-14,19,'#fff176');
+  }
+  // シュートボタン（常時表示。長押しでチャージ）
+  const inPlay=(G.state==='play'||(G.state==='finale'&&G.finaleStage===1));
+  if(inPlay){
+    const bp=shootBtnPos();
+    const target=(G.state==='play'&&nearestWall(20))||(G.state==='finale'&&G.finaleStage===1);
+    const ch=G.charge;
+    ctx.save(); ctx.translate(bp.x,bp.y);
+    if(ch.active){
+      const stageCols=['','#ffd54f','#ffa726','#ef5350'];
+      const fill=Math.min(1,ch.t/1.3);
+      ctx.fillStyle='rgba(40,25,5,0.35)';
+      ctx.beginPath(); ctx.arc(0,0,bp.r+13,0,7); ctx.fill();
+      ctx.strokeStyle=stageCols[ch.stage]; ctx.lineWidth=8;
+      ctx.beginPath(); ctx.arc(0,0,bp.r+13,-Math.PI/2,-Math.PI/2+fill*Math.PI*2); ctx.stroke();
+      const sc=1+0.06*ch.stage+0.03*Math.sin(performance.now()/90);
+      ctx.scale(sc,sc);
+      ctx.fillStyle=stageCols[ch.stage];
+      ctx.beginPath(); ctx.arc(0,0,bp.r,0,7); ctx.fill();
+      ctx.lineWidth=4; ctx.strokeStyle='#fff'; ctx.stroke();
+      txt(ch.stage>=3?'MAX！':'シュート',0,2,17,'#fff');
+      ctx.restore();
+      txt('ため '+ch.stage+' / 3',bp.x,bp.y-bp.r-30,15,'#fff176');
+    }else{
+      const pulse=target? 1+0.08*Math.sin(performance.now()/120) : 1;
+      ctx.scale(pulse,pulse);
+      ctx.fillStyle=target? 'rgba(239,83,80,0.92)' : 'rgba(120,90,60,0.75)';
+      ctx.beginPath(); ctx.arc(0,0,bp.r,0,7); ctx.fill();
+      ctx.lineWidth=4; ctx.strokeStyle='#fff'; ctx.stroke();
+      txt('シュート',0,-6,17,'#fff');
+      txt('長押し',0,15,11,'#fff');
+      ctx.restore();
+    }
+    if(target&&G.ball.mode==='dribble'&&!ch.active){
+      if(G.state==='play'){
+        const pz=nearestWall(20).z;
+        txt('ボタンを長押しで ためて シュート！',screenX(0,pz),groundY(pz)-470*persp(pz)-14,17,'#fff176');
+      }else{
+        txt('ボタンを長押しで ためて シュート！',W/2,300+Math.sin(performance.now()/200)*5,21,'#fff176');
+      }
     }
   }
-  if(G.state==='finale'&&G.finaleStage===1){
-    txt('おもちゃ箱に シュート！',W/2,300+Math.sin(performance.now()/200)*5,24,'#fff176');
-  }
 }
+
 function drawTitleScr(){
   drawRoom(0);
   // 左右の壁と正面の壁でゲーム画面のイメージを見せる
@@ -731,8 +922,10 @@ function drawTitleScr(){
   const demoWall={ dist:17, toys:[], hit:false, wobbleT:0 };
   const rng=mulberry(7);
   const cols=[-1.42,-0.85,-0.28,0.28,0.85,1.42];
-  for(const cx of cols) for(let lvl=0;lvl<3;lvl++)
-    demoWall.toys.push({ dx:cx, dz:0, lvl:lvl, type:pickToy(rng), color:pickColor(rng), size:120, rot:0 });
+  for(const cx of cols) for(let lvl=0;lvl<3;lvl++){
+    const type=pickToy(rng);
+    demoWall.toys.push({ dx:cx, dz:0, lvl:lvl, type:type, color:pickColor(rng), pts:ptsFor(type), size:120, rot:0, broken:false });
+  }
   demoWall.toys.sort((a,b)=>a.lvl-b.lvl);
   items.push({ z:17, f:()=>{
     ctx.fillStyle='rgba(60,30,5,0.25)';
@@ -741,19 +934,22 @@ function drawTitleScr(){
   }});
   items.sort((a,b)=>b.z-a.z);
   for(const it of items) it.f();
-  // 後ろ姿ミズー
+  // 後ろ姿ミズー＋大きなボール
   const img=IMG.back1, hgt=170, wid=hgt*256/384;
   ctx.fillStyle='rgba(60,30,5,0.28)';
   ctx.beginPath(); ctx.ellipse(W/2,PY+8,46,9,0,0,7); ctx.fill();
   if(img.complete&&img.naturalWidth) ctx.drawImage(img,W/2-wid/2,PY-hgt+6,wid,hgt);
-  drawBallAt(W/2+10,PY+14,12,1.2);
+  ctx.fillStyle='rgba(60,30,5,0.25)';
+  ctx.beginPath(); ctx.ellipse(W/2+78,PY+8,BALL_R*0.8,8,0,0,7); ctx.fill();
+  drawBallAt(W/2+78,PY+2-BALL_R,BALL_R,1.2);
   ctx.fillStyle='rgba(50,25,5,0.30)'; ctx.fillRect(0,0,W,215);
   txt('ミズーのドリブル！',W/2,86,40,'#ffeb3b');
   txt('溢れたおもちゃを蹴散らせ！！',W/2,134,25,'#fff');
   ctx.fillStyle='rgba(239,83,80,0.95)'; rr(ctx,W/2-100,622,200,56,28); ctx.fill();
   ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke();
   txt('▶ スタート',W/2,651,24,'#fff');
-  txt('ドラッグで いどう ／ 山の壁は タップで シュート',W/2,706,15,'#fff');
+  txt('ドラッグで いどう ／ ふれると キック！',W/2,700,15,'#fff');
+  txt('山は ボタンを 長押しで ためて シュート',W/2,722,15,'#fff');
 }
 function drawClearScr(){
   drawRoom(G.p);
@@ -763,13 +959,14 @@ function drawClearScr(){
   txt('クリア！',W/2,168,38,'#e65100');
   for(let i=0;i<3;i++)
     star(W/2+(i-1)*72,224,30, i<clearInfo.stars? '#ffb300':'#d7ccc8');
-  const img=IMG.joy, hgt=180, wid=hgt*256/384;
-  if(img.complete&&img.naturalWidth) ctx.drawImage(img,W/2-wid/2,262,wid,hgt);
-  txt('蹴散らしたおもちゃ '+clearInfo.n+' / '+clearInfo.total+' こ',W/2,466,19,'#5d4037','center',800,true);
-  txt(clearInfo.stars===3?'ぜんぶ すっきり！':(clearInfo.stars===2?'あと すこし！':'また あそぼう！'),W/2,493,16,'#8d6e63','center',800,true);
-  ctx.fillStyle='#ef5350'; rr(ctx,W/2-95,512,190,60,30); ctx.fill();
+  const img=IMG.joy, hgt=165, wid=hgt*256/384;
+  if(img.complete&&img.naturalWidth) ctx.drawImage(img,W/2-wid/2,248,wid,hgt);
+  txt('スコア '+clearInfo.score+' てん',W/2,444,26,'#e65100','center',800,true);
+  txt('キック '+clearInfo.kicks+' こ ／ 最大コンボ '+clearInfo.maxChain+' れんぞく',W/2,476,16,'#8d6e63','center',800,true);
+  txt(clearInfo.stars===3?'ぜんぶ すっきり！':(clearInfo.stars===2?'あと すこし！':'また あそぼう！'),W/2,504,16,'#8d6e63','center',800,true);
+  ctx.fillStyle='#ef5350'; rr(ctx,W/2-95,524,190,56,28); ctx.fill();
   ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke();
-  txt('もう一度',W/2,543,23,'#fff');
+  txt('もう一度',W/2,553,22,'#fff');
   txt('タイトルにもどる',W/2,606,15,'#8d6e63');
 }
 function render(){
@@ -787,8 +984,8 @@ function render(){
   const items=[];
   if(boxZ<VIEW_Z) items.push({z:boxZ,f:()=>drawBox(boxZ,Math.max(0,G.boxBounce))});
   for(const it of drawSideWalls(G.p)) items.push(it);
-  for(const w of G.walls){ if(!w.hit) items.push({z:w.dist-G.p,f:()=>drawWall(w)}); }
-  for(const ob of G.obstacles) items.push({z:ob.dist-G.p,f:()=>drawObstacle(ob)});
+  for(const w of G.walls){ if(w.state!=='gone') items.push({z:w.dist-G.p,f:()=>drawWall(w)}); }
+  for(const toy of G.stream){ if(toy.state==='wait') items.push({z:toy.dist-G.p,f:()=>drawStreamToy(toy)}); }
   if(!G.finalPile.hit) items.push({z:G.finalPile.dist-G.p,f:()=>drawFinalPile(G.finalPile)});
   const nearParts=[];
   for(const pt of G.parts){ if(pt.gz>=1) items.push({z:pt.gz,f:()=>drawPart(pt)}); else nearParts.push(pt); }
@@ -815,7 +1012,8 @@ function loop(now){
 requestAnimationFrame(loop);
 // テスト用フック
 window.MD={ get G(){return G;}, get screen(){return screen;},
-  start:()=>startGame(), shoot:()=>tryShoot(),
+  start:()=>startGame(), 
+  chargeDown:()=>startCharge(), chargeUp:()=>releaseShot(),
   setP:(v)=>{ if(G) G.p=v; }, setX:(v)=>{ if(G){ G.targetX=v; G.playerX=v; } } };
 </script>
 </body>
