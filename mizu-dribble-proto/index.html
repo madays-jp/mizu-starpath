@@ -323,6 +323,42 @@ function breakWall(wall,power){
     sfxScatter(nBreak);
   }
 }
+// 山の壁への体当たり: 止まらずに崩して蹴散らすが、得点は入らない（得点はシュートで崩した分だけ）
+function slamWall(wall){
+  const pz=wall.dist-G.p;
+  let n=0;
+  for(const ty of wall.toys){
+    if(ty.broken) continue;
+    ty.broken=true; n++;
+    G.parts.push({ gx:ty.dx, gz:pz+ty.dz, h:0.35+ty.lvl*LVL,
+      vgx:ty.dx*2.2+(Math.random()-0.5)*4.5,
+      vgz:-(3+Math.random()*5), vh:5+Math.random()*5.5+ty.lvl*1.2,
+      rot:ty.rot, vrot:(Math.random()-0.5)*15, size:ty.size,
+      type:ty.type, color:ty.color, pts:0, toBox:false, finale:false,
+      rest:false, restT:0, gone:false });
+  }
+  wall.state='gone';
+  G.shakeT=Math.max(G.shakeT,0.4);
+  sfxScatter(n); noiseBurst(0.18,0.12);
+}
+// フィナーレの山への体当たり: 崩れて蹴散らされるが得点なし。クリアはできる
+function slamFinalPile(){
+  const pile=G.finalPile;
+  pile.hit=true; pile.done=true;
+  const pz=pile.dist-G.p;
+  for(const ty of pile.toys){
+    const gx=ty.dx, dir=gx>=0?1:-1;
+    G.parts.push({ gx:gx, gz:pz+ty.dz, h:0.35+ty.lvl*LVLP,
+      vgx:dir*(2.5+Math.random()*1.5)+(Math.random()-0.5),
+      vgz:6+Math.random()*2, vh:4+Math.random()*2,
+      rot:ty.rot, vrot:(Math.random()-0.5)*12, size:ty.size,
+      type:ty.type, color:ty.color, pts:0, toBox:false, finale:true,
+      rest:false, restT:0, gone:false });
+  }
+  G.finaleStage=2; G.finaleT=0;
+  G.shakeT=Math.max(G.shakeT,0.4);
+  sfxScatter(pile.toys.length); noiseBurst(0.18,0.12);
+}
 // フィナーレの山: チャージ最大で全部、弱いと一部だけ箱に入る
 function scatterFinalPile(pile,power){
   pile.hit=true;
@@ -417,22 +453,24 @@ function update(dt){
     let sp=BASE_SPEED;
     if(G.slowT>0){ sp*=0.45; G.slowT-=dt; }
     G.p+=sp*dt; G.speed=sp;
-    // 山の壁に突き当たったら手前で止まる（軽い跳ね返り）
+    // 山の壁にぶつかったら止まらず体当たりで崩す（得点なし。ボールがその壁へ飛行中ならボールを優先）
     const nw=nearestWall(99);
-    if(nw&&nw.z<1.05){
-      G.p=nw.wall.dist-1.05;
-      nw.wall.wobbleT=0.45;
-      if(G.bumpCool<=0){ doBump(true); G.bumpCool=0.6; }
+    if(nw&&nw.z<0.9&&!(b.mode==='fly'&&b.target===nw.wall)){
+      slamWall(nw.wall);
     }
     if(G.p>=COURSE_LEN-18){ G.state='finale'; G.finaleStage=0; G.finaleT=0; }
   }else if(G.state==='finale'){
     G.finaleT+=dt;
-    if(G.finaleStage===0){
-      const target=COURSE_LEN-11.5;
-      G.p+=(target-G.p)*Math.min(1,dt*2.2);
-      if(target-G.p<0.15){ G.p=target; G.finaleStage=1; }
+    if(G.finaleStage===0||G.finaleStage===1){
+      // フィナーレも止まらない: 山へ進み続ける。射程内(20m)からシュート可能になり、
+      // シュートが間に合わず山にぶつかったら体当たりで崩す（得点なし。ボールが山へ飛行中ならボールを優先）
+      G.p+=BASE_SPEED*dt;
+      const pz=G.finalPile.dist-G.p;
+      if(pz<=20) G.finaleStage=1;
+      if(pz<0.9&&!G.finalPile.hit&&!(b.mode==='fly'&&b.target===G.finalPile)) slamFinalPile();
     }else if(G.finaleStage===2){
-      if(G.boxIn+G.parts.filter(pt=>pt.finale&&pt.rest).length>=G.finalPile.toys.length&&G.finaleT>0.5){
+      const settled=G.boxIn+G.parts.filter(pt=>pt.finale&&pt.rest).length>=G.finalPile.toys.length;
+      if((settled&&G.finaleT>0.5)||(G.finalPile.done&&G.finaleT>1.6)){
         G.finaleStage=3; G.finaleT=0;
       }
     }else if(G.finaleStage===3){
@@ -444,7 +482,7 @@ function update(dt){
       }
     }
   }
-  G.runT+=dt*(G.state==='play'?G.speed/BASE_SPEED:0.25);
+  G.runT+=dt*(G.state==='play'?G.speed/BASE_SPEED:((G.finaleStage<2)?1:0.25));
   G.playerX+=(G.targetX-G.playerX)*Math.min(1,dt*10);
   if(G.shakeT>0) G.shakeT-=dt;
   if(G.boxBounce>0) G.boxBounce-=dt*3;
@@ -952,7 +990,7 @@ function drawTitleScr(){
   ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke();
   txt('▶ スタート',W/2,651,24,'#fff');
   txt('ドラッグで いどう ／ ふれると キック！',W/2,700,15,'#fff');
-  txt('山は ボタンを 長押しで ためて シュート',W/2,722,15,'#fff');
+  txt('山は 長押しシュートで 得点、ぶつかると 0点',W/2,722,15,'#fff');
 }
 function drawClearScr(){
   drawRoom(G.p);
