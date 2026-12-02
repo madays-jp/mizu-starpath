@@ -3057,7 +3057,8 @@ window.GlobeV12 = (() => {
     /* read-only hooks for automated verification */
     test: {
       spin: () => ({ phase: sg ? sg.phase : 'none', revs: sg ? +(sg.total / 360).toFixed(3) : 0, last: sg ? sg.last : 0, boosts: sg ? sg.boosts : 0, best: C.spinBest(), bonus: dailyBonus(), box: BONUS_BOX[dailyBonus()] }),
-      spinView: () => spinGlobe ? spinGlobe.readView() : null
+      spinView: () => spinGlobe ? spinGlobe.readView() : null,
+      spinRotate: (dx, dy) => { if (spinGlobe) spinGlobe.rotate(dx, dy); }
     }
   };
 })();
