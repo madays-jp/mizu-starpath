@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ミズーのドリブル！溢れたおもちゃを蹴散らせ！！（試作v4）</title>
+<title>ミズーのドリブル！溢れたおもちゃを蹴散らせ！！（試作v5）</title>
 <style>
   html,body{margin:0;padding:0;height:100%;background:#2b1c10;overflow:hidden;touch-action:none;
     font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
@@ -19,8 +19,8 @@
 const W=420, H=740;
 const HORIZON=186, PY=616;           // 地平線 / プレイヤーの足元Y
 const VIEW_Z=42;                     // 見える奥行き(m)
-const COURSE_LEN=300;                // コース全長(m)
-const BASE_SPEED=9.0;                // 前進速度(m/s)
+let COURSE_LEN=300;                  // コース全長(m)。コースごとに newGame で差し替える
+let BASE_SPEED=9.0;                  // 前進速度(m/s)。コースごとに差し替える
 const LANE=1.25;                     // プレイヤーの左右可動域
 const LVL=4.2, LVLP=3.9;             // 積み上げ1段の高さ（壁・左右／フィナーレ山）
 const BALL_R=36;                     // v4: ボールの半径(px@z=0)。ミズー(158px)の下半身くらい
@@ -51,19 +51,26 @@ function mulberry(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0;
   let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t;
   return ((t^t>>>14)>>>0)/4294967296; }; }
 
+// ===== セーブ（v5: コース別ベスト・おもちゃ棚・ミュート） =====
+const SAVE_KEY='mizuDribbleV5';
+let SAVE={ best:{}, shelf:{}, muted:false };
+try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+  if(s){ if(s.best) SAVE.best=s.best; if(s.shelf) SAVE.shelf=s.shelf; SAVE.muted=!!s.muted; } }catch(e){}
+function saveSave(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); }catch(e){} }
+
 // ===== 音（簡易WebAudio） =====
 let AC=null;
 function audio(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
   if(AC&&AC.state==='suspended') AC.resume(); }
 function beep(f0,f1,dur,type,vol){
-  if(!AC) return; const t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain();
+  if(!AC||SAVE.muted) return; const t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain();
   o.type=type||'square'; o.frequency.setValueAtTime(f0,t);
   o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);
   g.gain.setValueAtTime(vol||0.08,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
   o.connect(g).connect(AC.destination); o.start(t); o.stop(t+dur);
 }
 function noiseBurst(dur,vol){
-  if(!AC) return; const t=AC.currentTime, len=Math.floor(AC.sampleRate*dur);
+  if(!AC||SAVE.muted) return; const t=AC.currentTime, len=Math.floor(AC.sampleRate*dur);
   const buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0);
   for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
   const src=AC.createBufferSource(); src.buffer=buf;
@@ -71,6 +78,17 @@ function noiseBurst(dur,vol){
   const f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=1800;
   src.connect(f).connect(g).connect(AC.destination); src.start(t);
 }
+// フィルタ付きノイズ（SE用は現在時刻、BGM用は指定時刻）
+function noiseAt(t,dur,vol,fType,freq){
+  if(!AC) return; const len=Math.max(1,Math.floor(AC.sampleRate*dur));
+  const buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=AC.createBufferSource(); src.buffer=buf;
+  const f=AC.createBiquadFilter(); f.type=fType; f.frequency.value=freq;
+  const g=AC.createGain(); g.gain.value=vol;
+  src.connect(f).connect(g).connect(AC.destination); src.start(t);
+}
+function noiseHit(dur,vol,fType,freq){ if(!AC||SAVE.muted) return; noiseAt(AC.currentTime,dur,vol,fType,freq); }
 function sfxShoot(){ beep(300,90,0.12,'square',0.10); }
 function sfxScatter(n){ noiseBurst(0.3,0.22);
   for(let i=0;i<Math.min(n,7);i++) setTimeout(()=>beep(500+Math.random()*700,900+Math.random()*600,0.09,'triangle',0.07), i*35); }
@@ -78,8 +96,71 @@ function sfxBump(){ beep(140,60,0.2,'sine',0.18); noiseBurst(0.12,0.10); }
 function sfxIn(){ beep(880,1320,0.12,'triangle',0.10); }
 function sfxClear(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,f,0.22,'triangle',0.10),i*130)); }
 function sfxKick(){ beep(620,1180,0.07,'triangle',0.06); noiseBurst(0.05,0.05); }
+// v5: おもちゃの種類ごとに違う蹴り音（WebAudio合成・音量控えめ）
+function sfxKickType(type){
+  if(!AC||SAVE.muted) return;
+  if(type==='ball'){ beep(420,140,0.10,'sine',0.11); }                                   // ポン
+  else if(type==='block'){ beep(880,660,0.05,'square',0.05); noiseHit(0.04,0.06,'highpass',3000); } // コツン
+  else if(type==='car'){ beep(540,430,0.09,'square',0.055); setTimeout(()=>beep(540,430,0.07,'square',0.045),70); } // プップッ
+  else if(type==='bear'){ noiseHit(0.12,0.10,'lowpass',700); beep(220,140,0.10,'sine',0.06); }    // ポフ
+  else if(type==='donut'){ beep(280,660,0.13,'sine',0.08); }                             // ポヨン
+  else if(type==='rocket'){ noiseHit(0.16,0.09,'bandpass',1500); beep(300,900,0.12,'sine',0.03); } // シュッ
+  else if(type==='robot'){ beep(1900,1500,0.05,'square',0.05);                            // カシャン
+    setTimeout(()=>{ beep(2500,2100,0.05,'square',0.04); noiseHit(0.08,0.07,'highpass',4000); },45); }
+  else sfxKick();
+}
+function sfxVase(){ // 花瓶が割れる音（ガシャーン）
+  noiseHit(0.25,0.15,'highpass',2400);
+  beep(1500,300,0.30,'square',0.05); beep(2100,520,0.22,'triangle',0.05);
+  setTimeout(()=>noiseHit(0.18,0.09,'highpass',3200),60);
+}
 function sfxGold(){ [880,1174,1568].forEach((f,i)=>setTimeout(()=>beep(f,f,0.11,'triangle',0.08),i*60)); }
 function sfxFull(){ [659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,f,0.16,'triangle',0.09),i*80)); }
+
+// ===== BGM（v5: WebAudio合成の軽いアップテンポ。主役はフルート風トライアングル波） =====
+// 138 BPM / C-Am-F-G の4小節ループ。コンボ倍率で楽器が増える（×2和音・×3ハット・×4アルペジオ・×5きらめき）
+const BGM={ timer:null, step:0, nextT:0 };
+const BGM_SPB=60/138/4; // 16分音符の長さ
+const BGM_MEL=[
+  76,0,79,0,81,0,79,0,76,0,79,0,84,0,81,0,
+  81,0,79,0,76,0,74,0,76,0,79,0,76,0,74,0,
+  77,0,81,0,84,0,81,0,79,0,81,0,79,0,76,0,
+  74,0,76,0,79,0,76,0,79,0,81,0,79,0,83,0 ];
+const BGM_BASS=[48,45,41,43]; // C3 A2 F2 G2
+function n2f(m){ return 440*Math.pow(2,(m-69)/12); }
+function bgmTone(m,t,dur,type,vol){
+  const o=AC.createOscillator(), g=AC.createGain();
+  o.type=type; o.frequency.value=n2f(m);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function bgmStep(st,t){
+  const bar=Math.floor(st/16), s16=st%16, root=BGM_BASS[bar];
+  const mult=(typeof G!=='undefined'&&G)?G.mult:1;
+  const mel=BGM_MEL[st];
+  if(mel){
+    bgmTone(mel,t,BGM_SPB*2.2,'triangle',0.085);                    // 主旋律
+    if(mult>=2) bgmTone(mel+7,t,BGM_SPB*2,'triangle',0.032);        // 和音（5度）
+    if(mult>=5&&(s16===4||s16===12)) bgmTone(mel+12,t,BGM_SPB*1.6,'sine',0.04); // きらめき
+  }
+  if(s16%4===0) bgmTone(root,t,BGM_SPB*3,'sine',0.11);              // ベース
+  if(s16===14) bgmTone(root+7,t,BGM_SPB*1.6,'sine',0.07);
+  if(mult>=3&&s16%4===2) noiseAt(t,0.03,0.028,'highpass',6000);     // ハット
+  if(mult>=4){ const arp=[0,4,7,12][st%4]; bgmTone(root+12+arp,t,BGM_SPB*0.9,'square',0.020); } // アルペジオ
+}
+function bgmTick(){
+  if(!AC) return;
+  if(BGM.nextT<AC.currentTime-0.25) BGM.nextT=AC.currentTime+0.05;
+  while(BGM.nextT<AC.currentTime+0.18){
+    if(!SAVE.muted) bgmStep(BGM.step,BGM.nextT);
+    BGM.nextT+=BGM_SPB; BGM.step=(BGM.step+1)%64;
+  }
+}
+function bgmStart(){ if(!AC||BGM.timer) return;
+  BGM.step=0; BGM.nextT=AC.currentTime+0.06; BGM.timer=setInterval(bgmTick,90); }
+function bgmStop(){ if(BGM.timer){ clearInterval(BGM.timer); BGM.timer=null; } }
 
 // ===== おもちゃ定義（v4: 種類ごとにポイントが違う） =====
 const TOY_TYPES=['block','ball','car','bear','donut','robot','rocket'];
@@ -89,13 +170,23 @@ function ptsFor(type){ return TOY_POINTS[type]||10; }
 function pickToy(rng){ return TOY_TYPES[Math.floor(rng()*TOY_TYPES.length)]; }
 function pickColor(rng){ return TOY_COLORS[Math.floor(rng()*TOY_COLORS.length)]; }
 
+// ===== コース定義（v5: 3コース。山までの距離をバラバラにして溜め始めを読む遊びに） =====
+const COURSES=[
+  { name:'コース1', sub:'リビング', len:450, speed:9.0, seed:20261202,
+    walls:[70,140,215,290,365], gold:5, gapMin:5.5, gapVar:3.2, vase:2, pile:16, tall:0 },
+  { name:'コース2', sub:'こども部屋', len:510, speed:9.3, seed:20261203,
+    walls:[60,120,195,255,340,415], gold:7, gapMin:4.8, gapVar:2.6, vase:3, pile:18, tall:1 },
+  { name:'コース3', sub:'おにわ', len:570, speed:9.6, seed:20261204,
+    walls:[55,105,175,230,315,375,460], gold:9, gapMin:4.2, gapVar:2.4, vase:4, pile:20, tall:2 },
+];
+
 // ===== コース生成 =====
 // 山の壁: 通路いっぱいに積まれた壁。チャージシュートで崩す。
-function makeWall(dist,rng){
+function makeWall(dist,rng,tall){
   const toys=[];
   const cols=[-1.42,-0.85,-0.28,0.28,0.85,1.42];
   for(let ci=0;ci<cols.length;ci++){
-    const hgt=3+(rng()>0.55?1:0);
+    const hgt=3+(rng()>0.55?1:0)+((tall||0)>0&&rng()>0.65?1:0);
     for(let lvl=0;lvl<hgt;lvl++){
       const type=pickToy(rng);
       toys.push({ dx:cols[ci]+(rng()-0.5)*0.14, dz:(rng()-0.5)*0.5, lvl:lvl,
@@ -107,11 +198,11 @@ function makeWall(dist,rng){
   return { dist:dist, toys:toys, state:'stand', wobbleT:0, toppleT:0 };
 }
 // 流れてくるおもちゃ: 単体＆小グループで次々出現。触れるとキックで吹っ飛ばす。
-function makeStream(walls,rng){
+function makeStream(walls,rng,cfg){
   const toys=[];
   const nearWall=d=>walls.some(w=>d>w.dist-11&&d<w.dist+6);
   let d=12;
-  while(d<276){
+  while(d<cfg.len-24){
     if(nearWall(d)){ d+=2; continue; }
     const r=rng();
     const n=r<0.55?1:(r<0.85?2:3);
@@ -123,21 +214,33 @@ function makeStream(walls,rng){
         type:type, color:pickColor(rng), pts:ptsFor(type),
         size:104+rng()*28, rot:(rng()-0.5)*0.6, state:'wait' });
     }
-    d+=5.5+rng()*3.2;
+    d+=cfg.gapMin+rng()*cfg.gapVar;
   }
-  // 金のおもちゃ（レア・少し取りにくい端の位置に）
-  for(const gd of [40,90,140,190,240]){
-    for(let i=toys.length-1;i>=0;i--) if(Math.abs(toys[i].dist-gd)<3) toys.splice(i,1);
-    toys.push({ dist:gd, x:(gd%4===0?1:-1)*1.05, type:'gold', color:'#ffca28', pts:100,
+  // 金のおもちゃ（レア・少し取りにくい端の位置に。コース全体に散らす）
+  for(let i=0;i<cfg.gold;i++){
+    let gd=34+(cfg.len-64)*(i+0.5)/cfg.gold;
+    if(nearWall(gd)) gd+=9;
+    for(let j=toys.length-1;j>=0;j--) if(Math.abs(toys[j].dist-gd)<3) toys.splice(j,1);
+    toys.push({ dist:gd, x:(i%2===0?1:-1)*1.05, type:'gold', color:'#ffca28', pts:100,
       size:112, rot:0, state:'wait' });
   }
   toys.sort((a,b)=>a.dist-b.dist);
   return toys;
 }
+// ママの花瓶（v5）: 蹴るとコンボが切れて減点。避けるもの。流れてくるおもちゃとは別枠で置く
+function makeVases(rng,cfg){
+  const vases=[];
+  for(let i=0;i<cfg.vase;i++){
+    const vd=cfg.len*(0.30+0.58*(i+0.5)/cfg.vase)+(rng()-0.5)*8;
+    vases.push({ dist:vd, x:(i%2===0?0.55:-0.55), type:'vase', color:'#f5f9ff', pts:0,
+      size:118, rot:0, state:'wait' });
+  }
+  return vases;
+}
 // フィナーレ用: 箱の手前の大きな山
-function makeFinalPile(rng){
+function makeFinalPile(rng,n){
   const toys=[];
-  const n=16;
+  n=n||16;
   for(let i=0;i<n;i++){
     const a=rng()*Math.PI*2, r=rng()*0.55;
     const lvl=(i>=n*0.6)?(i>=n*0.87?2:1):0;
@@ -172,25 +275,33 @@ function sideSegToys(si,side){
 
 // ===== ゲーム状態 =====
 let G=null;
-function newGame(){
-  const rng=mulberry(20261202);
-  const walls=[55,105,155,205,252].map(d=>makeWall(d,rng));
-  const stream=makeStream(walls,rng);
-  const finalPile=makeFinalPile(rng);
+function newGame(ci){
+  const cfg=COURSES[ci];
+  COURSE_LEN=cfg.len; BASE_SPEED=cfg.speed;
+  const rng=mulberry(cfg.seed);
+  const walls=cfg.walls.map(d=>makeWall(d,rng,cfg.tall));
+  const stream=makeStream(walls,rng,cfg);
+  const vases=makeVases(rng,cfg);
+  // 花瓶の周りは避ける余地を作る（前後3mの流れてくるおもちゃを除く）
+  for(const v of vases)
+    for(let i=stream.length-1;i>=0;i--) if(Math.abs(stream[i].dist-v.dist)<3) stream.splice(i,1);
+  const finalPile=makeFinalPile(rng,cfg.pile);
   const totalBase=stream.reduce((s,t)=>s+t.pts,0)
     +walls.reduce((s,w)=>s+w.toys.reduce((a,t)=>a+t.pts,0),0)
     +finalPile.toys.reduce((a,t)=>a+t.pts,0);
-  G={ state:'play', p:0, speed:BASE_SPEED, slowT:0, shakeT:0, bumpCool:0,
+  G={ state:'play', p:0, speed:BASE_SPEED, slowT:0, slowmoT:0, shakeT:0, bumpCool:0,
+      course:ci, courseName:cfg.name+' '+cfg.sub,
       playerX:0, targetX:0, runT:0,
-      walls:walls, stream:stream, finalPile:finalPile,
+      walls:walls, stream:stream, vases:vases, finalPile:finalPile,
       parts:[], sparks:[], popups:[], bonusMsg:null,
       ball:{ mode:'dribble', gx:0, gz:0, h:0.4, t:0, dur:0, fromX:0, toX:0, toZ:0, target:null, power:3 },
       scattered:0, totalBase:totalBase,
       score:0, chain:0, mult:1, kicks:0, maxChain:0,
+      collected:{}, vaseBroken:0,
       charge:{ active:false, t:0, stage:0 },
       finaleStage:0, finaleT:0, boxBounce:0, boxIn:0 };
 }
-let screen='title';   // title / game
+let screen='title';   // title / courses / shelf / game
 let clearInfo=null;
 
 // ===== 入力 =====
@@ -230,7 +341,10 @@ cv.addEventListener('pointerup', e=>{
   if(e.pointerId===chargePtrId){ chargePtrId=null; releaseShot(); return; }
   if(e.pointerId!==ptr.id) return; ptr.down=false;
   const p=toLogical(e);
-  if(screen==='title'){ startGame(); return; }
+  if(ptr.moved>14) return;   // ドラッグはタップとして扱わない
+  if(screen==='title'){ handleTitleTap(p); return; }
+  if(screen==='courses'){ handleCourseTap(p); return; }
+  if(screen==='shelf'){ handleShelfTap(p); return; }
   if(screen==='game'&&G&&G.state==='clear'){ handleClearTap(p); }
 });
 cv.addEventListener('pointercancel', e=>{
@@ -238,7 +352,9 @@ cv.addEventListener('pointercancel', e=>{
   if(e.pointerId===ptr.id) ptr.down=false;
 });
 addEventListener('keydown', e=>{
-  if(screen==='title'&&(e.code==='Space'||e.code==='Enter')){ audio(); startGame(); return; }
+  if(screen==='title'&&(e.code==='Space'||e.code==='Enter')){ audio(); screen='courses'; return; }
+  if(screen==='courses'&&e.code==='Enter'){ audio(); startCourse(0); return; }
+  if(screen==='shelf'&&e.code==='Escape'){ screen='title'; return; }
   if(screen==='game'&&G){
     if(e.code==='Space'){ e.preventDefault(); if(!e.repeat) startCharge(); }
     if(e.code==='ArrowLeft') G.targetX=Math.max(-LANE,G.targetX-0.35);
@@ -248,7 +364,24 @@ addEventListener('keydown', e=>{
 addEventListener('keyup', e=>{
   if(e.code==='Space') releaseShot();
 });
-function startGame(){ newGame(); screen='game'; }
+function startCourse(ci){ audio(); newGame(ci); screen='game'; bgmStart(); }
+// タイトル画面のボタン判定
+function handleTitleTap(p){
+  if(Math.hypot(p.x-(W-38),p.y-38)<28){ SAVE.muted=!SAVE.muted; saveSave(); return; }  // ミュート切替
+  if(p.x>W/2-115&&p.x<W/2+115&&p.y>584&&p.y<646){ screen='courses'; return; }          // コースをえらぶ
+  if(p.x>W/2-95&&p.x<W/2+95&&p.y>656&&p.y<700){ screen='shelf'; return; }              // おもちゃ棚
+}
+function courseCardY(i){ return 148+i*136; }
+function handleCourseTap(p){
+  for(let i=0;i<COURSES.length;i++){
+    const y=courseCardY(i);
+    if(p.x>28&&p.x<W-28&&p.y>y&&p.y<y+120){ startCourse(i); return; }
+  }
+  if(p.x>W/2-85&&p.x<W/2+85&&p.y>640&&p.y<690){ screen='title'; }
+}
+function handleShelfTap(p){
+  if(p.x>W/2-85&&p.x<W/2+85&&p.y>656&&p.y<704){ screen='title'; }
+}
 
 // ===== チャージ＆シュート =====
 function nearestWall(maxZ){
@@ -301,6 +434,7 @@ function breakWall(wall,power){
   sorted.forEach((ty,i)=>{
     if(i>=nBreak) return;
     ty.broken=true; gained+=ty.pts*G.mult;
+    G.collected[ty.type]=(G.collected[ty.type]||0)+1;   // おもちゃ棚行き
     G.parts.push({ gx:ty.dx, gz:pz+ty.dz, h:0.35+ty.lvl*LVL, vgx:ty.dx*2.4+(Math.random()-0.5)*5.5,
       vgz:-(4+Math.random()*8.5), vh:5.5+Math.random()*6.5+ty.lvl*1.3,
       rot:ty.rot, vrot:(Math.random()-0.5)*15, size:ty.size,
@@ -316,6 +450,8 @@ function breakWall(wall,power){
     G.chain+=3; if(G.chain>G.maxChain) G.maxChain=G.chain;
     G.mult=Math.min(5,1+Math.floor(G.chain/5));
     G.shakeT=Math.max(G.shakeT,0.45);
+    G.slowmoT=0.22;                       // v5: 全崩しの瞬間だけ一瞬スローにしてから散らす
+    noiseHit(0.4,0.16,'lowpass',900);     // ドバッ
     sfxScatter(nBreak); sfxFull();
   }else{
     wall.state='partial'; wall.toppleT=0.55; wall.wobbleT=0.5;
@@ -388,6 +524,8 @@ function scatterFinalPile(pile,power){
   if(power>=3){
     G.score+=200;
     G.bonusMsg={ text:'ぜんぶ はいった！ +200', t:0 };
+    G.slowmoT=0.22;
+    noiseHit(0.4,0.16,'lowpass',900);
     sfxFull();
   }
   G.finaleStage=2; G.finaleT=0;
@@ -422,7 +560,26 @@ function kickToy(toy){
   G.mult=Math.min(5,1+Math.floor(G.chain/5));
   if(G.mult>oldMult)
     G.popups.push({ x:W/2, y:252, text:'コンボ ×'+G.mult+'！', t:0, gold:true, size:30 });
-  if(toy.type==='gold') sfxGold(); else sfxKick();
+  G.collected[toy.type]=(G.collected[toy.type]||0)+1;   // おもちゃ棚行き
+  if(toy.type==='gold') sfxGold(); else sfxKickType(toy.type);
+}
+// ママの花瓶を蹴ってしまった: コンボが切れて少し減点（失敗にはならない）
+function breakVase(v){
+  v.state='gone'; G.vaseBroken++;
+  G.score=Math.max(0,G.score-50);
+  if(G.chain>=3)
+    G.popups.push({ x:W/2, y:252, text:'コンボ とぎれた…', t:0, gold:false, size:19 });
+  G.chain=0; G.mult=1;
+  G.popups.push({ x:screenX(v.x,0.4), y:groundY(0.4)-92, text:'−50 はなびん！', t:0,
+    gold:false, size:22, red:true });
+  for(let i=0;i<3;i++)
+    G.parts.push({ gx:v.x, gz:0.3, h:0.4,
+      vgx:(Math.random()-0.5)*5, vgz:-(2.5+Math.random()*3), vh:5+Math.random()*3,
+      rot:(Math.random()-0.5), vrot:(Math.random()-0.5)*16, size:70,
+      type:'vase', color:'#f5f9ff', pts:0, toBox:false, finale:false,
+      rest:false, restT:0, gone:false });
+  G.shakeT=Math.max(G.shakeT,0.25);
+  sfxVase();
 }
 // 取りこぼし: コンボが切れるだけ（失敗にはならない）
 function missToy(toy){
@@ -476,8 +633,19 @@ function update(dt){
     }else if(G.finaleStage===3){
       if(G.finaleT>0.9){
         G.state='clear';
-        clearInfo={ score:G.score, kicks:G.kicks, maxChain:G.maxChain,
-          stars:(G.score>=G.totalBase*1.5?3:(G.score>=G.totalBase*0.95?2:1)) };
+        const stars=(G.score>=G.totalBase*1.5?3:(G.score>=G.totalBase*0.95?2:1));
+        // v5: ベストとおもちゃ棚をセーブへ反映
+        const prev=SAVE.best[G.course];
+        const newRecord=!prev||G.score>prev.s;
+        if(newRecord) SAVE.best[G.course]={ s:G.score, st:stars };
+        else if(stars>prev.st) SAVE.best[G.course]={ s:prev.s, st:stars };
+        let collectedCount=0;
+        for(const k in G.collected){ SAVE.shelf[k]=(SAVE.shelf[k]||0)+G.collected[k]; collectedCount+=G.collected[k]; }
+        saveSave();
+        clearInfo={ score:G.score, kicks:G.kicks, maxChain:G.maxChain, stars:stars,
+          course:G.course, courseName:G.courseName,
+          best:SAVE.best[G.course].s, newRecord:newRecord, collected:collectedCount,
+          vaseBroken:G.vaseBroken };
         sfxClear();
       }
     }
@@ -513,6 +681,13 @@ function update(dt){
       const z=toy.dist-G.p;
       if(z<0.8&&z>-0.7&&Math.abs(G.playerX-toy.x)<0.62) kickToy(toy);
       else if(z<-1.4) missToy(toy);
+    }
+    // ママの花瓶: 触れたら割れる（減点＋コンボ消滅）。避ければ何も起きない
+    for(const v of G.vases){
+      if(v.state!=='wait') continue;
+      const z=v.dist-G.p;
+      if(z<0.8&&z>-0.7&&Math.abs(G.playerX-v.x)<0.62) breakVase(v);
+      else if(z<-1.6) v.state='gone';
     }
   }
   // ポップ表示
@@ -557,6 +732,7 @@ function update(dt){
     if(pt.finale&&pt.gz>=boxZ-0.9){
       if(pt.toBox&&Math.abs(pt.gx)<=1.5&&pt.h<9.5){
         pt.rest=true; pt.gone=true; G.boxIn++; G.scattered++; G.boxBounce=1;
+        G.collected[pt.type]=(G.collected[pt.type]||0)+1;   // おもちゃ棚行き
         const pts=pt.pts*G.mult; G.score+=pts;
         G.popups.push({ x:screenX(pt.gx,boxZ), y:groundY(boxZ)-300*persp(boxZ), text:'+'+pts, t:0, gold:false, size:19 });
         sfxIn();
@@ -580,8 +756,9 @@ function update(dt){
   G.sparks=G.sparks.filter(sp=>sp.t<0.7);
 }
 function handleClearTap(p){
-  if(p.x>W/2-95&&p.x<W/2+95&&p.y>524&&p.y<580){ startGame(); }
-  else if(p.x>W/2-70&&p.x<W/2+70&&p.y>590&&p.y<622){ screen='title'; G=null; clearInfo=null; }
+  if(p.x>W/2-105&&p.x<W/2+105&&p.y>536&&p.y<600){ startCourse(clearInfo.course); }        // もう一度（大）
+  else if(p.x>W/2-95&&p.x<W/2+95&&p.y>606&&p.y<650){ bgmStop(); screen='courses'; }        // コースをえらぶ
+  else if(p.x>W/2-80&&p.x<W/2+80&&p.y>656&&p.y<686){ bgmStop(); screen='title'; G=null; clearInfo=null; }
 }
 
 // ===== 描画ヘルパー =====
@@ -679,6 +856,30 @@ function drawToyShape(g,type,color,s,rot){
     g.fillStyle='#dff3ff'; g.beginPath(); g.arc(0,-s*0.16,s*0.13,0,7); g.fill(); g.stroke();
     g.fillStyle='#ffa726';
     g.beginPath(); g.moveTo(-s*0.1,s*0.3); g.lineTo(0,s*0.58); g.lineTo(s*0.1,s*0.3); g.closePath(); g.fill();
+  }else if(type==='vase'){
+    // ママの花瓶: 白い陶器＋青い模様＋赤い花。ほかのおもちゃと一目で違う見た目にする
+    g.strokeStyle='#7a4d1c'; g.lineWidth=s*0.07;
+    g.beginPath(); g.moveTo(0,-s*0.30); g.lineTo(0,-s*0.44); g.stroke();
+    g.fillStyle='#43a047';
+    g.beginPath(); g.ellipse(-s*0.10,-s*0.36,s*0.09,s*0.045,-0.6,0,7); g.fill();
+    g.fillStyle='#ef5350';
+    for(let i=0;i<5;i++){ const a=i*Math.PI*2/5-Math.PI/2;
+      g.beginPath(); g.arc(Math.cos(a)*s*0.11,-s*0.52+Math.sin(a)*s*0.11,s*0.085,0,7); g.fill(); }
+    g.fillStyle='#ffeb3b'; g.beginPath(); g.arc(0,-s*0.52,s*0.07,0,7); g.fill();
+    const vg=g.createLinearGradient(-s*0.3,0,s*0.3,0);
+    vg.addColorStop(0,'#e8f1ff'); vg.addColorStop(0.5,'#ffffff'); vg.addColorStop(1,'#d7e5fb');
+    g.fillStyle=vg; g.strokeStyle='rgba(60,80,140,0.65)'; g.lineWidth=Math.max(1.2,s*0.05);
+    g.beginPath();
+    g.moveTo(-s*0.13,-s*0.30);
+    g.bezierCurveTo(-s*0.36,-s*0.08,-s*0.34,s*0.26,-s*0.16,s*0.42);
+    g.lineTo(s*0.16,s*0.42);
+    g.bezierCurveTo(s*0.34,s*0.26,s*0.36,-s*0.08,s*0.13,-s*0.30);
+    g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle='#3f6fd8'; g.lineWidth=s*0.055;
+    g.beginPath(); g.moveTo(-s*0.24,s*0.10);
+    g.quadraticCurveTo(0,s*0.22,s*0.24,s*0.10); g.stroke();
+    g.beginPath(); g.moveTo(-s*0.20,s*0.24);
+    g.quadraticCurveTo(0,s*0.34,s*0.20,s*0.24); g.stroke();
   }else{ // donut
     g.fillStyle=color; g.beginPath(); g.arc(0,0,s/2,0,7); g.fill(); g.stroke();
     g.fillStyle='#f7e3bd'; g.beginPath(); g.arc(0,0,s*0.2,0,7); g.fill(); g.stroke();
@@ -687,7 +888,7 @@ function drawToyShape(g,type,color,s,rot){
 }
 // おもちゃスプライト（描画負荷対策。種類×色ごとに事前描画し drawImage で使い回す）
 // 静止おもちゃは回転まで焼き込んだスプライトを使い、描画時の回転変換をなくす（spin=true の飛散中だけ回転描画）
-const TYPE_HF={ block:1, ball:1, donut:1, gold:1, car:1.30, bear:0.95, robot:0.85, rocket:0.88 };
+const TYPE_HF={ block:1, ball:1, donut:1, gold:1, car:1.30, bear:0.95, robot:0.85, rocket:0.88, vase:0.92 };
 const SPR={};
 function toySprite(type,color){
   const key=type+'|'+color;
@@ -842,6 +1043,18 @@ function drawStreamToy(toy){
     star(screenX(toy.x,z), groundY(z)-toy.size*s*1.45, 8*s*tw, '#ffeb3b');
   }
 }
+function drawVaseWorld(v){
+  const z=v.dist-G.p; if(z<-1||z>VIEW_Z) return;
+  const s=persp(z);
+  // 足元に赤いリングを出して「さわっちゃダメ」を伝える
+  ctx.strokeStyle='rgba(239,83,80,'+(0.55+0.3*Math.sin(performance.now()/220))+')';
+  ctx.lineWidth=3*s+1;
+  ctx.beginPath(); ctx.ellipse(screenX(v.x,z),groundY(z)+3,v.size*s*0.72,8*s,0,0,7); ctx.stroke();
+  ctx.fillStyle='rgba(60,30,5,0.22)';
+  ctx.beginPath(); ctx.ellipse(screenX(v.x,z),groundY(z)+3,v.size*s*0.6,6*s,0,0,7); ctx.fill();
+  drawToyWorld(v.x, z, 0.05, v);
+  txt('ママの花瓶',screenX(v.x,z),groundY(z)-v.size*s*1.62,Math.max(10,15*s),'#ff8a80');
+}
 function drawFinalPile(pile){
   const z=pile.dist-G.p; if(z<-1||z>VIEW_Z) return;
   ctx.fillStyle='rgba(60,30,5,0.22)';
@@ -910,7 +1123,7 @@ function drawHUD(){
   for(const pp of G.popups){
     const a=pp.t>0.6? Math.max(0,1-(pp.t-0.6)/0.3):1;
     ctx.save(); ctx.globalAlpha=a;
-    txt(pp.text,pp.x,pp.y,pp.size,pp.gold?'#ffb300':'#ffffff');
+    txt(pp.text,pp.x,pp.y,pp.size,pp.red?'#ff5252':(pp.gold?'#ffb300':'#ffffff'));
     ctx.restore();
   }
   // シュートボタン（常時表示。長押しでチャージ）
@@ -986,35 +1199,109 @@ function drawTitleScr(){
   ctx.fillStyle='rgba(50,25,5,0.30)'; ctx.fillRect(0,0,W,215);
   txt('ミズーのドリブル！',W/2,86,40,'#ffeb3b');
   txt('溢れたおもちゃを蹴散らせ！！',W/2,134,25,'#fff');
-  ctx.fillStyle='rgba(239,83,80,0.95)'; rr(ctx,W/2-100,622,200,56,28); ctx.fill();
+  // ミュート切替（右上）
+  ctx.fillStyle=SAVE.muted?'rgba(120,90,60,0.85)':'rgba(239,83,80,0.9)';
+  ctx.beginPath(); ctx.arc(W-38,38,24,0,7); ctx.fill();
   ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke();
-  txt('▶ スタート',W/2,651,24,'#fff');
-  txt('ドラッグで いどう ／ ふれると キック！',W/2,700,15,'#fff');
-  txt('山は 長押しシュートで 得点、ぶつかると 0点',W/2,722,15,'#fff');
+  txt(SAVE.muted?'♪✕':'♪',W-38,39,20,'#fff');
+  // コースをえらぶ（メイン）
+  ctx.fillStyle='rgba(239,83,80,0.95)'; rr(ctx,W/2-115,584,230,62,31); ctx.fill();
+  ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke();
+  txt('▶ コースをえらぶ',W/2,616,23,'#fff');
+  // おもちゃ棚
+  ctx.fillStyle='rgba(141,90,38,0.92)'; rr(ctx,W/2-95,656,190,44,22); ctx.fill();
+  ctx.lineWidth=2.5; ctx.strokeStyle='#fff'; ctx.stroke();
+  txt('おもちゃ棚',W/2,679,18,'#fff');
+  txt('山は 長押しシュートで 得点、ぶつかると 0点',W/2,722,14,'#fff');
+}
+function drawCoursesScr(){
+  drawRoom(0);
+  ctx.fillStyle='rgba(50,25,5,0.45)'; ctx.fillRect(0,0,W,H);
+  txt('コースを えらんでね',W/2,84,30,'#ffeb3b');
+  for(let i=0;i<COURSES.length;i++){
+    const cfg=COURSES[i], y=courseCardY(i);
+    ctx.fillStyle='rgba(255,250,238,0.97)'; rr(ctx,28,y,W-56,120,20); ctx.fill();
+    ctx.lineWidth=3.5; ctx.strokeStyle='#c98d4e'; ctx.stroke();
+    txt(cfg.name,W/2-58,y+36,25,'#e65100','center',800,true);
+    txt(cfg.sub,W/2+52,y+36,19,'#8d6e63','center',800,true);
+    txt('かべ '+cfg.walls.length+' まい ／ きん '+cfg.gold+' こ ／ はなびん '+cfg.vase+' こ',
+      W/2,y+68,14,'#8d6e63','center',800,true);
+    const b=SAVE.best[i];
+    if(b){
+      for(let k=0;k<3;k++) star(52+k*40,y+98,13, k<b.st? '#ffb300':'#d7ccc8');
+      txt('ベスト '+b.s+' てん',W/2+88,y+98,16,'#e65100','center',800,true);
+    }else{
+      txt('まだ あそんでない',W/2,y+98,15,'#bcaaa4','center',800,true);
+    }
+  }
+  ctx.fillStyle='rgba(141,90,38,0.92)'; rr(ctx,W/2-85,640,170,50,25); ctx.fill();
+  ctx.lineWidth=2.5; ctx.strokeStyle='#fff'; ctx.stroke();
+  txt('タイトルへ',W/2,666,18,'#fff');
+}
+const SHELF_TYPES=[['block','#ef5350'],['ball','#42a5f5'],['car','#66bb6a'],['bear','#ffa726'],
+  ['donut','#ec407a'],['rocket','#ef5350'],['robot','#26a69a'],['gold','#ffca28']];
+const SHELF_NAMES={ block:'つみき', ball:'ボール', car:'くるま', bear:'くま', donut:'ドーナツ',
+  rocket:'ロケット', robot:'ロボット', gold:'きんのおもちゃ' };
+function drawShelfScr(){
+  drawRoom(0);
+  ctx.fillStyle='rgba(50,25,5,0.45)'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,250,238,0.97)'; rr(ctx,22,64,W-44,576,24); ctx.fill();
+  ctx.lineWidth=4; ctx.strokeStyle='#c98d4e'; ctx.stroke();
+  txt('おもちゃ棚',W/2,106,28,'#e65100','center',800,true);
+  let total=0; for(const k in SAVE.shelf) total+=SAVE.shelf[k];
+  txt('あつめた おもちゃ '+total+' こ',W/2,140,15,'#8d6e63','center',800,true);
+  for(let i=0;i<SHELF_TYPES.length;i++){
+    const type=SHELF_TYPES[i][0], color=SHELF_TYPES[i][1];
+    const cx=62+(i%4)*98, cy=228+Math.floor(i/4)*186;
+    const n=SAVE.shelf[type]||0, rare=(type==='gold');
+    ctx.fillStyle=rare?'#fff8e1':'#f3e5d3'; rr(ctx,cx-46,cy-72,92,168,14); ctx.fill();
+    ctx.lineWidth=rare?4:2.5; ctx.strokeStyle=rare?'#ffb300':'#c98d4e'; ctx.stroke();
+    if(rare) txt('レア！',cx,cy-56,14,'#ff8f00','center',800,true);
+    ctx.save(); ctx.translate(cx,cy+2); if(n===0) ctx.globalAlpha=0.22;
+    drawToyShape(ctx,type,color,66,0); ctx.restore();
+    txt(SHELF_NAMES[type],cx,cy+50,12.5,'#6d4c41','center',800,true);
+    txt(n>0?('× '+n):'まだ',cx,cy+74,15,n>0?'#e65100':'#bcaaa4','center',800,true);
+  }
+  txt('あそんだ コースで あつまるよ',W/2,612,13,'#bcaaa4','center',800,true);
+  ctx.fillStyle='rgba(141,90,38,0.92)'; rr(ctx,W/2-85,656,170,48,24); ctx.fill();
+  ctx.lineWidth=2.5; ctx.strokeStyle='#fff'; ctx.stroke();
+  txt('タイトルへ',W/2,681,18,'#fff');
 }
 function drawClearScr(){
   drawRoom(G.p);
   ctx.fillStyle='rgba(50,25,5,0.5)'; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='rgba(255,250,238,0.97)'; rr(ctx,35,120,W-70,520,24); ctx.fill();
+  ctx.fillStyle='rgba(255,250,238,0.97)'; rr(ctx,35,104,W-70,592,24); ctx.fill();
   ctx.lineWidth=4; ctx.strokeStyle='#c98d4e'; ctx.stroke();
-  txt('クリア！',W/2,168,38,'#e65100');
+  txt('クリア！',W/2,146,36,'#e65100');
+  txt(clearInfo.courseName,W/2,176,15,'#8d6e63','center',800,true);
   for(let i=0;i<3;i++)
-    star(W/2+(i-1)*72,224,30, i<clearInfo.stars? '#ffb300':'#d7ccc8');
-  const img=IMG.joy, hgt=165, wid=hgt*256/384;
-  if(img.complete&&img.naturalWidth) ctx.drawImage(img,W/2-wid/2,248,wid,hgt);
-  txt('スコア '+clearInfo.score+' てん',W/2,444,26,'#e65100','center',800,true);
-  txt('キック '+clearInfo.kicks+' こ ／ 最大コンボ '+clearInfo.maxChain+' れんぞく',W/2,476,16,'#8d6e63','center',800,true);
-  txt(clearInfo.stars===3?'ぜんぶ すっきり！':(clearInfo.stars===2?'あと すこし！':'また あそぼう！'),W/2,504,16,'#8d6e63','center',800,true);
-  ctx.fillStyle='#ef5350'; rr(ctx,W/2-95,524,190,56,28); ctx.fill();
+    star(W/2+(i-1)*72,214,28, i<clearInfo.stars? '#ffb300':'#d7ccc8');
+  if(clearInfo.newRecord){
+    ctx.fillStyle='#ef5350'; rr(ctx,W/2+104,192,86,30,15); ctx.fill();
+    txt('新記録！',W/2+147,208,15,'#fff');
+  }
+  const img=IMG.joy, hgt=150, wid=hgt*256/384;
+  if(img.complete&&img.naturalWidth) ctx.drawImage(img,W/2-wid/2,238,wid,hgt);
+  txt('スコア '+clearInfo.score+' てん',W/2,420,26,'#e65100','center',800,true);
+  txt('ベスト '+clearInfo.best+' てん',W/2,450,16,'#8d6e63','center',800,true);
+  txt('キック '+clearInfo.kicks+' こ ／ 最大コンボ '+clearInfo.maxChain+' れんぞく',W/2,476,15,'#8d6e63','center',800,true);
+  txt('あつめた おもちゃ '+clearInfo.collected+' こ'+(clearInfo.vaseBroken>0?(' ／ はなびん '+clearInfo.vaseBroken+' こ わった…'):''),W/2,500,14,'#8d6e63','center',800,true);
+  // もう一度（大きく）
+  ctx.fillStyle='#ef5350'; rr(ctx,W/2-105,536,210,64,32); ctx.fill();
   ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke();
-  txt('もう一度',W/2,553,22,'#fff');
-  txt('タイトルにもどる',W/2,606,15,'#8d6e63');
+  txt('もう一度',W/2,569,25,'#fff');
+  ctx.fillStyle='rgba(141,90,38,0.92)'; rr(ctx,W/2-95,606,190,44,22); ctx.fill();
+  ctx.lineWidth=2.5; ctx.strokeStyle='#fff'; ctx.stroke();
+  txt('コースをえらぶ',W/2,629,17,'#fff');
+  txt('タイトルにもどる',W/2,672,14,'#8d6e63');
 }
 function render(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle='#2b1c10'; ctx.fillRect(0,0,cv.width,cv.height);
   ctx.setTransform(view.s,0,0,view.s,view.ox,view.oy);
   if(screen==='title'){ drawTitleScr(); return; }
+  if(screen==='courses'){ drawCoursesScr(); return; }
+  if(screen==='shelf'){ drawShelfScr(); return; }
   if(!G){ return; }
   if(G.state==='clear'){ drawClearScr(); return; }
   ctx.save();
@@ -1027,6 +1314,7 @@ function render(){
   for(const it of drawSideWalls(G.p)) items.push(it);
   for(const w of G.walls){ if(w.state!=='gone') items.push({z:w.dist-G.p,f:()=>drawWall(w)}); }
   for(const toy of G.stream){ if(toy.state==='wait') items.push({z:toy.dist-G.p,f:()=>drawStreamToy(toy)}); }
+  for(const v of G.vases){ if(v.state==='wait') items.push({z:v.dist-G.p,f:()=>drawVaseWorld(v)}); }
   if(!G.finalPile.hit) items.push({z:G.finalPile.dist-G.p,f:()=>drawFinalPile(G.finalPile)});
   const nearParts=[];
   for(const pt of G.parts){ if(pt.gz>=1) items.push({z:pt.gz,f:()=>drawPart(pt)}); else nearParts.push(pt); }
@@ -1045,16 +1333,24 @@ function render(){
 }
 let lastT=performance.now();
 function loop(now){
-  const dt=Math.min(0.033,(now-lastT)/1000); lastT=now;
-  if(screen==='game'&&G&&G.state!=='clear') update(dt);
+  const rawDt=Math.min(0.033,(now-lastT)/1000); lastT=now;
+  let dt=rawDt;
+  if(screen==='game'&&G&&G.state!=='clear'){
+    if(G.slowmoT>0){ G.slowmoT-=rawDt; dt=rawDt*0.22; }  // v5: 全崩し直後の一瞬スロー
+    update(dt);
+  }
   render();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 // テスト用フック
-window.MD={ get G(){return G;}, get screen(){return screen;},
-  start:()=>startGame(), 
+window.MD={ get G(){return G;}, get screen(){return screen;}, get SAVE(){return SAVE;},
+  get clearInfo(){return clearInfo;}, COURSES:COURSES,
+  start:()=>startCourse(0), startCourse:(i)=>startCourse(i),
+  gotoCourses:()=>{ screen='courses'; }, gotoShelf:()=>{ screen='shelf'; }, gotoTitle:()=>{ screen='title'; },
   chargeDown:()=>startCharge(), chargeUp:()=>releaseShot(),
+  ff:(sec)=>{ if(!G) return; const n=Math.round(sec*30);
+    for(let i=0;i<n;i++){ if(!G||G.state==='clear') break; update(1/30); } },
   setP:(v)=>{ if(G) G.p=v; }, setX:(v)=>{ if(G){ G.targetX=v; G.playerX=v; } } };
 </script>
 </body>
