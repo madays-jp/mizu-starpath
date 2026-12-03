@@ -285,7 +285,7 @@ function captureFrame(){
     const x = c.getContext("2d");
     const g = x.createLinearGradient(0,0,0,1200); g.addColorStop(0,"#bfe6ff"); g.addColorStop(1,"#5aa9dd");
     x.fillStyle = g; x.fillRect(0,0,900,1200);
-    x.font = "520px sans-serif"; x.textAlign="center"; x.fillText("🤖",450,780);
+    x.font = "520px sans-serif"; x.textAlign="center"; x.fillText(demoBox.textContent,450,780);
   }
   return c;
 }
