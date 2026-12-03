@@ -328,28 +328,6 @@
 #room-picker-grid small{display:block;font-weight:750;font-size:12px}
 </style>
 <style>
-#trial-open{position:fixed;z-index:12;min-height:28px;padding:0 4px;white-space:nowrap;border:2px solid #ffedca;border-radius:15px;background:linear-gradient(#795c91,#513f70);color:#fff4d8;box-shadow:0 3px #31283f;font:900 15px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
-#trial-open[hidden]{display:none}
-#course-trial{box-sizing:border-box;width:min(95vw,490px);max-height:calc(89dvh - env(safe-area-inset-bottom,0px));overscroll-behavior:contain;border:3px solid #fff9d8;border-radius:25px;background:linear-gradient(152deg,#fbf1e4,#e9e2f2);color:#324764;padding:12px 13px 15px;box-shadow:0 14px 45px #19263b9e}
-#course-trial::backdrop{background:#1a2946b8}
-#course-trial header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #c6b7ce;padding-bottom:7px;text-align:left}
-#course-trial header p{font-size:13px;font-weight:850;margin:0;color:#67487a;letter-spacing:.05em}
-#course-trial h2{color:#473461;font-size:clamp(28px,8vw,40px);line-height:1.12;margin:2px 0 0}
-#course-trial button,#trial-range{font:900 17px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
-#trial-close{color:#fff3d5;border:2px solid #fff8dd;background:#5b4771;border-radius:13px;min-height:44px;padding:5px 10px;white-space:nowrap}
-#trial-note{text-align:left;font-size:clamp(14px,4.15vw,18px);font-weight:800;line-height:1.45;margin:8px 0 12px}
-#course-trial label{display:block;text-align:left;font-size:15px;font-weight:900;margin:0 0 5px}
-#trial-range{box-sizing:border-box;color:#3e355e;background:#fffbec;border:2px solid #aa92b2;border-radius:13px;width:100%;min-height:46px;margin:0 0 10px;padding:5px 9px}
-#trial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-#trial-grid button{min-height:54px;padding:3px 6px;text-align:left;border:2px solid #fef6df;border-radius:13px;line-height:1.08;background:linear-gradient(#fef3cc,#ebd6a6);color:#4c3c5c;box-shadow:0 2px #b5a7b7}
-#trial-grid button:nth-child(4n+2),#trial-grid button:nth-child(4n+3){background:linear-gradient(#edf6e0,#c7dfd4)}
-#trial-grid button:last-child[data-finale=true]{background:linear-gradient(#fff0a6,#f3c560)}
-#trial-grid small{display:block;margin-top:3px;font-size:clamp(10px,3vw,14px);font-weight:850;overflow-wrap:anywhere}
-#trial-grid button:focus-visible,#trial-close:focus-visible,#trial-open:focus-visible,#trial-range:focus-visible{outline:3px solid #573881;outline-offset:1px}
-#map-options #trial-from-options{color:#503760;background:linear-gradient(#f8ecd6,#d9c6e4);border-color:#fff9e7;box-shadow:0 3px #9d7fab}
-#map-options #trial-from-options small{display:block;font-size:clamp(14px,5.4vw,23px)}
-@media(max-height:690px){#trial-grid button{min-height:45px}#trial-note{margin:6px 0 7px}}
-
 #star-rewards-open{position:fixed;z-index:2;box-sizing:border-box;display:grid;place-content:center;border:2px solid #fff6cf;border-radius:12px;background:linear-gradient(#52657e,#2d3c59);color:#fff0a9;box-shadow:0 2px #1e3654;font:inherit;font-weight:900;line-height:1.03;cursor:pointer;touch-action:manipulation;padding:0}
 #star-rewards-open[hidden]{display:none}
 #star-rewards-open strong{font-size:1.04em;line-height:1.08}
@@ -1034,14 +1012,6 @@ html:has(body[data-reward-page]),body[data-reward-page]{touch-action:pan-y}
   <button type="button" id="mizu-daily-close" autofocus>とじる</button>
  </div>
 </dialog>
-<button id="trial-open" type="button" aria-haspopup="dialog" aria-controls="course-trial" hidden>☆ ぜんぶ試遊</button>
-<dialog id="course-trial" aria-labelledby="trial-title" aria-describedby="trial-note">
- <header><div><p>ミズーのドリブル！</p><h2 id="trial-title">ぜんぶ試遊</h2></div><button type="button" id="trial-close" aria-label="ぜんぶ試遊をとじる">とじる</button></header>
- <p id="trial-note">1〜100面、好きな面から。<br>クリア・星・おもちゃは通常の記録に残らないよ。</p>
- <label for="trial-range">何面から あそぶ？</label>
- <select id="trial-range"></select>
- <div id="trial-grid" aria-label="試遊するステージ"></div>
-</dialog>
 <button id="map-options-open" type="button" aria-haspopup="dialog" aria-controls="map-options" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d4eef2" d="M9 2h6l.6 3 2 .9 2.8-1.1 3 5.1-2.3 2.1v2l2.3 2-3 5.2-2.8-1.1-2 .9-.6 3h-6l-.6-3-2-.9-2.8 1.1-3-5.2 2.3-2v-2L.6 9.9l3-5.1 2.8 1.1 2-.9L9 2Zm3 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" transform="translate(1 .4) scale(.9)"/></svg>オプション</button>
 <nav id="room-pages" aria-label="マップの エリア" hidden>
  <button type="button" class="nav-prev">まえの エリア</button>
@@ -1057,7 +1027,6 @@ html:has(body[data-reward-page]),body[data-reward-page]{touch-action:pan-y}
  <button id="map-tutorial" type="button">チュートリアル<small>1〜3めんを もういちど</small></button>
  <button id="map-shelf" type="button">おもちゃ棚</button>
  <button id="star-from-options" type="button" aria-controls="star-rewards">★ 星のごほうび</button>
- <button id="trial-from-options" type="button">ぜんぶ試遊<small>1〜100めん</small></button>
  <button id="map-sound" type="button" aria-pressed="true">おと：オン</button>
  <button id="map-options-close" type="button" autofocus>マップにもどる</button>
 </dialog>
@@ -1804,9 +1773,9 @@ addEventListener('keydown', e=>{
 addEventListener('keyup', e=>{
   if(e.code==='Space') releaseShot();
 });
-function startCourse(ci,trial=false){
-  if(!Number.isInteger(ci)||!COURSES[ci]||(!trial&&ci>=PRACTICE_COUNT&&!roomCourseOpen(ci))) return false;
-  audio();newGame(ci);G.preview=trial===true;screen='game';clearInfo=null;bgmStart();return true;
+function startCourse(ci){
+  if(!Number.isInteger(ci)||!COURSES[ci]||(ci>=PRACTICE_COUNT&&!roomCourseOpen(ci))) return false;
+  audio();newGame(ci);G.preview=false;screen='game';clearInfo=null;bgmStart();return true;
 }
 // タイトル画面のボタン判定
 function handleTitleTap(p){
@@ -2088,14 +2057,6 @@ function finishCourse(){
     stars=Math.min(stars,2);
     if(!starTip)starTip='★3：よけてキック '+qualify.turns+'回 ／ MAX '+qualify.maxWalls+'まい';
   }
-  // Trial mode never changes ordinary progress.
-  if(G.preview){
-    clearInfo={score:G.score,kicks:G.kicks,maxChain:G.maxChain,stars,course:G.course,courseName:G.courseName,
-      best:null,newRecord:false,collected:Object.values(G.collected).reduce((n,x)=>n+x,0),vaseBroken:G.vaseBroken,
-      treasureHits:G.treasureHits,boxShotPts:G.boxShotPts,starTip};
-    sfxClear();
-    return;
-  }
   // v5: ベストとおもちゃ棚をセーブへ反映
   const prev=SAVE.quickBest[G.course];
   const newRecord=!prev||G.score>prev.s;
@@ -2290,7 +2251,6 @@ function update(dt,lessonDt=dt){
   G.sparks=G.sparks.filter(sp=>sp.t<0.7);
 }
 function mainClearAction(){
-  if(G?.preview){returnToTrialPicker();return;}
   if(G?.revealPending){ startMainReveal(); return; }
   if(G?.tilePending){ startTileKick(); return; }
   if(clearInfo.course<PRACTICE_COUNT-1){ startCourse(clearInfo.course+1); return; }
@@ -2299,10 +2259,9 @@ function mainClearAction(){
 function handleClearTap(p){
   if(p.x>105&&p.x<315&&p.y>536&&p.y<600){ mainClearAction(); }
   else if(p.x>=105&&p.x<=315&&p.y>=606&&p.y<=650){
-    if(!G.revealPending&&!G.tilePending)startCourse(clearInfo.course,G.preview===true);
+    if(!G.revealPending&&!G.tilePending)startCourse(clearInfo.course);
   }
   else if(!G.tilePending&&p.x>130&&p.x<290&&p.y>656&&p.y<686){
-    if(G.preview){leaveTrialRun();return;}
     if(G.revealPending){mainClearAction();return;} bgmStop();screen='title';G=null;clearInfo=null;
   }
 }
@@ -3598,7 +3557,7 @@ drawClearScr=function(){
  for(const [x,y,r,c] of [[131,271,10,'#f39d6c'],[286,276,12,'#62b5cd'],[104,343,8,'#efbe55'],[318,345,9,'#e6859c'],[126,372,5,'#619cb9'],[289,373,7,'#e6af51']]) artSpark(ctx,x,y,r,c);
  if(clearInfo.newRecord&&!clearInfo.newStarPrizes?.length){artRect(ctx,278,385,80,25,12,'#bb5259');artText('新記録！',318,397,14,'#fff5dc');}
  artText('スコア '+clearInfo.score+' てん',210,421,26);
- artText(G.preview?'試遊：記録には のこらないよ':'ベスト '+clearInfo.best+' てん',210,451,16,DA.muted);
+ artText('ベスト '+clearInfo.best+' てん',210,451,16,DA.muted);
  artText('キック '+clearInfo.kicks+' こ  ／  '+(clearInfo.boxShotPts?'はこシュート +'+clearInfo.boxShotPts:'はこシュート なし'),210,478,15,DA.muted);
  const prize=clearInfo.newStarPrizes?.at(-1);
  if(prize){
@@ -3610,16 +3569,15 @@ drawClearScr=function(){
  artText('おもちゃ '+clearInfo.collected+' こ'+(lost?'  ／  あてちゃった '+lost+'こ':clearInfo.vaseBroken?('  ／  はなびん '+clearInfo.vaseBroken):'')+(clearInfo.coinGain?'  ／  +'+clearInfo.coinGain+'コイン':''),210,503,14,DA.muted);
  if(clearInfo.starTip&&clearInfo.stars<3)artText(clearInfo.starTip,210,521,12,'#9a4b53',850);
  const hasNext=clearInfo.course<PRACTICE_COUNT-1;
- artButton(105,536,210,64,G.preview?'コースを えらぶ':G.tilePending?'つづける':hasNext?'つぎの めんへ':'マップへ');
+ artButton(105,536,210,64,G.tilePending?'つづける':hasNext?'つぎの めんへ':'マップへ');
  if(!G.revealPending&&!G.tilePending)artButton(105,606,210,44,'もういちど',false);
  else artText(G.tilePending?(clearInfo.course+1)+'めんの マスを キック！':'れんしゅう ぜんぶ クリア！',210,628,16,DA.muted,900);
- if(!G.tilePending)artText(G.preview?'試遊を おわる':'タイトルにもどる',210,671,15,DA.ink,900);
+ if(!G.tilePending)artText('タイトルにもどる',210,671,15,DA.ink,900);
 };
 drawHUD=function(){
  const g=ctx,b=shootBtnPos(),ch=G.charge;
  artRect(g,10,11,169,42,16,'rgba(23,50,71,.95)','#f7d7a6',1.5);
  artText('スコア',26,33,13,'#ffdf9e',900,'left');artText(String(G.score),160,32,24,'#fffaf0',900,'right');
- if(G.preview){artRect(g,184,12,80,36,13,'#5f477a','#fff0ce',1.6);artText((G.course+1)+'面 試遊',224,30,13,'#fff6d6',900);}
  const qual=COURSES[G.course].qualify;
  if(qual){
    const success=G.turnsDone>=qual.turns&&G.maxWalls>=qual.maxWalls;
@@ -4348,17 +4306,15 @@ function showPause(){
   try{if(cv.hasPointerCapture(id))cv.releasePointerCapture(id);}catch{}}
  G.charge.active=false;G.charge.t=0;G.charge.stage=0;
  bgmStop();
- pauseExitText.textContent=G.preview?'コースを選ぶ':'マップに戻る';
- pauseDesc.textContent=G.preview?'試遊の記録は残らないよ。':'マップに戻ると、今回のプレイは終了するよ。';
+ pauseExitText.textContent='マップに戻る';
+ pauseDesc.textContent='マップに戻ると、今回のプレイは終了するよ。';
  pauseMenu.showModal();copyPausePeek();
 }
 function resolvePause(leave){
  if(!pauseActive)return;
- const toTrial=leave&&G?.preview;
- if(leave&&!toTrial){if(G?.course>=PRACTICE_COUNT)openMainRoom();else screen='courses';G=null;clearInfo=null;pauseOpen.hidden=true;}
+ if(leave){if(G?.course>=PRACTICE_COUNT)openMainRoom();else screen='courses';G=null;clearInfo=null;pauseOpen.hidden=true;}
  pauseMenu.close();pauseActive=false;lastT=performance.now();
- if(toTrial){pauseOpen.hidden=true;returnToTrialPicker();}
- else if(!leave){bgmStart();cv.focus({preventScroll:true});}
+ if(!leave){bgmStart();cv.focus({preventScroll:true});}
  else pauseOpen.blur();
 }
 pauseOpen.addEventListener('click',showPause);
@@ -4470,46 +4426,6 @@ const mapSound=document.getElementById('map-sound'), mapTutorial=document.getEle
 const mapOptionsClose=document.getElementById('map-options-close');
 const seriesOpen=document.getElementById('mizu-series-open'),seriesDialog=document.getElementById('mizu-series');
 const mapOptionsAllowed=()=>screen==='title'||(screen==='mainMap'&&roomVisit.phase==='idle'&&SAVE.mainUnlocked);
-const trialEntry=document.getElementById('trial-open'),trialFromOptions=document.getElementById('trial-from-options');
-const trialDialog=document.getElementById('course-trial'),trialRange=document.getElementById('trial-range');
-const trialGrid=document.getElementById('trial-grid'),trialClose=document.getElementById('trial-close');
-let trialPage=0,trialBack='title',trialFocus=null,trialLaunching=false;
-for(let n=0;n<Math.ceil(COURSES.length/10);n++){
- const option=document.createElement('option');
- option.value=String(n);option.textContent=(n*10+1)+'〜'+Math.min(COURSES.length,n*10+10)+'めん'+(n*10+1>=HARD_STAGE_START?'（ハード）':'');
- trialRange.append(option);
-}
-function renderTrialCourses(page){
- trialPage=Math.max(0,Math.min(Math.ceil(COURSES.length/10)-1,Number(page)||0));trialRange.value=String(trialPage);
- trialGrid.replaceChildren();
- for(let ci=trialPage*10;ci<Math.min(COURSES.length,trialPage*10+10);ci++){
-  const b=document.createElement('button');b.type='button';b.dataset.trialCourse=String(ci+1);
-  b.dataset.finale=String(ci===COURSES.length-1);
-  b.textContent=(ci+1)+'めん';
-  const subtitle=document.createElement('small');subtitle.textContent=COURSES[ci].sub;b.append(subtitle);
-  b.addEventListener('click',()=>{if(!trialDialog.open)return;trialLaunching=true;startCourse(ci,true);trialDialog.close();});
-  trialGrid.append(b);
- }
-}
-function showTrialPicker(){
- if(trialDialog.open)return;
- renderTrialCourses(trialPage);trialLaunching=false;trialDialog.showModal();trialDialog.scrollTop=0;trialRange.focus({preventScroll:true});
-}
-function leaveTrialRun(){
- bgmStop();G=null;clearInfo=null;
- if(trialBack==='mainMap'&&SAVE.mainUnlocked)openMainRoom();else screen='title';
-}
-function returnToTrialPicker(){
- if(!G?.preview)return;
- trialPage=Math.floor(G.course/10);leaveTrialRun();showTrialPicker();
-}
-trialEntry.addEventListener('click',()=>{if(screen!=='title'||mapOptions.open)return;trialBack='title';trialFocus=trialEntry;showTrialPicker();});
-trialFromOptions.addEventListener('click',()=>{if(!mapOptionsAllowed()||!mapOptions.open)return;
- trialBack=screen;trialFocus=mapOptionsOpen;mapOptions.close();showTrialPicker();});
-trialRange.addEventListener('change',()=>renderTrialCourses(trialRange.value));
-trialClose.addEventListener('click',()=>trialDialog.close());
-trialDialog.addEventListener('close',()=>{if(!trialLaunching&&mapOptionsAllowed())trialFocus?.focus({preventScroll:true});});
-for(const el of [trialEntry,trialDialog])for(const k of ['keydown','keyup'])el.addEventListener(k,e=>e.stopPropagation());
 function syncMapSound(){mapSound.textContent=SAVE.muted?'おと：オフ':'おと：オン';mapSound.setAttribute('aria-pressed',String(!SAVE.muted));}
 mapOptionsOpen.addEventListener('click',()=>{
  if(!mapOptionsAllowed()||mapOptions.open||seriesDialog.open)return;
@@ -4530,7 +4446,7 @@ mapSound.addEventListener('click',()=>{
  SAVE.muted=!SAVE.muted;saveSave();syncMapSound();
 });
 mapOptionsClose.addEventListener('click',()=>mapOptions.close());
-mapOptions.addEventListener('close',()=>{if(mapOptionsAllowed()&&!trialDialog.open)mapOptionsOpen.focus({preventScroll:true});});
+mapOptions.addEventListener('close',()=>{if(mapOptionsAllowed())mapOptionsOpen.focus({preventScroll:true});});
 seriesOpen.addEventListener('click',()=>{if(screen==='title'&&!mapOptions.open&&!seriesDialog.open){seriesDialog.showModal();seriesDialog.scrollTop=0;}});
 document.getElementById('mizu-series-close').addEventListener('click',()=>seriesDialog.close());
 seriesDialog.addEventListener('close',()=>{if(screen==='title')seriesOpen.focus({preventScroll:true});});
@@ -4541,7 +4457,6 @@ function layoutMapOptions(){
  if(mapTitleReturn.hidden===returnShown)mapTitleReturn.hidden=!returnShown;
  if(mapOptionsOpen.hidden===show)mapOptionsOpen.hidden=!show;
  if(seriesOpen.hidden===title)seriesOpen.hidden=!title;
- if(trialEntry.hidden===title)trialEntry.hidden=!title;
  if(mapPages.hidden===returnShown)mapPages.hidden=!returnShown;
  if(returnShown&&drawnRoomPage!==roomPage){
    drawnRoomPage=roomPage;
@@ -4566,7 +4481,6 @@ function layoutMapOptions(){
  if(title){
    place(mapOptionsOpen,115,642,190,45,19);
    place(seriesOpen,105,692,210,44,17);
-   place(trialEntry,275,9,128,44,15);
  }else{place(mapOptionsOpen,17,619,115,67,19);place(mapPages,17,700,386,39,15);mapPageButtons.forEach(b=>b.style.fontSize=Math.max(10,15*sx)+'px');place(mapTitleReturn,24,8,111,67,16);}
 }
 const starGet=id=>document.getElementById(id);
