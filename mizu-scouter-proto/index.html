@@ -331,6 +331,7 @@ async function loadDetector(){
       runningMode: "VIDEO", scoreThreshold: 0.45, maxResults: 5
     });
     detState = "ready";
+    if (mode !== "demo") setLock(false);
     requestAnimationFrame(detectLoop);
   }catch(e){
     detState = "failed";
@@ -375,6 +376,13 @@ function detectPhoto(){
 let measuring = false, lastResult = null, lastShot = null;
 $("btn-measure").addEventListener("click", ()=>{
   if (measuring) return;
+  if (detState === "loading"){
+    const lens = $("lens");
+    lens.classList.remove("shake"); void lens.offsetWidth; lens.classList.add("shake");
+    beep(160, 0.18, "sawtooth", 0.06);
+    $("cam-msg").textContent = "判定の じゅんび中… ちょっと まってね";
+    return;
+  }
   const gated = (detState === "ready") || mode === "demo";
   if (gated && !locked){
     const lens = $("lens");
@@ -488,6 +496,8 @@ $("btn-start").addEventListener("click", async ()=>{
   loadDetector();
   const ok = await startCamera();
   if (!ok) useDemo();
+  else if (detState === "failed") $("cam-msg").textContent = "判定の じゅんびが できなかったから、今は なんでも はかれるよ";
+  else if (detState === "loading") $("cam-msg").textContent = "生き物を さがす じゅんび中…";
   else $("cam-msg").textContent = "はかりたいものを レンズの まんなかに 入れてね";
 });
 $("btn-photo").addEventListener("click", ()=> $("file-in").click());
