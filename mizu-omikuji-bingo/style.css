@@ -1,0 +1,291 @@
+:root{color-scheme:light;--ink:#243b56;--paper:#fff8e7;--red:#a63550;--gold:#f2c778;--night:#172847;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:#fff3d9;background:#172847;min-height:100vh;min-height:100dvh}button,a{font:inherit}button{cursor:pointer;touch-action:manipulation}button[disabled]{cursor:wait;opacity:.68}button:focus-visible,a:focus-visible{outline:3px solid #ffe28b;outline-offset:3px}.paper button:focus-visible,dialog button:focus-visible,dialog a:focus-visible{outline-color:#286685}h1,h2,p,blockquote{margin:0}[hidden]{display:none!important}
+.world{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#54516b 0,#283b61 34%,#142440 100%)}
+.mountains{position:absolute;inset:0;background:radial-gradient(circle at 19% 22%,#ffd689 0 2px,transparent 3px),radial-gradient(circle at 76% 17%,#fff2ca 0 2px,transparent 3px),radial-gradient(circle at 29% 43%,#fff2ca 0 1px,transparent 3px),radial-gradient(circle at 88% 46%,#ffd689 0 1px,transparent 3px),radial-gradient(circle at 12% 69%,#ffd689 0 1px,transparent 3px);opacity:.6}
+.shell{width:min(100%,480px);margin:auto;padding:calc(9px + env(safe-area-inset-top,0px)) clamp(11px,4vw,20px) calc(20px + env(safe-area-inset-bottom,0px))}
+.ribbon{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:9px}
+.brand{font-size:13px;font-weight:900;letter-spacing:.14em;color:#f5d6a1}.mini{color:#ffefd2;border:1px solid #d8b16b7a;background:#253b5d;border-radius:16px;min-height:42px;font-weight:850;padding:5px 10px}.sound[aria-pressed=true]{background:#473b58}.sound{margin-left:auto}.screen{text-align:center}.eyebrow{font-weight:900;font-size:clamp(12px,3.5vw,15px);letter-spacing:.16em;color:#ffe4ab;margin:0 0 6px}.eyebrow.ink{color:#8b4451}
+.title h1{font-size:clamp(24px,7vw,36px);line-height:1.07;letter-spacing:.04em;font-weight:1000;color:#fff5db;text-shadow:0 3px #172747,0 0 16px #fecc7550}
+.title h1 span{display:block;white-space:nowrap;color:#fff0be;font-size:clamp(32px,10.2vw,52px);letter-spacing:.012em;margin-top:5px;text-shadow:0 3px #9b4c51,0 6px #402d50,0 0 22px #f7bc7270}
+.tiny{display:none}
+.hero{position:relative;height:clamp(227px,43dvh,360px);isolation:isolate;margin:7px 0 2px}
+.gate{width:min(100%,450px);height:96%;position:absolute;bottom:0;left:50%;transform:translateX(-50%);object-fit:contain;object-position:center bottom;opacity:.91}
+.hero-mizu{position:absolute;inset:2% 0 1%;margin:auto;max-height:100%;width:min(81%,345px);height:97%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 10px #241b2f94)}
+.hero-spark{position:absolute;color:#ffe0a0;font-size:28px;text-shadow:0 0 14px #ffd771}.hero-spark.one{top:16%;right:13%}.hero-spark.two{top:32%;left:14%;font-size:23px}.hero-spark.three{bottom:14%;right:15%;font-size:19px}
+.pitch{font-size:clamp(14px,4.25vw,19px);font-weight:800;line-height:1.3;margin:0 0 11px}.pitch strong{display:block;color:#ffdb95;font-size:clamp(17px,5vw,23px);margin-top:1px}
+.large{display:flex;align-items:center;justify-content:center;min-height:55px;width:100%;margin:8px 0;border-radius:16px;padding:7px 8px;text-align:center;text-decoration:none;font-weight:950;font-size:clamp(17px,5.15vw,23px);line-height:1.19}
+.primary{border:2px solid #ffdab1;background:linear-gradient(#d55e65,#a73552);box-shadow:0 4px #632746,0 7px 14px #201b3740;color:#fff8de}
+.secondary{border:2px solid #9baac6;background:linear-gradient(#394f70,#263c5d);box-shadow:0 3px #162b4d;color:#fff5d8}
+.paper-button{background:linear-gradient(#f6ebd6,#e7dbc2);border-color:#d3bda1;color:#28435b;box-shadow:0 3px #c6af8e}
+.large:active{transform:translateY(2px)}
+.subtle{font-size:clamp(11px,3.45vw,14px);margin-top:10px;color:#f0dcb9}
+.paper{color:var(--ink);background:radial-gradient(ellipse at 50% 0,#ffedc9,#fffbec 46%,#f8f0dc);padding:clamp(12px,4vw,21px);border:2px solid #f8dc9d;border-radius:24px;box-shadow:0 6px #172541,0 13px 32px #101e39aa}
+.paper h2{font-size:clamp(24px,7.4vw,35px);letter-spacing:.01em;line-height:1.12}
+.draw-screen{margin-top:14px}.shake-scene{position:relative;height:clamp(228px,53dvh,445px);margin:10px 0;isolation:isolate;overflow:hidden}
+.shake-halo{position:absolute;inset:8% 0 0;background:radial-gradient(ellipse at 48% 56%,#f5bf70,#f9d48277 42%,transparent 71%);border-radius:50%}
+.shake-img{position:absolute;bottom:2%;left:50%;height:94%;width:98%;object-fit:contain;object-position:center bottom;transform:translateX(-50%);filter:drop-shadow(0 5px 7px #9c663957)}
+.shake-img.low{opacity:0}.wiggle .high{animation:high .46s steps(1,end) infinite}.wiggle .low{animation:low .46s steps(1,end) infinite}.shake-puff{position:absolute;color:#c78642;font-size:26px}.p1{left:10%;top:39%}.p2{right:9%;top:28%}.p3{right:16%;top:62%}
+@keyframes high{0%,100%{opacity:1;transform:translateX(-51%) rotate(-3deg)}50%{opacity:0}}@keyframes low{0%,100%{opacity:0}50%{opacity:1;transform:translateX(-49%) rotate(3deg)}}
+.subhint{font-size:clamp(13px,3.95vw,16px);font-weight:850;margin:8px 0;line-height:1.35}
+.fortune-slip{display:flex;justify-content:center;gap:12px;align-items:center;min-height:104px;margin:10px 0;padding:10px;border:2px solid #e7bb7d;border-radius:17px;background:linear-gradient(#fffdf1,#ffedc7);box-shadow:inset 0 0 0 4px #fff4d5;animation:reveal .33s ease-out both}.fortune-slip h2{font-size:clamp(43px,14vw,68px);font-weight:1000;letter-spacing:.05em}.slip-star{color:#b47e3f;font-size:19px}
+@keyframes reveal{from{transform:translateY(8px) scale(.95);opacity:.6}to{transform:none;opacity:1}}.stamp-result{color:#803f50;font-size:clamp(14px,4.5vw,19px);font-weight:950;margin:11px 0}blockquote{text-align:left;border-top:1px solid #d9c598;border-bottom:1px solid #d9c598;padding:10px 4px;margin:8px 0}blockquote span{color:#854458;font-weight:900;font-size:13px}blockquote p{font-weight:750;font-size:clamp(16px,4.9vw,20px);line-height:1.35;margin-top:4px}.lucky{font-size:clamp(14px,4.4vw,18px);font-weight:800;margin:11px 0}.triumph{font-size:21px;color:#843044;font-weight:950;background:#f9e09c;border:2px solid #d5a451;border-radius:13px;margin:9px 0;padding:7px;animation:reveal .4s ease-out both}
+.card-count{display:flex;justify-content:center;margin:8px 0;gap:7px}.card-count b{border:1px solid #d5bc91;background:#f9ead0;border-radius:12px;padding:4px 6px;font-size:clamp(12px,3.6vw,17px);white-space:nowrap}.bingo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#d9bd8c;border-radius:14px;padding:5px;text-align:center}.cell{min-width:0;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #cfb88e;border-radius:9px;background:#fff9e8;color:var(--cell);font-size:clamp(11px,3.7vw,18px);font-weight:900;line-height:1.08;position:relative}.cell .mark{font-size:clamp(16px,5vw,24px);line-height:1;margin:2px 0;color:#a32c48}.cell[data-filled=true]{background:#fff0ca;box-shadow:inset 0 0 0 2px #e9bd75}.cell[data-finish=true]{background:#f2d26f;box-shadow:inset 0 0 0 2px #8f552f}.cell[data-near=true]{outline:2px dashed #a23d52;outline-offset:-3px}.cell .near{font-size:9px;color:#883748;margin-top:2px}.cell[data-new=true]{animation:reveal .45s ease-out both}
+.fine{color:#596279;font-size:11px;margin:7px 0 0}.notice{color:#762e46;background:#fff5d9;border:2px solid #bd6b70;border-radius:14px;padding:8px;text-align:center;margin:6px 0;font-size:14px;font-weight:800}dialog{width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 18px);border:2px solid #f2d898;border-radius:21px;background:#fff9e7;color:var(--ink);padding:13px;overflow:auto;text-align:center}dialog::backdrop{background:#152542b9}dialog p{margin:4px 0 8px}#share-image{max-height:48dvh;width:100%;object-fit:contain;border-radius:12px}
+@media (max-height:680px){.hero{height:clamp(191px,39dvh,258px)}.shell{padding-top:6px}.ribbon{margin-bottom:6px}.large{min-height:50px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.triumph:not([hidden]){position:relative;isolation:isolate;overflow:hidden}
+.triumph:not([hidden])::before{content:"";pointer-events:none;position:absolute;inset:-45%;z-index:-1;background:repeating-conic-gradient(from 7deg,#fff9d700 0deg 26deg,#fff9d799 27deg 43deg);animation:fortune-beam .85s ease-out both}
+.triumph[data-full=true]{border:3px solid #ae704b;color:#fff7d5;background:linear-gradient(135deg,#9c3a56,#753650 55%,#523153);min-height:72px;display:grid;place-content:center;box-shadow:inset 0 0 0 3px #f4ca7488}
+.triumph[data-full=true]::before{animation-duration:1.8s;background:repeating-conic-gradient(from 12deg,transparent 0deg 24deg,#ffd68d65 25deg 41deg)}
+@keyframes fortune-beam{from{transform:scale(.5) rotate(-19deg);opacity:.95}to{transform:scale(1.3) rotate(17deg);opacity:.27}}
+/* v02: every main view uses one edge-to-edge stage rather than a floating card. */
+:root{
+ --safe-left:env(safe-area-inset-left,0px);
+ --safe-right:env(safe-area-inset-right,0px);
+ --safe-top:env(safe-area-inset-top,0px);
+ --safe-bottom:env(safe-area-inset-bottom,0px);
+ --gutter:clamp(12px,4vw,26px)
+}
+body:not([data-screen="title"]){background:radial-gradient(ellipse at 50% 19%,#fffaf0 10%,#fff2d8 63%,#f4e5c8);color:var(--ink)}
+body:not([data-screen="title"]) .world{display:none}
+html:fullscreen{background:#182746}
+.shell{
+ display:flex;flex-direction:column;width:100%;max-width:none;min-height:100vh;min-height:100dvh;
+ padding:0;margin:0
+}
+.ribbon{
+ width:min(100%,620px);margin:0 auto;min-height:calc(58px + var(--safe-top));
+ padding:calc(7px + var(--safe-top)) max(var(--gutter),var(--safe-right)) 7px max(var(--gutter),var(--safe-left));
+ flex:none
+}
+.fullscreen{margin-left:auto;font-size:clamp(11px,3.6vw,14px);white-space:nowrap}
+.ribbon .sound{margin-left:0;font-size:clamp(11px,3.6vw,14px);white-space:nowrap}
+.ribbon .sound:last-child{margin-left:0}
+.ribbon .brand{margin-right:auto}
+.ribbon #home{white-space:nowrap;font-size:clamp(12px,3.8vw,15px)}
+body:not([data-screen="title"]) .ribbon .mini{color:#27435d;background:#f9ebcf;border-color:#cfaa75;box-shadow:0 2px #d6b88a}
+.notice{width:min(calc(100% - 24px),568px);margin:5px auto}
+.screen:not([hidden]){
+ display:flex;flex-direction:column;flex:1 0 auto;align-items:stretch;
+ width:min(100%,620px);margin:0 auto;
+ padding:5px max(var(--gutter),var(--safe-right)) calc(12px + var(--safe-bottom)) max(var(--gutter),var(--safe-left))
+}
+.paper{background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--ink)}
+.title h1 span{font-size:clamp(32px,10.8vw,56px)}
+.title .hero{
+ flex:1 0 clamp(201px,36dvh,453px);height:auto;min-height:209px;
+ margin:4px calc(0px - var(--gutter)) 4px
+}
+.title .hero-mizu{width:min(84%,412px);height:100%;inset:0}
+.title .gate{width:min(100%,570px);height:94%}
+.title .eyebrow{margin-top:3px}
+.pitch{margin:1px 0 7px}
+.large{min-height:clamp(51px,13vw,64px);margin:6px 0}
+.paper h2{font-size:clamp(28px,8.6vw,46px);margin:0 0 4px}
+.draw-screen .shake-scene{flex:1 0 clamp(214px,45dvh,490px);height:auto;margin:6px 0}
+.draw-screen .shake-img{height:96%}
+.result-screen .fortune-slip{min-height:clamp(118px,25dvh,219px);margin:8px 0 13px}
+.result-screen .fortune-slip h2{margin:0;font-size:clamp(52px,18vw,95px)}
+.result-screen blockquote{padding:12px 6px;margin:12px 0}
+.result-screen .lucky{margin:12px 0 22px}
+.result-screen #result-card,.card-screen #share-card{margin-top:auto}
+.bingo-grid{width:min(100%,500px,58dvh);margin:0 auto}
+.card-screen .card-count{margin:8px 0 10px}
+.card-screen .subhint{margin:11px 0 14px}
+@media(max-height:690px){
+ .ribbon{min-height:calc(49px + var(--safe-top));padding-top:calc(4px + var(--safe-top));padding-bottom:4px}
+ .ribbon .mini{min-height:41px}
+ .screen:not([hidden]){padding-top:3px}
+ .title .hero{flex-basis:clamp(192px,36dvh,248px);min-height:190px;margin:3px calc(0px - var(--gutter)) 2px}
+ .title .pitch{line-height:1.2}
+ .title .subtle{margin-top:5px}
+ .card-screen .subhint{margin:8px 0}
+ .card-screen .card-count{margin:4px 0 7px}
+ .result-screen .fortune-slip{min-height:clamp(102px,20dvh,144px)}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .title .hero,.draw-screen .shake-scene{flex-basis:235px}
+ .bingo-grid{width:min(100%,300px)}
+}
+.title-actions{display:grid;grid-template-columns:1.04fr 1fr;gap:8px;align-items:stretch}
+.title-actions .large{margin:3px 0 5px;min-height:52px;font-size:clamp(13px,4.25vw,21px);padding:5px}
+.title-actions .trial-button{background:linear-gradient(#645174,#503852);color:#fff0ca;border-color:#d0a17c;flex-direction:column;gap:2px}
+.title-actions small{font-size:clamp(10px,3vw,13px);font-weight:800;color:#ffde9f}
+#result-again{margin-top:auto}
+.result-screen #result-card{margin-top:6px}
+body[data-mode="practice"] .paper .eyebrow{color:#744264;background:#f2dfed;border:1px solid #cfabcc;border-radius:13px;padding:4px 10px;align-self:center;letter-spacing:.07em}
+body[data-mode="practice"] #result-again{background:linear-gradient(#9370a2,#6b477b);border-color:#f0d7c1;box-shadow:0 4px #533561}
+body[data-mode="practice"] #card-draw{background:linear-gradient(#9370a2,#6b477b);border-color:#f0d7c1;box-shadow:0 4px #533561;margin-top:auto}
+#practice-reset{min-height:44px;font-size:clamp(13px,4.1vw,18px)}
+@media(max-height:690px){.result-screen .lucky{margin-bottom:13px}}
+/* The moon stays circular and anchored to the shrine illustration. */
+.title .hero{isolation:isolate}
+.hero-scene{
+ position:absolute;inset:0;margin:auto;width:min(100%,594px);height:min(100%,114vw,548px)
+}
+.title-moon{
+ position:absolute;right:5%;top:2%;width:clamp(72px,24vw,144px);aspect-ratio:1;
+ border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff9d9,#efd69e 70%,#d9b982);
+ border:1px solid #f9e8b6;box-shadow:0 0 22px #f3d49d48,0 0 42px #e8b66626
+}
+.title-moon::before,.title-moon::after{
+ content:"";position:absolute;aspect-ratio:1;border-radius:50%;background:#bd9d68;opacity:.14
+}
+.title-moon::before{width:19%;top:23%;right:27%}.title-moon::after{width:12%;bottom:24%;left:24%}
+.title .hero-scene .gate{
+ bottom:clamp(8px,7.2%,38px);width:100%;height:94%;object-position:center bottom;opacity:.98
+}
+.title .hero-scene .hero-mizu{width:min(83%,408px);height:100%;inset:0}
+.hero-scene .one{top:42%;right:4%;font-size:20px}.hero-scene .two{top:24%;left:15%;font-size:19px}.hero-scene .three{right:10%;bottom:16%;font-size:16px}
+
+
+/* Big, balanced wordmark; in narrow portrait the two words get their own rows. */
+.title .title-lockup{
+ width:100%;line-height:1;text-align:center;isolation:isolate;
+ padding-bottom:7px
+}
+.title .title-lockup .title-prefix{
+ margin:0 0 8px;color:#ffe5a3;font-size:clamp(22px,6.5vw,34px);
+ line-height:1.08;letter-spacing:.11em;text-indent:.11em;
+ text-shadow:0 2px #773e49,0 0 12px #e89f5060
+}
+.title .title-lockup .title-name{
+ margin:0;font-size:clamp(52px,20vw,98px);line-height:.99;letter-spacing:.035em;text-indent:.035em;
+ color:#fff3cf;text-shadow:0 3px #bb6861,0 6px #873c52,0 9px #402d50,0 0 22px #f7bc7270;
+ font-feature-settings:"palt" 0
+}
+@media(min-width:570px){
+ .title .title-lockup .title-name{font-size:clamp(62px,12.4vw,79px);letter-spacing:.005em;text-indent:.005em}
+ .title .title-lockup .title-name br{display:none}
+}
+@media(max-height:690px){
+ .title .hero{flex-basis:clamp(190px,34dvh,236px)}
+ .title .title-lockup .title-prefix{margin-bottom:6px}
+ .title .title-lockup .title-name{font-size:clamp(49px, min(19vw,10.8dvh),73px)}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .title .title-lockup .title-name{font-size:clamp(49px,11.4vw,73px)}
+ .title-moon{width:clamp(72px,20vh,101px);top:0}
+}
+
+/* Layout fix 2026-12-03 (Mina, local trial copy): denser result & card screens.
+   Result: tighter fortune slip, ~1.2x text, buttons follow the content.
+   Card: wider grid, larger cell/counter text, no dead gap above the buttons. */
+.result-screen .fortune-slip{min-height:clamp(92px,16dvh,150px);margin:6px 0 10px;padding:6px 10px}
+.stamp-result{font-size:clamp(17px,5.4vw,23px);margin:8px 0}
+blockquote span{font-size:16px}
+blockquote p{font-size:clamp(19px,5.8vw,24px)}
+.lucky{font-size:clamp(17px,5.3vw,22px)}
+.result-screen blockquote{padding:10px 6px;margin:9px 0}
+.result-screen .lucky{margin:9px 0 12px}
+#result-again{margin-top:12px}
+.screen.card-screen{padding-left:max(10px,var(--safe-left));padding-right:max(10px,var(--safe-right))}
+.card-count b{font-size:clamp(14px,4.3vw,20px);padding:5px 10px}
+.bingo-grid{width:min(100%,520px,64dvh)}
+.cell{font-size:clamp(13px,4.4vw,21px)}
+.cell .mark{font-size:clamp(19px,6vw,28px)}
+.card-screen .subhint{font-size:clamp(14px,4.3vw,18px);margin:9px 0 10px}
+.card-screen #share-card{margin-top:12px}
+.fine{font-size:12px}
+@media(orientation:landscape) and (max-height:520px){
+ .bingo-grid{width:min(100%,300px)}
+}
+@media(max-height:690px) and (orientation:portrait){
+ .result-screen .fortune-slip{min-height:clamp(80px,12dvh,110px);padding:4px 10px}
+ .result-screen blockquote{padding:8px 6px;margin:7px 0}
+ .result-screen blockquote p{font-size:clamp(18px,5.4vw,22px)}
+ .result-screen .lucky{margin:7px 0 8px}
+ .stamp-result{margin:6px 0}
+ .result-screen .triumph{font-size:19px;padding:5px;margin:7px 0}
+ .result-screen .large{min-height:47px}
+ .bingo-grid{width:min(100%,520px,48dvh);gap:3px;padding:4px}
+ .card-screen h2{font-size:27px}
+ .card-screen .card-count{margin:3px 0 5px}
+ .card-screen .subhint{margin:6px 0}
+ .card-screen .large{min-height:47px}
+ .card-screen #share-card{margin-top:8px}
+}
+
+/* Layout fix 2 2026-12-03 (Mina, local trial copy): the result fortune becomes a
+   tall vertical omikuji slip (vertical writing), with Mizu standing beside it.
+   Slip + Mizu sit in a flex row (.result-main); stamp line stays under the slip.
+   Small trims elsewhere on the result screen keep everything on one screen. */
+.result-main{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:6px 0 10px}
+.result-screen .fortune-slip{
+ position:relative;overflow:hidden;flex:none;
+ width:clamp(122px,37vw,168px);height:clamp(225px,31dvh,300px);min-height:0;
+ margin:0;padding:34px 8px 12px;
+ flex-direction:column;align-items:center;justify-content:space-between;gap:8px;
+ border-radius:12px;
+ background:linear-gradient(#fffdf3,#ffedc7),repeating-linear-gradient(90deg,transparent 0 34px,rgba(190,150,80,.06) 34px 35px)
+}
+.result-screen .fortune-slip::before{content:"";position:absolute;top:0;left:0;right:0;height:24px;background:linear-gradient(#c2505f,#a63550);border-bottom:3px solid #f2c778}
+.result-screen .fortune-slip::after{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:#f7e3b0;box-shadow:inset 0 1px 2px rgba(90,50,20,.55)}
+.result-screen .fortune-slip h2{writing-mode:vertical-rl;text-orientation:upright;font-size:clamp(36px,5.35dvh,54px);letter-spacing:.04em;line-height:1.12}
+.result-mizu{height:clamp(104px,19dvh,180px);width:auto;flex:none;order:-1;filter:drop-shadow(0 4px 7px rgba(120,80,30,.35))}
+.result-screen .eyebrow{margin-bottom:4px}
+.result-screen .stamp-result{margin:6px 0}
+.result-screen blockquote{padding:8px 6px;margin:7px 0}
+.result-screen .lucky{margin:7px 0 10px}
+.result-screen #result-again{margin-top:8px}
+.result-screen .large{margin:5px 0}
+.result-screen .triumph{margin:6px 0}
+.result-screen .triumph[data-full=true]{min-height:54px;padding:4px}
+@media(max-height:690px) and (orientation:portrait){
+ .result-main{gap:11px;margin:4px 0 7px}
+ .result-screen .fortune-slip{width:clamp(112px,32vw,132px);height:clamp(160px,27dvh,190px);padding:27px 6px 8px;gap:5px}
+ .result-screen .fortune-slip::before{height:19px}
+ .result-screen .fortune-slip::after{top:6px;width:7px;height:7px}
+ .result-screen .fortune-slip h2{font-size:clamp(27px,4.3dvh,34px)}
+ .result-screen .slip-star{font-size:14px}
+ .result-mizu{height:clamp(96px,17dvh,120px)}
+ .result-screen .large{min-height:42px;margin:4px 0}
+ .result-screen #result-again{margin-top:6px}
+ .result-screen blockquote{padding:6px;margin:5px 0}
+ .result-screen .stamp-result{margin:4px 0}
+ .result-screen .lucky{margin:5px 0 6px}
+ .result-screen .triumph{margin:5px 0}
+ .result-screen .triumph[data-full=true]{min-height:40px;font-size:17px;padding:4px}
+}
+
+/* Layout fix 3 2026-12-03 (Mina, local trial copy): Mina (the big brother)
+   stands beside the card-screen tip line. The grid stays the hero; the grid
+   width cap is lowered a touch so the row fits on one screen. Cell font
+   sizes from fix 1 are NOT reduced. */
+.card-mina-row{display:flex;align-items:flex-end;gap:10px;margin:9px 0 10px}
+.card-mina-row .subhint{flex:1;margin:0}
+.card-mina{height:92px;width:auto;flex:none;filter:drop-shadow(0 3px 5px rgba(120,80,30,.3))}
+.card-screen .bingo-grid{width:min(100%,520px,58dvh)}
+@media(orientation:landscape) and (max-height:520px){
+ .card-screen .bingo-grid{width:min(100%,300px)}
+}
+@media(max-height:690px) and (orientation:portrait){
+ .card-mina{height:76px}
+ .card-mina-row{margin:3px 0}
+ .card-screen .bingo-grid{width:min(100%,520px,48dvh)}
+ .card-screen{padding-bottom:8px}
+ .card-screen .eyebrow{margin-bottom:1px}
+ .card-screen h2{font-size:24px;margin-bottom:2px}
+ .card-screen .card-count{margin:1px 0 3px}
+ .card-count b{padding:2px 10px}
+ .card-screen .large{min-height:38px;margin:4px 0}
+ .card-screen #share-card{margin-top:5px}
+ .card-screen .fine{margin-top:2px}
+}
+
+/* Layout fix 4 2026-12-03 (Mina, local trial copy): when the card on show
+   has at least one completed bingo line, the card-screen Mina swaps to the
+   happy banzai art (art/mina-card-happy.png, swapped in renderCard) and
+   does a small calm bounce: two hops at the start of each 2.4s cycle,
+   then a rest. No bingo = normal art, no motion. */
+.card-mina.happy{animation:mina-joy 2.4s ease-in-out infinite}
+@keyframes mina-joy{
+ 0%,100%{transform:translateY(0)}
+ 10%{transform:translateY(-9px)}
+ 20%{transform:translateY(0)}
+ 30%{transform:translateY(-6px)}
+ 40%{transform:translateY(0)}
+}
+@media (prefers-reduced-motion: reduce){
+ .card-mina.happy{animation:none}
+}

@@ -1,502 +1,84 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#182746">
+<meta name="description" content="ミズーとおみくじを引いて、毎日ひとつ福を集めよう。凶も大凶もビンゴのチャンス！">
 <title>ミズーのおみくじビンゴ</title>
-<link rel="icon" href="data:,">
-<style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { height:100%; }
-  body {
-    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
-    background:#f7ead2;
-    color:#3a2a20;
-    overflow:hidden;
-  }
-  #app { height:100dvh; display:flex; flex-direction:column; max-width:480px; margin:0 auto; background:#fdf6e9; position:relative; }
-  header {
-    display:flex; align-items:center; justify-content:space-between;
-    padding:6px 12px; background:#b3352b; color:#fff; flex:0 0 auto;
-  }
-  header .ttl { font-size:15px; font-weight:bold; letter-spacing:.05em; }
-  #muteBtn { background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.5); color:#fff; border-radius:16px; padding:3px 12px; font-size:13px; cursor:pointer; }
-  .screen { display:none; flex:1 1 auto; flex-direction:column; align-items:center; overflow:hidden; padding:10px 14px; }
-  .screen.active { display:flex; }
-
-  /* ---------- title ---------- */
-  #screen-title { justify-content:flex-start; background:linear-gradient(#fdf6e9 70%, #f3dfba); }
-  .torii { font-size:15px; color:#b3352b; letter-spacing:.6em; margin-top:2px; }
-  h1.title { font-size:26px; color:#b3352b; text-align:center; line-height:1.22; margin-top:2px; text-shadow:0 2px 0 #f0d9a8; }
-  h1.title small { display:block; font-size:13px; color:#8a6d3b; letter-spacing:.3em; margin-bottom:2px; }
-  .title-mizu { height:min(32dvh, 248px); width:auto; max-width:62vw; margin:4px 0 0; }
-  .title-sub { font-size:13px; text-align:center; line-height:1.55; color:#5a4632; margin:2px 0 6px; }
-  .btn {
-    display:block; width:100%; max-width:320px; border:none; cursor:pointer;
-    border-radius:14px; padding:11px 10px; font-size:17px; font-weight:bold;
-    font-family:inherit; margin:4px auto;
-  }
-  .btn-main { background:#b3352b; color:#fff; box-shadow:0 3px 0 #7e231c; }
-  .btn-main:active { transform:translateY(2px); box-shadow:0 1px 0 #7e231c; }
-  .btn-sub { background:#fff; color:#b3352b; border:2px solid #b3352b; box-shadow:0 3px 0 #d9b48a; }
-  .btn-demo { background:transparent; border:1px dashed #a08b6d; color:#8a755a; font-size:12px; padding:6px 10px; border-radius:10px; width:auto; font-weight:normal; }
-  .today-note { font-size:13px; color:#8a6d3b; margin-top:6px; min-height:18px; text-align:center; }
-
-  /* ---------- draw ---------- */
-  #screen-draw { justify-content:center; }
-  .draw-msg { font-size:16px; margin-bottom:10px; color:#5a4632; text-align:center; }
-  #drawMizu { height:min(44dvh, 340px); width:auto; max-width:72vw; cursor:pointer; }
-  #drawMizu.shaking { animation:mizuShake .12s infinite; }
-  @keyframes mizuShake { 0%{transform:rotate(-3.5deg) translateY(0)} 50%{transform:rotate(3.5deg) translateY(-7px)} 100%{transform:rotate(-3.5deg) translateY(0)} }
-  #drawMizu.pop { animation:mizuPop .55s ease-out; }
-  @keyframes mizuPop { 0%{transform:scale(1)} 35%{transform:scale(1.08) rotate(-2deg) translateY(-6px)} 60%{transform:scale(.98)} 100%{transform:scale(1)} }
-
-  /* ---------- result ---------- */
-  #screen-result { justify-content:flex-start; }
-  .result-paper {
-    width:100%; max-width:330px; background:#fffdf6; border:2px solid #d9c9a3; border-radius:8px;
-    padding:12px 14px 10px; text-align:center; box-shadow:0 3px 10px rgba(90,60,20,.18); margin-top:2px;
-  }
-  .result-date { font-size:12px; color:#a08b6d; }
-  #resultFortune { font-size:46px; font-weight:bold; line-height:1.15; margin:2px 0; }
-  #resultComment { font-size:14.5px; line-height:1.6; text-align:left; margin:5px 2px; min-height:44px; }
-  .lucky { font-size:13.5px; background:#fdf0d5; border-radius:8px; padding:6px 8px; margin-top:4px; }
-  #fillNote { font-size:14px; font-weight:bold; color:#b3352b; margin-top:8px; min-height:20px; }
-  .result-btns { width:100%; max-width:330px; margin-top:8px; text-align:center; }
-  #bingoBanner {
-    display:none; width:100%; max-width:330px; text-align:center; background:#b3352b; color:#fff;
-    font-size:19px; font-weight:bold; border-radius:10px; padding:8px; margin-top:8px;
-    animation:bannerPop .4s ease-out;
-  }
-  #bingoBanner.show { display:block; }
-  @keyframes bannerPop { from{ transform:scale(.6); opacity:0 } to{ transform:scale(1); opacity:1 } }
-
-  /* ---------- card ---------- */
-  #screen-card { justify-content:flex-start; padding-top:6px; }
-  .card-head { font-size:15px; font-weight:bold; color:#b3352b; }
-  .card-sub { font-size:12px; color:#8a755a; margin:1px 0 4px; }
-  #grid {
-    display:grid; grid-template-columns:repeat(5,1fr); gap:4px;
-    width:min(94vw, 336px);
-  }
-  .cell {
-    position:relative; aspect-ratio:1/1.02; background:#fffdf6; border:2px solid #d9c9a3; border-radius:8px;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden;
-  }
-  .cell .fname { font-size:16px; font-weight:bold; }
-  .cell .fcount { font-size:9.5px; color:#b3a284; margin-top:1px; }
-  .cell.filled { color:#fff; border-color:rgba(0,0,0,.15); }
-  .cell .stamp {
-    position:absolute; right:2px; top:1px; font-size:17px; color:#ffe45e;
-    text-shadow:0 0 3px rgba(120,70,0,.7); transform:rotate(14deg);
-  }
-  .cell.reach { border-color:#e8a812; box-shadow:0 0 0 2px #ffd94d, 0 0 12px #ffd94d; animation:reachPulse 1s infinite; z-index:1; }
-  @keyframes reachPulse { 0%,100%{ box-shadow:0 0 0 2px #ffd94d, 0 0 6px #ffd94d } 50%{ box-shadow:0 0 0 3px #ffdf6b, 0 0 16px #ffdf6b } }
-  .cell.bingoline { box-shadow:0 0 0 3px #ffdf3d, 0 0 16px #ffb400; border-color:#e8a812; }
-  .card-btns { width:100%; max-width:330px; margin-top:6px; text-align:center; }
-  .card-btns .btn { padding:8px; font-size:15px; }
-  #allClearMsg { display:none; font-size:16px; font-weight:bold; color:#b3352b; margin-top:6px; text-align:center; }
-  #allClearMsg.show { display:block; }
-
-  .confetti { position:fixed; top:-12px; width:9px; height:14px; z-index:60; pointer-events:none; border-radius:2px; }
-</style>
+<link rel="stylesheet" href="style.css?v=4">
+<link rel="preload" as="image" href="art/mizu-fortune.webp">
 </head>
 <body>
-<div id="app">
-  <header>
-    <div class="ttl">⛩ ミズーのおみくじビンゴ</div>
-    <button id="muteBtn">🔊 音あり</button>
-  </header>
-
-  <!-- title -->
-  <section id="screen-title" class="screen active">
-    <div class="torii">ー ー ー</div>
-    <h1 class="title"><small>まいにち ひこう</small>ミズーの<br>おみくじビンゴ</h1>
-    <img class="title-mizu" src="mizu-omikuji.webp" alt="おみくじを振るミズー">
-    <p class="title-sub">何が出ても大当たり。凶でも大凶でも、<br>マスが埋まれば一歩前進だよ。</p>
-    <button class="btn btn-main" id="btnDraw">今日のおみくじを引く</button>
-    <button class="btn btn-sub" id="btnCard">ビンゴカードを見る</button>
-    <div class="today-note" id="todayNote"></div>
-  </section>
-
-  <!-- draw -->
-  <section id="screen-draw" class="screen">
-    <p class="draw-msg" id="drawMsg">ミズーがシャカシャカ振ってるよ…</p>
-    <img id="drawMizu" src="mizu-omikuji.webp" alt="おみくじを振るミズー">
-  </section>
-
-  <!-- result -->
-  <section id="screen-result" class="screen">
-    <div class="result-paper">
-      <div class="result-date" id="resultDate"></div>
-      <div id="resultFortune">大吉</div>
-      <p id="resultComment"></p>
-      <div class="lucky" id="resultLucky"></div>
-      <div id="fillNote"></div>
-    </div>
-    <div id="bingoBanner">🎉 ビンゴ！ 🎉</div>
-    <div class="result-btns">
-      <button class="btn btn-main" id="btnToCard">ビンゴカードを見る</button>
-      <button class="btn btn-demo" id="btnDemoResult">試作用: もう1回引く</button>
-    </div>
-  </section>
-
-  <!-- card -->
-  <section id="screen-card" class="screen">
-    <div class="card-head" id="cardHead">今月のビンゴカード</div>
-    <div class="card-sub" id="cardSub"></div>
-    <div id="grid"></div>
-    <div id="allClearMsg">🏆 全マス制覇！すごい月になったね！</div>
-    <div class="card-btns">
-      <button class="btn btn-main" id="btnShare">カードをシェアする</button>
-      <button class="btn btn-sub" id="btnToTitle">タイトルへもどる</button><br>
-      <button class="btn btn-demo" id="btnDemoCard">試作用: もう1回引く</button>
-    </div>
-  </section>
-</div>
-
-<script>
-"use strict";
-/* ================= data ================= */
-const FORTUNES = [
-  { id:"daikichi",     name:"大吉",   w:12, count:2, color:"#d8402f",
-    comments:["今日はついてる。でも調子に乗りすぎるなよ。","パパの分まで運が来てるな。家族で分けていこう。","朝からいい引きだ。今日はなんでもうまくいく気がする。"],
-    lucky:"星のキーホルダー" },
-  { id:"chukichi",     name:"中吉",   w:16, count:3, color:"#e07b2a",
-    comments:["なかなかいいじゃないか。昼ごはん、少し奮発してもいいな。","ママが『今日はいい感じ』って言ってたぞ。その通りだ。"],
-    lucky:"温かいお茶" },
-  { id:"shokichi",     name:"小吉",   w:16, count:3, color:"#c9930a",
-    comments:["小さいけど確かに吉。こういう日が一番落ち着くんだ。","お兄ちゃんと半分こしたお菓子が当たりだった、みたいな日だな。"],
-    lucky:"ポケットのあめ" },
-  { id:"kichi",        name:"吉",     w:18, count:4, color:"#5a9e4b",
-    comments:["普通が一番。今日は無事に過ごせればそれでよし。","ミズーが笑ってれば、それが吉ってことだと思う。"],
-    lucky:"青いタオル" },
-  { id:"hankichi",     name:"半吉",   w:10, count:3, color:"#3f9686",
-    comments:["半分は吉。残り半分は自分でなんとかする日だ。","まあまあだな。焦らずいこう、昼寝も大事だ。"],
-    lucky:"予備の電池" },
-  { id:"suekichi",     name:"末吉",   w:12, count:3, color:"#6a72c8",
-    comments:["これから良くなるやつだ。夕方に期待しよう。","最初は地味でも、終わりよければ全部よしだ。"],
-    lucky:"帰り道の夕日" },
-  { id:"sueshokichi",  name:"末小吉", w:6,  count:2, color:"#9778c8",
-    comments:["小さく吉。落とし物に気をつければ上出来だ。","地味だけど悪くない。こういう日もあるさ。"],
-    lucky:"なくしたと思った靴下の片方" },
-  { id:"kyo",          name:"凶",     w:7,  count:3, color:"#5a7a9e",
-    comments:["凶でもマスは埋まるんだ。今日は慎重にいけば問題なし。","パパも若い頃は凶ばっかり引いてた。気にすんな。"],
-    lucky:"傘（念のため）" },
-  { id:"daikyo",       name:"大凶",   w:3,  count:2, color:"#44506b",
-    comments:["大凶はレアだぞ。むしろ記念日だ。今日は無理せず早く寝よう。","悪い運はこれで使い切ったはず。明日から上向きだ。"],
-    lucky:"あったかい布団" },
-];
-const FBYID = {}; FORTUNES.forEach(f => FBYID[f.id] = f);
-const LINES = [];
-for (let r=0;r<5;r++) LINES.push([0,1,2,3,4].map(c=>r*5+c));
-for (let c=0;c<5;c++) LINES.push([0,1,2,3,4].map(r=>r*5+c));
-LINES.push([0,6,12,18,24]); LINES.push([4,8,12,16,20]);
-
-/* ================= utils ================= */
-function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
-function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-function seededShuffle(arr, seed){ const rnd=mulberry32(hashStr(seed)); const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function weightedPick(rnd){
-  const total = FORTUNES.reduce((s,f)=>s+f.w,0);
-  let x = rnd()*total;
-  for (const f of FORTUNES){ x-=f.w; if (x<0) return f.id; }
-  return FORTUNES[FORTUNES.length-1].id;
-}
-function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function monthStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
-
-/* ================= state ================= */
-const KEY = "mizu-omikuji-bingo-v1";
-let S = null;
-function newMonthState(){
-  const pool = [];
-  FORTUNES.forEach(f=>{ for(let i=0;i<f.count;i++) pool.push(f.id); });
-  const card = seededShuffle(pool, "card-"+monthStr());
-  return { month: monthStr(), card, filled:{}, today:{ date:"", fortune:"" }, muted:false, bingoLines:[] };
-}
-function load(){
-  try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ S = null; }
-  if (!S || S.month !== monthStr()){ const muted = S ? !!S.muted : false; S = newMonthState(); S.muted = muted; save(); }
-}
-function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
-function todayFortuneId(){
-  const rnd = mulberry32(hashStr("today-"+todayStr()));
-  return weightedPick(rnd);
-}
-
-/* ================= audio ================= */
-let AC = null;
-function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==="suspended") AC.resume(); return AC; }
-function beep(freq, t0, dur, type, vol){
-  if (S.muted) return; const c=ac(); if(!c) return;
-  const o=c.createOscillator(), g=c.createGain();
-  o.type=type||"sine"; o.frequency.value=freq;
-  g.gain.setValueAtTime(0.0001, c.currentTime+t0);
-  g.gain.exponentialRampToValueAtTime(vol||0.15, c.currentTime+t0+0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime+t0+dur);
-  o.connect(g).connect(c.destination); o.start(c.currentTime+t0); o.stop(c.currentTime+t0+dur+0.05);
-}
-function seShake(){
-  if (S.muted) return; const c=ac(); if(!c) return;
-  for (let i=0;i<6;i++){
-    const t=c.currentTime + i*0.13;
-    const len=0.07, buf=c.createBuffer(1, c.sampleRate*len, c.sampleRate);
-    const d=buf.getChannelData(0); for(let j=0;j<d.length;j++) d[j]=(Math.random()*2-1)*(1-j/d.length);
-    const src=c.createBufferSource(); src.buffer=buf;
-    const f=c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=1800+Math.random()*800;
-    const g=c.createGain(); g.gain.value=0.25;
-    src.connect(f).connect(g).connect(c.destination); src.start(t);
-  }
-}
-function sePaper(){ beep(600,0,0.12,"triangle",0.10); beep(900,0.07,0.14,"triangle",0.10); }
-function seStamp(){ beep(180,0,0.16,"sine",0.3); beep(90,0.02,0.2,"sine",0.25); }
-function seJingle(){ [523,659,784,1047].forEach((f,i)=>beep(f, i*0.11, 0.22, "triangle", 0.16)); }
-function seBigJingle(){ [523,659,784,1047,784,1047,1319].forEach((f,i)=>beep(f, i*0.12, 0.3, "triangle", 0.17)); }
-
-/* ================= screens ================= */
-const screens = { title:"screen-title", draw:"screen-draw", result:"screen-result", card:"screen-card" };
-function show(name){
-  document.querySelectorAll(".screen").forEach(el=>el.classList.remove("active"));
-  document.getElementById(screens[name]).classList.add("active");
-  if (name==="card") renderCard();
-  if (name==="title") renderTitle();
-}
-function renderTitle(){
-  const done = S.today.date === todayStr();
-  document.getElementById("todayNote").textContent = done ? ("今日の運勢は「"+FBYID[S.today.fortune].name+"」でした。また明日ね。") : "今日の分はまだ引いてないよ。";
-  document.getElementById("btnDraw").textContent = done ? "今日の運勢を見る" : "今日のおみくじを引く";
-}
-
-/* ================= draw logic ================= */
-let drawing = false, drawTimer = null, pendingResult = null;
-function startDraw(isDemo){
-  if (drawing) return;
-  // iOS DeviceMotion permission (best effort)
-  if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function"){
-    DeviceMotionEvent.requestPermission().then(p=>{ if(p==="granted") attachShake(); }).catch(()=>{});
-  } else { attachShake(); }
-
-  let fid;
-  if (!isDemo){
-    if (S.today.date === todayStr()){ // already drawn: just show today's result again
-      showResult(S.today.fortune, { redisplay:true });
-      return;
-    }
-    fid = todayFortuneId();
-    S.today = { date: todayStr(), fortune: fid }; save();
-  } else {
-    fid = weightedPick(Math.random);
-  }
-  drawing = true;
-  show("draw");
-  const mizu = document.getElementById("drawMizu");
-  mizu.classList.remove("pop");
-  document.getElementById("drawMsg").textContent = "ミズーがシャカシャカ振ってるよ…";
-  mizu.classList.add("shaking"); seShake();
-  const finish = () => {
-    if (!drawing) return;
-    drawing = false; clearTimeout(drawTimer);
-    mizu.classList.remove("shaking"); mizu.classList.add("pop"); sePaper();
-    setTimeout(()=>{ mizu.classList.remove("pop"); showResult(fid, { isDemo }); }, 650);
-  };
-  drawTimer = setTimeout(finish, 1100);
-  mizu.onclick = () => { if (drawing) finish(); };
-  pendingResult = finish;
-}
-
-/* choose which cell to fill: the cell whose lines are most advanced */
-function chooseCell(fid){
-  const candidates = [];
-  S.card.forEach((c,i)=>{ if (c===fid && !S.filled[i]) candidates.push(i); });
-  if (!candidates.length) return -1;
-  let best = -1, bestScore = -1; const tied = [];
-  candidates.forEach(i=>{
-    let score = 0;
-    LINES.forEach(line=>{ if (line.includes(i)){ const n = line.filter(j=>S.filled[j]).length; score += n*n; } });
-    if (score > bestScore){ bestScore = score; best = i; tied.length = 0; tied.push(i); }
-    else if (score === bestScore){ tied.push(i); }
-  });
-  return tied[Math.floor(Math.random()*tied.length)];
-}
-function completedLines(){
-  return LINES.map((line,li)=> line.every(j=>S.filled[j]) ? li : -1).filter(x=>x>=0);
-}
-
-function showResult(fid, opts){
-  opts = opts || {};
-  const f = FBYID[fid];
-  let cellIdx = -1, newBingo = false, allClear = false;
-  if (!opts.redisplay){
-    cellIdx = chooseCell(fid);
-    if (cellIdx >= 0){
-      const before = completedLines();
-      S.filled[cellIdx] = todayStr();
-      const after = completedLines();
-      newBingo = after.length > before.length;
-      S.bingoLines = after;
-      allClear = Object.keys(S.filled).length >= 25;
-      save();
-    }
-  }
-  const d = new Date();
-  document.getElementById("resultDate").textContent = (d.getMonth()+1)+"月"+d.getDate()+"日の運勢" + (opts.isDemo ? "（試作用の追加引き）" : "");
-  const rf = document.getElementById("resultFortune");
-  rf.textContent = f.name; rf.style.color = f.color;
-  const comments = f.comments;
-  const rnd = opts.redisplay ? mulberry32(hashStr("c-"+todayStr()+fid)) : Math.random;
-  document.getElementById("resultComment").textContent = comments[Math.floor(rnd()*comments.length)];
-  document.getElementById("resultLucky").textContent = "🍀 ラッキーアイテム: " + f.lucky;
-  const fn = document.getElementById("fillNote");
-  if (opts.redisplay) fn.textContent = "今日はもう引いたから、この結果で固定だよ。";
-  else if (cellIdx >= 0) fn.textContent = "★ 「" + f.name + "」のマスが埋まった！";
-  else fn.textContent = "「" + f.name + "」のマスは全部埋まってる！この運勢はコンプリートだ。";
-  const banner = document.getElementById("bingoBanner");
-  if (allClear){ banner.textContent = "🏆 全マス制覇！ 🏆"; banner.classList.add("show"); seBigJingle(); confetti(90); }
-  else if (newBingo){ banner.textContent = "🎉 ビンゴ！ 🎉"; banner.classList.add("show"); seJingle(); confetti(60); }
-  else { banner.classList.remove("show"); if (cellIdx>=0) seStamp(); }
-  show("result");
-}
-
-/* ================= card ================= */
-function reachCells(){
-  const set = new Set();
-  LINES.forEach(line=>{
-    const unfilled = line.filter(j=>!S.filled[j]);
-    if (unfilled.length === 1) set.add(unfilled[0]);
-  });
-  return set;
-}
-function renderCard(){
-  const d = new Date();
-  document.getElementById("cardHead").textContent = (d.getMonth()+1)+"月のビンゴカード";
-  const filledCount = Object.keys(S.filled).length;
-  const lineCount = completedLines().length;
-  document.getElementById("cardSub").textContent = "埋まったマス " + filledCount + " / 25 ・ そろったライン " + lineCount + " 本";
-  const reach = reachCells();
-  const bingoSet = new Set();
-  completedLines().forEach(li => LINES[li].forEach(j=>bingoSet.add(j)));
-  const grid = document.getElementById("grid");
-  grid.innerHTML = "";
-  // per-fortune ordinal labels
-  const seen = {};
-  S.card.forEach((fid,i)=>{
-    const f = FBYID[fid];
-    seen[fid] = (seen[fid]||0)+1;
-    const cell = document.createElement("div");
-    cell.className = "cell";
-    if (S.filled[i]){ cell.classList.add("filled"); cell.style.background = f.color; }
-    else cell.style.color = f.color;
-    if (reach.has(i) && !S.filled[i]) cell.classList.add("reach");
-    if (bingoSet.has(i)) cell.classList.add("bingoline");
-    cell.innerHTML = '<div class="fname">'+f.name+'</div><div class="fcount" style="'+(S.filled[i]?'color:rgba(255,255,255,.75)':'')+'">'+seen[fid]+' / '+f.count+'</div>' + (S.filled[i] ? '<div class="stamp">★</div>' : '');
-    grid.appendChild(cell);
-  });
-  document.getElementById("allClearMsg").classList.toggle("show", filledCount>=25);
-}
-
-/* ================= confetti ================= */
-function confetti(n){
-  const colors = ["#d8402f","#e8a812","#5a9e4b","#3f7fbf","#ff8fb2"];
-  for (let i=0;i<n;i++){
-    const el = document.createElement("div");
-    el.className = "confetti";
-    el.style.left = Math.random()*100+"vw";
-    el.style.background = colors[i%colors.length];
-    document.body.appendChild(el);
-    const fall = 900 + Math.random()*900;
-    el.animate([
-      { transform:"translateY(0) rotate(0deg)", opacity:1 },
-      { transform:"translateY(105vh) rotate("+(360+Math.random()*360)+"deg)", opacity:0.9 }
-    ], { duration: fall, easing:"cubic-bezier(.2,.6,.4,1)" });
-    setTimeout(()=>el.remove(), fall+50);
-  }
-}
-
-/* ================= shake ================= */
-let shakeAttached = false, lastShake = 0;
-function attachShake(){
-  if (shakeAttached) return; shakeAttached = true;
-  let lx=null, ly=null, lz=null;
-  window.addEventListener("devicemotion", e=>{
-    const a = e.accelerationIncludingGravity; if(!a) return;
-    if (lx===null){ lx=a.x; ly=a.y; lz=a.z; return; }
-    const d = Math.abs(a.x-lx)+Math.abs(a.y-ly)+Math.abs(a.z-lz);
-    lx=a.x; ly=a.y; lz=a.z;
-    const now = Date.now();
-    if (d > 38 && now - lastShake > 1500){
-      lastShake = now;
-      if (document.getElementById("screen-title").classList.contains("active")) startDraw(false);
-    }
-  });
-}
-
-/* ================= share ================= */
-async function shareCard(){
-  const W=1080, H=1350;
-  const cv = document.createElement("canvas"); cv.width=W; cv.height=H;
-  const g = cv.getContext("2d");
-  g.fillStyle = "#fdf6e9"; g.fillRect(0,0,W,H);
-  g.fillStyle = "#b3352b"; g.fillRect(0,0,W,170);
-  g.fillStyle = "#fff"; g.textAlign="center"; g.font = "bold 62px sans-serif";
-  g.fillText("ミズーのおみくじビンゴ", W/2, 108);
-  const d = new Date();
-  g.fillStyle = "#5a4632"; g.font = "36px sans-serif";
-  g.fillText((d.getMonth()+1)+"月のカード", W/2, 235);
-  const cell = 168, gap = 14, x0 = (W - (cell*5 + gap*4))/2, y0 = 280;
-  const reach = reachCells();
-  S.card.forEach((fid,i)=>{
-    const f = FBYID[fid];
-    const x = x0 + (i%5)*(cell+gap), y = y0 + Math.floor(i/5)*(cell+gap);
-    g.beginPath(); g.roundRect(x,y,cell,cell,18);
-    if (S.filled[i]){ g.fillStyle = f.color; g.fill(); g.fillStyle="#fff"; }
-    else { g.fillStyle = "#fffdf6"; g.fill(); g.strokeStyle = reach.has(i) ? "#e8a812" : "#d9c9a3"; g.lineWidth = reach.has(i)?8:3; g.stroke(); g.fillStyle = f.color; }
-    g.font = "bold 52px sans-serif";
-    g.fillText(f.name, x+cell/2, y+cell/2+18);
-    if (S.filled[i]){ g.fillStyle="#ffe45e"; g.font="44px sans-serif"; g.fillText("★", x+cell-30, y+44); }
-  });
-  let ty = y0 + cell*5 + gap*4 + 80;
-  g.fillStyle = "#3a2a20"; g.font = "bold 44px sans-serif";
-  const filledCount = Object.keys(S.filled).length;
-  g.fillText("埋まったマス " + filledCount + " / 25 ・ ライン " + completedLines().length + " 本", W/2, ty);
-  if (S.today.date === todayStr()){
-    ty += 70; g.fillStyle = FBYID[S.today.fortune].color; g.font = "bold 56px sans-serif";
-    g.fillText("今日の運勢は「" + FBYID[S.today.fortune].name + "」", W/2, ty);
-  }
-  try {
-    const img = new Image();
-    await new Promise((res,rej)=>{ img.onload=res; img.onerror=rej; img.src="mizu-full.webp"; });
-    const iw = 190, ih = iw * (img.height/img.width || 1);
-    g.drawImage(img, W-iw-30, H-ih-24, iw, ih);
-  } catch(e){}
-  g.fillStyle = "#a08b6d"; g.font = "28px sans-serif"; g.textAlign="left";
-  g.fillText("MADAYS", 36, H-36);
-  cv.toBlob(async (blob)=>{
-    const file = new File([blob], "omikuji-bingo.png", { type:"image/png" });
-    if (navigator.canShare && navigator.canShare({ files:[file] })){
-      try { await navigator.share({ files:[file], title:"ミズーのおみくじビンゴ" }); return; } catch(e){}
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "omikuji-bingo.png"; a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
-  }, "image/png");
-}
-
-/* ================= events ================= */
-document.getElementById("btnDraw").onclick = ()=>startDraw(false);
-document.getElementById("btnCard").onclick = ()=>show("card");
-document.getElementById("btnToCard").onclick = ()=>show("card");
-document.getElementById("btnToTitle").onclick = ()=>show("title");
-document.getElementById("btnDemoResult").onclick = ()=>startDraw(true);
-document.getElementById("btnDemoCard").onclick = ()=>startDraw(true);
-document.getElementById("btnShare").onclick = shareCard;
-const muteBtn = document.getElementById("muteBtn");
-function renderMute(){ muteBtn.textContent = S.muted ? "🔇 音なし" : "🔊 音あり"; }
-muteBtn.onclick = ()=>{ S.muted = !S.muted; save(); renderMute(); };
-
-load();
-renderMute();
-renderTitle();
-</script>
+<div class="world" aria-hidden="true"><div class="mountains"></div></div>
+<main class="shell">
+ <header class="ribbon">
+   <button type="button" id="home" class="mini" aria-label="タイトルへもどる" hidden>‹ タイトル</button>
+   <span id="brand" class="brand">✦ ミズー一家 ✦</span>
+   <button type="button" id="fullscreen" class="mini fullscreen" aria-label="全画面にする" aria-pressed="false" hidden>⛶ 全画面</button>
+   <button type="button" id="sound" class="mini sound" aria-pressed="false" aria-label="効果音">♪ おと</button>
+ </header>
+ <div id="notice" class="notice" role="alert" hidden></div>
+ <section id="title-screen" class="screen title">
+   <p id="title-date" class="eyebrow"></p>
+   <h1 class="title-lockup" tabindex="-1"><span class="title-prefix">ミズーの</span><span class="title-name">おみくじ<br>ビンゴ</span></h1>
+   <div class="hero" aria-hidden="true">
+     <div class="hero-scene">
+       <div class="title-moon"></div>
+       <img class="gate" src="art/shrine.svg" alt="">
+       <span class="hero-spark one">✦</span><span class="hero-spark two">✦</span><span class="hero-spark three">✧</span>
+       <img class="hero-mizu" src="art/mizu-fortune.webp" alt="" fetchpriority="high">
+     </div>
+   </div>
+   <p class="pitch">大吉も、大凶も。<strong>ぜんぶ ビンゴのチャンス！</strong></p>
+   <button type="button" id="draw" class="primary large">きょうの おみくじを引く</button>
+   <div class="title-actions">
+     <button type="button" id="open-card" class="secondary large">▦ ビンゴカード</button>
+     <button type="button" id="practice-start" class="secondary large trial-button">✦ おためし<small>何回でも引ける</small></button>
+   </div>
+   <p class="subtle" id="title-note">1日1回。おやすみの日があっても大丈夫。</p>
+ </section>
+ <section id="draw-screen" class="screen paper draw-screen" hidden>
+   <p id="draw-label" class="eyebrow ink">きょうの おみくじ</p>
+   <h2 tabindex="-1">シャカシャカ！</h2>
+   <div id="shake-scene" class="shake-scene wiggle" aria-hidden="true">
+     <div class="shake-halo"></div><span class="shake-puff p1">✦</span><span class="shake-puff p2">✧</span><span class="shake-puff p3">✦</span>
+     <img class="shake-img high" src="art/shake-high.webp" alt="">
+     <img class="shake-img low" src="art/shake-low.webp" alt="">
+   </div>
+   <p class="subhint">なにが 出るかな？</p>
+   <button type="button" id="skip" class="secondary large paper-button">けっかを見る</button>
+ </section>
+ <section id="result-screen" class="screen paper result-screen" hidden>
+   <p id="result-date" class="eyebrow ink"></p>
+   <div class="result-main"><div class="fortune-slip"><span class="slip-star" aria-hidden="true">✦</span><h2 id="fortune-name" tabindex="-1"></h2><span class="slip-star" aria-hidden="true">✦</span></div><img class="result-mizu" src="art/mizu-fortune.webp" alt="" aria-hidden="true"></div>
+   <p id="stamp-result" class="stamp-result" role="status"></p>
+   <blockquote><span id="speaker"></span><p id="family-message"></p></blockquote>
+   <p id="lucky" class="lucky"></p>
+   <div id="triumph" class="triumph" hidden></div>
+   <button type="button" id="result-again" class="secondary large paper-button trial-button">おためしで 引く</button>
+   <button type="button" id="result-card" class="primary large">ビンゴカードを見る</button>
+   <button type="button" id="result-home" class="secondary large paper-button">タイトルへ</button>
+ </section>
+ <section id="card-screen" class="screen paper card-screen" hidden>
+   <p id="card-date" class="eyebrow ink"></p>
+   <h2 tabindex="-1">福あつめカード</h2>
+   <div id="card-count" class="card-count" role="status"></div>
+   <div id="grid" class="bingo-grid" aria-label="5行5列のビンゴカード" role="list"></div>
+   <div class="card-mina-row"><p id="card-tip" class="subhint"></p><img class="card-mina" src="art/mina-card.png" alt="" aria-hidden="true"></div>
+   <button type="button" id="share-card" class="secondary large paper-button">シェア画像をつくる</button>
+   <button type="button" id="card-draw" class="primary large">きょうのおみくじを引く</button>
+   <button type="button" id="practice-reset" class="secondary large paper-button" hidden>おためしカードをリセット</button>
+   <p id="card-fine" class="fine">ひいた記録は、このブラウザに保存されます。</p>
+ </section>
+</main>
+<dialog id="share-dialog" aria-labelledby="share-title">
+ <h2 id="share-title">シェア画像</h2>
+ <p>自分で送る相手を選べるよ。</p>
+ <img id="share-image" alt="今月のビンゴカードと今日のおみくじ">
+ <button type="button" id="native-share" class="primary large" hidden>共有する</button>
+ <a id="save-image" class="primary large">画像を保存</a>
+ <button type="button" id="close-share" class="secondary large paper-button">とじる</button>
+</dialog>
+<script type="module" src="app.mjs?v=3"></script>
 </body>
 </html>
