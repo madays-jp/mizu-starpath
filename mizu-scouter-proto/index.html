@@ -75,6 +75,18 @@
   }
   #lens .unit { color:#dff6ff; font-size:14px; margin-top:4px; text-shadow:0 1px 3px rgba(0,60,110,.8); }
   #lens .star { position:absolute; top:-20px; left:50%; transform:translateX(-50%); font-size:34px; color:#ffd94d; text-shadow:0 2px 0 #e0a81c, 0 3px 8px rgba(0,0,0,.3); }
+  #lens.locked {
+    border-color:#ffd94d;
+    box-shadow:0 0 0 4px rgba(255,255,255,.7), 0 0 44px rgba(255,200,40,.85), inset 0 0 44px rgba(255,220,90,.35);
+  }
+  #lens.locked .star { animation:bounce .5s ease-in-out infinite alternate; }
+  @keyframes bounce { from { transform:translateX(-50%) translateY(0); } to { transform:translateX(-50%) translateY(-7px); } }
+  #lens.shake { animation:shake .4s ease-in-out; }
+  @keyframes shake { 0%,100% { transform:translate(-50%,-50%); } 25% { transform:translate(-54%,-50%); } 75% { transform:translate(-46%,-50%); } }
+  #demo-hint {
+    position:absolute; top:12px; left:0; right:0; text-align:center; display:none;
+    color:#fff; font-size:14px; text-shadow:0 1px 4px rgba(0,30,60,.9); pointer-events:none;
+  }
   #lens.crack::after {
     content:""; position:absolute; inset:0; border-radius:50%;
     background:
@@ -166,6 +178,7 @@
       <video id="cam-video" autoplay playsinline muted></video>
       <img id="cam-photo" alt="">
       <div id="cam-demo">🤖</div>
+      <div id="demo-hint">タップで きりかえ（🤖＝もの ／ 🐱＝いきもの）</div>
       <div class="hud-corner hud-tl"></div><div class="hud-corner hud-tr"></div>
       <div class="hud-corner hud-bl"></div><div class="hud-corner hud-br"></div>
       <div id="lens"><div class="star">★</div><div class="brand">MADAYS</div><div id="lens-num">----</div><div class="unit">パワー</div></div>
@@ -249,8 +262,16 @@ function stopCamera(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stre
 function useDemo(){
   mode = "demo"; stopCamera();
   video.style.display="none"; photoImg.style.display="none"; demoBox.style.display="flex";
-  $("cam-msg").textContent = "デモモード： ロボットを はかってみよう";
+  $("demo-hint").style.display = "block";
+  demoBox.textContent = demoTarget === "cat" ? "🐱" : "🤖";
+  setLock(demoTarget === "cat", demoTarget === "cat" ? "ねこ" : "");
 }
+demoBox.addEventListener("click", ()=>{
+  if (mode !== "demo") return;
+  demoTarget = demoTarget === "cat" ? "robot" : "cat";
+  demoBox.textContent = demoTarget === "cat" ? "🐱" : "🤖";
+  setLock(demoTarget === "cat", demoTarget === "cat" ? "ねこ" : "");
+});
 function captureFrame(){
   const c = document.createElement("canvas");
   if(mode==="camera" && video.videoWidth){
@@ -285,10 +306,83 @@ function commentFor(r){
   return "とんでもない 力だ…！";
 }
 
+/* ---------- living-being detection ---------- */
+const LIVING = ["person","cat","dog","bird","horse","sheep","cow","elephant","bear","zebra","giraffe"];
+let detector = null, detState = "idle"; // idle | loading | ready | failed
+let locked = false, demoTarget = "robot"; // robot | cat
+function setLock(on, label){
+  locked = on;
+  $("lens").classList.toggle("locked", on);
+  if ($("scr-cam").classList.contains("on") && !measuring){
+    if (detState === "ready" || mode === "demo")
+      $("cam-msg").textContent = on ? "ロックオン！" + (label ? "（" + label + "）" : "") + " 「はかる！」をおしてね"
+                                    : "反応なし… 人や 生き物を うつしてね";
+  }
+}
+async function loadDetector(){
+  if (detState === "loading" || detState === "ready") return;
+  detState = "loading";
+  try{
+    const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
+    const fileset = await vision.FilesetResolver.forVisionTasks(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    detector = await vision.ObjectDetector.createFromOptions(fileset, {
+      baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float32/1/efficientdet_lite0.tflite" },
+      runningMode: "VIDEO", scoreThreshold: 0.45, maxResults: 5
+    });
+    detState = "ready";
+    requestAnimationFrame(detectLoop);
+  }catch(e){
+    detState = "failed";
+    if (mode !== "demo") $("cam-msg").textContent = "判定の じゅんびが できなかったから、今は なんでも はかれるよ";
+  }
+}
+let lastDetAt = 0;
+function detectLoop(){
+  if (detState !== "ready") return;
+  requestAnimationFrame(detectLoop);
+  if (!$("scr-cam").classList.contains("on") || measuring) return;
+  const now = performance.now();
+  if (now - lastDetAt < 220) return;
+  lastDetAt = now;
+  if (mode === "camera" && video.readyState >= 2 && video.videoWidth){
+    try{
+      const res = detector.detectForVideo(video, now);
+      pickLiving(res);
+    }catch(e){}
+  }
+}
+function pickLiving(res){
+  let label = "";
+  for (const d of (res && res.detections) || []){
+    const c = d.categories && d.categories[0];
+    if (c && LIVING.includes(c.categoryName)){ label = c.categoryName; break; }
+  }
+  const names = { person:"人", cat:"ねこ", dog:"いぬ", bird:"とり", horse:"うま", sheep:"ひつじ", cow:"うし", elephant:"ぞう", bear:"くま", zebra:"しまうま", giraffe:"きりん" };
+  setLock(!!label, label ? (names[label] || label) : "");
+}
+function detectPhoto(){
+  if (detState !== "ready" || !photoImg.naturalWidth) return;
+  try{
+    if (detector.runningMode !== "IMAGE") detector.setOptions({ runningMode:"IMAGE" });
+    const res = detector.detect(photoImg);
+    detector.setOptions({ runningMode:"VIDEO" });
+    pickLiving(res);
+  }catch(e){}
+}
+
 /* ---------- measure flow ---------- */
 let measuring = false, lastResult = null, lastShot = null;
 $("btn-measure").addEventListener("click", ()=>{
   if (measuring) return;
+  const gated = (detState === "ready") || mode === "demo";
+  if (gated && !locked){
+    const lens = $("lens");
+    lens.classList.remove("shake"); void lens.offsetWidth; lens.classList.add("shake");
+    beep(160, 0.18, "sawtooth", 0.06);
+    $("cam-msg").textContent = "ミズー「反応なし… 生き物じゃないみたい」";
+    return;
+  }
   measuring = true;
   ac();
   const wrap = $("cam-wrap"), num = $("lens-num"), lens = $("lens");
@@ -390,6 +484,8 @@ $("btn-share").addEventListener("click", async ()=>{
 /* ---------- navigation ---------- */
 $("btn-start").addEventListener("click", async ()=>{
   show("cam");
+  $("demo-hint").style.display = "none";
+  loadDetector();
   const ok = await startCamera();
   if (!ok) useDemo();
   else $("cam-msg").textContent = "はかりたいものを レンズの まんなかに 入れてね";
@@ -401,8 +497,15 @@ $("file-in").addEventListener("change", e=>{
   photoImg.onload = ()=>{
     mode = "photo"; stopCamera();
     video.style.display="none"; demoBox.style.display="none"; photoImg.style.display="block";
+    $("demo-hint").style.display = "none";
     $("cam-msg").textContent = "「はかる！」を おしてね";
     show("cam");
+    loadDetector();
+    const wait = setInterval(()=>{
+      if (detState === "ready"){ clearInterval(wait); detectPhoto(); }
+      else if (detState === "failed"){ clearInterval(wait); }
+    }, 300);
+    setTimeout(()=>clearInterval(wait), 8000);
   };
   photoImg.src = url;
 });
