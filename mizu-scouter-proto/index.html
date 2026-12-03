@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ミズーのスカウター</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body {
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:#7ec8f2; color:#173a5e; overflow:hidden;
+    user-select:none; -webkit-user-select:none;
+  }
+  #app { position:fixed; inset:0; max-width:520px; margin:0 auto; background:#aee1fb; overflow:hidden; }
+  .screen { position:absolute; inset:0; display:none; flex-direction:column; }
+  .screen.on { display:flex; }
+
+  /* ---------- title ---------- */
+  #scr-title { background:#8fd0f7; }
+  #scr-title .hero { flex:1; position:relative; overflow:hidden; }
+  #scr-title .hero img { width:100%; height:100%; object-fit:cover; object-position:center 30%; display:block; }
+  #scr-title .titlebar {
+    position:absolute; top:0; left:0; right:0; padding:18px 16px 30px;
+    background:linear-gradient(180deg, rgba(23,58,94,.55), rgba(23,58,94,0));
+    text-align:center;
+  }
+  #scr-title h1 {
+    color:#fff; font-size:34px; letter-spacing:.06em; line-height:1.25;
+    text-shadow:0 2px 0 #2b7bbb, 0 4px 10px rgba(0,40,80,.45);
+  }
+  #scr-title .sub { color:#eaf7ff; font-size:14px; margin-top:4px; text-shadow:0 1px 4px rgba(0,40,80,.6); }
+  #scr-title .panel {
+    background:#fffdf6; border-top:4px solid #ffd94d; padding:16px 18px calc(18px + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .btn {
+    border:none; border-radius:999px; padding:15px 18px; font-size:19px; font-weight:700;
+    font-family:inherit; cursor:pointer; letter-spacing:.04em;
+  }
+  .btn:active { transform:scale(.97); }
+  .btn-main { background:#ff9f2e; color:#fff; box-shadow:0 4px 0 #d97a10, 0 8px 16px rgba(217,122,16,.35); font-size:22px; }
+  .btn-sub { background:#e8f4fd; color:#1c5d99; box-shadow:0 3px 0 #bcd9ef; font-size:16px; }
+  .btn-row { display:flex; gap:10px; }
+  .btn-row .btn { flex:1; }
+  .note { font-size:12px; color:#7a93a8; text-align:center; }
+
+  /* ---------- camera ---------- */
+  #scr-cam { background:#0b2239; }
+  #cam-wrap { position:relative; flex:1; overflow:hidden; }
+  #cam-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #cam-photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
+  #cam-demo {
+    position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    background:linear-gradient(180deg,#bfe6ff,#7ec8f2 60%,#5aa9dd); font-size:120px;
+  }
+  .hud-corner { position:absolute; width:44px; height:44px; border:5px solid rgba(255,217,77,.95); }
+  .hud-tl { top:14px; left:14px; border-right:none; border-bottom:none; border-radius:10px 0 0 0; }
+  .hud-tr { top:14px; right:14px; border-left:none; border-bottom:none; border-radius:0 10px 0 0; }
+  .hud-bl { bottom:14px; left:14px; border-right:none; border-top:none; border-radius:0 0 0 10px; }
+  .hud-br { bottom:14px; right:14px; border-left:none; border-top:none; border-radius:0 0 10px 0; }
+  #lens {
+    position:absolute; left:50%; top:44%; transform:translate(-50%,-50%);
+    width:min(74vw, 340px); height:min(74vw, 340px); border-radius:50%;
+    border:6px solid rgba(140,220,255,.95);
+    background:radial-gradient(circle, rgba(120,210,255,.10) 55%, rgba(120,210,255,.28) 100%);
+    box-shadow:0 0 0 4px rgba(255,255,255,.55), 0 0 34px rgba(90,200,255,.65), inset 0 0 44px rgba(120,210,255,.35);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none;
+  }
+  #lens .brand { color:#dff6ff; font-size:13px; letter-spacing:.35em; text-shadow:0 1px 3px rgba(0,60,110,.8); margin-bottom:2px; }
+  #lens-num {
+    color:#fff; font-weight:800; font-size:52px; line-height:1; letter-spacing:.02em;
+    text-shadow:0 0 12px rgba(80,200,255,.95), 0 2px 3px rgba(0,60,110,.7);
+    font-variant-numeric:tabular-nums;
+  }
+  #lens .unit { color:#dff6ff; font-size:14px; margin-top:4px; text-shadow:0 1px 3px rgba(0,60,110,.8); }
+  #lens .star { position:absolute; top:-20px; left:50%; transform:translateX(-50%); font-size:34px; color:#ffd94d; text-shadow:0 2px 0 #e0a81c, 0 3px 8px rgba(0,0,0,.3); }
+  #lens.crack::after {
+    content:""; position:absolute; inset:0; border-radius:50%;
+    background:
+      linear-gradient(115deg, transparent 46%, rgba(255,255,255,.95) 47%, transparent 49%),
+      linear-gradient(28deg, transparent 58%, rgba(255,255,255,.85) 59%, transparent 61%),
+      linear-gradient(160deg, transparent 62%, rgba(255,255,255,.85) 63%, transparent 65%);
+  }
+  .scanline {
+    position:absolute; left:6%; right:6%; height:3px; border-radius:2px;
+    background:linear-gradient(90deg, transparent, rgba(140,230,255,.95), transparent);
+    box-shadow:0 0 14px rgba(140,230,255,.9); display:none; pointer-events:none;
+  }
+  .scanning .scanline { display:block; animation:scan 0.9s ease-in-out infinite alternate; }
+  @keyframes scan { from { top:12%; } to { top:82%; } }
+  #cam-msg {
+    position:absolute; left:0; right:0; bottom:0; padding:10px 16px; text-align:center;
+    color:#fff; font-size:15px; text-shadow:0 1px 4px rgba(0,30,60,.9);
+    background:linear-gradient(0deg, rgba(5,25,45,.55), rgba(5,25,45,0));
+  }
+  #cam-bar {
+    background:#fffdf6; border-top:4px solid #ffd94d; padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+    display:flex; align-items:center; gap:10px;
+  }
+  #btn-measure { flex:1; }
+  .iconbtn {
+    width:52px; height:52px; border-radius:50%; border:none; background:#e8f4fd; color:#1c5d99;
+    font-size:22px; cursor:pointer; box-shadow:0 3px 0 #bcd9ef; flex:none;
+  }
+  .iconbtn:active { transform:scale(.94); }
+
+  /* ---------- result ---------- */
+  #scr-result { background:#8fd0f7; }
+  #res-photo-wrap { position:relative; height:38%; overflow:hidden; background:#0b2239; flex:none; }
+  #res-photo { width:100%; height:100%; object-fit:cover; display:block; }
+  #res-photo-wrap .stamp {
+    position:absolute; right:12px; top:12px; background:rgba(255,217,77,.95); color:#7a4d00;
+    font-weight:800; font-size:13px; padding:5px 12px; border-radius:999px; transform:rotate(6deg);
+    box-shadow:0 3px 8px rgba(0,0,0,.3);
+  }
+  #res-panel { flex:1; background:#fffdf6; padding:16px 20px calc(16px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; overflow-y:auto; }
+  #res-label { font-size:14px; color:#7a93a8; letter-spacing:.2em; }
+  #res-num { font-size:64px; font-weight:800; color:#173a5e; line-height:1.1; font-variant-numeric:tabular-nums; }
+  #res-num.overflow { font-size:44px; color:#e0483e; }
+  #res-comment {
+    margin-top:6px; background:#e8f4fd; color:#1c5d99; border-radius:16px; padding:10px 16px;
+    font-size:17px; font-weight:700; text-align:center; position:relative;
+  }
+  #res-mizu { width:104px; height:104px; object-fit:cover; object-position:center 58%; border-radius:50%; border:4px solid #ffd94d; margin-top:10px; }
+  #res-btns { margin-top:auto; width:100%; display:flex; flex-direction:column; gap:10px; padding-top:14px; }
+
+  /* ---------- zukan ---------- */
+  #scr-zukan { background:#aee1fb; }
+  #zukan-head { padding:16px; display:flex; align-items:center; gap:10px; }
+  #zukan-head h2 { font-size:22px; flex:1; }
+  #zukan-list { flex:1; overflow-y:auto; padding:0 14px 20px; display:grid; grid-template-columns:1fr 1fr; gap:12px; align-content:start; }
+  .zcard { background:#fffdf6; border-radius:16px; overflow:hidden; box-shadow:0 3px 8px rgba(23,58,94,.15); }
+  .zcard img { width:100%; height:110px; object-fit:cover; display:block; background:#0b2239; }
+  .zcard .zv { font-size:22px; font-weight:800; padding:6px 12px 0; }
+  .zcard .zv.over { color:#e0483e; font-size:17px; }
+  .zcard .zd { font-size:12px; color:#7a93a8; padding:0 12px 10px; }
+  #zukan-empty { text-align:center; color:#5b7d99; padding:40px 20px; grid-column:1/-1; font-size:15px; line-height:1.8; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- title -->
+  <section id="scr-title" class="screen on">
+    <div class="hero">
+      <img src="mizu-scouter.webp" alt="スカウターをつけたミズー">
+      <div class="titlebar">
+        <h1>ミズーの<br>スカウター</h1>
+        <div class="sub">みんなの パワーを はかっちゃうよ！</div>
+      </div>
+    </div>
+    <div class="panel">
+      <button class="btn btn-main" id="btn-start">📷 カメラではかる</button>
+      <div class="btn-row">
+        <button class="btn btn-sub" id="btn-photo">🖼 写真ではかる</button>
+        <button class="btn btn-sub" id="btn-zukan1">⭐ 測定ずかん</button>
+      </div>
+      <div class="note">カメラの映像は保存されません。結果の写真だけが端末に残ります。</div>
+    </div>
+  </section>
+
+  <!-- camera -->
+  <section id="scr-cam" class="screen">
+    <div id="cam-wrap">
+      <video id="cam-video" autoplay playsinline muted></video>
+      <img id="cam-photo" alt="">
+      <div id="cam-demo">🤖</div>
+      <div class="hud-corner hud-tl"></div><div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div><div class="hud-corner hud-br"></div>
+      <div id="lens"><div class="star">★</div><div class="brand">MADAYS</div><div id="lens-num">----</div><div class="unit">パワー</div></div>
+      <div class="scanline"></div>
+      <div id="cam-msg">はかりたいものを レンズの まんなかに 入れてね</div>
+    </div>
+    <div id="cam-bar">
+      <button class="iconbtn" id="btn-back1" title="もどる">←</button>
+      <button class="btn btn-main" id="btn-measure">はかる！</button>
+      <button class="iconbtn" id="btn-flip" title="カメラ切替">🔄</button>
+      <button class="iconbtn" id="btn-mute" title="音 on/off">🔊</button>
+    </div>
+  </section>
+
+  <!-- result -->
+  <section id="scr-result" class="screen">
+    <div id="res-photo-wrap"><img id="res-photo" alt=""><div class="stamp">測定結果</div></div>
+    <div id="res-panel">
+      <div id="res-label">パワー</div>
+      <div id="res-num">0</div>
+      <div id="res-comment">…</div>
+      <img id="res-mizu" src="mizu-scouter.webp" alt="ミズー">
+      <div id="res-btns">
+        <button class="btn btn-main" id="btn-share">📤 結果をほぞん・シェア</button>
+        <div class="btn-row">
+          <button class="btn btn-sub" id="btn-again">もう一度はかる</button>
+          <button class="btn btn-sub" id="btn-zukan2">⭐ ずかん</button>
+        </div>
+        <button class="btn btn-sub" id="btn-home">タイトルへ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- zukan -->
+  <section id="scr-zukan" class="screen">
+    <div id="zukan-head">
+      <button class="iconbtn" id="btn-back2">←</button>
+      <h2>⭐ 測定ずかん</h2>
+    </div>
+    <div id="zukan-list"></div>
+  </section>
+
+  <input type="file" id="file-in" accept="image/*" style="display:none">
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const screens = { title:$("scr-title"), cam:$("scr-cam"), result:$("scr-result"), zukan:$("scr-zukan") };
+function show(name){ for (const k in screens) screens[k].classList.toggle("on", k===name); }
+
+/* ---------- audio ---------- */
+let actx = null, muted = false;
+function ac(){ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); return actx; }
+function beep(freq, dur, type, gain){
+  if(muted) return;
+  try{
+    const a = ac(), o = a.createOscillator(), g = a.createGain();
+    o.type = type||"square"; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain||0.05, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + dur);
+    o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + dur);
+  }catch(e){}
+}
+function jingle(){ [660,880,1100,1320].forEach((f,i)=> setTimeout(()=>beep(f,0.16,"triangle",0.08), i*90)); }
+function buzzJingle(){ [220,185,155].forEach((f,i)=> setTimeout(()=>beep(f,0.22,"sawtooth",0.06), i*130)); }
+
+/* ---------- camera ---------- */
+let stream = null, facing = "environment", mode = "demo"; // camera | photo | demo
+const video = $("cam-video"), photoImg = $("cam-photo"), demoBox = $("cam-demo");
+async function startCamera(){
+  stopCamera();
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:facing }, audio:false });
+    video.srcObject = stream; mode = "camera";
+    video.style.display="block"; photoImg.style.display="none"; demoBox.style.display="none";
+    return true;
+  }catch(e){ return false; }
+}
+function stopCamera(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } }
+function useDemo(){
+  mode = "demo"; stopCamera();
+  video.style.display="none"; photoImg.style.display="none"; demoBox.style.display="flex";
+  $("cam-msg").textContent = "デモモード： ロボットを はかってみよう";
+}
+function captureFrame(){
+  const c = document.createElement("canvas");
+  if(mode==="camera" && video.videoWidth){
+    c.width = video.videoWidth; c.height = video.videoHeight;
+    c.getContext("2d").drawImage(video,0,0);
+  } else if(mode==="photo" && photoImg.naturalWidth){
+    c.width = photoImg.naturalWidth; c.height = photoImg.naturalHeight;
+    c.getContext("2d").drawImage(photoImg,0,0);
+  } else {
+    c.width = 900; c.height = 1200;
+    const x = c.getContext("2d");
+    const g = x.createLinearGradient(0,0,0,1200); g.addColorStop(0,"#bfe6ff"); g.addColorStop(1,"#5aa9dd");
+    x.fillStyle = g; x.fillRect(0,0,900,1200);
+    x.font = "520px sans-serif"; x.textAlign="center"; x.fillText("🤖",450,780);
+  }
+  return c;
+}
+
+/* ---------- power logic ---------- */
+function rollPower(){
+  if (Math.random() < 0.02) return { overflow:true, value:null };
+  const v = Math.floor(Math.exp(Math.random() * Math.log(120000))) + 3;
+  return { overflow:false, value:v };
+}
+function commentFor(r){
+  if (r.overflow) return "スカウターが こわれちゃう…！";
+  const v = r.value;
+  if (v <= 10) return "まだまだ これからだね！";
+  if (v <= 100) return "なかなか やるね！";
+  if (v <= 1000) return "つ、つよい…！";
+  if (v <= 10000) return "すごい！ びっくりした！";
+  return "とんでもない 力だ…！";
+}
+
+/* ---------- measure flow ---------- */
+let measuring = false, lastResult = null, lastShot = null;
+$("btn-measure").addEventListener("click", ()=>{
+  if (measuring) return;
+  measuring = true;
+  ac();
+  const wrap = $("cam-wrap"), num = $("lens-num"), lens = $("lens");
+  wrap.classList.add("scanning"); lens.classList.remove("crack");
+  $("cam-msg").textContent = "測定中…";
+  const t0 = performance.now(), dur = 2100;
+  const final = rollPower();
+  let lastBeep = 0;
+  (function tick(){
+    const t = (performance.now() - t0) / dur;
+    if (t < 1){
+      const disp = final.overflow ? Math.floor(90000 + Math.random()*800000)
+                                  : Math.floor(Math.random() * Math.max(30, final.value * (0.3 + t)));
+      num.textContent = disp.toLocaleString("ja-JP");
+      if (performance.now() - lastBeep > 95){ beep(500 + t*700, 0.05, "square", 0.04); lastBeep = performance.now(); }
+      requestAnimationFrame(tick);
+    } else {
+      wrap.classList.remove("scanning");
+      lastShot = captureFrame();
+      lastResult = final;
+      if (final.overflow){ num.textContent = "ERROR"; lens.classList.add("crack"); buzzJingle(); }
+      else { num.textContent = final.value.toLocaleString("ja-JP"); jingle(); }
+      setTimeout(()=>{ measuring = false; showResult(); }, 650);
+    }
+  })();
+});
+function showResult(){
+  const r = lastResult;
+  $("res-photo").src = lastShot.toDataURL("image/jpeg", 0.85);
+  const num = $("res-num");
+  if (r.overflow){ num.textContent = "測定不能！"; num.classList.add("overflow"); }
+  else { num.textContent = r.value.toLocaleString("ja-JP"); num.classList.remove("overflow"); }
+  $("res-comment").textContent = "ミズー「" + commentFor(r) + "」";
+  saveZukan(r, lastShot);
+  show("result");
+}
+
+/* ---------- zukan ---------- */
+const ZKEY = "mizu-scouter-zukan-v1";
+function loadZukan(){ try{ return JSON.parse(localStorage.getItem(ZKEY)) || []; }catch(e){ return []; } }
+function saveZukan(r, shot){
+  const list = loadZukan();
+  const tc = document.createElement("canvas");
+  const w = 240, h = Math.round(240 * shot.height / shot.width);
+  tc.width = w; tc.height = h; tc.getContext("2d").drawImage(shot,0,0,w,h);
+  list.unshift({ t: Date.now(), v: r.overflow ? null : r.value, img: tc.toDataURL("image/jpeg", 0.6) });
+  while (list.length > 60) list.pop();
+  try{ localStorage.setItem(ZKEY, JSON.stringify(list)); }catch(e){}
+}
+function renderZukan(){
+  const box = $("zukan-list"); box.innerHTML = "";
+  const list = loadZukan();
+  if (!list.length){
+    box.innerHTML = '<div id="zukan-empty">まだ 測定してないよ。<br>カメラで はかってみよう！</div>'; return;
+  }
+  for (const e of list){
+    const d = new Date(e.t);
+    const ds = (d.getMonth()+1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+    const card = document.createElement("div"); card.className = "zcard";
+    card.innerHTML = '<img alt=""><div class="zv' + (e.v===null ? " over" : "") + '">' +
+      (e.v===null ? "測定不能！" : e.v.toLocaleString("ja-JP")) + '</div><div class="zd">' + ds + '</div>';
+    card.querySelector("img").src = e.img;
+    box.appendChild(card);
+  }
+}
+
+/* ---------- share card ---------- */
+$("btn-share").addEventListener("click", async ()=>{
+  const r = lastResult; if(!r) return;
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  // photo cover
+  const s = lastShot, sc = Math.max(W/s.width, H/s.height);
+  x.drawImage(s, (W - s.width*sc)/2, (H - s.height*sc)/2, s.width*sc, s.height*sc);
+  // bottom panel
+  const g = x.createLinearGradient(0, H-560, 0, H);
+  g.addColorStop(0, "rgba(10,35,60,0)"); g.addColorStop(0.35, "rgba(10,35,60,.88)"); g.addColorStop(1, "rgba(10,35,60,.95)");
+  x.fillStyle = g; x.fillRect(0, H-560, W, 560);
+  x.textAlign = "center"; x.fillStyle = "#aee1fb";
+  x.font = "700 40px sans-serif"; x.fillText("パ ワ ー", W/2, H-400);
+  x.fillStyle = r.overflow ? "#ff7a70" : "#ffffff";
+  x.font = "800 " + (r.overflow ? 120 : 170) + "px sans-serif";
+  x.fillText(r.overflow ? "測定不能！" : r.value.toLocaleString("ja-JP"), W/2, H-250);
+  x.fillStyle = "#ffd94d"; x.font = "700 52px sans-serif";
+  x.fillText(commentFor(r), W/2, H-140);
+  x.fillStyle = "#ffffff"; x.font = "700 44px sans-serif"; x.textAlign = "left";
+  x.fillText("ミズーのスカウター", 48, 84);
+  x.font = "400 30px sans-serif"; x.fillStyle = "#dff6ff"; x.fillText("MADAYS", 50, 130);
+  const blob = await new Promise(res => c.toBlob(res, "image/png"));
+  const file = new File([blob], "mizu-scouter-result.png", { type:"image/png" });
+  if (navigator.canShare && navigator.canShare({ files:[file] })){
+    try{ await navigator.share({ files:[file] }); return; }catch(e){ if(e && e.name==="AbortError") return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "mizu-scouter-result.png"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+});
+
+/* ---------- navigation ---------- */
+$("btn-start").addEventListener("click", async ()=>{
+  show("cam");
+  const ok = await startCamera();
+  if (!ok) useDemo();
+  else $("cam-msg").textContent = "はかりたいものを レンズの まんなかに 入れてね";
+});
+$("btn-photo").addEventListener("click", ()=> $("file-in").click());
+$("file-in").addEventListener("change", e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const url = URL.createObjectURL(f);
+  photoImg.onload = ()=>{
+    mode = "photo"; stopCamera();
+    video.style.display="none"; demoBox.style.display="none"; photoImg.style.display="block";
+    $("cam-msg").textContent = "「はかる！」を おしてね";
+    show("cam");
+  };
+  photoImg.src = url;
+});
+$("btn-flip").addEventListener("click", async ()=>{
+  facing = facing === "environment" ? "user" : "environment";
+  if (mode === "camera") await startCamera();
+});
+$("btn-mute").addEventListener("click", e=>{ muted = !muted; e.currentTarget.textContent = muted ? "🔇" : "🔊"; });
+$("btn-back1").addEventListener("click", ()=>{ stopCamera(); show("title"); });
+$("btn-again").addEventListener("click", async ()=>{
+  show("cam");
+  if (mode !== "photo" && mode !== "demo"){ const ok = await startCamera(); if(!ok) useDemo(); }
+});
+$("btn-home").addEventListener("click", ()=>{ stopCamera(); show("title"); });
+$("btn-zukan1").addEventListener("click", ()=>{ renderZukan(); show("zukan"); });
+$("btn-zukan2").addEventListener("click", ()=>{ renderZukan(); show("zukan"); });
+$("btn-back2").addEventListener("click", ()=> show(lastResult ? "result" : "title"));
+</script>
+</body>
+</html>
