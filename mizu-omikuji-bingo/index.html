@@ -29,7 +29,7 @@
   .torii { font-size:15px; color:#b3352b; letter-spacing:.6em; margin-top:2px; }
   h1.title { font-size:26px; color:#b3352b; text-align:center; line-height:1.22; margin-top:2px; text-shadow:0 2px 0 #f0d9a8; }
   h1.title small { display:block; font-size:13px; color:#8a6d3b; letter-spacing:.3em; margin-bottom:2px; }
-  .title-mizu { height:min(30dvh, 235px); width:auto; max-width:62vw; margin:4px 0 0; }
+  .title-mizu { height:min(32dvh, 248px); width:auto; max-width:62vw; margin:4px 0 0; }
   .title-sub { font-size:13px; text-align:center; line-height:1.55; color:#5a4632; margin:2px 0 6px; }
   .btn {
     display:block; width:100%; max-width:320px; border:none; cursor:pointer;
@@ -45,29 +45,11 @@
   /* ---------- draw ---------- */
   #screen-draw { justify-content:center; }
   .draw-msg { font-size:16px; margin-bottom:10px; color:#5a4632; text-align:center; }
-  #omikujiBox { position:relative; width:150px; height:230px; cursor:pointer; }
-  .box-body {
-    position:absolute; bottom:0; left:50%; transform:translateX(-50%);
-    width:110px; height:170px; background:linear-gradient(90deg,#8a5a2e,#a9743a 30%,#8a5a2e);
-    border-radius:10px 10px 14px 14px; border:3px solid #6e4520;
-  }
-  .box-body::before { content:"おみくじ"; position:absolute; top:38px; left:50%; transform:translateX(-50%); background:#fdf6e9; color:#b3352b; font-weight:bold; font-size:15px; padding:8px 4px; writing-mode:vertical-rl; border-radius:4px; letter-spacing:.2em; }
-  .box-hole { position:absolute; top:14px; left:50%; transform:translateX(-50%); width:26px; height:26px; background:#3a2410; border-radius:50%; }
-  #stick {
-    position:absolute; bottom:150px; left:50%; width:16px; height:120px; margin-left:-8px;
-    background:linear-gradient(90deg,#e8cf9e,#f7ead2,#e8cf9e); border:2px solid #b08d55; border-radius:6px 6px 0 0;
-    transform:translateY(105px); transition:transform .8s cubic-bezier(.2,.9,.3,1.2); z-index:-0;
-  }
-  #stick .stick-num { position:absolute; top:6px; left:50%; transform:translateX(-50%); font-size:11px; color:#b3352b; font-weight:bold; }
-  #omikujiBox.shaking { animation:shake .12s infinite; }
-  #omikujiBox.stickout #stick { transform:translateY(8px); }
-  @keyframes shake { 0%{transform:rotate(-4deg)} 50%{transform:rotate(4deg) translateY(-4px)} 100%{transform:rotate(-4deg)} }
-  #paper {
-    display:none; width:min(72vw,260px); background:#fffdf6; border:2px solid #d9c9a3; border-radius:6px;
-    padding:16px 12px; text-align:center; box-shadow:0 4px 14px rgba(90,60,20,.25);
-  }
-  #paper.open { display:block; animation:paperIn .45s ease-out; }
-  @keyframes paperIn { from{ transform:scaleY(.1); opacity:0 } to{ transform:scaleY(1); opacity:1 } }
+  #drawMizu { height:min(44dvh, 340px); width:auto; max-width:72vw; cursor:pointer; }
+  #drawMizu.shaking { animation:mizuShake .12s infinite; }
+  @keyframes mizuShake { 0%{transform:rotate(-3.5deg) translateY(0)} 50%{transform:rotate(3.5deg) translateY(-7px)} 100%{transform:rotate(-3.5deg) translateY(0)} }
+  #drawMizu.pop { animation:mizuPop .55s ease-out; }
+  @keyframes mizuPop { 0%{transform:scale(1)} 35%{transform:scale(1.08) rotate(-2deg) translateY(-6px)} 60%{transform:scale(.98)} 100%{transform:scale(1)} }
 
   /* ---------- result ---------- */
   #screen-result { justify-content:flex-start; }
@@ -130,7 +112,7 @@
   <section id="screen-title" class="screen active">
     <div class="torii">ー ー ー</div>
     <h1 class="title"><small>まいにち ひこう</small>ミズーの<br>おみくじビンゴ</h1>
-    <img class="title-mizu" src="mizu-full.webp" alt="ミズー">
+    <img class="title-mizu" src="mizu-omikuji.webp" alt="おみくじを振るミズー">
     <p class="title-sub">何が出ても大当たり。凶でも大凶でも、<br>マスが埋まれば一歩前進だよ。</p>
     <button class="btn btn-main" id="btnDraw">今日のおみくじを引く</button>
     <button class="btn btn-sub" id="btnCard">ビンゴカードを見る</button>
@@ -139,12 +121,8 @@
 
   <!-- draw -->
   <section id="screen-draw" class="screen">
-    <p class="draw-msg" id="drawMsg">筒をタップして振ってね（スマホを振ってもいいよ）</p>
-    <div id="omikujiBox">
-      <div id="stick"><div class="stick-num" id="stickNum"></div></div>
-      <div class="box-body"><div class="box-hole"></div></div>
-    </div>
-    <div id="paper"></div>
+    <p class="draw-msg" id="drawMsg">ミズーがシャカシャカ振ってるよ…</p>
+    <img id="drawMizu" src="mizu-omikuji.webp" alt="おみくじを振るミズー">
   </section>
 
   <!-- result -->
@@ -312,20 +290,18 @@ function startDraw(isDemo){
   }
   drawing = true;
   show("draw");
-  const box = document.getElementById("omikujiBox");
-  const paper = document.getElementById("paper");
-  paper.classList.remove("open"); box.classList.remove("stickout");
-  document.getElementById("drawMsg").textContent = "シャカシャカ…";
-  document.getElementById("stickNum").textContent = "";
-  box.classList.add("shaking"); seShake();
+  const mizu = document.getElementById("drawMizu");
+  mizu.classList.remove("pop");
+  document.getElementById("drawMsg").textContent = "ミズーがシャカシャカ振ってるよ…";
+  mizu.classList.add("shaking"); seShake();
   const finish = () => {
     if (!drawing) return;
     drawing = false; clearTimeout(drawTimer);
-    box.classList.remove("shaking"); box.classList.add("stickout"); sePaper();
-    setTimeout(()=>{ showResult(fid, { isDemo }); }, 650);
+    mizu.classList.remove("shaking"); mizu.classList.add("pop"); sePaper();
+    setTimeout(()=>{ mizu.classList.remove("pop"); showResult(fid, { isDemo }); }, 650);
   };
   drawTimer = setTimeout(finish, 1100);
-  box.onclick = () => { if (drawing) finish(); };
+  mizu.onclick = () => { if (drawing) finish(); };
   pendingResult = finish;
 }
 
