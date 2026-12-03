@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>パターをさがせ！（試作）</title>
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#79b657;overflow:hidden;touch-action:none;
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  #cv{display:block;width:100vw;height:100dvh;touch-action:none;-webkit-touch-callout:none}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<script>
+'use strict';
+// ===== 基本設定 =====
+const W=420, H=740;
+const cv=document.getElementById('cv');
+const ctx=cv.getContext('2d');
+let view={s:1,ox:0,oy:0};
+function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.floor(innerWidth*dpr); cv.height=Math.floor(innerHeight*dpr);
+  const s=Math.min(cv.width/W, cv.height/H);
+  view={s:s, ox:(cv.width-W*s)/2, oy:(cv.height-H*s)/2};
+}
+addEventListener('resize',resize); resize();
+function toLogical(e){
+  const t=e.touches?e.touches[0]:e;
+  return {x:(t.clientX* (cv.width/innerWidth) - view.ox)/view.s,
+          y:(t.clientY* (cv.height/innerHeight) - view.oy)/view.s};
+}
+
+// ===== 画像 =====
+const mizuImg=new Image();
+let mizuReady=false;
+mizuImg.onload=()=>{mizuReady=true;};
+mizuImg.src='mizu.webp';
+
+// ===== 状態 =====
+const LS_COINS='findPutterProto.coins';
+const LS_CLAIM='findPutterProto.lastClaim';
+let coins=parseInt(localStorage.getItem(LS_COINS)||'0',10);
+let state='play';            // play | celebrate | clear
+let difficulty='normal';     // easy | normal | hard
+let items=[];                // 配置されたアイテム
+let putterItem=null;
+let bubble={text:'パターどこだっけ？', until:0};
+let celebT=0;                // セレブレーション開始時刻
+let particles=[];
+let wrongNameUntil=0;
+let nowMs=0;
+
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function claimedToday(){ return localStorage.getItem(LS_CLAIM)===todayStr(); }
+
+// ===== 音（WebAudioの簡単な効果音） =====
+let AC=null;
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } return AC; }
+function tone(f,t0,dur,type,vol){
+  const a=ac(); if(!a) return;
+  const o=a.createOscillator(), g=a.createGain();
+  o.type=type||'sine'; o.frequency.value=f;
+  const st=a.currentTime+t0;
+  g.gain.setValueAtTime(0.0001,st);
+  g.gain.exponentialRampToValueAtTime(vol||0.15, st+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, st+dur);
+  o.connect(g); g.connect(a.destination);
+  o.start(st); o.stop(st+dur+0.05);
+}
+function seWrong(){ tone(220,0,0.15,'triangle',0.10); tone(185,0.09,0.18,'triangle',0.10); }
+function seFound(){
+  [523,659,784,1047].forEach((f,i)=>tone(f,i*0.11,0.34,'triangle',0.16));
+  tone(1319,0.46,0.5,'triangle',0.14);
+  tone(262,0,0.6,'sine',0.08); tone(392,0,0.6,'sine',0.08);
+}
+
+// ===== 描画ユーティリティ =====
+const OUT='#43302a'; // 輪郭色
+function rr(x,y,w,h,r){ // 角丸四角パス
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function circle(x,y,r){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); }
+function line(x1,y1,x2,y2,w,col){ ctx.strokeStyle=col; ctx.lineWidth=w; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+
+// ===== アイテム描画 =====
+// 各アイテム: {kind, name, x, y, ang, s, hit:{dx,dy,r}, wiggle}
+// 描画は (0,0) を支点に ang 回転・s 拡大した座標系で行う。
+function drawClubHead(kind){
+  if(kind==='driver'){ // 大きな丸ヘッド
+    ctx.fillStyle='#37414f'; ctx.strokeStyle=OUT; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.ellipse(0,0,17,14,-0.3,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#8fa3b8'; ctx.beginPath(); ctx.ellipse(-3,-3,8,6,-0.3,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#dfe9f2'; ctx.lineWidth=1.6;
+    for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(-9,i*5-2); ctx.lineTo(9,i*5+1); ctx.stroke(); }
+  }else if(kind==='wood'){ // 中くらいの丸ヘッド
+    ctx.fillStyle='#7a4a2b'; ctx.strokeStyle=OUT; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.ellipse(0,0,13,11,-0.3,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#a9743f'; ctx.beginPath(); ctx.ellipse(-3,-3,6,4.5,-0.3,0,Math.PI*2); ctx.fill();
+  }else if(kind==='iron'){ // 平たい刃ヘッド
+    ctx.fillStyle='#cfd8de'; ctx.strokeStyle=OUT; ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.moveTo(-13,7); ctx.lineTo(11,7); ctx.lineTo(15,-3); ctx.lineTo(-4,-6); ctx.lineTo(-13,1);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle='#8d9aa2'; ctx.lineWidth=1.5;
+    for(let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(-8+i*6,4); ctx.lineTo(2+i*6,4); ctx.stroke(); }
+  }else if(kind==='putter'){ // マレット型ヘッド（平らで四角い）
+    ctx.fillStyle='#2f6db3'; ctx.strokeStyle=OUT; ctx.lineWidth=3;
+    rr(-15,-8,30,15,6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#f2f6fa'; circle(0,-1,4.5); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle='#ffd94d'; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.moveTo(-10,-8); ctx.lineTo(10,-8); ctx.stroke();
+  }
+}
+// クラブ1本: 支点はヘッド中心。シャフトは +Y 方向へ伸び、下端にグリップ。
+function drawClub(it){
+  const L=it.len||118;
+  line(0,4,0,L,4.5,'#c8ccd2');                       // シャフト
+  line(0,4,0,L,1.8,'#eef1f4');
+  // グリップ（下端）
+  ctx.fillStyle=it.grip||'#3b3b3b'; ctx.strokeStyle=OUT; ctx.lineWidth=2.4;
+  if(it.kind==='putter'){ rr(-5.5,L-26,11,28,4); }   // パター: 太くて平たいグリップ
+  else{ rr(-4,L-24,8,26,4); }
+  ctx.fill(); ctx.stroke();
+  drawClubHead(it.kind);
+}
+function drawUmbrella(it){
+  // 閉じた傘: 支点は上端。細長い三角形＋まっすぐな柄
+  ctx.fillStyle='#e2543e'; ctx.strokeStyle=OUT; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(0,-52); ctx.lineTo(11,26); ctx.lineTo(-11,26); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.strokeStyle='#b03a28'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(0,-52); ctx.lineTo(0,26); ctx.stroke();
+  line(0,26,0,44,5,'#6b4a2f');                        // 柄（グリップっぽい紛らわし）
+  ctx.fillStyle='#3b3b3b'; rr(-4.5,40,9,16,4); ctx.fill(); ctx.strokeStyle=OUT; ctx.stroke();
+}
+function drawTowel(it){
+  ctx.fillStyle='#fdfdf8'; ctx.strokeStyle=OUT; ctx.lineWidth=3;
+  rr(-17,-26,34,52,6); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle='#e2543e'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(-17,-12); ctx.lineTo(17,-12); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-17,12); ctx.lineTo(17,12); ctx.stroke();
+  ctx.fillStyle='#ffd94d'; circle(0,-19,4); ctx.fill(); // 留め具
+}
+function drawBall(it){
+  ctx.fillStyle='#ffffff'; ctx.strokeStyle=OUT; ctx.lineWidth=2.6;
+  circle(0,0,13); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#d7dee3';
+  [[-5,-4],[4,-6],[0,4],[7,3],[-7,5]].forEach(p=>{ circle(p[0],p[1],2.1); ctx.fill(); });
+  if(it.mark){ ctx.fillStyle='#e2543e'; ctx.font='bold 11px sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(it.mark,0,-1); }
+}
+function drawBottle(it){
+  ctx.fillStyle='#7ec8e3'; ctx.strokeStyle=OUT; ctx.lineWidth=3;
+  rr(-11,-24,22,48,8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#ffffff'; rr(-11,-6,22,16,3); ctx.fill();
+  ctx.fillStyle='#e2543e'; rr(-7,-32,14,9,3); ctx.fill(); ctx.stroke();
+}
+function drawGlove(it){
+  ctx.fillStyle='#ffffff'; ctx.strokeStyle=OUT; ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(-12,18); ctx.lineTo(-12,-8);
+  ctx.quadraticCurveTo(-12,-20,-5,-19); ctx.lineTo(-5,-6);
+  ctx.quadraticCurveTo(-3,-20,3,-19); ctx.lineTo(3,-6);
+  ctx.quadraticCurveTo(6,-18,11,-15); ctx.lineTo(10,2);
+  ctx.quadraticCurveTo(14,10,8,18); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#2f6db3'; rr(-12,12,24,9,3); ctx.fill();
+}
+function drawCap(it){
+  ctx.fillStyle='#e2543e'; ctx.strokeStyle=OUT; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.arc(0,4,17,Math.PI,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(13,5,13,4.5,0,0,Math.PI*2); ctx.fillStyle='#c93e2a'; ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#ffd94d'; circle(0,-13,4); ctx.fill(); ctx.stroke();
+}
+function drawStick(it){ // アライメントスティック（棒だけの紛らわし）
+  line(0,-46,0,46,6,'#ff8c1a');
+  line(0,-46,0,46,2.4,'#ffb35c');
+  ctx.fillStyle='#fff'; ctx.strokeStyle=OUT; ctx.lineWidth=2.2;
+  circle(0,-46,5); ctx.fill(); ctx.stroke();
+}
+function drawPencil(it){
+  ctx.save(); ctx.rotate(0.2);
+  ctx.fillStyle='#ffd94d'; ctx.strokeStyle=OUT; ctx.lineWidth=2.4;
+  rr(-4,-22,8,36,2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#f7cfa5'; ctx.beginPath(); ctx.moveTo(-4,14); ctx.lineTo(4,14); ctx.lineTo(0,24); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#333'; circle(0,22,1.8); ctx.fill();
+  ctx.fillStyle='#e88bb0'; rr(-4,-27,8,6,2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+const DRAW={driver:drawClub, wood:drawClub, iron:drawClub, putter:drawClub,
+  umbrella:drawUmbrella, towel:drawTowel, ball:drawBall, bottle:drawBottle,
+  glove:drawGlove, cap:drawCap, stick:drawStick, pencil:drawPencil};
+
+// ===== 配置 =====
+// バッグ開口部（クラブが刺さる範囲）: 中心 (268,262)、横幅 約150
+function club(x,ang,kind,extra){
+  return Object.assign({kind:kind, name:{driver:'ドライバー',wood:'フェアウェイウッド',iron:'アイアン',putter:'パター'}[kind],
+    x:x, y:236, ang:ang, s:1, len:110, hitMode:'club', hit:{dx:0,dy:-6,r:30}, wiggle:0}, extra||{});
+}
+function ground(kind,name,x,y,ang,r){
+  return {kind:kind, name:name, x:x, y:y, ang:ang||0, s:1, hitMode:'circle', hit:{dx:0,dy:0,r:r||30}, wiggle:0, ground:true};
+}
+function buildRound(){
+  items=[]; particles=[];
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+  let putter;
+  if(difficulty==='easy'){
+    // パターはバッグの左に立てかけ（丸見え）
+    items.push(club(196,-0.16,'driver'));
+    items.push(club(238,0.05,'iron'));
+    items.push(club(282,-0.04,'wood'));
+    items.push(club(322,0.13,'iron'));
+    putter={kind:'putter', name:'パター', x:150, y:610, ang:2.78, s:1.15, len:120,
+      hitMode:'club', hit:{dx:0,dy:0,r:40}, wiggle:0, ground:true};
+    items.push(ground('towel','タオル',392,470,0.15,30));
+    items.push(ground('ball','ボール',330,668,0,20));
+    items.push(ground('ball','ボール',366,678,0,20));
+    items.push(ground('cap','ぼうし',128,690,0,26));
+  }else if(difficulty==='normal'){
+    // パターはバッグの中、ヘッドが半分だけ見える
+    items.push(club(192,-0.17,'driver'));
+    items.push(club(228,0.03,'iron'));
+    items.push(club(306,-0.05,'wood'));
+    items.push(club(338,0.15,'iron'));
+    putter=club(pick([258,272]),pick([-0.06,0.02,0.09]),'putter',{y:244,s:0.96});
+    items.push(ground('umbrella','かさ',388,430,0.32,34));
+    items.push(ground('towel','タオル',140,542,-0.12,30));
+    items.push(ground('bottle','水筒',356,540,0,28));
+    items.push(ground('ball','ボール',322,664,0,20));
+    items.push(ground('ball','ボール',150,676,0,20));
+    items.push(ground('glove','グローブ',180,560,0.4,26));
+    items.push(ground('cap','ぼうし',52,650,0,26));
+  }else{ // hard
+    // パターはバッグの後ろ下に寝ていて、ヘッドとシャフトの一部だけ
+    items.push(club(188,-0.19,'driver'));
+    items.push(club(220,-0.02,'iron'));
+    items.push(club(252,0.06,'iron'));
+    items.push(club(288,-0.07,'wood'));
+    items.push(club(320,0.04,'iron'));
+    items.push(club(346,0.17,'driver',{s:0.92,grip:'#7a3b2e'}));
+    putter={kind:'putter', name:'パター', x:402, y:644, ang:1.15, s:1.0, len:118,
+      hitMode:'circle', hit:{dx:0,dy:0,r:38}, wiggle:0, ground:true, behind:true};
+    items.push(ground('umbrella','かさ',382,420,0.3,34));
+    items.push(ground('stick','アライメントスティック',150,714,1.45,36));
+    items.push(ground('towel','タオル',150,446,-0.1,30));
+    items.push(ground('bottle','水筒',368,536,0,28));
+    items.push(ground('ball','ボール',318,668,0,20));
+    items.push(ground('ball','ボール',286,682,0,20));
+    items.push(ground('ball','ボール',108,668,0,20));
+    items.push(ground('glove','グローブ',168,566,0.4,26));
+    items.push(ground('cap','ぼうし',48,646,0,26));
+    items.push(ground('pencil','えんぴつ',210,690,0,20));
+  }
+  // パターを描画順の適切な位置へ（behind は先に描く）
+  items.push(putter);
+  putterItem=putter;
+  state='play';
+  bubble={text:'パターどこだっけ？', until:Infinity};
+}
+
+// ===== 背景とバッグ =====
+function drawBackground(){
+  const sky=ctx.createLinearGradient(0,0,0,560);
+  sky.addColorStop(0,'#8fd0f5'); sky.addColorStop(1,'#d8f2fd');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,560);
+  // 雲
+  ctx.fillStyle='rgba(255,255,255,0.92)';
+  [[70,86,44],[300,64,54],[392,120,34],[150,140,30]].forEach(c=>{
+    ctx.beginPath();
+    ctx.ellipse(c[0],c[1],c[2],c[2]*0.42,0,0,Math.PI*2);
+    ctx.ellipse(c[0]+c[2]*0.6,c[1]+4,c[2]*0.7,c[2]*0.34,0,0,Math.PI*2);
+    ctx.fill();
+  });
+  // 芝生
+  const gr=ctx.createLinearGradient(0,540,0,H);
+  gr.addColorStop(0,'#8ed06a'); gr.addColorStop(1,'#5da244');
+  ctx.fillStyle=gr; ctx.fillRect(0,540,W,H-540);
+  ctx.fillStyle='#a5dd85';
+  ctx.beginPath(); ctx.ellipse(210,560,260,26,0,0,Math.PI*2); ctx.fill();
+  // 芝の束と花
+  ctx.strokeStyle='#4c8a38'; ctx.lineWidth=2;
+  [[30,706],[96,724],[392,716],[250,728],[180,700]].forEach(p=>{
+    ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(p[0]-4,p[1]-10);
+    ctx.moveTo(p[0]+5,p[1]); ctx.lineTo(p[0]+6,p[1]-11); ctx.stroke();
+  });
+  ctx.fillStyle='#ffffff';
+  [[52,690],[372,694],[206,716]].forEach(p=>{ circle(p[0],p[1],4); ctx.fill();
+    ctx.fillStyle='#ffd94d'; circle(p[0],p[1],1.8); ctx.fill(); ctx.fillStyle='#ffffff'; });
+}
+function drawBag(){
+  // バッグの影
+  ctx.fillStyle='rgba(40,80,30,0.25)';
+  ctx.beginPath(); ctx.ellipse(268,664,128,17,0,0,Math.PI*2); ctx.fill();
+  // 口の奥（暗い内側）
+  ctx.fillStyle='#4a382a'; ctx.strokeStyle=OUT; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.ellipse(268,256,106,21,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+}
+function drawBagFront(){
+  // 本体
+  ctx.fillStyle='#d84f3d'; ctx.strokeStyle=OUT; ctx.lineWidth=3.5;
+  ctx.beginPath();
+  ctx.moveTo(164,252);
+  ctx.lineTo(372,252);
+  ctx.quadraticCurveTo(382,430,388,600);
+  ctx.quadraticCurveTo(390,650,352,652);
+  ctx.lineTo(184,652);
+  ctx.quadraticCurveTo(146,650,148,600);
+  ctx.quadraticCurveTo(154,430,164,252);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // 側面の陰
+  ctx.fillStyle='rgba(0,0,0,0.10)';
+  ctx.beginPath();
+  ctx.moveTo(330,252); ctx.lineTo(372,252);
+  ctx.quadraticCurveTo(382,430,388,600);
+  ctx.quadraticCurveTo(390,650,352,652); ctx.lineTo(322,652);
+  ctx.quadraticCurveTo(330,450,330,252); ctx.closePath(); ctx.fill();
+  // 口のフチ（前側）
+  ctx.strokeStyle=OUT; ctx.lineWidth=3.5;
+  ctx.beginPath(); ctx.ellipse(268,252,106,21,0,0,Math.PI); ctx.stroke();
+  ctx.strokeStyle='#f2f6fa'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.ellipse(268,250,100,18,0,0.15,Math.PI-0.15); ctx.stroke();
+  // 前ポケット
+  ctx.fillStyle='#f2f6fa'; ctx.strokeStyle=OUT; ctx.lineWidth=3;
+  rr(216,430,104,120,16); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle='#d84f3d'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(216,462); ctx.lineTo(320,462); ctx.stroke();
+  // Mマーク
+  ctx.fillStyle='#2f6db3'; circle(268,505,21); ctx.fill();
+  ctx.strokeStyle=OUT; ctx.lineWidth=2.6; circle(268,505,21); ctx.stroke();
+  ctx.fillStyle='#ffffff'; ctx.font='bold 24px sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('M',268,507);
+  // ベルト
+  ctx.strokeStyle='#7a4a2b'; ctx.lineWidth=9;
+  ctx.beginPath(); ctx.moveTo(176,300); ctx.quadraticCurveTo(268,330,360,300); ctx.stroke();
+  ctx.strokeStyle='#a9743f'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(176,300); ctx.quadraticCurveTo(268,330,360,300); ctx.stroke();
+}
+
+// ===== ミズーと吹き出し =====
+function drawMizu(){
+  if(!mizuReady) return;
+  const bounce = state==='celebrate' ? Math.abs(Math.sin((nowMs-celebT)/130))*16 : 0;
+  const h=176, w=h*(300/613);
+  ctx.save();
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(mizuImg, 6, 700-h-bounce, w, h);
+  ctx.restore();
+  // 吹き出し
+  const txt=bubble.text;
+  ctx.font='bold 17px "Hiragino Maru Gothic ProN",sans-serif';
+  const tw=ctx.measureText(txt).width;
+  const bw=tw+30, bh=42, bx=14, by=452-bounce*0.4;
+  ctx.fillStyle='#ffffff'; ctx.strokeStyle=OUT; ctx.lineWidth=3;
+  rr(bx,by,bw,bh,14); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); // しっぽ
+  ctx.moveTo(bx+26,by+bh-2); ctx.lineTo(bx+40,by+bh+14); ctx.lineTo(bx+52,by+bh-2);
+  ctx.closePath(); ctx.fillStyle='#ffffff'; ctx.fill();
+  ctx.strokeStyle=OUT; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(bx+26,by+bh-2); ctx.lineTo(bx+40,by+bh+14); ctx.lineTo(bx+52,by+bh-2); ctx.stroke();
+  ctx.fillStyle='#43302a'; ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText(txt,bx+15,by+bh/2+1);
+}
+
+// ===== ヘッダー =====
+const DIFFS=[['easy','かんたん'],['normal','ふつう'],['hard','むずかしい']];
+const pillRects=[];
+function drawHeader(){
+  ctx.fillStyle='rgba(255,255,255,0.85)';
+  rr(10,8,196,40,12); ctx.fill();
+  ctx.fillStyle='#2f6db3'; ctx.font='bold 20px "Hiragino Maru Gothic ProN",sans-serif';
+  ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText('パターをさがせ！',22,29);
+  // コイン表示
+  ctx.fillStyle='rgba(255,255,255,0.85)'; rr(306,8,104,40,12); ctx.fill();
+  ctx.fillStyle='#ffd94d'; ctx.strokeStyle='#c9930a'; ctx.lineWidth=2.4;
+  circle(326,28,10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#8a6100'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('C',326,29);
+  ctx.fillStyle='#43302a'; ctx.font='bold 18px sans-serif'; ctx.textAlign='left';
+  ctx.fillText('× '+coins,342,29);
+  // 難易度ピル
+  pillRects.length=0;
+  DIFFS.forEach((d,i)=>{
+    const x=58+i*106, y=58, w=96, h=36;
+    pillRects.push({x:x,y:y,w:w,h:h,key:d[0]});
+    const on=difficulty===d[0];
+    ctx.fillStyle=on?'#2f6db3':'rgba(255,255,255,0.85)';
+    ctx.strokeStyle=OUT; ctx.lineWidth=2.6;
+    rr(x,y,w,h,18); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=on?'#ffffff':'#43302a';
+    ctx.font='bold 16px "Hiragino Maru Gothic ProN",sans-serif';
+    ctx.textAlign='center'; ctx.fillText(d[1],x+w/2,y+h/2+1);
+  });
+}
+
+// ===== アイテム描画（共通） =====
+function drawItem(it){
+  ctx.save();
+  ctx.translate(it.x,it.y);
+  let wob=0;
+  if(it.wiggle && nowMs-it.wiggle<450){
+    const t=(nowMs-it.wiggle)/450;
+    wob=Math.sin(t*Math.PI*3)*0.13*(1-t);
+  }
+  ctx.rotate(it.ang+wob);
+  ctx.scale(it.s,it.s);
+  DRAW[it.kind](it);
+  ctx.restore();
+}
+function drawPutterGlow(){
+  if(state!=='celebrate'&&state!=='clear') return;
+  const it=putterItem, t=(nowMs-celebT)/1000;
+  ctx.save();
+  ctx.globalAlpha=Math.max(0,0.65-((t%0.9)/0.9)*0.65);
+  ctx.strokeStyle='#ffd94d'; ctx.lineWidth=5;
+  const r=34+((t%0.9)/0.9)*30;
+  // パターのヘッド位置（ローカル原点）に光の輪
+  circle(it.x,it.y,r); ctx.stroke();
+  ctx.restore();
+  // キラキラ
+  ctx.fillStyle='#ffd94d';
+  for(let i=0;i<6;i++){
+    const a=t*1.4+i*Math.PI/3, rr2=52+Math.sin(t*3+i)*8;
+    const sx=it.x+Math.cos(a)*rr2, sy=it.y+Math.sin(a)*rr2*0.8;
+    ctx.save(); ctx.translate(sx,sy); ctx.rotate(a);
+    ctx.fillRect(-2,-8,4,16); ctx.fillRect(-8,-2,16,4); ctx.restore();
+  }
+}
+
+// ===== クリアパネル =====
+let roundReward=0;
+const againRect={x:110,y:476,w:200,h:54};
+function drawClearPanel(){
+  ctx.fillStyle='rgba(30,50,30,0.35)'; ctx.fillRect(0,0,W,H);
+  const px=45,py=300,pw=330,ph=240;
+  ctx.fillStyle='#fffdf5'; ctx.strokeStyle=OUT; ctx.lineWidth=3.5;
+  rr(px,py,pw,ph,22); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#e2543e'; ctx.font='bold 34px "Hiragino Maru Gothic ProN",sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('みつけた！',px+pw/2,py+52);
+  ctx.fillStyle='#43302a'; ctx.font='bold 18px "Hiragino Maru Gothic ProN",sans-serif';
+  if(roundReward>0){
+    ctx.fillText('コイン +'+roundReward+' もらえたよ！',px+pw/2,py+102);
+  }else{
+    ctx.fillText('今日のコインは もらい済みだよ',px+pw/2,py+102);
+  }
+  ctx.font='15px "Hiragino Maru Gothic ProN",sans-serif';
+  ctx.fillStyle='#7a6a5f';
+  ctx.fillText('むずかしさは上のボタンで かえられるよ',px+pw/2,py+134);
+  ctx.fillStyle='#2f6db3'; ctx.strokeStyle=OUT; ctx.lineWidth=3;
+  rr(againRect.x,againRect.y,againRect.w,againRect.h,16); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#ffffff'; ctx.font='bold 20px "Hiragino Maru Gothic ProN",sans-serif';
+  ctx.fillText('もういちど',againRect.x+againRect.w/2,againRect.y+againRect.h/2+1);
+}
+
+// ===== ヒットテスト =====
+function hitItem(it,p){
+  const dx=p.x-it.x, dy=p.y-it.y;
+  const c=Math.cos(-it.ang), s=Math.sin(-it.ang);
+  const lx=(dx*c-dy*s)/it.s, ly=(dx*s+dy*c)/it.s;
+  if(it.hitMode==='club'){
+    const L=it.len||118;
+    const ex=lx/19, ey=(ly-(L/2-8))/(L/2+22);
+    return ex*ex+ey*ey<1;
+  }
+  const hx=lx-it.hit.dx, hy=ly-it.hit.dy;
+  return hx*hx+hy*hy<it.hit.r*it.hit.r;
+}
+function hitOrder(){
+  // 手前（後に描くもの）から当てる
+  const groundItems=items.filter(i=>i.ground&&!i.behind);
+  const clubs=items.filter(i=>!i.ground);
+  const behind=items.filter(i=>i.behind);
+  return [...groundItems.reverse(),...clubs.reverse(),...behind];
+}
+
+// ===== 入力 =====
+function onTap(p){
+  ac(); if(AC&&AC.state==='suspended')AC.resume();
+  // 難易度ピル
+  for(const r of pillRects){
+    if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h){
+      if(difficulty!==r.key||state!=='play'){ difficulty=r.key; buildRound(); }
+      return;
+    }
+  }
+  if(state==='clear'){
+    if(p.x>=againRect.x&&p.x<=againRect.x+againRect.w&&p.y>=againRect.y&&p.y<=againRect.y+againRect.h){
+      buildRound();
+    }
+    return;
+  }
+  if(state!=='play') return;
+  for(const it of hitOrder()){
+    if(hitItem(it,p)){
+      if(it===putterItem){ foundPutter(); }
+      else{
+        it.wiggle=nowMs; seWrong();
+        bubble={text:'それは'+it.name+'だよ', until:nowMs+1700};
+      }
+      return;
+    }
+  }
+}
+function foundPutter(){
+  state='celebrate'; celebT=nowMs;
+  bubble={text:'みつけた！', until:Infinity};
+  seFound();
+  for(let i=0;i<46;i++){
+    particles.push({x:putterItem.x,y:putterItem.y-10,
+      vx:(Math.random()-0.5)*260, vy:-Math.random()*300-60,
+      rot:Math.random()*6.28, vr:(Math.random()-0.5)*9,
+      col:['#e2543e','#ffd94d','#2f6db3','#5da244','#e88bb0'][i%5],
+      life:0, max:1300+Math.random()*500});
+  }
+  setTimeout(()=>{
+    if(state!=='celebrate')return;
+    if(!claimedToday()){
+      coins+=10; roundReward=10;
+      localStorage.setItem(LS_COINS,String(coins));
+      localStorage.setItem(LS_CLAIM,todayStr());
+    }else{ roundReward=0; }
+    state='clear';
+  },1500);
+}
+let lastTouch=0;
+cv.addEventListener('pointerdown',e=>{ e.preventDefault(); onTap(toLogical(e)); });
+cv.addEventListener('touchstart',e=>{ e.preventDefault(); },{passive:false});
+
+// ===== メインループ =====
+function frame(t){
+  nowMs=t;
+  // 吹き出しの期限
+  if(bubble.until!==Infinity && t>bubble.until && state==='play'){
+    bubble={text:'パターどこだっけ？', until:Infinity};
+  }
+  ctx.setTransform(view.s,0,0,view.s,view.ox,view.oy);
+  drawBackground();
+  drawBag();
+  // 奥のアイテム（バッグ後ろ）
+  items.filter(i=>i.behind).forEach(drawItem);
+  // バッグの中のクラブ
+  items.filter(i=>!i.ground).forEach(drawItem);
+  drawBagFront();
+  // 手前のアイテム
+  items.filter(i=>i.ground&&!i.behind).forEach(drawItem);
+  drawPutterGlow();
+  // 紙吹雪
+  particles=particles.filter(pt=>pt.life<pt.max);
+  for(const pt of particles){
+    pt.life+=16.7; pt.vy+=420*0.0167; pt.x+=pt.vx*0.0167; pt.y+=pt.vy*0.0167; pt.rot+=pt.vr*0.0167;
+    ctx.save(); ctx.translate(pt.x,pt.y); ctx.rotate(pt.rot);
+    ctx.globalAlpha=Math.max(0,1-pt.life/pt.max);
+    ctx.fillStyle=pt.col; ctx.fillRect(-5,-3,10,6); ctx.restore();
+  }
+  ctx.globalAlpha=1;
+  drawMizu();
+  drawHeader();
+  if(state==='clear') drawClearPanel();
+  requestAnimationFrame(frame);
+}
+buildRound();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
