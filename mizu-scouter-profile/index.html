@@ -632,11 +632,23 @@ $("h-file").addEventListener("change", e => {
   setHeightImage(URL.createObjectURL(f));
 });
 function dist(a, b){ return Math.hypot(a.x - b.x, a.y - b.y); }
+/* 予想は単一の数字で言い切らず、推算値±8cm の幅（範囲）で出す（ユーザー決定 2026-12-05） */
+function guessRange(cm){
+  let lo = Math.round(cm - 8), hi = Math.round(cm + 8);
+  lo = Math.max(60, Math.min(240, lo));
+  hi = Math.max(60, Math.min(240, hi));
+  if (hi < lo) hi = lo;
+  return { lo, hi, text: lo + "〜" + hi };
+}
 function showHeightResult(kind, cm, basisText, comment){
   const badge = $("hr-badge");
-  if (kind === "measure") { badge.textContent = "測定"; badge.className = "badge measure"; }
-  else { badge.textContent = "ミズーの予想"; badge.className = "badge guess"; }
-  $("hr-value").textContent = cm.toFixed(0) + " cm";
+  if (kind === "measure") {
+    badge.textContent = "測定"; badge.className = "badge measure";
+    $("hr-value").textContent = cm.toFixed(0) + " cm";
+  } else {
+    badge.textContent = "ミズーの予想"; badge.className = "badge guess";
+    $("hr-value").textContent = guessRange(cm).text + " cm";
+  }
   $("hr-comment").textContent = comment;
   $("hr-basis").textContent = basisText;
   show("scr-hresult");
@@ -661,8 +673,8 @@ $("h-btn-go").addEventListener("click", () => {
     const ratio = SIT_RATIO[ageIdx];
     const h = sitCm / ratio;
     showHeightResult("guess", h,
-      `これは「予想」です。${basisName} ${refCm}cm との比で座高 約${sitCm.toFixed(0)}cm を出し、座高比 ${ratio} で身長に換算しました。立つ測定より誤差が大きいです。`,
-      `んーと、${h.toFixed(0)}センチくらいでしょー！？`);
+      `これは「予想」です。${basisName} ${refCm}cm との比で座高 約${sitCm.toFixed(0)}cm を出し、座高比 ${ratio} で身長に換算しました。立つ測定より誤差が大きいため、幅を持たせて表示しています。`,
+      `んーと、${guessRange(h).text}センチくらいかな！？ 座ってると足が見えないから、予想だよ！`);
   }
 });
 $("h-btn-noref").addEventListener("click", () => {
@@ -670,8 +682,8 @@ $("h-btn-noref").addEventListener("click", () => {
   const g = $("h-gender-sel").value;
   const h = AVG_HEIGHT[g][ageIdx];
   showHeightResult("guess", h,
-    `これは「予想」です。基準物が取れなかったため、年齢層の平均身長（目安）から出した値です。`,
-    `んーと、${h.toFixed(0)}センチくらいでしょー！？`);
+    `これは「予想」です。基準物が取れなかったため、年齢層の平均身長（目安）から出した値です。幅を持たせて表示しています。`,
+    `んーと、${guessRange(h).text}センチくらいかな！？ 基準物がないから、年齢からの予想だよ！`);
 });
 $("hr-again").addEventListener("click", () => show("scr-height"));
 </script>
