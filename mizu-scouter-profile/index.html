@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ミズーのプロフィールスカウター（試作）</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body {
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:#7ec8f2; color:#173a5e; overflow:hidden;
+    user-select:none; -webkit-user-select:none;
+  }
+  #app { position:fixed; inset:0; max-width:520px; margin:0 auto; background:#aee1fb; overflow:hidden; }
+  .screen { position:absolute; inset:0; display:none; flex-direction:column; }
+  .screen.on { display:flex; }
+
+  /* ---------- title ---------- */
+  #scr-title { background:#8fd0f7; }
+  #scr-title .hero { flex:1; position:relative; overflow:hidden; }
+  #scr-title .hero img { width:100%; height:100%; object-fit:cover; object-position:center 30%; display:block; }
+  #scr-title .titlebar {
+    position:absolute; top:0; left:0; right:0; padding:18px 16px 30px;
+    background:linear-gradient(180deg, rgba(23,58,94,.55), rgba(23,58,94,0));
+    text-align:center;
+  }
+  #scr-title h1 { color:#fff; font-size:30px; letter-spacing:.04em; line-height:1.3;
+    text-shadow:0 2px 0 #2b7bbb, 0 4px 10px rgba(0,40,80,.45); }
+  #scr-title .sub { color:#eaf7ff; font-size:14px; margin-top:4px; text-shadow:0 1px 4px rgba(0,40,80,.6); }
+  .panel {
+    background:#fffdf6; border-top:4px solid #ffd94d; padding:16px 18px calc(18px + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .btn {
+    border:none; border-radius:999px; padding:15px 18px; font-size:18px; font-weight:700;
+    font-family:inherit; cursor:pointer; letter-spacing:.03em;
+  }
+  .btn:active { transform:scale(.97); }
+  .btn-main { background:#ff9f2e; color:#fff; box-shadow:0 4px 0 #d97a10, 0 8px 16px rgba(217,122,16,.35); font-size:20px; }
+  .btn-sub { background:#e8f4fd; color:#1c5d99; box-shadow:0 3px 0 #bcd9ef; font-size:16px; }
+  .btn:disabled { opacity:.45; box-shadow:none; }
+  .note { font-size:12px; color:#7a93a8; text-align:center; line-height:1.6; }
+
+  /* ---------- common work screens ---------- */
+  .work { background:#0b2239; }
+  .work .stage { position:relative; flex:1; overflow:hidden; background:#0b2239; }
+  .work video, .work .photoimg {
+    position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:none;
+  }
+  .work .empty-msg {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color:#bfe0f7; font-size:16px; text-align:center; padding:24px; line-height:1.8;
+  }
+  .work .hud-msg {
+    position:absolute; left:0; right:0; bottom:0; padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(0deg, rgba(5,25,45,.85), rgba(5,25,45,0));
+    color:#fff; font-size:15px; text-align:center; line-height:1.6; pointer-events:none;
+  }
+  .toolbar {
+    background:#fffdf6; border-top:4px solid #ffd94d; padding:12px 14px calc(14px + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; gap:9px;
+  }
+  .btn-row { display:flex; gap:9px; }
+  .btn-row .btn { flex:1; padding:13px 8px; font-size:16px; }
+  .topbar {
+    display:flex; align-items:center; gap:10px; padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+    background:#173a5e; color:#fff;
+  }
+  .topbar .back { background:none; border:none; color:#ffd94d; font-size:22px; cursor:pointer; padding:2px 6px; font-family:inherit; }
+  .topbar .ttl { font-size:18px; font-weight:700; letter-spacing:.03em; }
+  .topbar .star { color:#ffd94d; font-size:18px; }
+
+  /* lens decoration */
+  .lens-ring {
+    position:absolute; top:12px; right:12px; width:74px; height:74px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, rgba(190,240,255,.95), rgba(90,180,240,.75) 55%, rgba(30,110,190,.85));
+    border:3px solid rgba(255,255,255,.85); box-shadow:0 4px 14px rgba(0,30,70,.5);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none;
+  }
+  .lens-ring .brand { color:#eaf9ff; font-size:9px; letter-spacing:.3em; text-shadow:0 1px 2px rgba(0,60,110,.8); }
+  .lens-ring .st { color:#ffd94d; font-size:19px; line-height:1; text-shadow:0 1px 0 #e0a81c; }
+  .lens-ring .cap { color:#eaf9ff; font-size:9px; }
+  .lens-ring.spin .st { animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ---------- result card ---------- */
+  .result-wrap { flex:1; overflow-y:auto; padding:18px 16px; background:linear-gradient(180deg,#8fd0f7,#aee1fb); }
+  .card {
+    background:#fffdf6; border-radius:22px; border:3px solid #ffd94d; padding:20px 18px;
+    box-shadow:0 10px 24px rgba(20,70,120,.25); display:flex; flex-direction:column; gap:12px; align-items:center; text-align:center;
+  }
+  .card .who { width:110px; height:110px; border-radius:50%; object-fit:cover; border:4px solid #7ec8f2; }
+  .badge {
+    display:inline-block; padding:4px 14px; border-radius:999px; font-size:13px; font-weight:700; letter-spacing:.05em;
+  }
+  .badge.measure { background:#2f9e5f; color:#fff; }
+  .badge.guess { background:#ff9f2e; color:#fff; }
+  .big-result { font-size:40px; font-weight:800; color:#173a5e; line-height:1.2; }
+  .mid-result { font-size:22px; font-weight:700; color:#1c5d99; }
+  .prob { font-size:13px; color:#7a93a8; }
+  .bubble {
+    position:relative; background:#eaf7ff; border:2px solid #7ec8f2; border-radius:16px;
+    padding:12px 14px; font-size:16px; line-height:1.7; color:#173a5e; width:100%;
+  }
+  .bubble::before {
+    content:"ミズー"; position:absolute; top:-11px; left:14px; background:#2b7bbb; color:#fff;
+    font-size:11px; font-weight:700; padding:2px 10px; border-radius:999px;
+  }
+  .fineprint { font-size:11.5px; color:#7a93a8; line-height:1.7; text-align:center; }
+
+  /* ---------- height markers ---------- */
+  #h-stage { touch-action:none; }
+  #h-img { position:absolute; display:none; }
+  #h-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; display:none; }
+  .marker {
+    position:absolute; width:38px; height:38px; margin:-19px 0 0 -19px; border-radius:50%;
+    border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.5); cursor:grab; touch-action:none;
+    display:none; align-items:center; justify-content:center; z-index:5;
+  }
+  .marker span { font-size:10px; font-weight:800; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6); pointer-events:none; }
+  .marker.ref { background:#2f9e5f; }
+  .marker.person { background:#ff9f2e; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; }
+  .chip {
+    border:2px solid #bcd9ef; background:#e8f4fd; color:#1c5d99; border-radius:999px;
+    padding:7px 12px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer;
+  }
+  .chip.on { background:#2b7bbb; color:#fff; border-color:#2b7bbb; }
+  .chip.guesschip.on { background:#ff9f2e; border-color:#ff9f2e; }
+  .field-row { display:flex; align-items:center; gap:8px; font-size:14px; color:#173a5e; }
+  .field-row input[type=number] {
+    width:76px; padding:7px 8px; font-size:16px; border:2px solid #bcd9ef; border-radius:10px; font-family:inherit;
+  }
+  .ctl-label { font-size:12.5px; font-weight:700; color:#7a93a8; }
+  select {
+    padding:7px 8px; font-size:15px; border:2px solid #bcd9ef; border-radius:10px; font-family:inherit; background:#fff;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- title -->
+  <section id="scr-title" class="screen on">
+    <div class="hero">
+      <img src="mizu-scouter-arena.webp" alt="">
+      <div class="titlebar">
+        <h1>ミズーの<br>プロフィールスカウター</h1>
+        <div class="sub">年齢・性別・身長をはかる試作版</div>
+      </div>
+    </div>
+    <div class="panel">
+      <button class="btn btn-main" id="btn-go-profile">👤 プロフィール測定</button>
+      <button class="btn btn-main" id="btn-go-height" style="background:#2b7bbb; box-shadow:0 4px 0 #1c5d99, 0 8px 16px rgba(28,93,153,.35);">📏 身長測定</button>
+      <div class="note">年齢・性別は本物のAIモデルで端末の中だけで推定します。<br>写真が外に送られることはありません。</div>
+    </div>
+  </section>
+
+  <!-- profile -->
+  <section id="scr-profile" class="screen work">
+    <div class="topbar"><button class="back" data-back>←</button><div class="ttl">プロフィール測定</div><div class="star">★</div></div>
+    <div class="stage" id="p-stage">
+      <video id="p-video" class="photoimg" autoplay playsinline muted></video>
+      <img id="p-img" class="photoimg" alt="">
+      <div class="empty-msg" id="p-empty">カメラをひらくか、写真をえらんでね。<br>顔がうつっている写真だと うまく はかれるよ。</div>
+      <div class="lens-ring" id="p-lens"><div class="st">★</div><div class="brand">MADAYS</div><div class="cap">スカウター</div></div>
+      <div class="hud-msg" id="p-msg">じゅんび中…</div>
+    </div>
+    <div class="toolbar">
+      <div class="btn-row">
+        <button class="btn btn-sub" id="p-btn-cam">📷 カメラ</button>
+        <button class="btn btn-sub" id="p-btn-file">🖼 写真をえらぶ</button>
+        <button class="btn btn-main" id="p-btn-measure" disabled>はかる！</button>
+      </div>
+      <input type="file" id="p-file" accept="image/*" hidden>
+    </div>
+  </section>
+
+  <!-- profile result -->
+  <section id="scr-presult" class="screen">
+    <div class="topbar"><button class="back" data-back>←</button><div class="ttl">測定結果</div><div class="star">★</div></div>
+    <div class="result-wrap">
+      <div class="card">
+        <img class="who" id="pr-face" alt="">
+        <div><span class="badge measure">AI推定</span></div>
+        <div class="big-result" id="pr-age">--</div>
+        <div class="mid-result" id="pr-gender">--</div>
+        <div class="prob" id="pr-prob"></div>
+        <div class="bubble" id="pr-comment"></div>
+        <div class="fineprint">年齢・性別はAIモデル（FairFace）の推定です。<br>本物の年齢や性別とは違うことがあります。</div>
+        <button class="btn btn-main" id="pr-again" style="width:100%;">もう一度はかる</button>
+        <button class="btn btn-sub" id="pr-to-height" style="width:100%;">この人の身長もはかる</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- height -->
+  <section id="scr-height" class="screen work">
+    <div class="topbar"><button class="back" data-back>←</button><div class="ttl">身長測定</div><div class="star">★</div></div>
+    <div class="stage" id="h-stage">
+      <video id="h-video" class="photoimg" autoplay playsinline muted></video>
+      <img id="h-img" alt="">
+      <svg id="h-svg"></svg>
+      <div class="marker ref" id="mk-ref-top"><span>基準↑</span></div>
+      <div class="marker ref" id="mk-ref-bot"><span>基準↓</span></div>
+      <div class="marker person" id="mk-per-top"><span>頭</span></div>
+      <div class="marker person" id="mk-per-bot"><span>足元</span></div>
+      <div class="empty-msg" id="h-empty">立っている人は「ドアの横」の写真、<br>座っている人は「椅子やテーブルの近く」の写真がおすすめ。<br>マーカーをドラッグして合わせるだけではかれるよ。</div>
+      <div class="hud-msg" id="h-msg">写真をえらんでね</div>
+    </div>
+    <div class="toolbar" id="h-tools">
+      <div class="btn-row">
+        <button class="btn btn-sub" id="h-btn-cam">📷 カメラ</button>
+        <button class="btn btn-sub" id="h-btn-file">🖼 写真をえらぶ</button>
+      </div>
+      <input type="file" id="h-file" accept="image/*" hidden>
+      <div id="h-controls" style="display:none; flex-direction:column; gap:9px;">
+        <div>
+          <div class="ctl-label">はかり方</div>
+          <div class="chips" id="h-mode-chips">
+            <button class="chip" data-mode="measure">📏 測定（立っている）</button>
+            <button class="chip guesschip" data-mode="guess">🔮 ミズーの予想（座っている等）</button>
+          </div>
+        </div>
+        <div id="h-ref-block">
+          <div class="ctl-label" id="h-ref-label">基準物（緑のマーカーを合わせる）</div>
+          <div class="chips" id="h-ref-chips"></div>
+          <div class="field-row" style="margin-top:7px;">
+            <span id="h-ref-name">ドアの高さ</span>
+            <input type="number" id="h-ref-cm" value="200" min="10" max="400"> cm
+          </div>
+        </div>
+        <div id="h-fallback-block" style="display:none;">
+          <div class="ctl-label">基準物がないときは、年齢層から平均で予想するよ</div>
+          <div class="field-row">
+            <span>年齢層</span>
+            <select id="h-age-sel">
+              <option value="0">0〜2歳</option><option value="1">3〜9歳</option><option value="2">10代</option>
+              <option value="3" selected>20代</option><option value="4">30代</option><option value="5">40代</option>
+              <option value="6">50代</option><option value="7">60代</option><option value="8">70歳以上</option>
+            </select>
+            <select id="h-gender-sel">
+              <option value="m" selected>男の人</option><option value="f">女の人</option>
+            </select>
+          </div>
+          <button class="btn btn-sub" id="h-btn-noref" style="width:100%;">基準物なしで予想する</button>
+        </div>
+        <button class="btn btn-main" id="h-btn-go">身長を出す！</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- height result -->
+  <section id="scr-hresult" class="screen">
+    <div class="topbar"><button class="back" data-back>←</button><div class="ttl">身長の結果</div><div class="star">★</div></div>
+    <div class="result-wrap">
+      <div class="card">
+        <div><span class="badge measure" id="hr-badge">測定</span></div>
+        <div class="big-result" id="hr-value">--</div>
+        <div class="bubble" id="hr-comment"></div>
+        <div class="fineprint" id="hr-basis"></div>
+        <button class="btn btn-main" id="hr-again" style="width:100%;">もう一度はかる</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script type="module">
+const $ = id => document.getElementById(id);
+const screens = ["scr-title","scr-profile","scr-presult","scr-height","scr-hresult"];
+function show(id){
+  for (const s of screens) $(s).classList.toggle("on", s === id);
+  if (id !== "scr-profile") stopCam("p");
+  if (id !== "scr-height") stopCam("h");
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => show("scr-title")));
+$("btn-go-profile").addEventListener("click", () => { show("scr-profile"); initProfile(); });
+$("btn-go-height").addEventListener("click", () => { show("scr-height"); initHeight(); });
+
+/* ================= MediaPipe ================= */
+const SRC = { bundle: "./vendor/vision_bundle.mjs", wasm: "vendor/wasm",
+  face: "models/blaze_face_short_range.tflite",
+  clf: "models/fairface_age_gender.tflite",
+  pose: "models/pose_landmarker_lite.task" };
+let vision = null, fileset = null;
+async function loadVision(){
+  if (vision) return vision;
+  vision = await import(SRC.bundle);
+  fileset = await vision.FilesetResolver.forVisionTasks(SRC.wasm);
+  return vision;
+}
+let faceDetector = null, classifier = null, poseLm = null;
+async function getFaceDetector(){
+  if (faceDetector) return faceDetector;
+  await loadVision();
+  faceDetector = await vision.FaceDetector.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: SRC.face }, runningMode: "IMAGE", minDetectionConfidence: 0.5 });
+  return faceDetector;
+}
+async function getClassifier(){
+  if (classifier) return classifier;
+  await loadVision();
+  classifier = await vision.ImageClassifier.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: SRC.clf }, runningMode: "IMAGE", maxResults: 18 });
+  return classifier;
+}
+async function getPose(){
+  if (poseLm) return poseLm;
+  await loadVision();
+  poseLm = await vision.PoseLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: SRC.pose }, runningMode: "IMAGE", numPoses: 1 });
+  return poseLm;
+}
+
+/* ================= camera helper ================= */
+const streams = {};
+async function startCam(prefix, facing){
+  stopCam(prefix);
+  const video = $(prefix + "-video");
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+    streams[prefix] = stream;
+    video.srcObject = stream;
+    video.style.display = "block";
+    await video.play();
+    return true;
+  } catch(e) { return false; }
+}
+function stopCam(prefix){
+  const s = streams[prefix];
+  if (s) { s.getTracks().forEach(t => t.stop()); delete streams[prefix]; }
+  const v = $(prefix + "-video"); if (v) { v.srcObject = null; v.style.display = "none"; }
+}
+function captureToImg(prefix){
+  const video = $(prefix + "-video");
+  const c = document.createElement("canvas");
+  c.width = video.videoWidth; c.height = video.videoHeight;
+  c.getContext("2d").drawImage(video, 0, 0);
+  return c.toDataURL("image/jpeg", 0.92);
+}
+
+/* ================= profile mode ================= */
+const AGE_LABELS = ["0〜2歳","3〜9歳","10代","20代","30代","40代","50代","60代","70歳以上"];
+const AGE_COMMENTS = [
+  "あかちゃんだ！ かわいい〜！",
+  "ぼくと ちかい お年ごろかも！",
+  "おにいさん・おねえさんの たまご って感じ！",
+  "ピチピチって やつだね！",
+  "パパ・ママ世代 かな？ ちがったらゴメン！",
+  "しっかりした おとなの お顔！",
+  "ベテランの においが する…！",
+  "まだまだ元気そう！ すごい！",
+  "だいベテラン！ かっこいい〜！"
+];
+let profileReady = false, profileImgReady = false, lastProfile = null;
+
+async function initProfile(){
+  if (profileReady) return;
+  $("p-msg").textContent = "AIの じゅんび中…（少し時間がかかります）";
+  try {
+    await getFaceDetector(); await getClassifier();
+    profileReady = true;
+    $("p-msg").textContent = "カメラをひらくか、写真をえらんでね";
+  } catch(e) {
+    $("p-msg").textContent = "AIの じゅんびが できなかった… 通信状態を たしかめて もう一度開いてね";
+  }
+}
+function setProfileImage(src){
+  const img = $("p-img");
+  img.onload = () => {
+    img.style.display = "block";
+    $("p-empty").style.display = "none";
+    stopCam("p");
+    profileImgReady = true;
+    $("p-btn-measure").disabled = false;
+    $("p-msg").textContent = "「はかる！」を おしてね";
+  };
+  img.src = src;
+}
+$("p-btn-cam").addEventListener("click", async () => {
+  $("p-img").style.display = "none"; $("p-empty").style.display = "none";
+  profileImgReady = false; $("p-btn-measure").disabled = true;
+  const ok = await startCam("p", "user");
+  if (ok) { $("p-msg").textContent = "顔を うつして「はかる！」を おしてね"; $("p-btn-measure").disabled = false; profileImgReady = "camera"; }
+  else { $("p-msg").textContent = "カメラが ひらけなかった… 写真をえらんでね"; $("p-empty").style.display = "flex"; }
+});
+$("p-btn-file").addEventListener("click", () => $("p-file").click());
+$("p-file").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  setProfileImage(URL.createObjectURL(f));
+});
+$("p-btn-measure").addEventListener("click", async () => {
+  if (!profileReady) { $("p-msg").textContent = "AIの じゅんび中… もう少し まってね"; return; }
+  let source = null, thumbSrc = null;
+  if (profileImgReady === "camera") {
+    thumbSrc = captureToImg("p");
+    const img = new Image();
+    await new Promise(r => { img.onload = r; img.src = thumbSrc; });
+    source = img;
+  } else if (profileImgReady) {
+    source = $("p-img"); thumbSrc = source.src;
+  }
+  if (!source) return;
+  $("p-lens").classList.add("spin");
+  $("p-msg").textContent = "スカウターで 測定中…";
+  try {
+    const det = await getFaceDetector();
+    const res = det.detect(source);
+    const dets = (res && res.detections) || [];
+    if (!dets.length) {
+      $("p-msg").textContent = "顔が 見つからなかった… 人の顔が うつった写真で ためしてね";
+      $("p-lens").classList.remove("spin");
+      return;
+    }
+    let best = dets[0], area = 0;
+    for (const d of dets) { const a = d.boundingBox.width * d.boundingBox.height; if (a > area) { area = a; best = d; } }
+    const bb = best.boundingBox;
+    const W = source.naturalWidth, H = source.naturalHeight;
+    const mx = bb.width * 0.45, my = bb.height * 0.45;
+    const x0 = Math.max(0, bb.originX - mx), y0 = Math.max(0, bb.originY - my);
+    const x1 = Math.min(W, bb.originX + bb.width + mx), y1 = Math.min(H, bb.originY + bb.height + my);
+    const c = document.createElement("canvas");
+    c.width = Math.round(x1 - x0); c.height = Math.round(y1 - y0);
+    c.getContext("2d").drawImage(source, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
+    const clf = await getClassifier();
+    const out = clf.classify(c);
+    const cats = (out.classifications[0] && out.classifications[0].categories) || [];
+    const byIdx = {};
+    for (const cat of cats) byIdx[cat.index] = cat.score;
+    const male = byIdx[7] ?? 0, female = byIdx[8] ?? 0;
+    let ageIdx = 0, ageScore = -1;
+    for (let i = 0; i < 9; i++) { const s = byIdx[9 + i] ?? 0; if (s > ageScore) { ageScore = s; ageIdx = i; } }
+    const isMale = male >= female;
+    const gScore = Math.max(male, female);
+    lastProfile = { ageIdx, isMale };
+    $("pr-face").src = c.toDataURL("image/jpeg", 0.85);
+    $("pr-age").textContent = AGE_LABELS[ageIdx] + "くらい";
+    $("pr-gender").textContent = isMale ? "男っぽい" : "女っぽい";
+    $("pr-prob").textContent = `年齢層の確からしさ ${(ageScore * 100).toFixed(0)}% ／ 性別 ${(gScore * 100).toFixed(0)}%`;
+    $("pr-comment").textContent = AGE_COMMENTS[ageIdx] + " ミズーの判定だから、ちがったらゴメンね！";
+    $("p-lens").classList.remove("spin");
+    show("scr-presult");
+  } catch(e) {
+    $("p-lens").classList.remove("spin");
+    $("p-msg").textContent = "測定に しっぱいしちゃった… もう一度 ためしてね";
+  }
+});
+$("pr-again").addEventListener("click", () => show("scr-profile"));
+$("pr-to-height").addEventListener("click", () => {
+  show("scr-height"); initHeight();
+  if (lastProfile) {
+    $("h-age-sel").value = String(lastProfile.ageIdx);
+    $("h-gender-sel").value = lastProfile.isMale ? "m" : "f";
+  }
+});
+
+/* ================= height mode ================= */
+const REF_DEFS = {
+  measure: [ { name: "ドア（高さ）", cm: 200 } ],
+  guess: [
+    { name: "椅子（全高）", cm: 80 }, { name: "テーブル（高さ）", cm: 70 },
+    { name: "ドア（高さ）", cm: 200 }, { name: "畳（長辺）", cm: 182 }
+  ]
+};
+const SIT_RATIO = [0.575, 0.56, 0.545, 0.53, 0.53, 0.53, 0.525, 0.52, 0.515];
+const AVG_HEIGHT = {
+  m: [80, 118, 162, 171.5, 171.8, 171.2, 169.5, 167.0, 164.0],
+  f: [79, 117, 155, 157.5, 157.8, 157.2, 156.0, 153.5, 149.5]
+};
+let hMode = "measure", hImgReady = false, poseReady = false;
+const markers = { // fractions of natural image size
+  refTop: { x: 0.18, y: 0.06 }, refBot: { x: 0.18, y: 0.94 },
+  perTop: { x: 0.55, y: 0.08 }, perBot: { x: 0.55, y: 0.94 }
+};
+const MK_EL = { refTop: "mk-ref-top", refBot: "mk-ref-bot", perTop: "mk-per-top", perBot: "mk-per-bot" };
+
+async function initHeight(){
+  if (poseReady) return;
+  try { await getPose(); poseReady = true; } catch(e) { /* pose is optional */ }
+}
+function imgRect(){
+  const stage = $("h-stage"), img = $("h-img");
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  const ar = img.naturalWidth / img.naturalHeight;
+  let w = sw, h = sw / ar;
+  if (h > sh) { h = sh; w = sh * ar; }
+  return { left: (sw - w) / 2, top: (sh - h) / 2, w, h };
+}
+function layoutHeight(){
+  if (!hImgReady) return;
+  const img = $("h-img"), r = imgRect();
+  img.style.left = r.left + "px"; img.style.top = r.top + "px";
+  img.style.width = r.w + "px"; img.style.height = r.h + "px";
+  const svg = $("h-svg");
+  svg.style.left = r.left + "px"; svg.style.top = r.top + "px";
+  svg.style.width = r.w + "px"; svg.style.height = r.h + "px";
+  svg.setAttribute("viewBox", `0 0 ${img.naturalWidth} ${img.naturalHeight}`);
+  drawLines();
+  for (const k in markers) {
+    const el = $(MK_EL[k]);
+    el.style.left = (r.left + markers[k].x * r.w) + "px";
+    el.style.top = (r.top + markers[k].y * r.h) + "px";
+  }
+}
+function drawLines(){
+  const img = $("h-img"); if (!img.naturalWidth) return;
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const p = k => [markers[k].x * W, markers[k].y * H];
+  const [rx1, ry1] = p("refTop"), [rx2, ry2] = p("refBot");
+  const [px1, py1] = p("perTop"), [px2, py2] = p("perBot");
+  $("h-svg").innerHTML =
+    `<line x1="${rx1}" y1="${ry1}" x2="${rx2}" y2="${ry2}" stroke="#2f9e5f" stroke-width="${W * 0.006}" stroke-linecap="round"/>` +
+    `<line x1="${px1}" y1="${py1}" x2="${px2}" y2="${py2}" stroke="#ff9f2e" stroke-width="${W * 0.006}" stroke-linecap="round"/>`;
+}
+for (const k in MK_EL) {
+  const el = $(MK_EL[k]);
+  el.addEventListener("pointerdown", e => {
+    e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    const move = ev => {
+      const img = $("h-img"), r = imgRect();
+      markers[k].x = Math.min(1, Math.max(0, (ev.clientX - $("h-stage").getBoundingClientRect().left - r.left) / r.w));
+      markers[k].y = Math.min(1, Math.max(0, (ev.clientY - $("h-stage").getBoundingClientRect().top - r.top) / r.h));
+      layoutHeight();
+    };
+    const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+  });
+}
+window.addEventListener("resize", layoutHeight);
+
+function setMode(m){
+  hMode = m;
+  document.querySelectorAll("#h-mode-chips .chip").forEach(c => c.classList.toggle("on", c.dataset.mode === m));
+  $("mk-per-bot").querySelector("span").textContent = m === "measure" ? "足元" : "座面";
+  $("h-ref-label").textContent = m === "measure" ? "基準物（緑のマーカーを合わせる）" : "基準物（緑のマーカーを合わせる）";
+  $("h-fallback-block").style.display = m === "guess" ? "block" : "none";
+  buildRefChips();
+  $("h-msg").textContent = m === "measure"
+    ? "緑＝ドアの上下、オレンジ＝頭頂と足元に合わせてね"
+    : "緑＝基準物の上下、オレンジ＝頭頂と座面に合わせてね";
+}
+function buildRefChips(){
+  const wrap = $("h-ref-chips"); wrap.innerHTML = "";
+  REF_DEFS[hMode].forEach((r, i) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (i === 0 ? " on" : "");
+    b.textContent = `${r.name} ${r.cm}cm`;
+    b.addEventListener("click", () => {
+      wrap.querySelectorAll(".chip").forEach(c => c.classList.remove("on"));
+      b.classList.add("on");
+      $("h-ref-cm").value = r.cm;
+      $("h-ref-name").textContent = r.name;
+      wrap.dataset.basis = r.name;
+    });
+    wrap.appendChild(b);
+  });
+  const first = REF_DEFS[hMode][0];
+  $("h-ref-cm").value = first.cm;
+  $("h-ref-name").textContent = first.name;
+  wrap.dataset.basis = first.name;
+}
+document.querySelectorAll("#h-mode-chips .chip").forEach(c =>
+  c.addEventListener("click", () => setMode(c.dataset.mode)));
+
+async function seedFromPose(img){
+  if (!poseReady) return;
+  try {
+    const pose = await getPose();
+    const res = pose.detect(img);
+    const lms = res && res.landmarks && res.landmarks[0];
+    if (!lms) { $("h-msg").textContent = "人の姿は見つからなかったから、マーカーは手で合わせてね"; return; }
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const P = i => ({ x: lms[i].x * W, y: lms[i].y * H, v: lms[i].visibility ?? 1 });
+    const nose = P(0), mouth = { x: (P(9).x + P(10).x) / 2, y: (P(9).y + P(10).y) / 2 };
+    const shoulder = { x: (P(11).x + P(12).x) / 2, y: (P(11).y + P(12).y) / 2 };
+    const hip = { x: (P(23).x + P(24).x) / 2, y: (P(23).y + P(24).y) / 2 };
+    const ankle = { x: (P(27).x + P(28).x) / 2, y: (P(27).y + P(28).y) / 2, v: Math.min(P(27).v, P(28).v) };
+    const foot = { x: (P(31).x + P(32).x) / 2, y: (P(31).y + P(32).y) / 2, v: Math.min(P(31).v, P(32).v) };
+    const faceH = Math.max(6, mouth.y - nose.y);
+    const headTopY = nose.y - faceH * 1.9;
+    const torso = hip.y - shoulder.y, leg = ankle.y - hip.y;
+    const standing = foot.v > 0.4 && leg > torso * 0.85;
+    markers.perTop = { x: nose.x / W, y: Math.max(0, headTopY) / H };
+    if (standing) {
+      markers.perBot = { x: foot.x / W, y: Math.min(H, foot.y) / H };
+      setMode("measure");
+      $("h-msg").textContent = "立っている姿を見つけたよ。マーカーを確かめて「身長を出す！」";
+    } else {
+      markers.perBot = { x: hip.x / W, y: hip.y / H };
+      setMode("guess");
+      $("h-msg").textContent = "座っている姿みたい。予想モードにしたよ。基準物も合わせると当たりやすいよ";
+    }
+    layoutHeight();
+  } catch(e) { /* manual markers still work */ }
+}
+function setHeightImage(src){
+  const img = $("h-img");
+  img.onload = async () => {
+    img.style.display = "block";
+    $("h-svg").style.display = "block";
+    $("h-empty").style.display = "none";
+    stopCam("h");
+    for (const k in MK_EL) $(MK_EL[k]).style.display = "flex";
+    $("h-controls").style.display = "flex";
+    hImgReady = true;
+    setMode("measure");
+    layoutHeight();
+    await seedFromPose(img);
+  };
+  img.src = src;
+}
+$("h-btn-cam").addEventListener("click", async () => {
+  $("h-img").style.display = "none"; $("h-empty").style.display = "none";
+  const ok = await startCam("h", "environment");
+  if (ok) {
+    $("h-msg").textContent = "シャッターの代わりに、この画面のまま「📸 とる」を押してね";
+    if (!$("h-btn-shot")) {
+      const b = document.createElement("button");
+      b.className = "btn btn-main"; b.id = "h-btn-shot"; b.textContent = "📸 とる";
+      b.addEventListener("click", () => { setHeightImage(captureToImg("h")); b.remove(); });
+      $("h-tools").prepend(b);
+    }
+  } else { $("h-msg").textContent = "カメラが ひらけなかった… 写真をえらんでね"; $("h-empty").style.display = "flex"; }
+});
+$("h-btn-file").addEventListener("click", () => $("h-file").click());
+$("h-file").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  setHeightImage(URL.createObjectURL(f));
+});
+function dist(a, b){ return Math.hypot(a.x - b.x, a.y - b.y); }
+function showHeightResult(kind, cm, basisText, comment){
+  const badge = $("hr-badge");
+  if (kind === "measure") { badge.textContent = "測定"; badge.className = "badge measure"; }
+  else { badge.textContent = "ミズーの予想"; badge.className = "badge guess"; }
+  $("hr-value").textContent = cm.toFixed(0) + " cm";
+  $("hr-comment").textContent = comment;
+  $("hr-basis").textContent = basisText;
+  show("scr-hresult");
+}
+$("h-btn-go").addEventListener("click", () => {
+  if (!hImgReady) return;
+  const img = $("h-img"), W = img.naturalWidth, H = img.naturalHeight;
+  const px = k => ({ x: markers[k].x * W, y: markers[k].y * H });
+  const refCm = parseFloat($("h-ref-cm").value) || 200;
+  const refPx = dist(px("refTop"), px("refBot"));
+  const perPx = dist(px("perTop"), px("perBot"));
+  if (refPx < 10 || perPx < 10) { $("h-msg").textContent = "マーカーが近すぎるみたい。位置を確かめてね"; return; }
+  const basisName = $("h-ref-chips").dataset.basis || "基準物";
+  if (hMode === "measure") {
+    const h = perPx / refPx * refCm;
+    showHeightResult("measure", h,
+      `基準物: ${basisName} ${refCm}cm とのピクセル比で計算した「測定」値です。ドアや人の傾きで数cmずれることがあります。`,
+      `はかれたよ！ ミズーのスカウターが言うには ${h.toFixed(0)}センチだって！`);
+  } else {
+    const sitCm = perPx / refPx * refCm;
+    const ageIdx = parseInt($("h-age-sel").value, 10);
+    const ratio = SIT_RATIO[ageIdx];
+    const h = sitCm / ratio;
+    showHeightResult("guess", h,
+      `これは「予想」です。${basisName} ${refCm}cm との比で座高 約${sitCm.toFixed(0)}cm を出し、座高比 ${ratio} で身長に換算しました。立つ測定より誤差が大きいです。`,
+      `んーと、${h.toFixed(0)}センチくらいでしょー！？`);
+  }
+});
+$("h-btn-noref").addEventListener("click", () => {
+  const ageIdx = parseInt($("h-age-sel").value, 10);
+  const g = $("h-gender-sel").value;
+  const h = AVG_HEIGHT[g][ageIdx];
+  showHeightResult("guess", h,
+    `これは「予想」です。基準物が取れなかったため、年齢層の平均身長（目安）から出した値です。`,
+    `んーと、${h.toFixed(0)}センチくらいでしょー！？`);
+});
+$("hr-again").addEventListener("click", () => show("scr-height"));
+</script>
+</body>
+</html>
