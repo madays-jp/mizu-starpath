@@ -990,6 +990,7 @@ html:has(body[data-reward-page]),body[data-reward-page]{touch-action:pan-y}
   <button type="button" data-shop-type="ボール" aria-pressed="true">ボール</button>
   <button type="button" data-shop-type="スパイク" aria-pressed="false">スパイク</button>
   <button type="button" data-shop-type="衣装" aria-pressed="false">レア衣装</button>
+  <button type="button" data-shop-type="チケット" aria-pressed="false">チケット</button>
  </nav>
  <div id="shop-display-frame" class="reward-display-frame"><div id="coin-shop-cards"></div>
  <p id="coin-shop-status" role="status"></p></div>
@@ -1155,9 +1156,9 @@ function mulberry(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0;
 
 // ===== セーブ（v5: コース別ベスト・おもちゃ棚・ミュート） =====
 const SAVE_KEY='mizuDribbleOriginalTrial1';
-let SAVE={ best:{}, quickBest:{}, shelf:{}, muted:false, mainUnlocked:false, roomTiles:{}, coinBonus:0, toyClaimed:[], dailyToyClaims:0 };
+let SAVE={ best:{}, quickBest:{}, shelf:{}, muted:false, mainUnlocked:false, roomTiles:{}, coinBonus:0, toyClaimed:[], dailyToyClaims:0, tickets:0, ticketArmed:false };
 try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
-  if(s){ if(s.best) SAVE.best=s.best; if(s.quickBest) SAVE.quickBest=s.quickBest; SAVE.mainUnlocked=s.mainUnlocked===true; if(s.roomTiles) SAVE.roomTiles=s.roomTiles; if(s.shelf) SAVE.shelf=s.shelf; SAVE.muted=!!s.muted; if(Number.isFinite(s.coinBonus)) SAVE.coinBonus=Math.max(0,Math.floor(s.coinBonus)); if(Array.isArray(s.toyClaimed)) SAVE.toyClaimed=s.toyClaimed.filter(x=>typeof x==='string'); if(Number.isSafeInteger(s.dailyToyClaims)&&s.dailyToyClaims>=0) SAVE.dailyToyClaims=s.dailyToyClaims; } }catch(e){}
+  if(s){ if(s.best) SAVE.best=s.best; if(s.quickBest) SAVE.quickBest=s.quickBest; SAVE.mainUnlocked=s.mainUnlocked===true; if(s.roomTiles) SAVE.roomTiles=s.roomTiles; if(s.shelf) SAVE.shelf=s.shelf; SAVE.muted=!!s.muted; if(Number.isFinite(s.coinBonus)) SAVE.coinBonus=Math.max(0,Math.floor(s.coinBonus)); if(Array.isArray(s.toyClaimed)) SAVE.toyClaimed=s.toyClaimed.filter(x=>typeof x==='string'); if(Number.isSafeInteger(s.dailyToyClaims)&&s.dailyToyClaims>=0) SAVE.dailyToyClaims=s.dailyToyClaims; if(Number.isSafeInteger(s.tickets)&&s.tickets>=0) SAVE.tickets=s.tickets; SAVE.ticketArmed=s.ticketArmed===true; } }catch(e){}
 function saveSave(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); }catch(e){} }
 
 // ===== 音（簡易WebAudio） =====
@@ -1692,7 +1693,7 @@ const mazeRoute=roomNodes.map((n,i)=>{
  return [[a.x,a.y],[a.x+dx*.36,a.y-4],[a.x+dx*.64,n.y+4],[n.x,n.y]];
 });
 const roomLastCourse=roomNodes.at(-1).course;
-const ROOM_FACE={start:583,back:643,kick:697};
+const ROOM_FACE={start:590,back:646,kick:697,ticket:561};
 const TILE_BEAT={kick:.49, impact:.80, crack1:.96, crack2:1.24, crack3:1.50, burst:1.95, stars:2.38, end:3.73, quietEnd:1.35};
 const tileClamp=v=>Math.max(0,Math.min(1,v));
 const tileEase=v=>1-Math.pow(1-tileClamp(v),3);
@@ -1782,7 +1783,15 @@ addEventListener('keyup', e=>{
 });
 function startCourse(ci){
   if(!Number.isInteger(ci)||!COURSES[ci]||(ci>=PRACTICE_COUNT&&!roomCourseOpen(ci))) return false;
-  audio();newGame(ci);G.preview=false;screen='game';clearInfo=null;bgmStart();return true;
+  audio();newGame(ci);
+  // スコア2倍券：面紹介でONにしていたら、この1コースだけ消費してスコア2倍。
+  G.ticket=false;
+  if(ci>=PRACTICE_COUNT&&SAVE.ticketArmed){
+    SAVE.ticketArmed=false;
+    if(SAVE.tickets>0){ SAVE.tickets--; G.ticket=true; }
+    saveSave();
+  }
+  G.preview=false;screen='game';clearInfo=null;bgmStart();return true;
 }
 // タイトル画面のボタン判定
 function handleTitleTap(p){
@@ -1866,11 +1875,11 @@ function breakWall(wall,power){
       type:ty.type, color:ty.color, pts:0, toBox:false, finale:false,
       rest:false, restT:0, gone:false });
   });
-  G.score+=gained; G.scattered+=nBreak;
+  G.score+=gained*(G.ticket?2:1); G.scattered+=nBreak;
   G.popups.push({ x:screenX(0,pz), y:groundY(pz)-300*persp(pz), text:'+'+gained, t:0, gold:power>=3, size:26 });
   if(power>=3){
     wall.state='gone';
-    G.score+=200;
+    G.score+=200*(G.ticket?2:1);
     G.bonusMsg={ text:wall.shape==='castle'?'おしろを ふっとばした！':'ぜんぶ蹴散らした！ +200', t:0 };
     G.chain+=3; if(G.chain>G.maxChain) G.maxChain=G.chain;
     G.mult=Math.min(5,1+Math.floor(G.chain/5));
@@ -1952,7 +1961,7 @@ function scatterFinalPile(pile,power){
     }
   });
   const shotPoints=[0,60,100,200][power];
-  G.boxShotPts=shotPoints; G.score+=shotPoints;
+  G.boxShotPts=shotPoints; G.score+=shotPoints*(G.ticket?2:1);
   G.bonusMsg={text:'はこ シュート！ +'+shotPoints,t:0};
   if(power>=3){
     G.slowmoT=0.22;
@@ -1986,7 +1995,7 @@ function kickToy(toy){
     }
   }
   const pts=toy.pts*G.mult;
-  G.score+=pts; G.kicks++;
+  G.score+=pts*(G.ticket?2:1); G.kicks++;
   G.popups.push({ x:screenX(toy.x,0.4), y:groundY(0.4)-76, text:'+'+pts, t:0,
     gold:toy.type==='gold', size:toy.type==='gold'?30:21 });
   G.parts.push({ gx:toy.x, gz:0.3, h:0.4,
@@ -2238,7 +2247,7 @@ function update(dt,lessonDt=dt){
       if(pt.toBox&&Math.abs(pt.gx)<=1.5&&pt.h<9.5){
         pt.rest=true; pt.gone=true; G.boxIn++; G.scattered++; G.boxBounce=1;
         G.collected[pt.type]=(G.collected[pt.type]||0)+1;   // おもちゃ棚行き
-        const pts=pt.pts*G.mult; G.score+=pts;
+        const pts=pt.pts*G.mult; G.score+=pts*(G.ticket?2:1);
         G.popups.push({ x:screenX(pt.gx,boxZ), y:groundY(boxZ)-300*persp(boxZ), text:'+'+pts, t:0, gold:false, size:19 });
         sfxIn();
         for(let i=0;i<5;i++) G.sparks.push({ gx:(Math.random()-0.5)*1.4, gz:boxZ-0.6,
@@ -2377,6 +2386,13 @@ function persistedStars(){
  }catch{return 0;}
 }
 function exchangeItem(id){
+ if(id.startsWith('ticket-')){
+  const type=id.slice(7);
+  claimToyGrants();
+  if((SAVE.shelf[type]||0)<100)return 'short';
+  SAVE.shelf[type]-=100; SAVE.tickets++; saveSave();
+  return 'ok';
+ }
  const item=SHOP_ITEMS.find(p=>p.id===id),owned=readShop();
  if(!item||!owned)return 'error';
  if(owned.has(item.id))return 'owned';
@@ -2436,6 +2452,7 @@ function startTileKick(){
 function handleMainMapTap(p){
  const st=roomVisit.phase;
  if(st==='ready'){
+   if(p.x>=110&&p.x<=310&&p.y>=ROOM_FACE.ticket&&p.y<ROOM_FACE.ticket+23&&(SAVE.tickets>0||SAVE.ticketArmed)){SAVE.ticketArmed=!SAVE.ticketArmed;saveSave();return;}
    if(p.x>=64&&p.x<=356&&p.y>=ROOM_FACE.start&&p.y<ROOM_FACE.start+51){startCourse(roomVisit.course);return;}
    if(p.x>=64&&p.x<=356&&p.y>=ROOM_FACE.back&&p.y<ROOM_FACE.back+48){closeRoomDoor();return;}
    if(p.x>=88&&p.x<=332&&p.y>=ROOM_FACE.kick&&p.y<=738&&roomCleared(roomVisit.course)){
@@ -3607,6 +3624,7 @@ drawHUD=function(){
  const g=ctx,b=shootBtnPos(),ch=G.charge;
  artRect(g,10,11,169,42,16,'rgba(23,50,71,.95)','#f7d7a6',1.5);
  artText('スコア',26,33,13,'#ffdf9e',900,'left');artText(String(G.score),160,32,24,'#fffaf0',900,'right');
+ if(G.ticket)artText('×2 けん',170,32,15,'#ffd54a',900,'left');
  const qual=COURSES[G.course].qualify;
  if(qual){
    const success=G.turnsDone>=qual.turns&&G.maxWalls>=qual.maxWalls;
@@ -4051,7 +4069,7 @@ function drawCourseLineup(ci){
  rows.slice(0,2).forEach((row,ri)=>{
   const total=row.reduce((s,it)=>s+it.w,0)+gap*(row.length-1);
   let x=210-total/2;
-  const y=two?(ri===0?557:572):564;
+  const y=two?(ri===0?537:551):544;
   for(const it of row){
    artEllipse(g,x+5,y,5,5,TOY_CHIP_COLORS[it.t]||'#999999');
    artText(it.label,x+14,y,12.5,'#54452c',900,'left');
@@ -4129,10 +4147,11 @@ function drawMainMap(){
  drawMapProgress(stars,next,revealCourse);
  if(st==='ready'){
    const cfg=COURSES[r.course];
-   artPanel(39,500,342,193,22);
-   artText(cfg.name+'　'+cfg.sub,210,518,22,'#27485f',900);
-   artText(cfg.tip??('かべ '+cfg.walls.length+'まい'),210,539,13,DA.muted,850);
+   artPanel(39,478,342,215,22);
+   artText(cfg.name+'　'+cfg.sub,210,498,22,'#27485f',900);
+   artText(cfg.tip??('かべ '+cfg.walls.length+'まい'),210,519,13,DA.muted,850);
    drawCourseLineup(r.course);
+   if(SAVE.tickets>0||SAVE.ticketArmed)artButton(110,ROOM_FACE.ticket,200,23,SAVE.ticketArmed?'2倍券 ON ✓':'2倍券をつかう（'+SAVE.tickets+'まい）',SAVE.ticketArmed);
    artButton(64,ROOM_FACE.start,292,51,'スタート');
    artButton(64,ROOM_FACE.back,292,48,'マップにもどる',false);
    if(roomCleared(r.course))artButton(88,ROOM_FACE.kick,244,40,'★ キックを みる',false);
@@ -4690,7 +4709,9 @@ const shopOpen=starGet('coin-shop-open'), shopDialog=starGet('coin-shop'), shopC
 const shopMsg=starGet('coin-shop-status'), shopBalance=starGet('coin-shop-balance');
 let shopBack=null, shopPick='', shopBusy=false, shopLayout='', shopBadgeKey='', coinAmount=null, shopType='ボール', shopPage=0;
 const shopPaging=starGet('shop-paging'),shopPrev=starGet('shop-prev'),shopNext=starGet('shop-next');
-const listedShopItems=()=>SHOP_ITEMS.filter(p=>p.type===shopType);
+// くりかえし交換：どの種類でも100こで スコア2倍券1枚（金のおもちゃはコレクション専用なので対象外）。
+const TICKET_ITEMS=['block','ball','car','bear','donut','rocket','robot'].map(t=>({id:'ticket-'+t,name:'スコア2倍券',type:'チケット',costType:t,cost:100,ticketType:t,art:'gear/reward-coin.svg'}));
+const listedShopItems=()=>shopType==='チケット'?TICKET_ITEMS:SHOP_ITEMS.filter(p=>p.type===shopType);
 const SHOP_PAGE_SIZE=4;
 const shopPageCount=()=>Math.max(1,Math.ceil(listedShopItems().length/SHOP_PAGE_SIZE));
 function shopStep(n){
@@ -4716,7 +4737,7 @@ function refreshCoinBadge(){
 function repaintShop(message=''){
  claimToyGrants();
  const owned=readShop();
- shopBalance.textContent='おもちゃ ぜんぶで '+shelfTotalCount()+'こ';
+ shopBalance.textContent='おもちゃ ぜんぶで '+shelfTotalCount()+'こ'+(SAVE.tickets>0?' ／ 2倍券 '+SAVE.tickets+'まい':'');
  if(shopMsg.textContent!==message)shopMsg.textContent=message;
  shopCards.replaceChildren();
  for(const b of shopTabs)b.setAttribute('aria-pressed',String(shopType===b.dataset.shopType));
@@ -4750,7 +4771,7 @@ function repaintShop(message=''){
    shopBusy=false;shopPick='';refreshCoinBadge();
    if(shopDialog.hidden)return;
    if(result==='ok'){audio();sfxGold();}
-   repaintShop(result==='ok'?item.name+' ゲット！ 「つかう」で セットできるよ。':result==='locked'?'星が まだ たりないよ。':result==='short'?TOY_JA[item.costType]+'が たりないよ。':result==='owned'?'もう もっているよ。':'こうかんを ほぞんできなかったよ。');focus();
+   repaintShop(result==='ok'?(item.ticketType?'スコア2倍券 ゲット！ 面の紹介で ON にできるよ。':item.name+' ゲット！ 「つかう」で セットできるよ。'):result==='locked'?'星が まだ たりないよ。':result==='short'?TOY_JA[item.costType]+'が たりないよ。':result==='owned'?'もう もっているよ。':'こうかんを ほぞんできなかったよ。');focus();
   });
   const info=document.createElement('div');info.className='shop-item-info';info.append(name,label,btn);card.append(art,info);shopCards.append(card);
  }
