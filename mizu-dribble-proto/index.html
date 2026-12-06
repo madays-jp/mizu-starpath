@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>ミズーのドリブル！</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <style>
   html,body{margin:0;padding:0;height:100%;background:#2b1c10;overflow:hidden;touch-action:none;
     font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
@@ -981,10 +982,10 @@ html:has(body[data-reward-page]),body[data-reward-page]{touch-action:pan-y}
  <p>あの青いユニフォームを ミズーに！</p>
  <div id="star-ceremony-actions"><button type="button" id="ceremony-wear">きがえる</button><button type="button" id="ceremony-close" autofocus>あとで</button></div>
 </dialog>
-<button id="coin-shop-open" type="button" aria-controls="coin-shop" hidden><strong>● 0</strong><small>コインこうかん</small></button>
+<button id="coin-shop-open" type="button" aria-controls="coin-shop" hidden><strong>● 0</strong><small>おもちゃこうかん</small></button>
 <main id="coin-shop" class="reward-page" hidden aria-labelledby="coin-shop-title">
  <div class="coin-shop-tag">● えらべる ごほうび</div>
- <div class="coin-shop-head"><h2 id="coin-shop-title" tabindex="-1">コインこうかん</h2><p id="coin-shop-balance" aria-live="polite"></p></div>
+ <div class="coin-shop-head"><h2 id="coin-shop-title" tabindex="-1">おもちゃこうかん</h2><p id="coin-shop-balance" aria-live="polite"></p></div>
  <nav id="coin-shop-tabs" aria-label="こうかんするもの">
   <button type="button" data-shop-type="ボール" aria-pressed="true">ボール</button>
   <button type="button" data-shop-type="スパイク" aria-pressed="false">スパイク</button>
@@ -1000,10 +1001,10 @@ html:has(body[data-reward-page]),body[data-reward-page]{touch-action:pan-y}
 <dialog id="mizu-daily-panel" aria-labelledby="mizu-daily-title" aria-describedby="mizu-daily-intro">
  <span id="mizu-daily-cap">デイリー</span>
  <h2 id="mizu-daily-title">ボールあつめ！</h2>
- <p id="mizu-daily-intro">まいにち ボール1こ ＋ 15コイン！</p>
+ <p id="mizu-daily-intro">まいにち ボール1こ ＋ おもちゃ2こ！</p>
  <ol id="mizu-daily-rail" aria-label="あつめたボール"></ol>
  <p id="mizu-daily-progress"></p>
- <div id="mizu-daily-reward"><span>7こで きんのおもちゃ ＋ 30コイン</span></div>
+ <div id="mizu-daily-reward"><span>7こで きんのおもちゃ ＋ おもちゃボーナス</span></div>
  <p id="mizu-daily-status" role="status"></p>
  <button type="button" id="mizu-daily-claim">きょうの ボールを もらう</button>
  <div id="mizu-daily-actions">
@@ -1154,9 +1155,9 @@ function mulberry(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0;
 
 // ===== セーブ（v5: コース別ベスト・おもちゃ棚・ミュート） =====
 const SAVE_KEY='mizuDribbleOriginalTrial1';
-let SAVE={ best:{}, quickBest:{}, shelf:{}, muted:false, mainUnlocked:false, roomTiles:{}, coinBonus:0 };
+let SAVE={ best:{}, quickBest:{}, shelf:{}, muted:false, mainUnlocked:false, roomTiles:{}, coinBonus:0, toyClaimed:[], dailyToyClaims:0 };
 try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
-  if(s){ if(s.best) SAVE.best=s.best; if(s.quickBest) SAVE.quickBest=s.quickBest; SAVE.mainUnlocked=s.mainUnlocked===true; if(s.roomTiles) SAVE.roomTiles=s.roomTiles; if(s.shelf) SAVE.shelf=s.shelf; SAVE.muted=!!s.muted; if(Number.isFinite(s.coinBonus)) SAVE.coinBonus=Math.max(0,Math.floor(s.coinBonus)); } }catch(e){}
+  if(s){ if(s.best) SAVE.best=s.best; if(s.quickBest) SAVE.quickBest=s.quickBest; SAVE.mainUnlocked=s.mainUnlocked===true; if(s.roomTiles) SAVE.roomTiles=s.roomTiles; if(s.shelf) SAVE.shelf=s.shelf; SAVE.muted=!!s.muted; if(Number.isFinite(s.coinBonus)) SAVE.coinBonus=Math.max(0,Math.floor(s.coinBonus)); if(Array.isArray(s.toyClaimed)) SAVE.toyClaimed=s.toyClaimed.filter(x=>typeof x==='string'); if(Number.isSafeInteger(s.dailyToyClaims)&&s.dailyToyClaims>=0) SAVE.dailyToyClaims=s.dailyToyClaims; } }catch(e){}
 function saveSave(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); }catch(e){} }
 
 // ===== 音（簡易WebAudio） =====
@@ -1262,6 +1263,11 @@ function bgmTick(){
 function bgmStart(){ if(!AC||BGM.timer) return;
   BGM.step=0; BGM.nextT=AC.currentTime+0.06; BGM.timer=setInterval(bgmTick,90); }
 function bgmStop(){ if(BGM.timer){ clearInterval(BGM.timer); BGM.timer=null; } }
+// アプリ版の音まわり作法（共通パターン）: 隠れたら止める／戻ったら鳴らし直し、再生状態を常に確定させる
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ bgmStop(); return; }
+  if(screen==='game'&&!pauseActive){ audio(); bgmStart(); }
+});
 
 // ===== おもちゃ定義（v4: 種類ごとにポイントが違う） =====
 const TOY_TYPES=['block','ball','car','bear','donut','robot','rocket'];
@@ -2064,9 +2070,11 @@ function finishCourse(){
   const newRecord=!prev||G.score>prev.s;
   const beforeStars=G.course>=PRACTICE_COUNT?roomStarTotal():0;
   const bestStars=Math.max(stars,G.course>=PRACTICE_COUNT?roomStars(G.course):Number(prev?.st)||0);
-  // 遊ぶと入るコイン（2026-12-04）：初回クリア +10、星が増えた分 +15/個。
-  const coinGain=(prev?0:10)+Math.max(0,bestStars-(Number(prev?.st)||0))*15;
-  SAVE.coinBonus=(SAVE.coinBonus||0)+coinGain;
+  // クリアのおまけ（2026-12-06〜おもちゃ制）：初回クリア +3こ、星が増えた分 +2こ/個。種類は面ごとに回す。
+  const toyGainN=(prev?0:3)+Math.max(0,bestStars-(Number(prev?.st)||0))*2;
+  const toyGainType=TOY_ROT[G.course%TOY_ROT.length];
+  if(toyGainN>0)grantToys(toyGainType,toyGainN);
+  const toyGain=toyGainN>0?{type:toyGainType,n:toyGainN}:null;
   SAVE.quickBest[G.course]={s:newRecord?G.score:prev.s,st:bestStars};
   const newStarPrizes=G.course>=PRACTICE_COUNT?newPrizesBetween(beforeStars,roomStarTotal()):[];
   if(G.course===PRACTICE_COUNT-1&&!SAVE.mainUnlocked){
@@ -2081,7 +2089,7 @@ function finishCourse(){
   clearInfo={ score:G.score, kicks:G.kicks, maxChain:G.maxChain, stars:stars,
     course:G.course, courseName:G.courseName,
     best:SAVE.quickBest[G.course].s, newRecord:newRecord, collected:collectedCount,
-    vaseBroken:G.vaseBroken, treasureHits:G.treasureHits, boxShotPts:G.boxShotPts, starTip,newStarPrizes, coinGain };
+    vaseBroken:G.vaseBroken, treasureHits:G.treasureHits, boxShotPts:G.boxShotPts, starTip,newStarPrizes, toyGain };
   sfxClear();
 }
 // ===== 更新 =====
@@ -2275,30 +2283,30 @@ function roomStars(ci){
 function roomStarTotal(){return roomNodes.reduce((sum,n)=>sum+roomStars(n.course),0);}
 const STAR_MAX=(LIMIT_STAGE-PRACTICE_COUNT)*3;
 const STAR_PRIZES=[
- {at:3,coins:20,gear:'coral',title:'コーラルボール',kind:'サッカーボール',art:'gear/coral.svg'},
- {at:10,coins:25,title:'25 コイン'},
+ {at:3,toys:['ball',4],gear:'coral',title:'コーラルボール',kind:'サッカーボール',art:'gear/coral.svg'},
+ {at:10,toys:['car',5],title:'くるま ×5'},
  {at:15,gear:'backpack',title:'いつものミズー',kind:'リュックの私服',art:'uniform/backpack-joy.webp?rev=1'},
- {at:18,coins:20,gear:'skyboot',title:'そらいろスパイク',kind:'ユニフォーム用',art:'gear/skyboot.svg'},
- {at:24,coins:15,title:'15 コイン'},
- {at:30,coins:25,gold:1,gear:'ice',title:'こおりブルー',kind:'サッカーボール',art:'gear/ice.svg'},
- {at:45,coins:40,title:'40 コイン'},
- {at:60,coins:45,title:'45 コイン'},
- {at:75,coins:30,gold:2,gear:'mint',title:'ミントスパイク',kind:'ユニフォーム用',art:'gear/mint.svg'},
- {at:90,coins:45,title:'45 コイン'},
- {at:110,coins:50,title:'50 コイン'},
- {at:125,coins:50,title:'50 コイン'},
- {at:140,coins:35,gold:3,gear:'aurora',title:'オーロラボール',kind:'サッカーボール',art:'gear/aurora.svg'},
- {at:160,coins:55,title:'55 コイン'},
+ {at:18,toys:['bear',4],gear:'skyboot',title:'そらいろスパイク',kind:'ユニフォーム用',art:'gear/skyboot.svg'},
+ {at:24,toys:['donut',6],title:'ドーナツ ×6'},
+ {at:30,toys:['rocket',5],gold:1,gear:'ice',title:'こおりブルー',kind:'サッカーボール',art:'gear/ice.svg'},
+ {at:45,toys:['robot',8],title:'ロボット ×8'},
+ {at:60,toys:['ball',9],title:'ボール ×9'},
+ {at:75,toys:['car',6],gold:2,gear:'mint',title:'ミントスパイク',kind:'ユニフォーム用',art:'gear/mint.svg'},
+ {at:90,toys:['bear',9],title:'くま ×9'},
+ {at:110,toys:['donut',10],title:'ドーナツ ×10'},
+ {at:125,toys:['rocket',10],title:'ロケット ×10'},
+ {at:140,toys:['robot',7],gold:3,gear:'aurora',title:'オーロラボール',kind:'サッカーボール',art:'gear/aurora.svg'},
+ {at:160,toys:['ball',11],title:'ボール ×11'},
  {at:175,gear:'sunny',title:'ひだまりイエロー',kind:'ユニフォーム',art:'uniform/sunny-joy.webp?rev=4'},
- {at:180,coins:85,title:'85 コイン'},
- {at:195,coins:105,title:'105 コイン'},
+ {at:180,toys:['car',17],title:'くるま ×17'},
+ {at:195,toys:['bear',21],title:'くま ×21'},
  {at:210,gear:'sunset',title:'サンセットレッド',kind:'ユニフォーム',art:'uniform/sunset-joy.webp?rev=4'},
- {at:230,coins:135,title:'135 コイン'},
- {at:235,coins:60,gold:5,gear:'champion',title:'星冠チャンピオン',kind:'紺と金のユニフォーム',art:'uniform/champion-joy.svg'},
- {at:250,coins:160,title:'160 コイン'},
- {at:270,coins:175,title:'175 コイン'},
- {at:280,coins:85,title:'85 コイン'},
- {at:285,coins:100,title:'100 コイン'},
+ {at:230,toys:['donut',27],title:'ドーナツ ×27'},
+ {at:235,toys:['rocket',12],gold:5,gear:'champion',title:'星冠チャンピオン',kind:'紺と金のユニフォーム',art:'uniform/champion-joy.svg'},
+ {at:250,toys:['robot',32],title:'ロボット ×32'},
+ {at:270,toys:['ball',35],title:'ボール ×35'},
+ {at:280,toys:['car',37],title:'くるま ×37'},
+ {at:285,toys:['bear',40],title:'くま ×40'},
  {at:STAR_MAX,gear:'toyblue',title:'タイトルの青ユニフォーム'}
 ];
 const COIN_SHOP_KEY='mizuDribbleCoinExchange1', DAILY_SAVE_KEY='mizuDribbleDailyBalls1';
@@ -2308,32 +2316,48 @@ const BOOT_GEAR=['mint','skyboot','flameboot','moonboot','goldboot'];
 const STAR_KITS=['backpack','sunny','sunset','champion','toyblue'], RARE_KITS=['block','berry','ocean'];
 const gatedKit=kit=>STAR_KITS.includes(kit)||RARE_KITS.includes(kit);
 const SHOP_ITEMS=[
- {id:'lemon',name:'レモンボール',type:'ボール',price:35},
- {id:'flameboot',name:'ほのおスパイク',type:'スパイク',price:75},
- {id:'night',name:'よぞらボール',type:'ボール',price:125},
- {id:'moonboot',name:'つきのスパイク',type:'スパイク',price:180},
- {id:'comet',name:'すいせいボール',type:'ボール',price:170,minStars:170},
- {id:'goldboot',name:'おうごんスパイク',type:'スパイク',price:240,minStars:225},
- {id:'block',name:'ブロックホワイト',type:'衣装',price:195,minStars:185,art:'uniform/block-joy.webp?rev=4'},
- {id:'berry',name:'ベリーホワイト',type:'衣装',price:220,minStars:205,art:'uniform/berry-joy.webp?rev=4'},
- {id:'ocean',name:'オーシャンブルー',type:'衣装',price:255,minStars:235,art:'uniform/ocean-joy.webp?rev=4'}
+ {id:'lemon',name:'レモンボール',type:'ボール',costType:'ball',cost:25},
+ {id:'flameboot',name:'ほのおスパイク',type:'スパイク',costType:'rocket',cost:25},
+ {id:'night',name:'よぞらボール',type:'ボール',costType:'robot',cost:35},
+ {id:'moonboot',name:'つきのスパイク',type:'スパイク',costType:'donut',cost:35},
+ {id:'comet',name:'すいせいボール',type:'ボール',costType:'rocket',cost:45,minStars:170},
+ {id:'goldboot',name:'おうごんスパイク',type:'スパイク',costType:'bear',cost:50,minStars:225},
+ {id:'block',name:'ブロックホワイト',type:'衣装',costType:'block',cost:200,minStars:185,art:'uniform/block-joy.webp?rev=4'},
+ {id:'berry',name:'ベリーホワイト',type:'衣装',costType:'donut',cost:45,minStars:205,art:'uniform/berry-joy.webp?rev=4'},
+ {id:'ocean',name:'オーシャンブルー',type:'衣装',costType:'car',cost:55,minStars:235,art:'uniform/ocean-joy.webp?rev=4'}
 ];
-const coinsFromStars=stars=>STAR_PRIZES.reduce((n,p)=>n+(stars>=p.at?(p.coins||0):0),0);
-// プレイで貯まるコイン（初回クリア・星の更新分。finishCourse で SAVE.coinBonus に積算）
-function coinsFromPlay(){
- try{
-  const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
-  return s&&Number.isFinite(s.coinBonus)?Math.max(0,Math.floor(s.coinBonus)):0;
- }catch{return 0;}
-}
-function coinsFromDaily(){
+// 2026-12-06 ユーザー決定：アイテム交換はコインでなく「集めたおもちゃの数」で行う（1アイテム＝1種類）。
+// 金のおもちゃは交換に使わない（コレクション専用）。コイン自体を廃止し、星ごほうび・デイリー・クリアの
+// おまけは全部おもちゃの付与に置き換えた。付与は SAVE.shelf へ実体化してから使う（claimToyGrants）。
+const TOY_JA={block:'つみき',ball:'ボール',car:'くるま',bear:'くま',donut:'ドーナツ',rocket:'ロケット',robot:'ロボット',gold:'きんのおもちゃ'};
+const TOY_ROT=['ball','car','bear','donut','rocket','robot'];
+function grantToys(type,n){ if(n>0){ SAVE.shelf[type]=(SAVE.shelf[type]||0)+n; } }
+// 星ごほうび・デイリー・旧コイン残高を、おもちゃ棚へ実体化する（取りこぼし・二重付与なし）。
+function claimToyGrants(){
+ let changed=false;
+ const stars=persistedStars();
+ for(const p of STAR_PRIZES){
+  if(!p.toys)continue;
+  const key='star'+p.at;
+  if(stars>=p.at&&!SAVE.toyClaimed.includes(key)){ SAVE.toyClaimed.push(key); grantToys(p.toys[0],p.toys[1]); changed=true; }
+ }
  try{
   const d=JSON.parse(localStorage.getItem(DAILY_SAVE_KEY)||'null');
-  if(d&&Number.isSafeInteger(d.day)&&d.day>=0&&Number.isInteger(d.balls)&&d.balls>=0&&d.balls<=6&&Number.isInteger(d.rewards)&&d.rewards>=0&&d.rewards<=d.day)
-   return d.balls*DAILY_COINS+d.rewards*(7*DAILY_COINS+DAILY_BONUS);
+  if(d&&Number.isSafeInteger(d.rewards)&&d.rewards>=0&&Number.isInteger(d.balls)&&d.balls>=0&&d.balls<=6){
+   const total=d.rewards*7+d.balls;
+   for(let i=SAVE.dailyToyClaims;i<total;i++){
+    grantToys(TOY_ROT[i%TOY_ROT.length],2);
+    if((i+1)%7===0)grantToys(TOY_ROT[Math.floor(i/7)%TOY_ROT.length],4);
+    changed=true;
+   }
+   if(SAVE.dailyToyClaims!==total){ SAVE.dailyToyClaims=total; changed=true; }
+  }
  }catch{}
- return 0;
+ if(SAVE.coinBonus>0){ grantToys('ball',Math.ceil(SAVE.coinBonus/5)); SAVE.coinBonus=0; changed=true; }
+ if(changed)saveSave();
 }
+function shelfCount(type){ return (SAVE.shelf[type]||0)+(type==='gold'?shelfBonusGold():0); }
+function shelfTotalCount(){ return ['block','ball','car','bear','donut','rocket','robot','gold'].reduce((n,t)=>n+shelfCount(t),0); }
 function readShop(){
  try{
   const value=JSON.parse(localStorage.getItem(COIN_SHOP_KEY)||'null');
@@ -2352,17 +2376,15 @@ function persistedStars(){
   },0);
  }catch{return 0;}
 }
-function wallet(owned=readShop()){
- if(!owned)return null;
- const earned=coinsFromStars(persistedStars())+coinsFromDaily()+coinsFromPlay();
- return Math.max(0,earned-SHOP_ITEMS.reduce((spent,item)=>spent+(owned.has(item.id)?item.price:0),0));
-}
 function exchangeItem(id){
  const item=SHOP_ITEMS.find(p=>p.id===id),owned=readShop();
  if(!item||!owned)return 'error';
  if(owned.has(item.id))return 'owned';
  if(persistedStars()<(item.minStars||0))return 'locked';
- if(wallet(owned)<item.price)return 'short';
+ claimToyGrants();
+ if((SAVE.shelf[item.costType]||0)<item.cost)return 'short';
+ SAVE.shelf[item.costType]-=item.cost;
+ saveSave();
  owned.add(item.id);
  try{localStorage.setItem(COIN_SHOP_KEY,JSON.stringify([...owned]));}catch{return 'error';}
  return 'ok';
@@ -3569,11 +3591,11 @@ drawClearScr=function(){
  const prize=clearInfo.newStarPrizes?.at(-1);
  if(prize){
    artRect(ctx,72,362,276,31,14,'#533e69','#ffd985',1.5);
-   const earned=prize.at===STAR_MAX?'✦ チャンピオン！':prize.gear&&prize.coins?prize.title+' ＋'+prize.coins+'コイン':prize.title+' ゲット！';
+   const earned=prize.at===STAR_MAX?'✦ チャンピオン！':prize.gear&&prize.toys?prize.title+' ＋ '+TOY_JA[prize.toys[0]]+'×'+prize.toys[1]:prize.title+' ゲット！';
    artText(earned,210,378,earned.length>15?13:15,'#fff0b5',900);
  }
  const lost=clearInfo.treasureHits;
- artText('おもちゃ '+clearInfo.collected+' こ'+(lost?'  ／  あてちゃった '+lost+'こ':clearInfo.vaseBroken?('  ／  はなびん '+clearInfo.vaseBroken):'')+(clearInfo.coinGain?'  ／  +'+clearInfo.coinGain+'コイン':''),210,503,14,DA.muted);
+ artText('おもちゃ '+clearInfo.collected+' こ'+(lost?'  ／  あてちゃった '+lost+'こ':clearInfo.vaseBroken?('  ／  はなびん '+clearInfo.vaseBroken):'')+(clearInfo.toyGain?'  ／  おまけ '+TOY_JA[clearInfo.toyGain.type]+' ×'+clearInfo.toyGain.n:''),210,503,14,DA.muted);
  if(clearInfo.starTip&&clearInfo.stars<3)artText(clearInfo.starTip,210,521,12,'#9a4b53',850);
  const hasNext=clearInfo.course<PRACTICE_COUNT-1;
  artButton(105,536,210,64,G.tilePending?'つづける':hasNext?'つぎの めんへ':'マップへ');
@@ -3999,6 +4021,45 @@ function drawMapProgress(stars,next,revealCourse){
  const line=allDone?LIMIT_STAGE+'めん クリア！':revealCourse!==null?'★を ゲットしよう！':needed?(next+1)+'めんまで あと ★'+needed:(next+1)+'めんが ひらいた！';
  artText(line,210,98,25,'#254e68',900);
 }
+// 面紹介（スタート前パネル）に、その面で集まるおもちゃの種類と数を出す（2026-12-06 ユーザー要望）。
+const TOY_CHIP_COLORS={block:'#4db3a2',ball:'#f0a13e',car:'#4b98ca',bear:'#c97e3f',donut:'#e783b4',rocket:'#ea7469',robot:'#8c91db',gold:'#e6a817'};
+const lineupCache={};
+function courseToyCounts(ci){
+ if(lineupCache[ci])return lineupCache[ci];
+ const keepG=G, keepLen=COURSE_LEN, keepSpd=BASE_SPEED;
+ newGame(ci);
+ const counts={};
+ const add=t=>{ if(TOY_JA[t])counts[t]=(counts[t]||0)+1; };
+ G.stream.forEach(t=>add(t.type));
+ for(const w of G.walls)w.toys.forEach(t=>add(t.type));
+ if(G.finalPile)G.finalPile.toys.forEach(t=>add(t.type));
+ G=keepG; COURSE_LEN=keepLen; BASE_SPEED=keepSpd;
+ lineupCache[ci]=counts;
+ return counts;
+}
+function drawCourseLineup(ci){
+ const g=ctx, counts=courseToyCounts(ci);
+ const chips=Object.entries(counts).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+ if(!chips.length)return;
+ g.save();
+ g.font='900 12.5px "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif';
+ const items=chips.map(([t,n])=>{ const label=TOY_JA[t]+' ×'+n; return {t,label,w:17+g.measureText(label).width}; });
+ const gap=7, rows=[[]];
+ let rw=0;
+ for(const it of items){ const w2=it.w+(rows[rows.length-1].length?gap:0); if(rw+w2>324&&rows[rows.length-1].length){ rows.push([it]); rw=it.w; } else { rows[rows.length-1].push(it); rw+=w2; } }
+ const two=rows.length>1;
+ rows.slice(0,2).forEach((row,ri)=>{
+  const total=row.reduce((s,it)=>s+it.w,0)+gap*(row.length-1);
+  let x=210-total/2;
+  const y=two?(ri===0?557:572):564;
+  for(const it of row){
+   artEllipse(g,x+5,y,5,5,TOY_CHIP_COLORS[it.t]||'#999999');
+   artText(it.label,x+14,y,12.5,'#54452c',900,'left');
+   x+=it.w+gap;
+  }
+ });
+ g.restore();
+}
 function drawMainMap(){
  const g=ctx,r=roomVisit,st=r.phase,t=r.t;
  if(!roomScenery)roomScenery=buildRoomScenery();
@@ -4068,9 +4129,10 @@ function drawMainMap(){
  drawMapProgress(stars,next,revealCourse);
  if(st==='ready'){
    const cfg=COURSES[r.course];
-   artPanel(39,528,342,165,22);
-   artText(cfg.name+'　'+cfg.sub,210,550,22,'#27485f',900);
-   artText(cfg.tip??('かべ '+cfg.walls.length+'まい'),210,574,13,DA.muted,850);
+   artPanel(39,500,342,193,22);
+   artText(cfg.name+'　'+cfg.sub,210,518,22,'#27485f',900);
+   artText(cfg.tip??('かべ '+cfg.walls.length+'まい'),210,539,13,DA.muted,850);
+   drawCourseLineup(r.course);
    artButton(64,ROOM_FACE.start,292,51,'スタート');
    artButton(64,ROOM_FACE.back,292,48,'マップにもどる',false);
    if(roomCleared(r.course))artButton(88,ROOM_FACE.kick,244,40,'★ キックを みる',false);
@@ -4405,7 +4467,7 @@ function syncKitButtons(){
     if(art.getAttribute('src')!==src)art.setAttribute('src',src);
     button.querySelector('strong').innerHTML=locked?'ひみつの<wbr>ユニフォーム':'タイトルの<wbr>青ユニフォーム';
   }
-  button.querySelector('small').textContent=locked?(RARE_KITS.includes(button.dataset.kit)?SHOP_ITEMS.find(p=>p.id===button.dataset.kit).price+'コインで こうかん':'★ '+STAR_PRIZES.find(p=>p.gear===button.dataset.kit).at+'で ゲット'):on?'✓ きているよ':'タップで きる';
+  button.querySelector('small').textContent=locked?(RARE_KITS.includes(button.dataset.kit)?(()=>{const it=SHOP_ITEMS.find(p=>p.id===button.dataset.kit);return TOY_JA[it.costType]+' ×'+it.cost+'で こうかん';})():'★ '+STAR_PRIZES.find(p=>p.gear===button.dataset.kit).at+'で ゲット'):on?'✓ きているよ':'タップで きる';
  }
 }
 function canOpenWardrobe(){
@@ -4542,13 +4604,13 @@ function redrawStarRewards(){
    const row=document.createElement('article'),mark=document.createElement('img'),label=document.createElement('div');
    const title=document.createElement('b'),sub=document.createElement('small'),won=stars>=prize.at;
    row.className='star-trail-card';row.setAttribute('role','listitem');row.dataset.won=String(won);
-   row.dataset.kind=prize.gear?'item':'coins';row.dataset.next=String(next?.at===prize.at);row.dataset.threshold=String(prize.at);
+   row.dataset.kind=prize.gear?'item':'toys';row.dataset.next=String(next?.at===prize.at);row.dataset.threshold=String(prize.at);
    mark.src=prize.art?(prize.art+(BOOT_GEAR.includes(prize.gear)?'?rev=43':'')):'gear/reward-coin.svg';mark.alt='';
    title.textContent=prize.title;
    sub.textContent='★'+prize.at+(won?'　✓ ゲットずみ':next?.at===prize.at?'　つぎ':'');
    label.append(sub,title);
-   if(prize.gear&&prize.coins){
-    const bonus=document.createElement('small');bonus.className='star-extra-coins';bonus.textContent='＋'+prize.coins+'コイン';label.append(bonus);
+   if(prize.gear&&prize.toys){
+    const bonus=document.createElement('small');bonus.className='star-extra-coins';bonus.textContent='＋ '+TOY_JA[prize.toys[0]]+'×'+prize.toys[1];label.append(bonus);
    }
    row.append(mark,label);
    const detail=document.createElement('button');detail.type='button';detail.dataset.inspect=String(prize.at);
@@ -4643,16 +4705,18 @@ for(const b of shopTabs)b.addEventListener('click',()=>{
  shopType=b.dataset.shopType;shopPage=0;shopPick='';repaintShop();shopDialog.scrollTop=0;
 });
 function refreshCoinBadge(){
- coinAmount=wallet();
+ claimToyGrants();
+ coinAmount=shelfTotalCount();
  const key=String(coinAmount);
  if(key===shopBadgeKey)return;
  shopBadgeKey=key;
  shopOpen.querySelector('strong').textContent='● '+(coinAmount??'–');
- shopOpen.setAttribute('aria-label','コインこうかん、'+(coinAmount===null?'コインを よめません':coinAmount+'コイン'));
+ shopOpen.setAttribute('aria-label','おもちゃこうかん、おもちゃ ぜんぶで '+(coinAmount??'–')+'こ');
 }
 function repaintShop(message=''){
- const owned=readShop(), amount=wallet(owned);
- shopBalance.textContent=amount===null?'コインを よめなかったよ':amount+' コイン';
+ claimToyGrants();
+ const owned=readShop();
+ shopBalance.textContent='おもちゃ ぜんぶで '+shelfTotalCount()+'こ';
  if(shopMsg.textContent!==message)shopMsg.textContent=message;
  shopCards.replaceChildren();
  for(const b of shopTabs)b.setAttribute('aria-pressed',String(shopType===b.dataset.shopType));
@@ -4667,16 +4731,16 @@ function repaintShop(message=''){
   const locked=!have&&stars<(item.minStars||0);
   card.dataset.rare=String(!!item.minStars);card.dataset.kind=item.type;
   art.src=item.art||'gear/'+item.id+'.svg'+(BOOT_GEAR.includes(item.id)?'?rev=43':'');art.alt='';name.textContent=item.name;
-  label.textContent=have?(active?'つかっているよ':'もっているよ'):item.price+'コイン'+(item.minStars?' ／ ★'+item.minStars:'');
+  label.textContent=have?(active?'つかっているよ':'もっているよ'):TOY_JA[item.costType]+' ×'+item.cost+'（いま ×'+(SAVE.shelf[item.costType]||0)+'）'+(item.minStars?' ／ ★'+item.minStars:'');
   btn.type='button';btn.dataset.id=item.id;btn.textContent=have?(active?'はずす':'つかう'):(locked?'まだロック':asking?'これにする！':'こうかん');
   btn.setAttribute('aria-label',item.name+'：'+btn.textContent);
-  btn.disabled=shopBusy||!owned||locked||(!have&&amount<item.price);
+  btn.disabled=shopBusy||!owned||locked||(!have&&(SAVE.shelf[item.costType]||0)<item.cost);
   if(active)card.dataset.active='true';
   btn.addEventListener('click',async()=>{
    const focus=()=>shopCards.querySelector('[data-id="'+item.id+'"]')?.focus({preventScroll:true});
    if(shopBusy||shopDialog.hidden)return;
    if(have){shopPick='';toggleRewardGear(item.id);repaintShop(item.name+(active?'を はずしたよ':'を セットしたよ！'));focus();return;}
-   if(shopPick!==item.id){shopPick=item.id;repaintShop(item.price+'コインで '+item.name+'と こうかんする？');focus();return;}
+   if(shopPick!==item.id){shopPick=item.id;repaintShop(TOY_JA[item.costType]+' ×'+item.cost+'で '+item.name+'と こうかんする？');focus();return;}
    shopBusy=true;repaintShop('こうかんちゅう…');
    let result;
    try{
@@ -4686,7 +4750,7 @@ function repaintShop(message=''){
    shopBusy=false;shopPick='';refreshCoinBadge();
    if(shopDialog.hidden)return;
    if(result==='ok'){audio();sfxGold();}
-   repaintShop(result==='ok'?item.name+' ゲット！ 「つかう」で セットできるよ。':result==='locked'?'星が まだ たりないよ。':result==='short'?'コインが たりないよ。':result==='owned'?'もう もっているよ。':'こうかんを ほぞんできなかったよ。');focus();
+   repaintShop(result==='ok'?item.name+' ゲット！ 「つかう」で セットできるよ。':result==='locked'?'星が まだ たりないよ。':result==='short'?TOY_JA[item.costType]+'が たりないよ。':result==='owned'?'もう もっているよ。':'こうかんを ほぞんできなかったよ。');focus();
   });
   const info=document.createElement('div');info.className='shop-item-info';info.append(name,label,btn);card.append(art,info);shopCards.append(card);
  }
@@ -4738,8 +4802,8 @@ function paintRewardGallery(){
  galleryArt.src=secret?'gear/secret-kit.webp':key==='toyblue'?'uniform/toyblue-joy.webp?rev=6':p.art?(p.art+(BOOT_GEAR.includes(key)?'?rev=43':'')):'gear/reward-coin.svg';
  galleryArt.alt=secret?'ひみつの衣装のシルエット':'';
  gallery.dataset.shape=wardrobeNames.includes(key)?'outfit':'item';
- galleryInfo.textContent=rare?(won?'交換ずみ':p.price+'コイン ／ ★'+p.minStars+'で交換可'):
-  '★'+p.at+(won?'　ゲットずみ':' でゲット')+(key&&p.coins?' ＋'+p.coins+'コイン':'');
+ galleryInfo.textContent=rare?(won?'交換ずみ':TOY_JA[p.costType]+' ×'+p.cost+' ／ ★'+p.minStars+'で交換可'):
+  '★'+p.at+(won?'　ゲットずみ':' でゲット')+(key&&p.toys?' ＋ '+TOY_JA[p.toys[0]]+'×'+p.toys[1]:'');
  galleryWear.hidden=!(key&&won);
  galleryWear.disabled=wearing&&wardrobeNames.includes(key);
  galleryWear.textContent=wardrobeNames.includes(key)?(wearing?'✓ きているよ':'きがえる'):(wearing?'はずす':'つかう');
@@ -4798,7 +4862,7 @@ function showRewardPage(route,from){
   starGet('star-rewards-close').textContent=screen==='mainMap'?'マップへもどる':'タイトルへもどる';
   redrawStarRewards();starDialog.scrollTop=0;starGet('star-rewards-title').focus({preventScroll:true});
  }else{
-  document.title='コインこうかん｜'+rewardBaseTitle;
+  document.title='おもちゃこうかん｜'+rewardBaseTitle;
   refreshCoinBadge();repaintShop();shopDialog.scrollTop=0;starGet('coin-shop-title').focus({preventScroll:true});
  }
 }
@@ -4913,8 +4977,8 @@ render=function(){
    progress.textContent=count+' / 7こ'+(finished?'　コンプリート！':'　あと '+(7-count)+'こ');
    let message='';
    if(error||result?.error)message='ほぞんできなかったよ。もういちど ためしてね。';
-   else if(finished)message=result?.next?'ボール7こ！ きんのおもちゃ ＋45コイン！':'ボール7こ！ きんのおもちゃも ゲットずみ。';
-   else if(!ready)message=result?.next?'ボールと15コイン ゲット！':'きょうの ボールは ゲットずみ。また あした。';
+   else if(finished)message=result?.next?'ボール7こ！ きんのおもちゃ ＋ おもちゃボーナス！':'ボール7こ！ きんのおもちゃも ゲットずみ。';
+   else if(!ready)message=result?.next?'ボールと おもちゃ ゲット！':'きょうの ボールは ゲットずみ。また あした。';
    else message='まいにち 1こ。おやすみしても へらないよ。';
    if(status.textContent!==message)status.textContent=message;
    claim.textContent=busy?'ほぞんしているよ…':finished?'7こ そろったよ！':state.day===day?'きょうは もらったよ':'きょうの ボールを もらう';
@@ -4973,6 +5037,67 @@ render=function(){
    open.style.fontSize=Math.max(10,Math.min(21,18*sx))+'px';
    open.style.borderRadius=Math.max(7,Math.round(18*sx))+'px';
  };
+})();
+</script>
+<style>
+/* STORE ads frame (mizu-dribble): reserved banner slot, inert while disabled. */
+#ad-slot{position:fixed;left:0;right:0;bottom:0;height:calc(50px + env(safe-area-inset-bottom));display:none;z-index:5}
+body.ads-on #ad-slot{display:block}
+body.ads-on #cv{height:calc(100dvh - 50px - env(safe-area-inset-bottom))}
+</style>
+<div id="ad-slot" aria-hidden="true"></div>
+<script>
+/* ================= STORE: ads frame (mizu-dribble) =================
+   ADS_ENABLED=false — banner frame only, same treatment as the
+   other titles' v1.0. No AdMob app / ad units exist for this title
+   yet (the AdMob app is created after release and must pass the
+   per-app review first), so no SDK call is made and no ad request
+   is generated in v1.0; the app behaves exactly like the web build.
+   The reserved frame is the #ad-slot element plus the body.ads-on
+   canvas shrink above. Banner views are the non-play screens
+   (title / mainMap / courses / shelf — the map-type screens, per
+   the house rule that banners belong on map screens); the banner
+   is never shown during play. The frame polls the game's `screen`
+   state and calls __dribbleAds.setBannerView() itself, so no game
+   code hooks are needed.
+   Rewarded ads, when enabled later, follow the action-game rule:
+   only non-intrusive offers such as a score-x2 challenge ticket —
+   never anything that blocks or interrupts play.
+   When the AdMob app and the banner unit are created: set
+   ADS_ENABLED = true, fill in AD_UNIT_ID_BANNER (and the real app
+   ID in Info.plist -> GADApplicationIdentifier; restore
+   NSUserTrackingUsageDescription at the same time), implement the
+   live layer in the marked section (consent -> initialize ->
+   showBanner at BOTTOM while bannerVisible, hideBanner otherwise),
+   and re-run verification plus a device check. Unit IDs will be
+   recorded in store-pipeline/titles/mizu-dribble/admob-ids.md. */
+(function () {
+  "use strict";
+  var ADS_ENABLED = false; // <-- AdMob app not created yet: no ad requests in v1.0
+  var AD_UNIT_ID_BANNER = "";        // dribble_banner_ios (to be created after release)
+  var AD_IS_TESTING = false;
+  var BANNER_VIEWS = ["title", "mainMap", "courses", "shelf"];
+  var state = {
+    enabled: ADS_ENABLED,
+    installed: false,
+    bannerVisible: false,
+    view: "title",
+    setBannerView: function (name) {
+      state.view = name;
+      state.bannerVisible = ADS_ENABLED && BANNER_VIEWS.indexOf(name) >= 0;
+      document.body.classList.toggle("ads-on", state.bannerVisible);
+      /* Live layer hook: show/hide the native banner here when enabled. */
+    }
+  };
+  window.__dribbleAds = state;
+  if (!ADS_ENABLED) return;
+  /* Live AdMob banner layer is added here when the unit exists.
+     While enabled, keep the frame in sync with the game screen. */
+  setInterval(function () {
+    var scr = null;
+    try { scr = screen; } catch (e) {}
+    if (typeof scr === "string" && scr !== state.view) state.setBannerView(scr);
+  }, 400);
 })();
 </script>
 </body>
