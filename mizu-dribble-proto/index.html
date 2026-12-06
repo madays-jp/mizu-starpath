@@ -104,7 +104,7 @@
 #map-options button+button{margin-top:10px}
 #map-options #map-tutorial{color:#24475a;background:linear-gradient(155deg,#d9f4eb,#a2d7d4);border-color:#f9fff0;box-shadow:0 3px #83abad}
 #map-options #map-tutorial small{display:block;color:#405b65;font-size:12px;margin-top:2px}
-#map-options-open svg{width:1em;height:1em;vertical-align:-.12em;margin-right:.27em}
+#map-options-open svg{width:1em;height:1em;vertical-align:-.12em;margin-right:.18em}
 #mizu-series-open{position:fixed;z-index:2;box-sizing:border-box;min-width:0;white-space:nowrap;border-radius:20px;border:2px solid #f5d99c;background:linear-gradient(160deg,#715b5f,#3c4470);box-shadow:0 3px #202c49;color:#fff1cf;padding:0 4px;font-family:inherit;font-weight:900;touch-action:manipulation}
 #mizu-series-open[hidden],#map-tutorial[hidden]{display:none}
 #mizu-series-open:active{transform:translateY(2px)}
@@ -638,7 +638,7 @@
 .star-trail-card small{display:block;font-size:clamp(14px,4vw,22px);font-weight:900;color:#704819;line-height:1.12}
 .star-trail-card .star-extra-coins{color:#875214;margin-top:2px}
 .star-trail-card:not(:has(button)) > div{grid-column:2/-1}
-#star-rewards .star-trail-card > button{min-width:72px;min-height:54px;font-size:clamp(15px,4.7vw,23px);padding:4px 2px}
+#star-rewards .star-trail-card > button{min-width:72px;min-height:54px;font-size:clamp(13px,4.2vw,20px);letter-spacing:-.04em;padding:4px 2px}
 #star-rewards .star-trail-card > button[aria-pressed=true]{background:#566744}
 @media (orientation:portrait) and (max-height:660px){
  #star-rewards #star-prize-grid{gap:6px}
@@ -797,7 +797,7 @@ html:has(body[data-reward-page]),body[data-reward-page]{touch-action:pan-y}
 #star-rewards.reward-page .star-trail-card img{height:clamp(60px,10.8dvh,102px)}
 #star-rewards.reward-page .star-trail-card b{font-size:clamp(17px,5.2vw,28px);line-height:1.08}
 #star-rewards.reward-page .star-trail-card small{font-size:clamp(13px,4vw,21px);line-height:1.14}
-#star-rewards.reward-page .star-trail-card button{width:100%;min-height:60px;font-size:clamp(14px,4.5vw,22px);white-space:nowrap;background:#576280;border-radius:14px;padding:3px 1px}
+#star-rewards.reward-page .star-trail-card button{width:100%;min-height:60px;font-size:clamp(13px,4vw,20px);letter-spacing:-.04em;white-space:nowrap;background:#576280;border-radius:14px;padding:3px 1px}
 #star-rewards.reward-page #star-finale{box-shadow:none}
 #star-rewards.reward-page #star-final-zoom{align-self:stretch}
 .reward-page .reward-footer{display:grid;gap:10px;margin-top:1px;padding:7px;border:2px solid var(--rim);border-radius:19px;background:#ffffff70}
@@ -909,7 +909,7 @@ html:has(body[data-reward-page]),body[data-reward-page]{touch-action:pan-y}
  <button class="kit-card" type="button" data-kit="sunny" aria-pressed="false">
  <span class="kit-art" aria-hidden="true"><img loading="lazy" src="uniform/sunny-joy.webp?rev=4" alt=""></span><strong>ひだまり<wbr>イエロー</strong><small></small></button>
  <button class="kit-card" id="kit-champion" type="button" data-kit="champion" aria-pressed="false">
-    <span class="kit-art" aria-hidden="true"><img src="uniform/champion-joy.svg" alt=""></span><strong>星冠チャンピオン</strong><small>★ 210で ゲット</small>
+    <span class="kit-art" aria-hidden="true"><img src="uniform/champion-joy.svg" alt=""></span><strong>星冠チャンピオン</strong><small>★ 235で ゲット</small>
   </button>
  <button class="kit-card" type="button" data-kit="sunset" aria-pressed="false">
  <span class="kit-art" aria-hidden="true"><img loading="lazy" src="uniform/sunset-joy.webp?rev=4" alt=""></span><strong>サンセット<wbr>レッド</strong><small></small></button>
@@ -2290,9 +2290,9 @@ const STAR_PRIZES=[
  {at:175,gear:'sunny',title:'ひだまりイエロー',kind:'ユニフォーム',art:'uniform/sunny-joy.webp?rev=4'},
  {at:180,coins:85,title:'85 コイン'},
  {at:195,coins:105,title:'105 コイン'},
- {at:210,coins:60,gold:5,gear:'champion',title:'星冠チャンピオン',kind:'紺と金のユニフォーム',art:'uniform/champion-joy.svg'},
+ {at:210,gear:'sunset',title:'サンセットレッド',kind:'ユニフォーム',art:'uniform/sunset-joy.webp?rev=4'},
  {at:230,coins:135,title:'135 コイン'},
- {at:235,gear:'sunset',title:'サンセットレッド',kind:'ユニフォーム',art:'uniform/sunset-joy.webp?rev=4'},
+ {at:235,coins:60,gold:5,gear:'champion',title:'星冠チャンピオン',kind:'紺と金のユニフォーム',art:'uniform/champion-joy.svg'},
  {at:250,coins:160,title:'160 コイン'},
  {at:270,coins:175,title:'175 コイン'},
  {at:280,coins:85,title:'85 コイン'},
@@ -4481,7 +4481,7 @@ function layoutMapOptions(){
  if(title){
    place(mapOptionsOpen,115,642,190,45,19);
    place(seriesOpen,105,692,210,44,17);
- }else{place(mapOptionsOpen,17,619,115,67,19);place(mapPages,17,700,386,39,15);mapPageButtons.forEach(b=>b.style.fontSize=Math.max(10,15*sx)+'px');place(mapTitleReturn,24,8,111,67,16);}
+ }else{place(mapOptionsOpen,17,619,115,67,16);place(mapPages,17,700,386,39,15);mapPageButtons.forEach(b=>b.style.fontSize=Math.max(10,15*sx)+'px');place(mapTitleReturn,24,8,111,67,16);}
 }
 const starGet=id=>document.getElementById(id);
 const starOpen=starGet('star-rewards-open'),starDialog=starGet('star-rewards'),starOptions=starGet('star-from-options');
@@ -4939,7 +4939,7 @@ render=function(){
    open.style.left=Math.round(view.ox*innerWidth/cv.width+151*sx)+'px';
    open.style.top=Math.round(view.oy*innerHeight/cv.height+619*sy)+'px';
    open.style.width=Math.round(114*sx)+'px';open.style.height=Math.round(67*sy)+'px';
-   open.style.fontSize=Math.max(10,Math.min(23,20*sx))+'px';
+   open.style.fontSize=Math.max(10,Math.min(21,18*sx))+'px';
    open.style.borderRadius=Math.max(7,Math.round(18*sx))+'px';
  };
 })();
