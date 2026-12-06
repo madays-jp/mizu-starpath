@@ -11,17 +11,22 @@
   .pill{background:#ffffffd9;border:2px solid #7aa7c7;border-radius:30px;padding:4px 14px;font-weight:900;color:#274b63;font-size:clamp(16px,5vw,22px);box-shadow:0 2px 0 #7aa7c755}
   .pill small{display:block;font-size:.58em;color:#5b7d94;font-weight:700;text-align:center;letter-spacing:.08em}
   #dist{color:#b3541e;border-color:#e0a26b}
-  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:10;text-align:center;padding:20px;box-sizing:border-box}
-  #title-screen{background:linear-gradient(180deg,#a8d4f0cc,#e8f6ffdd)}
-  #title-screen h1{font-size:clamp(30px,9vw,52px);color:#1d4e6b;margin:0;letter-spacing:-.02em;text-shadow:0 2px 0 #ffffff}
-  #title-screen p{font-size:clamp(16px,4.8vw,21px);color:#33586e;margin:0;line-height:1.5;font-weight:700}
-  #title-screen img{width:min(38vw,170px);filter:drop-shadow(0 8px 10px #4a7a9a55)}
-  .big-btn{pointer-events:auto;background:#e2703a;color:#fff8ec;border:3px solid #fff3df;border-radius:16px;font:inherit;font-size:clamp(22px,6.5vw,30px);font-weight:900;padding:14px 42px;cursor:pointer;box-shadow:0 5px 0 #a34d24;touch-action:manipulation}
-  .big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a34d24}
-  #result-screen{background:#fffdf4e8;display:none}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;z-index:10;text-align:center;padding:calc(18px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}
+  #title-screen{background:linear-gradient(180deg,#a8d4f055,#e8f6ff88)}
+  #title-screen h1{font-size:clamp(28px,8.4vw,48px);color:#1d4e6b;margin:0;letter-spacing:-.02em;text-shadow:0 2px 0 #ffffff}
+  #title-screen .sub{font-size:clamp(16px,4.9vw,21px);color:#274b63;margin:0;font-weight:900;background:#ffffffc9;border-radius:30px;padding:5px 18px;border:2px solid #7aa7c7}
+  #places{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:min(94vw,430px);margin-top:auto}
+  .place-btn{pointer-events:auto;background:#fffdf6;border:2.5px solid #7aa7c7;border-radius:15px;font:inherit;padding:9px 6px 8px;cursor:pointer;box-shadow:0 3px 0 #7aa7c766;touch-action:manipulation;color:#274b63}
+  .place-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7aa7c766}
+  .place-btn b{display:block;font-size:clamp(16px,4.9vw,20px);font-weight:900;line-height:1.2}
+  .place-btn small{font-size:clamp(12px,3.7vw,15px);color:#5b7d94;font-weight:700}
+  .place-btn.wide{grid-column:1/-1}
+  #result-screen{background:#fffdf4e8;display:none;justify-content:center}
   #result-screen h2{font-size:clamp(28px,8.4vw,44px);color:#7a4416;margin:0}
   #result-screen .stars{font-size:clamp(38px,11vw,58px);letter-spacing:.1em;line-height:1}
   #result-screen p{font-size:clamp(17px,5.2vw,23px);color:#4d3a24;margin:0;font-weight:700;line-height:1.55}
+  .big-btn{pointer-events:auto;background:#e2703a;color:#fff8ec;border:3px solid #fff3df;border-radius:16px;font:inherit;font-size:clamp(22px,6.5vw,30px);font-weight:900;padding:14px 42px;cursor:pointer;box-shadow:0 5px 0 #a34d24;touch-action:manipulation}
+  .big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a34d24}
   #hint{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;color:#ffffff;font-weight:900;font-size:clamp(15px,4.6vw,20px);text-shadow:0 1px 4px #33607e,0 0 2px #33607e;z-index:5;pointer-events:none}
   #attr{position:fixed;right:8px;bottom:calc(4px + env(safe-area-inset-bottom));font-size:10px;color:#ffffffcc;text-shadow:0 1px 2px #33607e;z-index:4;pointer-events:none}
 </style>
@@ -35,17 +40,16 @@
 <div id="hint" style="display:none">ドラッグで ほうこうを かえよう</div>
 
 <div class="screen" id="title-screen">
-  <h1>ミズーの<br>スカイダイビング</h1>
-  <img src="mizu.webp" alt="ミズー">
-  <p>くもの上から ジャンプ！<br>だんだん見えてくる本物の地図をたよりに、<br>富士山の てっぺんの星をめざして降りよう。</p>
-  <button class="big-btn" id="start-btn" type="button">ジャンプ！</button>
+  <h1>ミズーのスカイダイビング</h1>
+  <p class="sub">ひこうきで せかいを飛んで、好きな場所に降りよう！</p>
+  <div id="places"></div>
 </div>
 
 <div class="screen" id="result-screen">
   <div class="stars" id="res-stars">★★★</div>
   <h2 id="res-title">ピッタリ！</h2>
   <p id="res-text"></p>
-  <button class="big-btn" id="retry-btn" type="button">もう一度</button>
+  <button class="big-btn" id="retry-btn" type="button">行き先をえらぶ</button>
 </div>
 <div id="attr">Satellite imagery: Esri, Maxar, Earthstar Geographics</div>
 
@@ -57,7 +61,17 @@ let VW = 0, VH = 0;
 function resize(){ const d = Math.min(devicePixelRatio||1, 2); VW = innerWidth; VH = innerHeight; cv.width = VW*d; cv.height = VH*d; cv.style.width = VW+'px'; cv.style.height = VH+'px'; ctx.setTransform(d,0,0,d,0,0); }
 addEventListener('resize', resize); resize();
 
-const TARGET = { lat: 35.36064, lng: 138.72736, name: '富士山のてっぺん' }; // 富士山 山頂
+// ===== 行き先 =====
+const PLACES = [
+  { name:'富士山', sub:'日本・静岡／山梨', lat:35.36064, lng:138.72736, spot:'富士山のてっぺん' },
+  { name:'東京スカイツリー', sub:'日本・東京', lat:35.71006, lng:139.81070, spot:'スカイツリーの足元' },
+  { name:'ひらつか', sub:'日本・神奈川（湘南）', lat:35.33536, lng:139.34965, spot:'平塚駅のあたり' },
+  { name:'エッフェル塔', sub:'フランス・パリ', lat:48.85837, lng:2.29448, spot:'エッフェル塔の足元' },
+  { name:'自由の女神', sub:'アメリカ・ニューヨーク', lat:40.68925, lng:-74.04450, spot:'自由の女神の足元' },
+  { name:'ピラミッド', sub:'エジプト・ギザ', lat:29.97925, lng:31.13420, spot:'ピラミッドのてっぺん' },
+  { name:'オペラハウス', sub:'オーストラリア・シドニー', lat:-33.85678, lng:151.21530, spot:'オペラハウスの前' },
+];
+let TARGET = PLACES[0];
 const START_ALT = 3800, JUMP_TIME = 26; // 秒
 const mizuImg = new Image(); mizuImg.src = 'mizu.webp';
 
@@ -68,12 +82,23 @@ function tileImg(z, x, y){
   x = ((x % max) + max) % max;
   const key = z + '/' + x + '/' + y;
   let im = tileCache.get(key);
-  if (!im){ im = new Image(); im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x; tileCache.set(key, im); if (tileCache.size > 220){ const k = tileCache.keys().next().value; tileCache.delete(k); } }
+  if (!im){ im = new Image(); im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x; tileCache.set(key, im); if (tileCache.size > 260){ const k = tileCache.keys().next().value; tileCache.delete(k); } }
   return im;
 }
 function worldXY(lat, lng, z){
-  const n = Math.PI - Math.log(Math.tan(lat*Math.PI/180) + 1/Math.cos(lat*Math.PI/180)) ;
+  const n = Math.PI - Math.log(Math.tan(lat*Math.PI/180) + 1/Math.cos(lat*Math.PI/180));
   return { x: (lng+180)/360 * (1<<z), y: n/(2*Math.PI) * (1<<z) };
+}
+function drawTiles(cLat, cLng, zf){
+  const zi = Math.max(2, Math.min(18, Math.round(zf))), scale = Math.pow(2, zf - zi), ts256 = 256*scale;
+  const c = worldXY(cLat, cLng, zi);
+  const x0 = VW/2 - c.x*ts256, y0 = VH/2 - c.y*ts256;
+  ctx.fillStyle = '#7fa6c9'; ctx.fillRect(0,0,VW,VH);
+  const iMin = Math.floor((0 - x0)/ts256), iMax = Math.floor((VW - x0)/ts256), jMin = Math.floor((0 - y0)/ts256), jMax = Math.floor((VH - y0)/ts256);
+  for (let i=iMin;i<=iMax;i++) for (let j=jMin;j<=jMax;j++){
+    const im = tileImg(zi, i, j); if (!im) continue;
+    if (im.complete && im.naturalWidth) ctx.drawImage(im, x0 + i*ts256, y0 + j*ts256, ts256+1, ts256+1);
+  }
 }
 
 // ===== 雲スプライト =====
@@ -91,16 +116,71 @@ const cloudImgs = [makeCloud(420,240,9), makeCloud(520,300,11), makeCloud(340,20
 const clouds = [];
 for (let i=0;i<26;i++) clouds.push({ img: cloudImgs[i%3], x: Math.random()*1.4-0.2, y: Math.random()*1.3-0.15, s: 0.5+Math.random()*0.9, band: Math.random(), drift: (Math.random()-0.5)*0.008 });
 
-// ===== ゲーム状態 =====
-let state = 'title'; // title | fall | done
+// ===== 飛行機 =====
+function drawPlane(x, y, s, ts){
+  ctx.save(); ctx.translate(x, y + Math.sin(ts/420)*5); ctx.scale(s, s);
+  // 尾翼
+  ctx.fillStyle = '#d84f35'; ctx.beginPath(); ctx.moveTo(-58,-6); ctx.lineTo(-78,-30); ctx.lineTo(-62,-32); ctx.lineTo(-44,-10); ctx.closePath(); ctx.fill();
+  // 胴体
+  ctx.fillStyle = '#fdf6e9'; ctx.strokeStyle = '#8a5a3b'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.ellipse(0, 0, 66, 21, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#d84f35'; ctx.beginPath(); ctx.ellipse(52, -2, 16, 15, 0, 0, 7); ctx.fill();
+  // 主翼
+  ctx.fillStyle = '#e2703a'; ctx.beginPath(); ctx.moveTo(-6,8); ctx.lineTo(16,8); ctx.lineTo(30,30); ctx.lineTo(8,30); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // 窓
+  ctx.fillStyle = '#a8d4f0'; for (let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(14+i*15, -6, 5, 0, 7); ctx.fill(); ctx.stroke(); }
+  // ミズー（操縦席）
+  if (mizuImg.complete && mizuImg.naturalWidth) ctx.drawImage(mizuImg, -34, -52, 40, 60);
+  // プロペラ
+  ctx.save(); ctx.translate(70, -2); ctx.rotate(ts/28);
+  ctx.fillStyle = '#5b4632'; ctx.beginPath(); ctx.ellipse(0, 0, 4, 26, 0, 0, 7); ctx.fill(); ctx.restore();
+  ctx.restore();
+}
+
+// ===== 状態 =====
+let state = 'title'; // title | fly | fall | done
 let t0 = 0, lastTs = 0;
-let offE = 0, offN = 0;        // 目標からのずれ（m: 東+, 北+）
-let velE = 0, velN = 0;
+let offE = 0, offN = 0, velE = 0, velN = 0;
 let dragX = null, dragY = null;
 let windSeed = Math.random()*100;
+let flyFrom = null, flyTo = null, flyT0 = 0;
+let scrollLng = 138;
+
+function altitude(p){ return START_ALT * (1 - p); }
+function viewWidth(p){ return 5200 * Math.pow(95/5200, p); }
+
+function titleLoop(ts){
+  if (state !== 'title') return;
+  scrollLng += 0.0016; if (scrollLng > 180) scrollLng = -180;
+  drawTiles(18, scrollLng, 2.6);
+  drawPlane(VW/2, VH*0.34, Math.min(1.15, VW/340), ts);
+  requestAnimationFrame(titleLoop);
+}
+
+function choosePlace(pl){
+  TARGET = pl;
+  flyFrom = { lat: 18, lng: scrollLng, z: 2.6 };
+  flyTo = { lat: pl.lat, lng: pl.lng, z: 6.2 };
+  // 経度は近い回り方で
+  while (flyTo.lng - flyFrom.lng > 180) flyTo.lng -= 360;
+  while (flyTo.lng - flyFrom.lng < -180) flyTo.lng += 360;
+  state = 'fly'; flyT0 = performance.now();
+  document.getElementById('title-screen').style.display = 'none';
+  requestAnimationFrame(flyFrame);
+}
+function flyFrame(ts){
+  if (state !== 'fly') return;
+  const p = Math.min(1, (ts - flyT0)/1500), e = p*p*(3-2*p);
+  const lat = flyFrom.lat + (flyTo.lat - flyFrom.lat)*e;
+  let lng = flyFrom.lng + (flyTo.lng - flyFrom.lng)*e;
+  const z = flyFrom.z + (flyTo.z - flyFrom.z)*e;
+  drawTiles(lat, lng, z);
+  drawPlane(VW/2, VH*0.4, Math.min(1.15, VW/340), ts);
+  if (p >= 1){ startJump(); return; }
+  requestAnimationFrame(flyFrame);
+}
 
 function startJump(){
-  // 初期のずれ: 500〜1100m ランダム
   const a = Math.random()*Math.PI*2, r = 500 + Math.random()*600;
   offE = Math.cos(a)*r; offN = Math.sin(a)*r;
   velE = velN = 0; windSeed = Math.random()*100;
@@ -111,57 +191,39 @@ function startJump(){
   document.getElementById('hint').style.display = 'block';
   requestAnimationFrame(frame);
 }
-function altitude(p){ return START_ALT * (1 - p); }
-function viewWidth(p){ return 5200 * Math.pow(95/5200, p); } // 見える横幅(m)
 
 function frame(ts){
   if (state !== 'fall') return;
   const dt = Math.min(0.05, (ts - lastTs)/1000 || 0.016); lastTs = ts;
   const p = Math.min(1, (ts - t0)/1000 / JUMP_TIME);
-
-  // 風（ゆるやかに変わる）
   const windE = Math.sin(ts/3400 + windSeed) * 14, windN = Math.cos(ts/4100 + windSeed*1.7) * 10;
-  // 操作: ドラッグ方向へ加速
   let ax = windE, ay = windN;
   if (dragX !== null){
     ax += (dragX - VW/2) / (VW/2) * 260;
-    ay -= (dragY - VH*0.45) / (VH*0.45) * 260; // 引いた方向へ進む（星の見える向きへ）
+    ay -= (dragY - VH*0.45) / (VH*0.45) * 260;
   }
   velE = (velE + ax*dt) * Math.pow(0.4, dt); velN = (velN + ay*dt) * Math.pow(0.4, dt);
-  // 高いところでは大きく、低いところでは細かく動く
   const spd = 0.25 + 0.75*(1-p);
   offE += velE * dt * spd * 3.2; offN += velN * dt * spd * 3.2;
 
-  draw(p, ts);
-  // HUD
+  drawFall(p, ts);
   document.getElementById('alt').textContent = Math.max(0, Math.round(altitude(p))).toLocaleString() + 'm';
   const d = Math.hypot(offE, offN);
   document.getElementById('dist-v').textContent = (d >= 1000 ? (d/1000).toFixed(2)+'km' : Math.round(d)+'m');
-
   if (p >= 1){ land(d); return; }
   requestAnimationFrame(frame);
 }
 
-function draw(p, ts){
-  const alt = altitude(p), vwM = viewWidth(p), mpp = vwM / VW; // m/px
-  // カメラ中心 = 目標 + ずれ
+function drawFall(p, ts){
+  const alt = altitude(p), vwM = viewWidth(p), mpp = vwM / VW;
   const cosLat = Math.cos(TARGET.lat*Math.PI/180);
   const cLat = TARGET.lat + (offN/111320), cLng = TARGET.lng + (offE/(111320*cosLat));
   const zf = Math.log2(156543.03392 * cosLat / mpp);
-  const zi = Math.max(3, Math.min(18, Math.round(zf))), scale = Math.pow(2, zf - zi), ts256 = 256*scale;
-  const c = worldXY(cLat, cLng, zi);
-  const x0 = VW/2 - c.x*ts256, y0 = VH/2 - c.y*ts256;
-  ctx.fillStyle = '#8fae8f'; ctx.fillRect(0,0,VW,VH);
-  const iMin = Math.floor((0 - x0)/ts256)-0, iMax = Math.floor((VW - x0)/ts256), jMin = Math.floor((0 - y0)/ts256), jMax = Math.floor((VH - y0)/ts256);
-  for (let i=iMin;i<=iMax;i++) for (let j=jMin;j<=jMax;j++){
-    const im = tileImg(zi, i, j); if (!im) continue;
-    if (im.complete && im.naturalWidth) ctx.drawImage(im, x0 + i*ts256, y0 + j*ts256, ts256+1, ts256+1);
-  }
+  drawTiles(cLat, cLng, zf);
 
   // 目標マーカー（星）
   const tx = VW/2 - offE/mpp, ty = VH/2 + offN/mpp;
   if (tx > -80 && tx < VW+80 && ty > -80 && ty < VH+80){
-    const R = Math.max(14, 900/mpp*0.5); // 約900m→小
     ctx.save(); ctx.translate(tx, ty);
     ctx.strokeStyle = '#ffdf3d'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0,0,Math.min(46, Math.max(16, 120/mpp)),0,7); ctx.stroke();
     ctx.fillStyle = '#ffdf3d'; ctx.strokeStyle = '#b3541e'; ctx.lineWidth = 2;
@@ -171,7 +233,7 @@ function draw(p, ts){
     ctx.restore();
   }
 
-  // 雲: 高いほど濃く、帯ごとに抜けていく
+  // 雲
   const cover = Math.max(0, 1 - p/0.42);
   if (cover > 0){
     ctx.fillStyle = 'rgba(255,255,255,' + (cover*0.96) + ')'; ctx.fillRect(0,0,VW,VH);
@@ -179,7 +241,7 @@ function draw(p, ts){
       const local = Math.max(0, 1 - Math.abs(p - cl.band*0.4)/0.16);
       if (local <= 0) continue;
       const w = VW * cl.s * (0.7 + p*1.6), h = w*0.58;
-      const cxp = ((cl.x + ts*cl.drift/1000) % 1.3 - 0.15) * VW - offE/mpp*0.12 % VW;
+      const cxp = ((cl.x + ts*cl.drift/1000) % 1.3 - 0.15) * VW;
       const cyp = cl.y * VH - (p*900 % (VH*0.4));
       ctx.globalAlpha = Math.min(1, local) * (0.35 + cover*0.65);
       ctx.drawImage(cl.img, cxp - w/2, cyp - h/2, w, h);
@@ -187,12 +249,12 @@ function draw(p, ts){
     ctx.globalAlpha = 1;
   }
 
-  // ミズー（中央）: 傾き＋パラシュート
+  // ミズー
   const cxp = VW/2, cyp = VH*0.45;
   const tilt = Math.max(-0.4, Math.min(0.4, velE/240));
   const bob = Math.sin(ts/300)*4;
   const mw = 118;
-  if (alt < 320){ // パラシュート
+  if (alt < 320){
     ctx.save(); ctx.translate(cxp, cyp + bob); ctx.rotate(tilt*0.5);
     ctx.fillStyle = '#e2543e'; ctx.beginPath(); ctx.arc(0, -mw*0.98, mw*0.62, Math.PI, 0); ctx.fill();
     ctx.fillStyle = '#f6c453'; ctx.beginPath(); ctx.arc(0, -mw*0.98, mw*0.62, Math.PI, Math.PI*1.5); ctx.fill();
@@ -205,7 +267,7 @@ function draw(p, ts){
     ctx.drawImage(mizuImg, -mw/2, -mw*0.72, mw, mw*1.5);
     ctx.restore();
   }
-  // 高度ゲージ（右端）
+  // 高度ゲージ
   ctx.fillStyle = '#ffffff88'; ctx.fillRect(VW-10, VH*0.2, 4, VH*0.6);
   ctx.fillStyle = '#e2703a'; ctx.fillRect(VW-10, VH*0.2 + (VH*0.6)*p, 4, (VH*0.6)*(1-p));
 }
@@ -214,30 +276,38 @@ function land(d){
   state = 'done';
   document.getElementById('hud').style.display = 'none';
   document.getElementById('hint').style.display = 'none';
-  draw(1, performance.now());
-  let stars, title, msg;
-  if (d <= 25){ stars = '★★★'; title = 'ピッタリ！'; msg = '星の真ん中に降りられた！すごい！'; }
-  else if (d <= 90){ stars = '★★★'; title = 'すごい！'; msg = '星のすぐ近くに着地できたよ。'; }
-  else if (d <= 250){ stars = '★★☆'; title = 'おしい！'; msg = 'もうちょっとで星だったね。'; }
-  else if (d <= 600){ stars = '★☆☆'; title = '着地！'; msg = '無事に降りられたよ。星はまた今度。'; }
-  else { stars = '★☆☆'; title = '着地！'; msg = 'だいぶ離れちゃった。風と雲に流されたね。'; }
+  drawFall(1, performance.now());
+  let stars, title;
+  if (d <= 25){ stars = '★★★'; title = 'ピッタリ！'; }
+  else if (d <= 90){ stars = '★★★'; title = 'すごい！'; }
+  else if (d <= 250){ stars = '★★☆'; title = 'おしい！'; }
+  else { stars = '★☆☆'; title = '着地！'; }
   document.getElementById('res-stars').textContent = stars;
   document.getElementById('res-stars').style.color = '#e3a008';
   document.getElementById('res-title').textContent = title;
-  document.getElementById('res-text').innerHTML = TARGET.name + 'の星まで <b>' + Math.round(d) + 'm</b> のところに降りました。';
+  document.getElementById('res-text').innerHTML = TARGET.spot + 'まで <b>' + Math.round(d) + 'm</b> のところに降りました。';
   document.getElementById('result-screen').style.display = 'flex';
 }
 
-// ===== 操作 =====
-function setDrag(e){ const t = e.touches ? e.touches[0] : e; dragX = t.clientX; dragY = t.clientY; }
+// ===== UI =====
+const placesEl = document.getElementById('places');
+PLACES.forEach((pl, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'place-btn' + (i === PLACES.length-1 && PLACES.length % 2 ? ' wide' : '');
+  b.innerHTML = '<b>' + pl.name + '</b><small>' + pl.sub + '</small>';
+  b.addEventListener('click', () => choosePlace(pl));
+  placesEl.appendChild(b);
+});
 addEventListener('pointerdown', e => { if (state==='fall'){ dragX = e.clientX; dragY = e.clientY; } });
 addEventListener('pointermove', e => { if (dragX !== null && state==='fall'){ dragX = e.clientX; dragY = e.clientY; } });
 addEventListener('pointerup', () => { dragX = dragY = null; });
 addEventListener('pointercancel', () => { dragX = dragY = null; });
-document.getElementById('start-btn').addEventListener('click', startJump);
-document.getElementById('retry-btn').addEventListener('click', startJump);
-// タイトル画面の背景にも薄く地図を出す
-(function(){ const save = state; draw(0.55, 1200); })();
+document.getElementById('retry-btn').addEventListener('click', () => {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('title-screen').style.display = 'flex';
+  state = 'title'; requestAnimationFrame(titleLoop);
+});
+requestAnimationFrame(titleLoop);
 </script>
 </body>
 </html>
