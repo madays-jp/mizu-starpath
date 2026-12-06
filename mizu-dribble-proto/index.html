@@ -2372,7 +2372,7 @@ const newPrizesBetween=(from,to)=>STAR_PRIZES.filter(p=>p.at>from&&p.at<=to);
 function milestoneGold(stars=roomStarTotal()){return STAR_PRIZES.reduce((n,p)=>n+(stars>=p.at?(p.gold||0):0),0);}
 function shelfBonusGold(){return (window.mizuDailyGoldCount?.()||0)+milestoneGold();}
 function goldToyCount(){return (SAVE.shelf.gold||0)+shelfBonusGold();}
-function goldTier(){const n=goldToyCount();return n>=25?4:n>=15?3:n>=8?2:n>=3?1:0;}
+function goldTier(){const n=goldToyCount();return n>=450?4:n>=250?3:n>=100?2:n>=30?1:0;}
 function gearUnlocked(key,stars=roomStarTotal()){return !!key&&(STAR_PRIZES.some(p=>p.gear===key&&stars>=p.at)||(SHOP_ITEMS.some(p=>p.id===key)&&readShop()?.has(key))===true);}
 function canWearKit(kit){return wardrobeNames.includes(kit)&&(!gatedKit(kit)||gearUnlocked(kit));}
 function toggleRewardGear(key){
@@ -3544,7 +3544,7 @@ drawShelfScr=function(){
   artText(n?'× '+n:'まだ',x,y+68,15,n?'#24647a':'#697b82');
  }
  artText('コース・星のごほうびで あつまるよ',210,596,13,DA.muted);
- artText(gt>=4?'きんのおもちゃ マスター！':('きんのおもちゃ '+gc+'こ（'+(gt===0?'3こで 金の枠':gt===1?'8こで 金のエンブレム':gt===2?'15こで 金のフレーム':'25こで マスター')+'）'),210,620,13,'#b97e10',800);
+ artText(gt>=4?'きんのおもちゃ マスター！':('きんのおもちゃ '+gc+'こ（'+(gt===0?'30こで 金の枠':gt===1?'100こで 金のエンブレム':gt===2?'250こで 金のフレーム':'450こで マスター')+'）'),210,620,13,'#b97e10',800);
  artButton(125,656,170,48,shelfBack==='mainMap'?'マップへ':'タイトルへ',false);
 };
 drawClearScr=function(){
