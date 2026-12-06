@@ -1276,9 +1276,9 @@ const COURSES=[
   { name:'1めん', sub:'れんしゅう', len:75, speed:9.0, seed:20261202,
     walls:[55], gold:0, gapMin:6, gapVar:2, vase:0, pile:5, tall:0, tutorial:true },
   { name:'2めん', sub:'こども部屋', len:103, speed:9.3, seed:20261203,
-    walls:[27,66], gold:1, gapMin:6.0, gapVar:2.6, vase:0, pile:6, tall:0 },
+    walls:[27,66], gold:1, gapMin:6.0, gapVar:2.6, vase:0, pile:6, tall:0, guide:'gold' },
   { name:'3めん', sub:'おにわ', len:157, speed:9.6, seed:20261204,
-    walls:[28,73,119], gold:2, gapMin:5.8, gapVar:2.4, vase:1, pile:7, tall:1 },
+    walls:[28,73,119], gold:2, gapMin:5.8, gapVar:2.4, vase:1, pile:7, tall:1, guide:'vase' },
   { name:'4めん', sub:'おもちゃの へや', tip:'「よけて」の ミニカーには あてないで！', len:142, speed:9.6, seed:20261207,
     walls:[37,71,109], shapes:['low','low','steps'], routes:[[12,0,'bear'],[17,-.65,'car'],[22,-.95,'block'],[49,.72,'ball'],[54,.98,'car'],[83,-.57,'bear'],[88,.05,'block'],[94,.72,'robot']], pile:8 },
   { name:'5めん', sub:'つみきの こみち', tip:'つみきの だんだんを ねらおう', len:151, speed:9.8, seed:20261208,
@@ -1636,6 +1636,7 @@ function newGame(ci){
   G={ state:'play', p:0, speed:BASE_SPEED, slowT:0, slowmoT:0, shakeT:0, bumpCool:0,
       course:ci, courseName:cfg.name+' '+cfg.sub,
       tutorial:cfg.tutorial?{moved:false,shot:false,early:false}:null,
+      guide:cfg.guide?{kind:cfg.guide,phase:'wait'}:null,
       playerX:0, targetX:0, runT:0,
       walls:walls, stream:stream, vases:vases, treasures:treasures, finalPile:finalPile,
       parts:[], sparks:[], popups:[], bonusMsg:null,
@@ -2014,6 +2015,7 @@ function breakVase(v){
   G.chain=0; G.mult=1;
   G.popups.push({ x:screenX(v.x,0.4), y:groundY(0.4)-92, text:'−50 はなびん！', t:0,
     gold:false, size:22, red:true });
+  G.popups.push({ x:W/2, y:208, text:'こわれちゃった…', t:0, gold:false, size:20, red:true });
   for(let i=0;i<3;i++)
     G.parts.push({ gx:v.x, gz:0.3, h:0.4,
       vgx:(Math.random()-0.5)*5, vgz:-(2.5+Math.random()*3), vh:5+Math.random()*3,
@@ -2369,6 +2371,8 @@ function gearIsOn(key){return wardrobeNames.includes(key)?selectedKit===key:key=
 const newPrizesBetween=(from,to)=>STAR_PRIZES.filter(p=>p.at>from&&p.at<=to);
 function milestoneGold(stars=roomStarTotal()){return STAR_PRIZES.reduce((n,p)=>n+(stars>=p.at?(p.gold||0):0),0);}
 function shelfBonusGold(){return (window.mizuDailyGoldCount?.()||0)+milestoneGold();}
+function goldToyCount(){return (SAVE.shelf.gold||0)+shelfBonusGold();}
+function goldTier(){const n=goldToyCount();return n>=25?4:n>=15?3:n>=8?2:n>=3?1:0;}
 function gearUnlocked(key,stars=roomStarTotal()){return !!key&&(STAR_PRIZES.some(p=>p.gear===key&&stars>=p.at)||(SHOP_ITEMS.some(p=>p.id===key)&&readShop()?.has(key))===true);}
 function canWearKit(kit){return wardrobeNames.includes(kit)&&(!gatedKit(kit)||gearUnlocked(kit));}
 function toggleRewardGear(key){
@@ -3528,16 +3532,19 @@ drawCoursesScr=function(){
  artButton(125,640,170,50,SAVE.mainUnlocked?'マップへ':'タイトルへ',false);
 };
 drawShelfScr=function(){
- artLivingRoom(0);artDim();artPanel(22,64,376,576,24);artText('おもちゃ棚',210,105,34);let sum=shelfBonusGold();for(const q in SAVE.shelf)sum+=SAVE.shelf[q];
+ artLivingRoom(0);artDim();artPanel(22,64,376,576,24);const gt=goldTier(),gc=goldToyCount();if(gt>=3)artRect(ctx,22,64,376,576,24,'rgba(255,255,255,0)','#f2b53a',4);artText('おもちゃ棚',210,105,34);let sum=shelfBonusGold();for(const q in SAVE.shelf)sum+=SAVE.shelf[q];
  artText('あつめた おもちゃ '+sum+' こ',210,145,17,DA.muted);
+ if(gt>=2){ctx.save();ctx.beginPath();ctx.arc(342,100,19,0,Math.PI*2);ctx.fillStyle='#f7c948';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#c98a12';ctx.stroke();star(342,100,10,'#fff3c4');ctx.restore();if(gt>=4)artText('マスター',342,134,12,'#b97e10',900);}
  for(let i=0;i<SHELF_TYPES.length;i++){const [t,c]=SHELF_TYPES[i], x=62+i%4*98,y=228+Math.floor(i/4)*186,rare=t==='gold',n=(SAVE.shelf[t]||0)+(rare?shelfBonusGold():0);
   artRect(ctx,x-42,y-57,84,144,13,rare?'#fff0c6':'#eef3ef',rare?'#e4ae54':'#d1d9d3',1.5);
+  if(rare&&gt>=1)artRect(ctx,x-42,y-57,84,144,13,'rgba(255,255,255,0)','#f5b921',3.5);
   if(rare)artText('レア',x,y-43,12,'#8c551b',900);
   ctx.save();ctx.translate(x,y-2);ctx.globalAlpha=n?1:.48;drawToyShape(ctx,t,c,57,0);ctx.restore();
   artText(rare?'きんのおもちゃ':SHELF_NAMES[t],x,y+45,rare?10.5:12.5);
   artText(n?'× '+n:'まだ',x,y+68,15,n?'#24647a':'#697b82');
  }
- artText('コース・星のごほうびで あつまるよ',210,610,15,DA.muted);
+ artText('コース・星のごほうびで あつまるよ',210,596,13,DA.muted);
+ artText(gt>=4?'きんのおもちゃ マスター！':('きんのおもちゃ '+gc+'こ（'+(gt===0?'3こで 金の枠':gt===1?'8こで 金のエンブレム':gt===2?'15こで 金のフレーム':'25こで マスター')+'）'),210,620,13,'#b97e10',800);
  artButton(125,656,170,48,shelfBack==='mainMap'?'マップへ':'タイトルへ',false);
 };
 drawClearScr=function(){
@@ -4162,6 +4169,29 @@ function drawFinalBoxTip(reduced){
  g.beginPath();g.arc(b.x,b.y,46+w,0,Math.PI*2);g.stroke();g.restore();
 }
 
+/* Courses 2-3: first-encounter guide bubbles for the new elements (gold toy / precious vase). */
+function drawCourseGuide(){
+ if(!G||!G.guide||G.state!=='play')return;
+ const gd=G.guide;
+ if(gd.phase==='done')return;
+ const target=gd.kind==='gold'?G.stream.find(t=>t.type==='gold'&&t.state==='wait'):G.vases.find(v=>v.state==='wait');
+ if(!target){gd.phase='done';return;}
+ const ahead=target.dist-G.p;
+ if(gd.phase==='wait'){if(ahead<34&&ahead>0)gd.phase='show';else return;}
+ if(ahead<-2||target.state!=='wait'){gd.phase='done';return;}
+ const g=ctx;
+ artRect(g,17,627,278,80,18,'#203f59','#ffe6a5',2);
+ if(gd.kind==='gold'){
+  artText('きんのおもちゃ！',156,647,19,'#ffd94d',900);
+  artText('キックで 100てん！',156,671,15,'#fff5d8',900);
+  artText('おもちゃ棚にも あつまるよ',156,693,11.7,'#d5eef8',800);
+ }else{
+  artText('だいじな おもちゃ！',156,647,19,'#fff5d8',900);
+  artText('壊したら だめだよー',156,671,15,'#ffd9d9',900);
+  artText('あたらないように よけてね',156,693,11.7,'#d5eef8',800);
+ }
+}
+
 /* Presentation-only impact layer; do not modify v5 particles, score or inputs. */
 function wallBadgePose(t){
  const knots=[[0,.70,13],[.22,1.15,-10],[.46,.91,6],[.72,1.09,-5],[.95,.97,2],[1.20,1.03,-2],[1.46,1,0]];
@@ -4245,6 +4275,7 @@ const impactR2=(()=>{
   old.hud();
   if(G.tutorial&&G.state==='play')drawDribbleLesson(reduced.matches);
   drawFinalBoxTip(reduced.matches);
+  drawCourseGuide();
   artRect(ctx,286,55,124,26,13,'#203e56','#f4d591',1);
   artText('かべ '+r.down.size+' / '+G.walls.length,348,68,13,'#fff0b8',900);
   if(r.doneAt!==null&&r.time-r.doneAt<1.9){
