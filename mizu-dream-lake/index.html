@@ -53,6 +53,7 @@
 <div class="modal" id="ending"><div class="card">
   <h2>湖ができた！！</h2>
   <div id="endMsg" style="font-size:15.5px;line-height:1.75"></div>
+  <button class="btn" id="endNG">つぎの夢へ（注ぐ量 ぜんぶ2倍）</button>
   <button class="btn" id="endClose">目を覚ます</button>
 </div></div>
 <script>
@@ -95,31 +96,38 @@ const LINES=[
 let S=JSON.parse(localStorage.getItem('dream-lake-v1')||'null')||{poured:0,taps:0,tool:'joro',helpers:[],doubled:false,ended:false,seenLines:0};
 let needed=()=> S.doubled?100000000:50000000;
 function persist(){localStorage.setItem('dream-lake-v1',JSON.stringify(S));}
+function mult(){return Math.pow(2,S.clears||0);}
 function tool(){return TOOLS.find(t=>t.id===S.tool);}
-function autoRate(){return S.helpers.reduce((a,id)=>a+HELPERS.find(h=>h.id===id).rate,0);}
+function autoRate(){return S.helpers.reduce((a,id)=>a+HELPERS.find(h=>h.id===id).rate,0)*mult();}
 function fmt(n){return Math.floor(n).toLocaleString('ja-JP');}
 function say(who,tx){$('bubble').innerHTML='<b>'+who+'</b>「'+tx+'」';}
 function checkLines(){
   while(S.seenLines<LINES.length&&S.poured>=LINES[S.seenLines].at){
-    const L=LINES[S.seenLines];S.seenLines++;say(L.who,L.tx);
+    const L=LINES[S.seenLines];S.seenLines++;say(L.who,L.tx);seChime();
   }
   if(!S.doubled&&S.poured>=needed()*.4){
     S.doubled=true;say('パパ','「ごめん、深さ測り直したら、倍あったわ」');persist();
   }
 }
+
+// ---------- tiny SE ----------
+let AC2=null;function ac2(){if(!AC2)AC2=new (window.AudioContext||window.webkitAudioContext)();return AC2;}
+function tone2(f,t0,d,g){try{const a=ac2(),o=a.createOscillator(),gn=a.createGain();o.type='sine';o.frequency.value=f;gn.gain.setValueAtTime(g||.07,a.currentTime+t0);gn.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(gn).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d);}catch(e){}}
+function sePour(){tone2(620+Math.random()*80,0,.08,.05);tone2(930,.03,.07,.04);}
+function seChime(){[660,880,990].forEach((f,i)=>tone2(f,i*.07,.16,.06));}
 // ---------- actions ----------
 let splash=0,lastTapAt=0;
-function pour(mult){
+function pour(){
   if(S.ended)return;
-  const per=tool().per*(mult||1);
-  S.poured+=per;S.taps++;splash=1;lastTapAt=performance.now();
+  const per=tool().per*mult();
+  S.poured+=per;S.taps++;splash=1;lastTapAt=performance.now();sePour();
   checkLines();persist();render();
 }
 $('pourBtn').onclick=()=>pour(1);
 cv.onclick=()=>pour(1);
 // ---------- ad rain boost (rewarded-ad slot; prototype triggers instantly) ----------
 let rainUntil=0,rainCoolUntil=0;
-function rainRate(){return Math.max(tool().per*25,autoRate()*4);}
+function rainRate(){return Math.max(tool().per*mult()*25,autoRate()*4);}
 $('rainBtn').onclick=()=>{
   const now=Date.now();
   if(now<rainUntil||now<rainCoolUntil)return;
@@ -179,11 +187,18 @@ function checkEnd(){
   }
 }
 $('endClose').onclick=()=>$('ending').classList.remove('on');
+$('endNG').onclick=()=>{
+  const c=(S.clears||0)+1;
+  S={poured:0,taps:0,tool:'joro',helpers:[],doubled:false,ended:false,seenLines:0,clears:c};
+  persist();$('ending').classList.remove('on');
+  say('ミズー','また夢を見た。今度は注ぐ量が2倍だ！');
+  render();
+};
 // ---------- scene ----------
 const starsBg=[];for(let i=0;i<70;i++)starsBg.push({x:Math.random()*420,y:Math.random()*250,r:Math.random()*1.3+.4,tw:Math.random()*7});
 function render(){
   $('remain').textContent=S.ended?'湖ができた！！':'あと '+fmt(Math.max(0,needed()-S.poured))+' リットル';
-  $('sub').textContent='注いだ水：'+fmt(S.poured)+' リットル ／ 注いだ回数：'+fmt(S.taps)+' 回 ／ 1回 '+fmt(tool().per)+' リットル'+(autoRate()>0?' ／ 自動 +'+fmt(autoRate())+'/秒':'');
+  $('sub').textContent='注いだ水：'+fmt(S.poured)+' リットル ／ 注いだ回数：'+fmt(S.taps)+' 回 ／ 1回 '+fmt(tool().per*mult())+' リットル'+(autoRate()>0?' ／ 自動 +'+fmt(autoRate())+'/秒':'')+((S.clears||0)>0?' ／ '+(S.clears+1)+'回目の夢（注ぐ量 ×'+mult()+'）':'');
   renderShop();checkEnd();
 }
 function draw(){
