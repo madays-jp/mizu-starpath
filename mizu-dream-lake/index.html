@@ -36,7 +36,7 @@
   <canvas id="cv" width="420" height="430"></canvas>
   <div id="bubble"><b>ミズー</b>「湖を作るんだ！ じょうろで！」</div>
   <div id="counter">
-    <div id="remain">あと 50,000,000 リットル</div>
+    <div id="remain">あと 100,000,000 リットル</div>
     <div id="sub">注いだ水：0 リットル ／ 注いだ回数：0 回</div>
   </div>
   <button id="pourBtn">💧 水を注ぐ</button>
@@ -93,8 +93,9 @@ const LINES=[
  {at:3000000,who:'お兄ちゃん',tx:'「あと少しじゃん！ …って100万リットル単位で言うの、やめよう」'},
  {at:12000000,who:'月',    tx:'「よく頑張ったね。少し、手伝うよ」'},
 ];
-let S=JSON.parse(localStorage.getItem('dream-lake-v1')||'null')||{poured:0,taps:0,tool:'joro',helpers:[],doubled:false,ended:false,seenLines:0};
-let needed=()=> S.doubled?100000000:50000000;
+let S=JSON.parse(localStorage.getItem('dream-lake-v1')||'null')||{poured:0,taps:0,tool:'joro',helpers:[],doubled:false,magic:false,ended:false,seenLines:0};
+let needed=()=>100000000;
+function magicOpen(){return !!S.magic||(S.clears||0)>0;}
 function persist(){localStorage.setItem('dream-lake-v1',JSON.stringify(S));}
 function mult(){return Math.pow(2,S.clears||0);}
 function tool(){return TOOLS.find(t=>t.id===S.tool);}
@@ -105,8 +106,12 @@ function checkLines(){
   while(S.seenLines<LINES.length&&S.poured>=LINES[S.seenLines].at){
     const L=LINES[S.seenLines];S.seenLines++;say(L.who,L.tx);seChime();
   }
-  if(!S.doubled&&S.poured>=needed()*.4){
+  if(!S.doubled&&S.poured>=20000000){
     S.doubled=true;say('パパ','「ごめん、深さ測り直したら、倍あったわ」');persist();
+    setTimeout(()=>{if(!S.ended)say('ママ','「最初から1億リットルって言ってたでしょ」');},2800);
+  }
+  if(!S.magic&&S.poured>=50000000){
+    S.magic=true;say('ミズー','「5,000万リットル！ まほうが つかえるようになった！」');seChime();persist();
   }
 }
 
@@ -163,7 +168,7 @@ function renderShop(){
     div.innerHTML='<div class="ic">'+t.ic+'</div><div class="inf"><div class="nm">'+t.nm+'</div><div class="ds">'+t.ds+'</div></div>';
     if(S.tool===t.id)div.innerHTML+='<span class="owned">使用中</span>';
     else if(owned)div.innerHTML+='<span class="owned">持ってる</span>';
-    else if(t.ng&&!(S.clears>0))div.innerHTML+='<span class="owned">2周目の夢で あえる</span>';
+    else if(t.ng&&!magicOpen())div.innerHTML+='<span class="owned">5,000万リットルで 魔法解放</span>';
     else{
       const b=document.createElement('button');b.className='buy';b.textContent='買う（'+fmt(t.cost)+'回）';
       b.disabled=S.taps<t.cost;
@@ -178,7 +183,7 @@ function renderShop(){
     const div=document.createElement('div');div.className='item';
     div.innerHTML='<div class="ic">'+h.ic+'</div><div class="inf"><div class="nm">'+h.nm+'</div><div class="ds">'+h.ds+'</div></div>';
     if(owned)div.innerHTML+='<span class="owned">手伝い中</span>';
-    else if(h.ng&&!(S.clears>0))div.innerHTML+='<span class="owned">2周目の夢で あえる</span>';
+    else if(h.ng&&!magicOpen())div.innerHTML+='<span class="owned">5,000万リットルで 魔法解放</span>';
     else{
       const b=document.createElement('button');b.className='buy';b.textContent='頼む（'+fmt(h.cost)+'回）';
       b.disabled=S.taps<h.cost;
@@ -199,8 +204,8 @@ function checkEnd(){
 }
 $('endClose').onclick=()=>$('ending').classList.remove('on');
 $('endNG').onclick=()=>{
-  const c=(S.clears||0)+1;
-  S={poured:0,taps:0,tool:'joro',helpers:[],doubled:false,ended:false,seenLines:0,clears:c};
+  const c=(S.clears||0)+1, mg=!!S.magic;
+  S={poured:0,taps:0,tool:'joro',helpers:[],doubled:false,magic:mg,ended:false,seenLines:0,clears:c};
   persist();$('ending').classList.remove('on');
   say('ミズー','また夢を見た。今度は注ぐ量が2倍だ！');
   render();
