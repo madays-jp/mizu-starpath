@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ミズーの夢物語 〜じょうろで湖作っちゃお〜（試作）</title>
+<style>
+  html,body{margin:0;padding:0;background:#141b3d;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#26336e,#10142e)}
+  canvas{display:block;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,10,.5)}
+  .modal{position:fixed;inset:0;background:rgba(8,12,40,.6);display:none;align-items:center;justify-content:center;z-index:9}
+  .modal.on{display:flex}
+  .card{background:#fffdf5;border-radius:20px;width:min(86vw,360px);padding:24px;text-align:center;color:#23356e;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .card h2{margin:2px 0 8px;font-size:26px}
+  .stars{font-size:40px;letter-spacing:6px;margin:4px 0}
+  .btn{display:block;width:80%;margin:9px auto;padding:14px 0;font-size:19px;font-weight:bold;color:#5d4037;background:#ffd93b;border:none;border-radius:999px;box-shadow:0 4px 0 #d9a92b;cursor:pointer}
+  .btn.sub2{background:#e8eefc;color:#23356e;box-shadow:0 4px 0 #b9c6e8;font-size:16px}
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<div class="modal" id="modal"><div class="card">
+  <h2 id="mTitle">湖ができた！</h2>
+  <div class="stars" id="mStars">★★★</div>
+  <div id="mMsg" style="font-size:15.5px;line-height:1.6;margin-bottom:6px"></div>
+  <button class="btn" id="btnNext">つぎへ</button>
+  <button class="btn sub2" id="btnRetry">もう一度</button>
+</div></div>
+<script>
+(function(){
+"use strict";
+const W=420,H=740;
+const cv=document.createElement('canvas');
+const DPR=Math.min(2,window.devicePixelRatio||1);
+let SCALE=1;
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);SCALE=s;cv.width=W*DPR*s;cv.height=H*DPR*s;cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px';}
+fit();addEventListener('resize',fit);
+document.getElementById('wrap').appendChild(cv);
+const ctx=cv.getContext('2d');
+
+// ---------- stages ----------
+const STAGES=[
+ {name:'ステージ1：はじまりの丘', water:640, targetY:560, basin:[150,400], wind:0,
+  ground:x=> 470 + 120*Math.exp(-Math.pow((x-285)/95,2)) - 26*Math.exp(-Math.pow((x-70)/60,2)) + 8*Math.sin(x/47),
+  flowers:[{x:96},{x:150}]},
+ {name:'ステージ2：二段の丘', water:760, targetY:520, basin:[235,405], wind:0,
+  ground:x=> 430 + 150*Math.exp(-Math.pow((x-320)/80,2)) + 46*Math.exp(-Math.pow((x-150)/55,2)) - 20*Math.exp(-Math.pow((x-40)/50,2)) + 6*Math.sin(x/41),
+  flowers:[{x:64},{x:150},{x:238}]},
+ {name:'ステージ3：風の吹く湖', water:820, targetY:545, basin:[40,265], wind:0.055,
+  ground:x=> 455 + 135*Math.exp(-Math.pow((x-150)/90,2)) - 24*Math.exp(-Math.pow((x-345)/60,2)) + 7*Math.sin(x/53),
+  flowers:[{x:330},{x:382}]},
+];
+let stageIdx=0, stage=null, groundY=new Float32Array(W);
+// ---------- state ----------
+let parts=[], canX=210, pouring=false, waterLeft=0, state='play', settleT=0, judged=false, lastSy=null, stableT=0;
+let flowers=[];
+function loadStage(i){
+  stageIdx=i; stage=STAGES[i];
+  for(let x=0;x<W;x++)groundY[x]=stage.ground(x);
+  parts=[]; waterLeft=stage.water; state='play'; settleT=0; judged=false; lastSy=null; stableT=0; canX=W/2;
+  flowers=stage.flowers.map(f=>({x:f.x,y:stage.ground(f.x),wet:0,bloom:false}));
+}
+const R=4.6, CELL=11;
+function spawn(){
+  if(waterLeft<=0)return;
+  for(let n=0;n<4&&waterLeft>0;n++){
+    parts.push({x:canX+30+(Math.random()*4-2),y:118+Math.random()*3,vx:.4+Math.random()*.3,vy:1.6});
+    waterLeft--;
+  }
+}
+function step(){
+  const g=.34;
+  // spatial hash
+  const grid=new Map();
+  for(let i=0;i<parts.length;i++){
+    const p=parts[i],k=((p.x/CELL)|0)*1000+((p.y/CELL)|0);
+    if(!grid.has(k))grid.set(k,[]);
+    grid.get(k).push(i);
+  }
+  for(let i=0;i<parts.length;i++){
+    const p=parts[i];
+    p.vy+=g; p.vx+=stage.wind;
+    // neighbor separation
+    const cx=(p.x/CELL)|0, cy=(p.y/CELL)|0;
+    for(let gx=cx-1;gx<=cx+1;gx++)for(let gy=cy-1;gy<=cy+1;gy++){
+      const cell=grid.get(gx*1000+gy);if(!cell)continue;
+      for(const j of cell){
+        if(j<=i)continue;const q=parts[j];
+        let dx=q.x-p.x, dy=q.y-p.y;const d2=dx*dx+dy*dy, min=R*2;
+        if(d2>0.01&&d2<min*min){
+          const d=Math.sqrt(d2),push=(min-d)/min*.16,ux=dx/d,uy=dy/d;
+          p.x-=ux*push;p.y-=uy*push;q.x+=ux*push;q.y+=uy*push;
+          const rvx=(q.vx-p.vx)*.012, rvy=(q.vy-p.vy)*.012;
+          p.vx+=rvx;p.vy+=rvy;q.vx-=rvx;q.vy-=rvy;
+        }
+      }
+    }
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<R+1){p.x=R+1;p.vx*=-.2;}
+    if(p.x>W-R-1){p.x=W-R-1;p.vx*=-.2;}
+    const gy2=groundY[Math.max(0,Math.min(W-1,p.x|0))]-R*.7;
+    if(p.y>gy2){p.y=gy2;p.vy*=-.06;p.vx*=.88; // ground friction
+      // slide along slope
+      const sl=groundY[Math.max(0,Math.min(W-1,(p.x|0)+4))]-groundY[Math.max(0,Math.min(W-1,(p.x|0)-4))];
+      p.vx+=sl*.006;
+    }
+    if(p.y>H-2)p.y=H-2;
+  }
+  // flowers wetting
+  for(const f of flowers){
+    if(f.bloom)continue;
+    for(const p of parts){const dx=p.x-f.x,dy=p.y-(f.y-14);if(dx*dx+dy*dy<340){f.wet++;if(f.wet>46){f.bloom=true;}break;}}
+  }
+}
+function surfaceY(){
+  const [a,b]=stage.basin;let sum=0,cnt=0;
+  for(let x=a;x<=b;x+=6){
+    let top=1e9;
+    for(const p of parts){if(Math.abs(p.x-x)<5&&p.y<top)top=p.y;}
+    if(top<1e8){sum+=top;cnt++;}
+  }
+  return cnt?sum/cnt:null;
+}
+function avgSpeed(){if(!parts.length)return 0;let s=0;for(const p of parts)s+=Math.abs(p.vx)+Math.abs(p.vy);return s/parts.length;}
+function judge(){
+  judged=true;
+  const sy=surfaceY();
+  const bloomed=flowers.filter(f=>f.bloom).length;
+  if(sy===null){return finish(false,0,'水が湖まで届かなかった…');}
+  const diff=sy-stage.targetY; // + means below target (not enough), - means above (too much)
+  if(diff<-26)return finish(false,bloomed,'あふれちゃった！ 水は少しずつ注ごう。');
+  let stars=0;
+  if(Math.abs(diff)<=10)stars=3;else if(Math.abs(diff)<=20)stars=2;else if(diff<=44)stars=1;
+  if(stars===0)return finish(false,bloomed,diff>0?'もう少し水が要りそう。':'ちょっと多かったみたい。');
+  stars=Math.max(1,stars-1)+ (bloomed===flowers.length?1:0);
+  stars=Math.min(3,stars);
+  if(bloomed===flowers.length&&Math.abs(diff)<=10)stars=3;
+  finish(true,stars,(Math.abs(diff)<=10?'ぴったり！ ':'')+'花は '+bloomed+' / '+flowers.length+' 咲いたよ。');
+}
+function finish(ok,stars,msg){
+  state='done';
+  document.getElementById('mTitle').textContent=ok?'湖ができた！':'ざんねん…';
+  document.getElementById('mStars').innerHTML=ok?('<span style="color:'+(stars>=3?'#d8402f':stars===2?'#e3a008':'#2f5fd0')+'">'+'★'.repeat(stars)+'</span><span style="color:#cfd8dc">'+'☆'.repeat(3-stars)+'</span>'):'';
+  document.getElementById('mMsg').textContent=msg;
+  document.getElementById('btnNext').textContent=(ok&&stageIdx<STAGES.length-1)?'つぎへ':'もう一度';
+  document.getElementById('modal').classList.add('on');
+}
+document.getElementById('btnNext').onclick=()=>{document.getElementById('modal').classList.remove('on');loadStage((stageIdx<STAGES.length-1&&state==='done')?stageIdx+1:stageIdx);};
+document.getElementById('btnRetry').onclick=()=>{document.getElementById('modal').classList.remove('on');loadStage(stageIdx);};
+// ---------- input ----------
+function toGame(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/(DPR*SCALE),y:(e.clientY-r.top)/(DPR*SCALE)};}
+cv.addEventListener('pointerdown',e=>{if(state!=='play')return;const p=toGame(e);canX=Math.max(16,Math.min(W-46,p.x));pouring=true;});
+cv.addEventListener('pointermove',e=>{if(state!=='play')return;const p=toGame(e);canX=Math.max(16,Math.min(W-46,p.x));});
+addEventListener('pointerup',()=>pouring=false);
+document.addEventListener('keydown',e=>{if(e.code==='ArrowLeft')canX=Math.max(16,canX-8);if(e.code==='ArrowRight')canX=Math.min(W-46,canX+8);if(e.code==='Space')pouring=true;});
+document.addEventListener('keyup',e=>{if(e.code==='Space')pouring=false;});
+// ---------- draw ----------
+const starsBg=[];for(let i=0;i<70;i++)starsBg.push({x:Math.random()*W,y:Math.random()*330,r:Math.random()*1.4+.4,tw:Math.random()*7});
+function drawFlower(f){
+  const x=f.x,y=f.y;
+  ctx.strokeStyle='#3f9e4d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+3,y-10,x,y-20);ctx.stroke();
+  if(f.bloom){
+    ctx.fillStyle='#ff8fb5';
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2-Math.PI/2;ctx.beginPath();ctx.arc(x+Math.cos(a)*6,y-24+Math.sin(a)*6,5,0,7);ctx.fill();}
+    ctx.fillStyle='#ffd93b';ctx.beginPath();ctx.arc(x,y-24,4,0,7);ctx.fill();
+  }else{
+    ctx.fillStyle='#9aa5b1';ctx.beginPath();ctx.arc(x,y-22,4.5,0,7);ctx.fill();
+  }
+}
+function draw(){
+  requestAnimationFrame(draw);
+  ctx.setTransform(DPR*SCALE,0,0,DPR*SCALE,0,0);
+  const t=performance.now()/1000;
+  // night sky
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b2653');g.addColorStop(.55,'#2c3a75');g.addColorStop(1,'#3a4a8a');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(const s of starsBg){ctx.globalAlpha=.5+.5*Math.sin(t*1.4+s.tw);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+  // moon
+  ctx.fillStyle='#fdf6d8';ctx.beginPath();ctx.arc(352,74,26,0,7);ctx.fill();
+  ctx.fillStyle='#2c3a75';ctx.beginPath();ctx.arc(364,66,22,0,7);ctx.fill();
+  // terrain
+  ctx.beginPath();ctx.moveTo(0,H);
+  for(let x=0;x<W;x++)ctx.lineTo(x,groundY[x]);
+  ctx.lineTo(W,H);ctx.closePath();
+  const tg=ctx.createLinearGradient(0,380,0,H);tg.addColorStop(0,'#7d6ba8');tg.addColorStop(1,'#4a3f78');
+  ctx.fillStyle=tg;ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.beginPath();
+  for(let x=0;x<W;x++){if(x===0)ctx.moveTo(x,groundY[x]);else ctx.lineTo(x,groundY[x]);}ctx.stroke();
+  // target line
+  const [ba,bb]=stage.basin;
+  ctx.strokeStyle='rgba(255,217,59,.95)';ctx.lineWidth=2.5;ctx.setLineDash([9,7]);
+  ctx.beginPath();ctx.moveTo(ba,stage.targetY);ctx.lineTo(bb,stage.targetY);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#ffd93b';ctx.font='bold 13px sans-serif';ctx.textAlign='left';
+  ctx.fillText('ここまで水をためよう',ba+2,stage.targetY-8);
+  // water
+  ctx.fillStyle='rgba(84,178,255,.85)';
+  for(const p of parts){ctx.beginPath();ctx.arc(p.x,p.y,R,0,7);ctx.fill();}
+  ctx.fillStyle='rgba(170,220,255,.5)';
+  for(const p of parts){if(p.vy<.4){ctx.beginPath();ctx.arc(p.x,p.y-1,R*.55,0,7);ctx.fill();}}
+  // flowers
+  for(const f of flowers)drawFlower(f);
+  // Mizu + watering can
+  const mx=canX-24,my=64;
+  ctx.fillStyle='#6ec1ff';ctx.strokeStyle='rgba(20,20,60,.4)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(mx,my,44,44,13);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#333';ctx.beginPath();ctx.arc(mx+15,my+19,3,0,7);ctx.fill();ctx.beginPath();ctx.arc(mx+29,my+19,3,0,7);ctx.fill();
+  ctx.strokeStyle='#333';ctx.lineWidth=2;ctx.beginPath();ctx.arc(mx+22,my+26,7,.15*Math.PI,.85*Math.PI);ctx.stroke();
+  ctx.fillStyle='#ff7043';ctx.fillRect(mx,my-3,44,8);
+  // can
+  ctx.save();ctx.translate(canX+16,my+30);ctx.rotate(pouring?.5:.18);
+  ctx.fillStyle='#b0bec5';ctx.strokeStyle='rgba(20,20,60,.35)';
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(26,4);ctx.lineTo(24,20);ctx.lineTo(2,18);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(24,6);ctx.lineTo(38,14);ctx.lineTo(36,19);ctx.lineTo(23,12);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.restore();
+  // HUD
+  ctx.fillStyle='rgba(10,16,50,.55)';ctx.beginPath();ctx.roundRect(10,10,210,58,12);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 14.5px sans-serif';ctx.textAlign='left';
+  ctx.fillText(stage.name,20,32);
+  ctx.fillStyle='#9fd0ff';ctx.fillRect(20,42,140*(waterLeft/stage.water),10);
+  ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1;ctx.strokeRect(20,42,140,10);
+  ctx.fillStyle='#fff';ctx.fillText('水 '+waterLeft,168,52);
+  ctx.font='13px sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';
+  ctx.fillText('ゆびで動かして、押し続けると水が出るよ',20,88);
+  if(state==='play'&&!pouring&&parts.length===0){
+    ctx.fillStyle='rgba(255,255,255,.92)';ctx.font='bold 17px sans-serif';ctx.textAlign='center';
+    ctx.fillText('ミズーを動かして、水を注いでみよう',W/2,180);
+  }
+}
+loadStage(0);
+(function loop(){
+  requestAnimationFrame(loop);
+  if(state!=='play')return;
+  if(pouring)spawn();
+  step();step();
+  // judging: surface level stable (and not pouring)
+  if(!judged&&parts.length>30){
+    const sy=surfaceY();
+    if(sy!==null&&!pouring){
+      if(lastSy!==null&&Math.abs(sy-lastSy)<1.2){stableT+=16;if(stableT>750)judge();}
+      else stableT=0;
+      lastSy=sy;
+    }else{stableT=0;lastSy=null;}
+    if(waterLeft<=0&&parts.length>30&&stableT>750)judge();
+  }
+})();
+draw();
+window.__game={get parts(){return parts;},get state(){return state;},surfaceY,loadStage,finish};
+})();
+</script>
+</body>
+</html>
