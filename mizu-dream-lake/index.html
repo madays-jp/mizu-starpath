@@ -68,16 +68,16 @@ const TOOLS=[
  {id:'bucket',nm:'バケツ',           ic:'🧺', per:20,     cost:80,    ds:'20リットルずつ。往復が大変。'},
  {id:'hose',  nm:'ホース',           ic:'〰️', per:80,     cost:200,   ds:'80リットルずつ。蛇口は遠い。'},
  {id:'dance', nm:'雨乞いの踊り',     ic:'💃', per:300,    cost:500,   ds:'300リットルずつ。雲が見ている。'},
- {id:'cloud', nm:'雲にお願い',       ic:'☁️', per:1500,   cost:1200,  ds:'1,500リットルずつ。雲は気まぐれ。'},
- {id:'moon',  nm:'月に頼む',         ic:'🌙', per:10000,  cost:3000,  ds:'10,000リットルずつ。月は優しい。'},
- {id:'dream', nm:'夢のじょうろ',     ic:'✨', per:100000, cost:8000,  ds:'100,000リットルずつ。夢だから無限に出る。'},
+ {id:'cloud', nm:'雲にお願い',       ic:'☁️', per:1500,   cost:1200,  ds:'1,500リットルずつ。雲は気まぐれ。', ng:1},
+ {id:'moon',  nm:'月に頼む',         ic:'🌙', per:10000,  cost:3000,  ds:'10,000リットルずつ。月は優しい。', ng:1},
+ {id:'dream', nm:'夢のじょうろ',     ic:'✨', per:100000, cost:8000,  ds:'100,000リットルずつ。夢だから無限に出る。', ng:1},
 ];
 const HELPERS=[
  {id:'mina', nm:'お兄ちゃん', ic:'🧒', rate:2,    cost:40,   ds:'毎秒2リットル。文句を言いながら手伝う。'},
  {id:'mama', nm:'ママ',       ic:'👩', rate:15,   cost:150,  ds:'毎秒15リットル。洗濯のついでに。'},
  {id:'papa', nm:'パパ',       ic:'👨', rate:60,   cost:450,  ds:'毎秒60リットル。ホースの番人。'},
  {id:'fish', nm:'魚（応援）', ic:'🐟', rate:250,  cost:1500, ds:'毎秒250リットル。…魚が？ 夢だから。'},
- {id:'moon2',nm:'月（本気）', ic:'🌕', rate:2000, cost:5000, ds:'毎秒2,000リットル。引力で潮が満ちる。'},
+ {id:'moon2',nm:'月（本気）', ic:'🌕', rate:2000, cost:5000, ds:'毎秒2,000リットル。引力で潮が満ちる。', ng:1},
 ];
 const LINES=[
  {at:2,      who:'魚',     tx:'（水たまりに魚が来た）「…まだ？」'},
@@ -163,6 +163,7 @@ function renderShop(){
     div.innerHTML='<div class="ic">'+t.ic+'</div><div class="inf"><div class="nm">'+t.nm+'</div><div class="ds">'+t.ds+'</div></div>';
     if(S.tool===t.id)div.innerHTML+='<span class="owned">使用中</span>';
     else if(owned)div.innerHTML+='<span class="owned">持ってる</span>';
+    else if(t.ng&&!(S.clears>0))div.innerHTML+='<span class="owned">2周目の夢で あえる</span>';
     else{
       const b=document.createElement('button');b.className='buy';b.textContent='買う（'+fmt(t.cost)+'回）';
       b.disabled=S.taps<t.cost;
@@ -177,6 +178,7 @@ function renderShop(){
     const div=document.createElement('div');div.className='item';
     div.innerHTML='<div class="ic">'+h.ic+'</div><div class="inf"><div class="nm">'+h.nm+'</div><div class="ds">'+h.ds+'</div></div>';
     if(owned)div.innerHTML+='<span class="owned">手伝い中</span>';
+    else if(h.ng&&!(S.clears>0))div.innerHTML+='<span class="owned">2周目の夢で あえる</span>';
     else{
       const b=document.createElement('button');b.className='buy';b.textContent='頼む（'+fmt(h.cost)+'回）';
       b.disabled=S.taps<h.cost;
