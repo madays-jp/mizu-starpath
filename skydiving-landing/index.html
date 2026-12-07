@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>着地プロトタイプ｜ミズーのスカイダイビング</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; overflow:hidden; background:#7ec8e3; font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif; }
+  #wrap { position:fixed; inset:0; }
+  canvas { display:block; width:100%; height:100%; touch-action:none; }
+  .pill { position:absolute; background:rgba(255,255,255,.92); border-radius:999px; padding:7px 14px; font-weight:700; color:#173a5e; box-shadow:0 2px 8px rgba(0,0,0,.18); font-size:15px; }
+  #alt { top:14px; left:14px; }
+  #dist { top:14px; right:14px; color:#c2410c; }
+  #hint { position:absolute; left:50%; transform:translateX(-50%); bottom:110px; background:rgba(23,58,94,.75); color:#fff; border-radius:999px; padding:8px 16px; font-size:14px; font-weight:700; white-space:nowrap; }
+  .steer { position:absolute; bottom:26px; width:84px; height:84px; border-radius:50%; border:none; background:rgba(255,255,255,.9); font-size:34px; color:#173a5e; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  .steer:active { background:#ffe9a8; }
+  #btnL { left:26px; } #btnR { right:26px; }
+  #card { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(10,30,50,.45); }
+  #cardInner { background:#fffdf5; width:min(84vw,340px); border-radius:18px; padding:14px 14px 18px; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.35); border:4px solid #f5c542; }
+  #cardInner .photo { border-radius:10px; overflow:hidden; line-height:0; }
+  #cardInner .photo img { width:100%; height:170px; object-fit:cover; }
+  #cardInner h2 { margin:12px 0 2px; font-size:21px; color:#173a5e; }
+  #cardInner .place { font-size:15px; color:#555; font-weight:700; }
+  #cardInner .stars { font-size:26px; color:#e3a008; letter-spacing:2px; margin:6px 0 2px; }
+  #cardInner .msg { font-size:14px; color:#333; }
+  #again { margin-top:14px; background:#2f9e44; color:#fff; border:none; border-radius:999px; padding:12px 30px; font-size:16px; font-weight:700; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div class="pill" id="alt">高度 3,000m</div>
+  <div class="pill" id="dist">目標まで 0m</div>
+  <div id="hint">◀ ▶ で風に流されながら目標へ寄せてね</div>
+  <button class="steer" id="btnL">◀</button>
+  <button class="steer" id="btnR">▶</button>
+  <div id="card">
+    <div id="cardInner">
+      <div class="photo"><img src="ground.webp" alt=""></div>
+      <h2>着地成功！</h2>
+      <div class="place">試遊の野原 ・ 2026年12月7日</div>
+      <div class="stars" id="cardStars">★★★</div>
+      <div class="msg" id="cardMsg"></div>
+      <button id="again">もう一回 降りる</button>
+    </div>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){ DPR=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+addEventListener('resize',resize); resize();
+
+const img = new Image(); img.src='ground.webp';
+const TARGET = { x:.56, y:.44 };           // 地面上の目標（画像比率）
+const S = {
+  phase:'fall',            // fall | landed
+  alt:3000,                // m
+  px:.44, py:.40,          // ミズーの地上位置（画像比率）
+  vx:0, vy:0,
+  wind:.006,               // 風（比率/秒）
+  sway:0, t:0, puffs:[], landDist:0
+};
+const keys={l:false,r:false};
+function bind(id,k){
+  const el=document.getElementById(id);
+  const on=e=>{e.preventDefault();keys[k]=true}, off=e=>{e.preventDefault();keys[k]=false};
+  el.addEventListener('pointerdown',on); el.addEventListener('pointerup',off);
+  el.addEventListener('pointerleave',off); el.addEventListener('pointercancel',off);
+}
+bind('btnL','l'); bind('btnR','r');
+document.getElementById('again').onclick=()=>location.reload();
+
+// 高度→ズーム。0mで画像の約1/9の範囲が見える
+function viewHalf(){ return .5 - .44*Math.pow(1 - S.alt/3000, 1.4); } // 見える半幅（比率）
+function toScreen(gx,gy){
+  const vh=viewHalf(), vw=vh*W/H;
+  const cx=S.px, cy=S.py; // カメラはミズーを追う（ただし目標が画角外に消えないよう少し目標寄り）
+  const bx=cx*.72+TARGET.x*.28, by=cy*.72+TARGET.y*.28;
+  return [ (gx-(bx-vw))/ (2*vw)*W, (gy-(by-vh))/(2*vh)*H ];
+}
+function groundScale(){ const vh=viewHalf(); return H/(2*vh); } // 1比率あたりのpx
+
+function drawMizu(cx, cy, s, mode){
+  // s = おおよその身長px。仮絵（本番はDOT）
+  ctx.save(); ctx.translate(cx,cy);
+  if(mode==='chute'){
+    // 傘
+    ctx.fillStyle='#ff8c42';
+    ctx.beginPath(); ctx.arc(0,-s*.62, s*.52, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#ffa96b';
+    ctx.beginPath(); ctx.arc(0,-s*.62, s*.52, Math.PI*1.15, Math.PI*1.85); ctx.closePath(); ctx.fill();
+    // 紐
+    ctx.strokeStyle='rgba(60,40,20,.7)'; ctx.lineWidth=Math.max(1,s*.03);
+    ctx.beginPath();
+    ctx.moveTo(-s*.48,-s*.60); ctx.lineTo(-s*.16,-s*.18);
+    ctx.moveTo( s*.48,-s*.60); ctx.lineTo( s*.16,-s*.18);
+    ctx.moveTo(0,-s*.60); ctx.lineTo(0,-s*.20);
+    ctx.stroke();
+  }
+  // 体（白フーディー＋青ジャケット）
+  ctx.fillStyle='#3b82c4';
+  ctx.beginPath(); ctx.ellipse(0,0, s*.20, s*.26, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff';
+  ctx.beginPath(); ctx.ellipse(0,s*.02, s*.11, s*.17, 0, 0, Math.PI*2); ctx.fill();
+  // 足
+  ctx.strokeStyle='#2c5f8a'; ctx.lineWidth=Math.max(2,s*.09); ctx.lineCap='round';
+  const kick = mode==='chute' ? Math.sin(S.t*6)*s*.05 : 0;
+  ctx.beginPath();
+  ctx.moveTo(-s*.08,s*.22); ctx.lineTo(-s*.13,s*.42+kick);
+  ctx.moveTo( s*.08,s*.22); ctx.lineTo( s*.13,s*.42-kick);
+  ctx.stroke();
+  // 顔
+  ctx.fillStyle='#ffd9b3';
+  ctx.beginPath(); ctx.arc(0,-s*.30, s*.17, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle='#222';
+  ctx.beginPath(); ctx.arc(-s*.06,-s*.30, s*.022, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc( s*.06,-s*.30, s*.022, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#222'; ctx.lineWidth=Math.max(1,s*.02);
+  ctx.beginPath(); ctx.arc(0,-s*.26, s*.06, .15*Math.PI, .85*Math.PI); ctx.stroke();
+  // 髪
+  ctx.fillStyle='#1c1c1c';
+  ctx.beginPath(); ctx.arc(0,-s*.36, s*.17, Math.PI, Math.PI*2); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now; S.t+=dt;
+  if(S.phase==='fall'){
+    S.alt -= dt*(46 + (3000-S.alt)*0.028); // 降下（下ほど少し速く）
+    const steer=.055;
+    if(keys.l) S.vx -= steer*dt*8;
+    if(keys.r) S.vx += steer*dt*8;
+    S.vx += S.wind*dt*.55;
+    S.vx *= Math.pow(.4,dt); S.vy *= Math.pow(.4,dt);
+    S.px += S.vx*dt*.09; S.py += S.vy*dt*.09 + dt*.0022; // ゆっくり手前へも流れる
+    S.px=Math.max(.03,Math.min(.97,S.px)); S.py=Math.max(.03,Math.min(.97,S.py));
+    S.sway = Math.sin(S.t*1.7)*.012;
+    if(S.alt<=0){ S.alt=0; land(); }
+  }
+  // ---- 描画 ----
+  ctx.clearRect(0,0,W,H);
+  if(img.complete && img.naturalWidth){
+    const vh=viewHalf(), vw=vh*W/H;
+    const bx=S.px*.72+TARGET.x*.28, by=S.py*.72+TARGET.y*.28;
+    const sx=(bx-vw)*img.naturalWidth, sy=(by-vh)*img.naturalHeight;
+    const sw=2*vw*img.naturalWidth, sh=2*vh*img.naturalHeight;
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+  } else { ctx.fillStyle='#8fce6e'; ctx.fillRect(0,0,W,H); }
+
+  // 目標サークル
+  const [tx,ty]=toScreen(TARGET.x,TARGET.y);
+  const gs=groundScale();
+  const R=gs*.012; // 半径 約12m相当
+  ctx.save();
+  ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=4;
+  ctx.fillStyle='rgba(230,57,70,.28)';
+  ctx.beginPath(); ctx.ellipse(tx,ty,R,R*.82,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle='rgba(230,57,70,.9)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.ellipse(tx,ty,R*.45,R*.45*.82,0,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle='#e63946';
+  ctx.beginPath(); ctx.ellipse(tx,ty,4,3.3,0,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // ミズーの影（高度が下がるほど本体へ寄って濃くなる）
+  const mScale = .20 + .80*(1 - S.alt/3000);       // 画面占有の伸び
+  const mizuH = (26 + 120*mScale);                  // px
+  const [mx,my]=toScreen(S.px,S.py);
+  const off = (S.alt/3000)*70;                      // 影のずれ
+  const shA = .12 + .30*(1 - S.alt/3000);
+  ctx.fillStyle=`rgba(20,40,20,${shA})`;
+  ctx.beginPath(); ctx.ellipse(mx+off, my+mizuH*.46, mizuH*.30*(0.5+mScale*.6), mizuH*.10*(0.5+mScale*.6), 0, 0, Math.PI*2); ctx.fill();
+
+  // 土ぼこり
+  for(const p of S.puffs){
+    ctx.fillStyle=`rgba(214,198,160,${p.a})`;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    p.x+=p.vx*dt*60; p.y+=p.vy*dt*60; p.r+=dt*26; p.a-=dt*.9;
+  }
+  S.puffs=S.puffs.filter(p=>p.a>0);
+
+  // ミズー（画面中央やや上を漂う見せ方：地上位置に描く）
+  const swayX = S.phase==='fall' ? Math.sin(S.t*1.7)*8 : 0;
+  drawMizu(mx+swayX, my - mizuH*.1, mizuH, S.phase==='fall' ? 'chute' : 'stand');
+
+  // HUD
+  const dM = Math.round(Math.hypot(S.px-TARGET.x, S.py-TARGET.y) * 1000);
+  document.getElementById('alt').textContent = '高度 ' + Math.round(S.alt).toLocaleString() + 'm';
+  document.getElementById('dist').textContent = S.phase==='fall' ? ('目標まで ' + dM + 'm') : '着地！';
+  requestAnimationFrame(frame);
+}
+function land(){
+  S.phase='landed';
+  const [mx,my]=toScreen(S.px,S.py);
+  for(let i=0;i<16;i++){ const a=Math.random()*Math.PI*2; S.puffs.push({x:mx,y:my+40,r:4+Math.random()*5,vx:Math.cos(a)*.9,vy:Math.sin(a)*.25-.2,a:.85}); }
+  S.landDist = Math.round(Math.hypot(S.px-TARGET.x, S.py-TARGET.y) * 1000);
+  document.getElementById('hint').style.display='none';
+  document.getElementById('btnL').style.display='none';
+  document.getElementById('btnR').style.display='none';
+  setTimeout(()=>{
+    const d=S.landDist;
+    const stars = d<=12 ? '★★★' : d<=35 ? '★★☆' : '★☆☆';
+    const msg = d<=12 ? 'ど真ん中！ すごい着地だったよ' : d<=35 ? '目標の近くに着地できたよ（中心まで ' + d + 'm）' : '野原に無事 着地！（中心まで ' + d + 'm）';
+    document.getElementById('cardStars').textContent=stars;
+    document.getElementById('cardMsg').textContent=msg;
+    document.getElementById('card').style.display='flex';
+  }, 900);
+}
+window.__game = { S, TARGET };
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
