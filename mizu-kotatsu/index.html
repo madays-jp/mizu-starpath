@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ミズーのこたつ 〜出られない〜</title>
+<style>
+  html,body{margin:0;padding:0;background:#241a30;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;color:#fdf3e3;-webkit-user-select:none;user-select:none}
+  #wrap{max-width:430px;margin:0 auto;padding:6px 8px 30px}
+  canvas{display:block;width:100%;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5);touch-action:manipulation}
+  #bubble{background:#fffdf5;color:#4a3226;border-radius:16px;padding:12px 15px;margin:10px 0;font-size:15.5px;line-height:1.55;min-height:44px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+  #bubble b{color:#d8402f}
+  #counter{text-align:center;margin:10px 0 2px}
+  #remain{font-size:24px;font-weight:bold;color:#ffb84d}
+  #sub{font-size:13px;color:#cdb9d9;margin-top:3px}
+  #stayBtn{display:block;width:92%;margin:12px auto;padding:17px 0;font-size:22px;font-weight:bold;color:#5d2f16;background:#ffb84d;border:none;border-radius:999px;box-shadow:0 5px 0 #d9822b;cursor:pointer}
+  #stayBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d9822b}
+  h3{margin:16px 4px 6px;font-size:16px;color:#e8d5ff}
+  .item{display:flex;align-items:center;gap:10px;background:#33234a;border-radius:14px;padding:10px 12px;margin:7px 0}
+  .item .ic{font-size:26px;width:38px;text-align:center}
+  .item .inf{flex:1}
+  .item .nm{font-weight:bold;font-size:15.5px}
+  .item .ds{font-size:12.5px;color:#bda9d6}
+  .buy{border:none;border-radius:999px;padding:9px 15px;font-weight:bold;font-size:14px;background:#ffb84d;color:#5d2f16;cursor:pointer}
+  .buy:disabled{background:#4a3866;color:#8d7bab;cursor:default}
+  .owned{font-size:13px;color:#8be09a;font-weight:bold}
+  .modal{position:fixed;inset:0;background:rgba(10,6,26,.74);display:none;align-items:center;justify-content:center;z-index:9}
+  .modal.on{display:flex}
+  .card{background:#fffdf5;border-radius:20px;width:min(88vw,370px);padding:26px;text-align:center;color:#4a3226;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .card h2{margin:2px 0 10px;font-size:24px}
+  .btn{display:block;width:86%;margin:10px auto;padding:14px 0;font-size:17px;font-weight:bold;color:#5d2f16;background:#ffb84d;border:none;border-radius:999px;box-shadow:0 4px 0 #d9822b;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv" width="420" height="400"></canvas>
+  <div id="bubble"><b>ママ</b>「ミズー、ごはんだよー」</div>
+  <div id="counter">
+    <div id="remain">こたつ滞在 0分</div>
+    <div id="sub">「あとちょっと」0 回</div>
+  </div>
+  <button id="stayBtn">あとちょっと</button>
+  <h3>こたつの強化（「あとちょっと」回数で買える）</h3>
+  <div id="tools"></div>
+  <h3>まきこまれた人（自動で時間がたつ）</h3>
+  <div id="helpers"></div>
+  <div style="text-align:center;margin-top:18px">
+    <button class="buy" id="resetBtn" style="background:#4a3866;color:#bda9d6">最初から（冬に戻る）</button>
+  </div>
+</div>
+<div class="modal" id="ending"><div class="card">
+  <h2>コンセントを抜かれた！</h2>
+  <div id="endMsg" style="font-size:15.5px;line-height:1.75"></div>
+  <button class="btn" id="endNG">強くてニューゲーム（たつ量 ぜんぶ2倍）</button>
+  <button class="btn" id="endClose">閉じる</button>
+</div></div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const YEAR=525600; // 365 days in minutes
+const TOOLS=[
+ {id:'plain', nm:'ふつうのこたつ',   ic:'🟫', per:1,     cost:0,     ds:'1分ずつ居座る。'},
+ {id:'blanket',nm:'分厚い毛布',       ic:'🧶', per:3,     cost:30,    ds:'3分ずつ。ぬくもり増量。'},
+ {id:'mikan', nm:'みかん山盛り',      ic:'🍊', per:10,    cost:80,    ds:'10分ずつ。手が止まらない。'},
+ {id:'big',   nm:'大きいこたつ',      ic:'🛋️', per:40,    cost:200,   ds:'40分ずつ。全員入れる大きさ。'},
+ {id:'tv',    nm:'テレビを引き寄せる',ic:'📺', per:150,   cost:500,   ds:'150分ずつ。もう動く理由がない。'},
+ {id:'double',nm:'布団を二重に',      ic:'🛏️', per:600,   cost:1200,  ds:'600分ずつ。雲の上みたい。'},
+ {id:'house', nm:'家ごとこたつ',      ic:'🏠', per:3000,  cost:3000,  ds:'3,000分ずつ。家そのものがこたつ。'},
+ {id:'dream', nm:'夢のこたつ',        ic:'✨', per:15000, cost:8000,  ds:'15,000分ずつ。夢だから無限に温かい。'},
+];
+const HELPERS=[
+ {id:'mina', nm:'お兄ちゃん', ic:'🧒', rate:0.5,  cost:40,   ds:'毎秒0.5分。迎えに来て座った。'},
+ {id:'papa', nm:'パパ',       ic:'👨', rate:2,    cost:150,  ds:'毎秒2分。確かに落ち着く、らしい。'},
+ {id:'mama', nm:'ママ',       ic:'👩', rate:8,    cost:450,  ds:'毎秒8分。諦めてお茶を入れた。'},
+ {id:'cat',  nm:'猫',         ic:'🐱', rate:30,   cost:1500, ds:'毎秒30分。最強の熱源。'},
+ {id:'kinjo',nm:'ご近所さん', ic:'👵', rate:120,  cost:5000, ds:'毎秒120分。様子を見に来て座った。'},
+];
+const LINES=[
+ {at:1,      who:'ミズー', tx:'「あとちょっと」'},
+ {at:10,     who:'ママ',   tx:'「ごはん冷めるよ？」'},
+ {at:30,     who:'ママ',   tx:'「お風呂も沸いてるよ？」'},
+ {at:120,    who:'お兄ちゃん',tx:'「迎えに来たのに、なんで俺まで座ってるんだろ」'},
+ {at:600,    who:'パパ',   tx:'「…確かに、ここが一番落ち着くな」'},
+ {at:1440,   who:'ママ',   tx:'「朝よ？ 一晩こたつで寝たの？」'},
+ {at:10080,  who:'ご近所さん',tx:'「あら、まだ出てないの。みかん持ってきたわよ」'},
+ {at:43200,  who:'ママ',   tx:'「桜が咲いたよ。…見に、出てこないよね」'},
+ {at:129600, who:'お兄ちゃん',tx:'「蝉がうるさいなあ。でも出ないけど」'},
+ {at:216000, who:'パパ',   tx:'「紅葉がきれいだなあ（まだ座っている）」'},
+ {at:400000, who:'ママ',   tx:'「もうすぐ1年よ…。あんた、すごいわね」'},
+];
+let S=JSON.parse(localStorage.getItem('kotatsu-v1')||'null')||{mins:0,taps:0,tool:'plain',helpers:[],ended:false,seenLines:0,clears:0};
+function persist(){localStorage.setItem('kotatsu-v1',JSON.stringify(S));}
+function spd(){return Math.pow(2,S.clears||0);}
+function tool(){return TOOLS.find(t=>t.id===S.tool);}
+function autoRate(){return S.helpers.reduce((a,id)=>a+HELPERS.find(h=>h.id===id).rate,0)*spd();}
+function fmt(n){return Math.floor(n).toLocaleString('ja-JP');}
+function fmtTime(m){
+  m=Math.floor(m);
+  if(m<60)return m+'分';
+  if(m<1440)return Math.floor(m/60)+'時間'+(m%60)+'分';
+  if(m<YEAR)return Math.floor(m/1440)+'日';
+  return Math.floor(m/YEAR)+'年'+Math.floor((m%YEAR)/1440)+'日';
+}
+function say(who,tx){$('bubble').innerHTML='<b>'+who+'</b>「'+tx+'」';}
+function checkLines(){
+  while(S.seenLines<LINES.length&&S.mins>=LINES[S.seenLines].at){
+    const L=LINES[S.seenLines];S.seenLines++;say(L.who,L.tx);seChime();
+  }
+}
+// ---------- tiny SE ----------
+let AC2=null;function ac2(){if(!AC2)AC2=new (window.AudioContext||window.webkitAudioContext)();return AC2;}
+function tone2(f,t0,d,g){try{const a=ac2(),o=a.createOscillator(),gn=a.createGain();o.type='sine';o.frequency.value=f;gn.gain.setValueAtTime(g||.06,a.currentTime+t0);gn.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(gn).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d);}catch(e){}}
+function seTap(){tone2(440,0,.09,.05);tone2(554,.04,.08,.04);}
+function seChime(){[523,659,784].forEach((f,i)=>tone2(f,i*.07,.16,.05));}
+// ---------- actions ----------
+function stay(){
+  if(S.ended)return;
+  S.mins+=tool().per*spd();S.taps++;seTap();
+  checkLines();persist();render();
+}
+$('stayBtn').onclick=stay;
+cv.onclick=stay;
+setInterval(()=>{
+  const r=autoRate();if(r>0&&!S.ended){S.mins+=r/10;checkLines();persist();render();}
+},100);
+// ---------- shop ----------
+function renderShop(){
+  const tEl=$('tools');tEl.innerHTML='';
+  TOOLS.forEach((t,i)=>{
+    const owned=TOOLS.findIndex(x=>x.id===S.tool)>i;
+    const div=document.createElement('div');div.className='item';
+    div.innerHTML='<div class="ic">'+t.ic+'</div><div class="inf"><div class="nm">'+t.nm+'</div><div class="ds">'+t.ds+'</div></div>';
+    if(S.tool===t.id)div.innerHTML+='<span class="owned">使用中</span>';
+    else if(owned)div.innerHTML+='<span class="owned">持ってる</span>';
+    else{
+      const b=document.createElement('button');b.className='buy';b.textContent='買う（'+fmt(t.cost)+'回）';
+      b.disabled=S.taps<t.cost;
+      b.onclick=()=>{if(S.taps>=t.cost){S.tool=t.id;say('ミズー','「'+t.nm+'！ もう出られない」');persist();render();}};
+      div.appendChild(b);
+    }
+    tEl.appendChild(div);
+  });
+  const hEl=$('helpers');hEl.innerHTML='';
+  HELPERS.forEach(h=>{
+    const owned=S.helpers.includes(h.id);
+    const div=document.createElement('div');div.className='item';
+    div.innerHTML='<div class="ic">'+h.ic+'</div><div class="inf"><div class="nm">'+h.nm+'</div><div class="ds">'+h.ds+'</div></div>';
+    if(owned)div.innerHTML+='<span class="owned">まきこまれ中</span>';
+    else{
+      const b=document.createElement('button');b.className='buy';b.textContent='まきこむ（'+fmt(h.cost)+'回）';
+      b.disabled=S.taps<h.cost;
+      b.onclick=()=>{if(S.taps>=h.cost){S.helpers.push(h.id);say(h.nm,'（こたつに座ってしまった）');persist();render();}};
+      div.appendChild(b);
+    }
+    hEl.appendChild(div);
+  });
+}
+$('resetBtn').onclick=()=>{if(confirm('最初から（冬）にしますか？')){localStorage.removeItem('kotatsu-v1');location.reload();}};
+// ---------- ending ----------
+function checkEnd(){
+  if(!S.ended&&S.mins>=YEAR){
+    S.ended=true;persist();
+    $('endMsg').innerHTML='こたつ滞在 '+fmtTime(S.mins)+'、「あとちょっと」'+fmt(S.taps)+' 回。<br>1年が過ぎた夜、ママがコンセントを抜いた。<br>ミズーは目をこすりながら出てきた。<br>「…ごはん？」<br>家族全員が笑った。';
+    $('ending').classList.add('on');
+  }
+}
+$('endClose').onclick=()=>$('ending').classList.remove('on');
+$('endNG').onclick=()=>{
+  const c=(S.clears||0)+1;
+  S={mins:0,taps:0,tool:'plain',helpers:[],ended:false,seenLines:0,clears:c};
+  persist();$('ending').classList.remove('on');
+  say('ママ','「ミズー、ごはんだよー」（また冬が来た）');
+  render();
+};
+// ---------- scene ----------
+function season(){
+  const f=Math.min(1,S.mins/YEAR);
+  if(f<.25)return{winter:1,name:'冬'};
+  if(f<.5)return{spring:1,name:'春'};
+  if(f<.75)return{summer:1,name:'夏'};
+  return{autumn:1,name:'秋'};
+}
+function render(){
+  $('remain').textContent=S.ended?'1年こたつにいた！':'こたつ滞在 '+fmtTime(S.mins);
+  $('sub').textContent='「あとちょっと」'+fmt(S.taps)+' 回 ／ 1回 '+fmt(tool().per*spd())+'分'+(autoRate()>0?' ／ 自動 +'+autoRate().toFixed(1)+'分/秒':'')+((S.clears||0)>0?' ／ '+(S.clears+1)+'回目の冬（たつ量 ×'+spd()+'）':'');
+  renderShop();checkEnd();
+}
+function draw(){
+  requestAnimationFrame(draw);
+  const t=performance.now()/1000;
+  const sn=season();
+  // wall
+  ctx.fillStyle='#5b4370';ctx.fillRect(0,0,420,400);
+  // window (season view)
+  const wx=248,wy=34,ww=140,wh=118;
+  ctx.fillStyle=sn.winter?'#aebfd8':sn.spring?'#ffd7e6':sn.summer?'#7ec8ff':'#f7b267';
+  ctx.fillRect(wx,wy,ww,wh);
+  ctx.fillStyle=sn.winter?'#ffffff':sn.spring?'#cdeac0':sn.summer?'#3f9e4d':'#a34d2d';
+  ctx.fillRect(wx,wy+wh-26,ww,26);
+  ctx.fillStyle='#fff';
+  if(sn.winter){for(let i=0;i<14;i++){const fx=wx+(i*37+t*14)%ww,fy=wy+(i*53+t*30)%wh;ctx.beginPath();ctx.arc(fx,fy,2.4,0,7);ctx.fill();}}
+  if(sn.spring){ctx.fillStyle='#ffb7d5';for(let i=0;i<12;i++){const fx=wx+(i*41+t*20)%ww,fy=wy+(i*47+t*24)%wh;ctx.beginPath();ctx.ellipse(fx,fy,4,2.4,1,0,7);ctx.fill();}}
+  if(sn.summer){ctx.fillStyle='#ffd93b';ctx.beginPath();ctx.arc(wx+ww-28,wy+26,15,0,7);ctx.fill();}
+  if(sn.autumn){ctx.fillStyle='#e2571e';for(let i=0;i<10;i++){const fx=wx+(i*43+t*16)%ww,fy=wy+(i*59+t*26)%wh;ctx.beginPath();ctx.ellipse(fx,fy,4.4,2.6,.6,0,7);ctx.fill();}}
+  ctx.strokeStyle='#3a2b4d';ctx.lineWidth=6;ctx.strokeRect(wx,wy,ww,wh);
+  ctx.beginPath();ctx.moveTo(wx+ww/2,wy);ctx.lineTo(wx+ww/2,wy+wh);ctx.stroke();
+  ctx.fillStyle='#fdf3e3';ctx.font='bold 13px sans-serif';ctx.textAlign='left';
+  ctx.fillText('窓の外：'+sn.name,wx+2,wy+wh+20);
+  // floor
+  ctx.fillStyle='#8a6a48';ctx.fillRect(0,300,420,100);
+  ctx.fillStyle='#a37e56';ctx.fillRect(0,300,420,8);
+  // kotatsu (grows with tool tier)
+  const tier=TOOLS.findIndex(x=>x.id===S.tool);
+  const kw=190+tier*22,kh=54+tier*4,kx=210-kw/2,ky=306;
+  ctx.fillStyle='#c1443c';ctx.beginPath();ctx.roundRect(kx,ky,kw,kh+22,10);ctx.fill();
+  ctx.fillStyle='#e8e0d0';ctx.beginPath();ctx.roundRect(kx-8,ky-14,kw+16,20,8);ctx.fill();
+  // Mizu head poking out (left side)
+  ctx.fillStyle='#6ec1ff';ctx.strokeStyle='rgba(20,20,60,.35)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(kx-34,ky-16,40,40,12);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#333';ctx.beginPath();ctx.arc(kx-20,ky+2,2.8,0,7);ctx.fill();ctx.beginPath();ctx.arc(kx-8,ky+2,2.8,0,7);ctx.fill();
+  ctx.strokeStyle='#333';ctx.beginPath();ctx.arc(kx-14,ky+8,6,.15*Math.PI,.85*Math.PI);ctx.stroke();
+  ctx.fillStyle='#ff7043';ctx.fillRect(kx-34,ky-19,40,7);
+  // mikan on top
+  ctx.font='19px sans-serif';ctx.textAlign='center';
+  ctx.fillText('🍊',210+Math.sin(t*1.2)*2,ky-20);
+  // helpers around kotatsu
+  const hpos=[kx-58,kx+kw+22,150,272,330];
+  S.helpers.forEach((id,i)=>{
+    const h=HELPERS.find(x=>x.id===id);
+    ctx.font='23px sans-serif';ctx.fillText(h.ic,hpos[i]||300,ky+18+Math.sin(t*2+i)*1.5);
+  });
+  // progress: one year
+  const frac=Math.min(1,S.mins/YEAR);
+  ctx.fillStyle='rgba(10,6,26,.55)';ctx.beginPath();ctx.roundRect(12,372,396,16,8);ctx.fill();
+  ctx.fillStyle='#ffb84d';ctx.beginPath();ctx.roundRect(14,374,392*frac,12,6);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+  ctx.fillText('1年まで '+(frac*100).toFixed(frac<.01?3:1)+'%',210,384);
+}
+render();
+checkLines();
+draw();
+window.__game={get S(){return S;},stay,YEAR};
+})();
+</script>
+</body>
+</html>
