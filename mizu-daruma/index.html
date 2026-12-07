@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ミズーのだるまさんがころんだ</title>
+<style>
+  html,body{margin:0;padding:0;background:#1c2440;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;color:#eaf0ff;-webkit-user-select:none;user-select:none}
+  #wrap{max-width:430px;margin:0 auto;padding:6px 8px 30px}
+  canvas{display:block;width:100%;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,10,.5);touch-action:none}
+  #chant{text-align:center;font-size:24px;font-weight:bold;min-height:36px;margin:10px 0 2px;color:#ffd93b;letter-spacing:2px}
+  #info{text-align:center;font-size:14px;color:#aebadd;min-height:20px}
+  #holdBtn{display:block;width:92%;margin:12px auto;padding:20px 0;font-size:23px;font-weight:bold;color:#5d4037;background:#ffd93b;border:none;border-radius:999px;box-shadow:0 5px 0 #d9a92b;cursor:pointer;touch-action:none}
+  #holdBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a92b;background:#ffe066}
+  #stageRow{display:flex;gap:8px;justify-content:center;margin:8px 0}
+  .stg{padding:7px 16px;border-radius:999px;background:#26305a;font-size:14px;font-weight:bold;color:#8fa2d8}
+  .stg.on{background:#ffd93b;color:#5d4037}
+  .stg.done{background:#3f7d4e;color:#dff5e2}
+  .modal{position:fixed;inset:0;background:rgba(8,12,40,.72);display:none;align-items:center;justify-content:center;z-index:9}
+  .modal.on{display:flex}
+  .card{background:#fffdf5;border-radius:20px;width:min(88vw,370px);padding:26px;text-align:center;color:#23356e;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .card h2{margin:2px 0 10px;font-size:25px}
+  .btn{display:block;width:82%;margin:10px auto;padding:14px 0;font-size:18px;font-weight:bold;color:#5d4037;background:#ffd93b;border:none;border-radius:999px;box-shadow:0 4px 0 #d9a92b;cursor:pointer}
+  .btn.sub{background:#dfe6ff;box-shadow:0 4px 0 #a9b8e8;font-size:15px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stageRow"></div>
+  <canvas id="cv" width="420" height="380"></canvas>
+  <div id="chant">　</div>
+  <div id="info">ママが歌っている間だけ、長押しで進めます</div>
+  <button id="holdBtn">長押しで進む</button>
+</div>
+<div class="modal" id="clearM"><div class="card">
+  <h2 id="clearTitle">プリンにたどり着いた！</h2>
+  <div id="clearMsg" style="font-size:15.5px;line-height:1.75"></div>
+  <button class="btn" id="nextBtn">つぎへ</button>
+  <button class="btn sub" id="retryBtn">もう一度</button>
+</div></div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+// ---------- tiny SE ----------
+let AC2=null;function ac2(){if(!AC2)AC2=new (window.AudioContext||window.webkitAudioContext)();return AC2;}
+function tone2(f,t0,d,g,type){try{const a=ac2(),o=a.createOscillator(),gn=a.createGain();o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime(g||.06,a.currentTime+t0);gn.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(gn).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d);}catch(e){}}
+function seStep(){tone2(300+Math.random()*60,0,.05,.03,'triangle');}
+function seCaught(){[392,330,262].forEach((f,i)=>tone2(f,i*.09,.14,.07,'square'));}
+function seClear(){[523,659,784,1046].forEach((f,i)=>tone2(f,i*.09,.2,.07));}
+// ---------- game ----------
+const PHRASE='だるまさんが';
+const ENDINGS=['ころんだ','わらった','ねむった','わらった','ころんだ','ころんだ'];
+const STAGES=[
+ {dist:100,fake:0,chantMin:1.6,chantVar:1.6,watch:.9},
+ {dist:135,fake:.45,chantMin:1.3,chantVar:1.5,watch:1.0},
+ {dist:170,fake:.55,chantMin:1.0,chantVar:1.4,watch:1.1},
+];
+let save=JSON.parse(localStorage.getItem('daruma-v1')||'null')||{stage:0,best:{}};
+let G=null;
+function newStage(idx){
+  const st=STAGES[idx];
+  G={stage:idx,dist:st.dist,pos:0,phase:'ready',phaseT:0,chantDur:0,ending:'ころんだ',
+     holding:false,time:0,nearMiss:0,caught:0,stepAcc:0,frozen:0};
+  renderStages();
+  $('chant').textContent='　';
+  $('info').textContent=idx===0?'ママが歌っている間だけ、長押しで進めます':'「わらった」のときは振り向かないよ';
+}
+function renderStages(){
+  const el=$('stageRow');el.innerHTML='';
+  STAGES.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='stg'+(i===(G?G.stage:save.stage)?' on':(save.best[i]?' done':''));
+    d.textContent='ステージ'+(i+1);
+    el.appendChild(d);
+  });
+}
+function startChant(){
+  const st=STAGES[G.stage];
+  G.phase='chant';
+  G.chantDur=st.chantMin+Math.random()*st.chantVar;
+  G.phaseT=0;
+  const canFake=st.fake>0&&Math.random()<st.fake;
+  G.ending=canFake?(Math.random()<.5?'わらった':'ねむった'):'ころんだ';
+}
+function startWatch(){
+  const st=STAGES[G.stage];
+  G.phase='watch';G.phaseT=0;G.watchDur=st.watch+Math.random()*.5;
+}
+function caught(){
+  G.phase='caught';G.phaseT=0;G.caught++;
+  seCaught();
+  $('info').textContent='ママ「みーつけた！」最初からやり直し';
+}
+function cleared(){
+  G.phase='clear';seClear();
+  const key=G.stage;
+  if(!save.best[key]||G.time<save.best[key])save.best[key]=Math.round(G.time*10)/10;
+  localStorage.setItem('daruma-v1',JSON.stringify(save));
+  $('clearTitle').textContent=G.stage===STAGES.length-1?'全ステージ制覇！プリンゲット！':'プリンにたどり着いた！';
+  $('clearMsg').innerHTML='タイム '+G.time.toFixed(1)+' 秒<br>あぶなかった回数 '+G.nearMiss+' 回 ／ 見つかった回数 '+G.caught+' 回';
+  $('nextBtn').textContent=G.stage===STAGES.length-1?'最初から':'つぎへ';
+  $('clearM').classList.add('on');
+  renderStages();
+}
+$('nextBtn').onclick=()=>{$('clearM').classList.remove('on');newStage(G.stage===STAGES.length-1?0:G.stage+1);};
+$('retryBtn').onclick=()=>{$('clearM').classList.remove('on');newStage(G.stage);};
+// input
+let pressT=0;
+function press(e){e.preventDefault();if(G.phase==='ready')startChant();G.holding=true;pressT=performance.now();}
+function release(){
+  if(G.holding&&G.phase==='watch'){
+    const dt=(performance.now()-pressT)/1000;
+    if(G.phaseT<.22){G.nearMiss++;$('info').textContent='セーフ！ あぶなかった…';}
+  }
+  G.holding=false;
+}
+const hb=$('holdBtn');
+hb.addEventListener('pointerdown',press);
+addEventListener('pointerup',release);
+cv.addEventListener('pointerdown',press);
+// ---------- loop ----------
+let last=performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!G)return;
+  if(G.phase==='chant'||G.phase==='watch')G.time+=dt;
+  if(G.phase==='chant'){
+    G.phaseT+=dt;
+    const shown=Math.floor((G.phaseT/G.chantDur)*(PHRASE.length+4));
+    $('chant').textContent=(PHRASE+G.ending).slice(0,Math.max(0,shown));
+    if(G.holding){
+      G.pos+=dt*16;G.stepAcc+=dt;
+      if(G.stepAcc>.16){seStep();G.stepAcc=0;}
+      if(G.pos>=G.dist){cleared();}
+    }
+    if(G.phaseT>=G.chantDur&&G.phase!=='clear'){
+      $('chant').textContent=PHRASE+G.ending+'！';
+      if(G.ending==='ころんだ')startWatch();
+      else{$('info').textContent='ママ「'+G.ending+'〜」振り向かない！今のうち！';G.phase='laugh';G.phaseT=0;}
+    }
+  }else if(G.phase==='laugh'){
+    G.phaseT+=dt;
+    if(G.holding){G.pos+=dt*16;if(G.pos>=G.dist)cleared();}
+    if(G.phaseT>=1.1)startChant();
+  }else if(G.phase==='watch'){
+    G.phaseT+=dt;
+    if(G.holding&&G.phaseT>.12){caught();}
+    else if(G.phaseT>=G.watchDur){startChant();}
+  }else if(G.phase==='caught'){
+    G.phaseT+=dt;
+    if(G.phaseT>=1.2){G.pos=0;startChant();$('info').textContent='気を取り直して、もう一度';}
+  }
+  draw(now/1000);
+}
+// ---------- draw ----------
+function draw(t){
+  // room
+  ctx.fillStyle='#f7e8c9';ctx.fillRect(0,0,420,380);
+  ctx.fillStyle='#d9b98a';ctx.fillRect(0,300,420,80);
+  ctx.fillStyle='#b98d5f';ctx.fillRect(0,300,420,6);
+  // track
+  const x0=46,x1=330;
+  ctx.strokeStyle='#c9a86a';ctx.lineWidth=3;ctx.setLineDash([8,8]);
+  ctx.beginPath();ctx.moveTo(x0,318);ctx.lineTo(x1,318);ctx.stroke();ctx.setLineDash([]);
+  const mx=x0+(x1-x0)*Math.min(1,G.pos/G.dist);
+  // goal: pudding table
+  ctx.fillStyle='#8a5a2b';ctx.fillRect(x1+6,262,54,10);ctx.fillRect(x1+12,272,6,30);ctx.fillRect(x1+48,272,6,30);
+  ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillText('🍮',x1+33,262);
+  // Mama (right end) - back or front
+  const mamaX=392,mamaY=236;
+  const watching=G.phase==='watch'||G.phase==='caught';
+  ctx.fillStyle=watching?'#e57373':'#ba68c8';
+  ctx.beginPath();ctx.roundRect(mamaX-17,mamaY+16,34,52,12);ctx.fill();
+  ctx.fillStyle='#ffe0bd';ctx.beginPath();ctx.arc(mamaX,mamaY,17,0,7);ctx.fill();
+  ctx.fillStyle='#4a3226';ctx.beginPath();ctx.arc(mamaX,mamaY-13,9,0,7);ctx.fill(); // bun
+  if(watching){
+    ctx.fillStyle='#233';ctx.beginPath();ctx.arc(mamaX-6,mamaY,2.4,0,7);ctx.fill();ctx.beginPath();ctx.arc(mamaX+6,mamaY,2.4,0,7);ctx.fill();
+    ctx.strokeStyle='#233';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(mamaX,mamaY+6,5,.15*Math.PI,.85*Math.PI);ctx.stroke();
+    ctx.font='bold 15px sans-serif';ctx.fillStyle='#d8402f';
+    ctx.fillText(G.phase==='caught'?'みつけた！':'！',mamaX, mamaY-30);
+  }else{
+    ctx.font='13px sans-serif';ctx.fillStyle='#8a6d3b';ctx.fillText('♪',mamaX+24,mamaY-8+Math.sin(t*3)*2);
+  }
+  // Mizu creeping
+  const bob=G.holding&&(G.phase==='chant'||G.phase==='laugh')?Math.sin(t*14)*3:0;
+  const my=252+bob;
+  ctx.fillStyle='#6ec1ff';ctx.strokeStyle='rgba(20,20,60,.35)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(mx-15,my,34,40,12);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#333';ctx.beginPath();ctx.arc(mx-3,my+17,2.8,0,7);ctx.fill();ctx.beginPath();ctx.arc(mx+9,my+17,2.8,0,7);ctx.fill();
+  if(G.phase==='caught'){ // frozen silly pose
+    ctx.strokeStyle='#333';ctx.beginPath();ctx.arc(mx+3,my+26,4,0,7);ctx.stroke();
+  }else{
+    ctx.strokeStyle='#333';ctx.beginPath();ctx.arc(mx+3,my+24,6,.15*Math.PI,.85*Math.PI);ctx.stroke();
+  }
+  ctx.fillStyle='#ff7043';ctx.fillRect(mx-15,my-3,34,7);
+  // progress text
+  ctx.fillStyle='#5d4a26';ctx.font='bold 13px sans-serif';ctx.textAlign='left';
+  ctx.fillText('ステージ'+(G.stage+1)+' ／ タイム '+G.time.toFixed(1)+'秒',12,24);
+  if(G.phase==='ready'){ctx.font='bold 16px sans-serif';ctx.fillText('ボタンを押すと始まります',12,48);}
+}
+newStage(save.stage||0);
+requestAnimationFrame(loop);
+window.__game={get G(){return G;},startChant,STAGES};
+})();
+</script>
+</body>
+</html>
