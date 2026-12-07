@@ -40,6 +40,8 @@
     <div id="sub">注いだ水：0 リットル ／ 注いだ回数：0 回</div>
   </div>
   <button id="pourBtn">💧 水を注ぐ</button>
+  <button id="rainBtn" style="display:block;width:92%;margin:2px auto;padding:13px 0;font-size:16.5px;font-weight:bold;color:#0d2b52;background:#9fd0ff;border:none;border-radius:999px;box-shadow:0 4px 0 #6aa8dd;cursor:pointer">☔ 広告を見て、雨を降らせる</button>
+  <div id="rainInfo" style="text-align:center;font-size:13px;color:#9fb0dd;min-height:18px"></div>
   <h3>どうぐ（注いだ回数で買える）</h3>
   <div id="tools"></div>
   <h3>てつだい（自動で注いでくれる）</h3>
@@ -115,8 +117,25 @@ function pour(mult){
 }
 $('pourBtn').onclick=()=>pour(1);
 cv.onclick=()=>pour(1);
+// ---------- ad rain boost (rewarded-ad slot; prototype triggers instantly) ----------
+let rainUntil=0,rainCoolUntil=0;
+function rainRate(){return Math.max(tool().per*25,autoRate()*4);}
+$('rainBtn').onclick=()=>{
+  const now=Date.now();
+  if(now<rainUntil||now<rainCoolUntil)return;
+  rainUntil=now+20000;rainCoolUntil=now+80000;
+  say('雲','「まかせて！ 20秒、本気出す！」');
+};
 setInterval(()=>{
-  const r=autoRate();if(r>0&&!S.ended){S.poured+=r/10;checkLines();persist();render();}
+  const now=Date.now();
+  const raining=now<rainUntil;
+  let add=autoRate()/10;
+  if(raining&&!S.ended)add+=rainRate()/10;
+  if(add>0&&!S.ended){S.poured+=add;checkLines();persist();render();}
+  const rb=$('rainBtn'),ri=$('rainInfo');
+  if(raining){rb.disabled=true;rb.textContent='☔ 雨が降ってる！';ri.textContent='雲さんが本気出してます（毎秒 +'+fmt(rainRate())+' リットル）';}
+  else if(now<rainCoolUntil){rb.disabled=true;rb.textContent='☔ 雲さんが休憩中…';ri.textContent='あと '+Math.ceil((rainCoolUntil-now)/1000)+' 秒で また頼めます';}
+  else{rb.disabled=false;rb.textContent='☔ 広告を見て、雨を降らせる';ri.textContent='20秒間、雲さんが雨を降らしてくれます';}
 },100);
 // ---------- shop ----------
 function renderShop(){
@@ -182,6 +201,13 @@ function draw(){
   // moon / sun
   ctx.fillStyle=S.ended?'#ffd93b':'#fdf6d8';ctx.beginPath();ctx.arc(356,64,S.ended?30:24,0,7);ctx.fill();
   if(!S.ended){ctx.fillStyle='#2c3a75';ctx.beginPath();ctx.arc(368,56,20,0,7);ctx.fill();}
+  // rain boost visuals
+  if(Date.now()<rainUntil){
+    ctx.fillStyle='rgba(230,238,250,.92)';
+    ctx.beginPath();ctx.ellipse(150,52,52,17,0,0,7);ctx.ellipse(196,44,40,14,0,0,7);ctx.ellipse(108,45,34,12,0,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(160,215,255,.75)';ctx.lineWidth=2;
+    for(let i=0;i<44;i++){const rx=(i*53+t*290)%430,ry=(i*97+t*520)%380;ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-3,ry+13);ctx.stroke();}
+  }
   // hills + basin
   ctx.beginPath();ctx.moveTo(0,430);ctx.lineTo(0,300);
   ctx.quadraticCurveTo(90,268,150,330);
