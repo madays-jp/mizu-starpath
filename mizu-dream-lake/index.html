@@ -123,8 +123,17 @@ function pour(){
   S.poured+=per;S.taps++;splash=1;lastTapAt=performance.now();sePour();
   checkLines();persist();render();
 }
-$('pourBtn').onclick=()=>pour(1);
-cv.onclick=()=>pour(1);
+// 連打と長押しの両対応: 押している間は一定リズムで注ぎ続ける
+let holdTimer=null,holdPoured=false;
+function holdStart(e){ if(e&&e.preventDefault)e.preventDefault(); if(holdTimer)return; holdPoured=true; pour();
+  holdTimer=setInterval(()=>{pour();},130); }
+function holdEnd(){ if(holdTimer){clearInterval(holdTimer);holdTimer=null;} }
+function holdClick(){ if(holdPoured){holdPoured=false;return;} pour(); }
+[$('pourBtn'),cv].forEach(el=>{ el.style.touchAction='none'; el.style.userSelect='none'; el.style.webkitUserSelect='none';
+  el.addEventListener('pointerdown',holdStart);
+  el.addEventListener('pointerup',holdEnd); el.addEventListener('pointercancel',holdEnd); el.addEventListener('pointerleave',holdEnd);
+  el.addEventListener('click',holdClick);
+});
 // ---------- ad rain boost (rewarded-ad slot; prototype triggers instantly) ----------
 let rainUntil=0,rainCoolUntil=0;
 function rainRate(){return Math.max(tool().per*mult()*25,autoRate()*4);}
