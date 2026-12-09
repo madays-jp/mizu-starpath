@@ -22,416 +22,387 @@
     overflow: hidden;
   }
   .hidden { display: none !important; }
+  button { font-family: inherit; }
 
-  /* ---------- Title / map ---------- */
+  /* ---------- 共通: ステータスチップ ---------- */
+  .status-row { display: flex; gap: 8px; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(255,255,255,.92);
+    border: 2px solid #2f7fc4;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 14px; font-weight: bold; color: #37474f;
+    cursor: pointer;
+  }
+  .chip.static { cursor: default; }
+  .chip .sub { font-size: 11px; color: #78909c; font-weight: bold; }
+
+  /* ---------- Title ---------- */
   #screen-title {
     height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 26px 18px 18px;
-    background: linear-gradient(#aee3ff 0%, #dff3ff 55%, #ffe9c9 55.2%, #f7cf9a 100%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 18px 14px;
+    background: linear-gradient(#aee3ff 0%, #dff3ff 58%, #ffe9c9 58.2%, #f7cf9a 100%);
   }
   #screen-title h1 {
-    margin: 4px 0 2px;
-    font-size: 40px;
-    line-height: 1.15;
-    text-align: center;
-    color: #fff;
-    letter-spacing: .02em;
-    text-shadow:
-      0 3px 0 #2f7fc4, 0 6px 0 rgba(47,127,196,.35),
+    margin: 2px 0;
+    font-size: 38px; line-height: 1.15; text-align: center;
+    color: #fff; letter-spacing: .02em;
+    text-shadow: 0 3px 0 #2f7fc4, 0 6px 0 rgba(47,127,196,.35),
       -2px 0 0 #2f7fc4, 2px 0 0 #2f7fc4, 0 -2px 0 #2f7fc4;
   }
   .tagline {
-    margin: 8px 0 4px;
-    font-size: 16px;
-    font-weight: bold;
-    color: #37474f;
-    background: rgba(255,255,255,.8);
-    padding: 4px 14px;
-    border-radius: 999px;
+    margin: 6px 0 2px; font-size: 15px; font-weight: bold; color: #37474f;
+    background: rgba(255,255,255,.85); padding: 4px 14px; border-radius: 999px;
   }
-  .title-art {
+  .title-art { position: relative; width: 300px; height: 180px; margin-top: 4px; flex: 0 0 auto; }
+  .title-status { margin-top: 6px; }
+  .big-btn {
+    display: block; width: 100%;
+    margin-top: 14px; padding: 16px;
+    font-size: 23px; font-weight: bold;
+    color: #fff; background: #ff8f00;
+    border: none; border-radius: 16px; cursor: pointer;
+    box-shadow: 0 5px 0 #c66900;
+  }
+  .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c66900; }
+  .sub-btn-row { display: flex; gap: 10px; width: 100%; margin-top: 12px; }
+  .sub-btn {
+    flex: 1; padding: 12px 6px;
+    font-size: 16px; font-weight: bold; color: #2f7fc4;
+    background: #fff; border: 3px solid #2f7fc4; border-radius: 14px;
+    cursor: pointer; box-shadow: 0 3px 0 #2f7fc4;
+  }
+  .sub-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2f7fc4; }
+  .title-note { margin-top: auto; font-size: 12px; color: #78909c; text-align: center; line-height: 1.6; }
+
+  /* ---------- Map ---------- */
+  #screen-map { height: 100%; display: flex; flex-direction: column; background: linear-gradient(#aee3ff, #dff3ff 70%, #e8f7d9); }
+  #map-header {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px;
+  }
+  #map-header .map-title { font-size: 16px; font-weight: bold; color: #1c5a94; margin-right: auto; }
+  #map-area { position: relative; flex: 1 1 auto; overflow: hidden; }
+  #map-path { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .node {
+    position: absolute; width: 60px; height: 60px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #fff; border: 4px solid #2f7fc4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 3;
+    box-shadow: 0 3px 0 rgba(28,90,148,.5);
+    padding: 0;
+  }
+  .node .n-num { font-size: 11px; font-weight: bold; color: #78909c; line-height: 1; }
+  .node .n-emo { font-size: 23px; line-height: 1.1; }
+  .node.cleared { background: #fff8e1; border-color: #f9a825; }
+  .node.cleared .n-num { color: #f9a825; }
+  .node.current { animation: nodePulse 1.2s ease-in-out infinite; }
+  @keyframes nodePulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,143,0,.55); } 50% { box-shadow: 0 0 0 10px rgba(255,143,0,0); } }
+  .node.locked { background: #eceff1; border-color: #90a4ae; cursor: default; box-shadow: none; }
+  .node.hard { border-color: #d8402f; }
+  .node .n-hard {
+    position: absolute; top: -9px; right: -14px;
+    background: #d8402f; color: #fff; font-size: 9.5px; font-weight: bold;
+    padding: 1px 6px; border-radius: 999px;
+  }
+  .node .n-star { position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #f9a825; white-space: nowrap; }
+  .node.opening { animation: nodeOpen .55s ease-out; }
+  @keyframes nodeOpen { 0% { transform: translate(-50%,-50%) scale(.4) rotate(-14deg); } 60% { transform: translate(-50%,-50%) scale(1.25) rotate(6deg); } 100% { transform: translate(-50%,-50%) scale(1); } }
+  #map-walker { position: absolute; z-index: 5; pointer-events: none; transform-origin: 50% 100%; }
+  #map-walker.walk { animation: walkBob .18s ease-in-out infinite alternate; }
+  @keyframes walkBob { from { margin-top: 0; } to { margin-top: -5px; } }
+  #banner-slot {
+    flex: 0 0 56px; margin: 4px 10px 0;
+    border: 2px dashed #90a4ae; border-radius: 10px;
+    background: rgba(255,255,255,.55);
+    display: flex; align-items: center; justify-content: center;
+    color: #78909c; font-size: 12px; font-weight: bold;
+  }
+  #map-dock {
+    flex: 0 0 auto; display: flex; gap: 8px;
+    padding: 8px 10px 12px;
+  }
+  .dock-btn {
+    flex: 1; padding: 9px 1px 7px;
+    background: #fff; border: 3px solid #2f7fc4; border-radius: 14px;
+    font-size: 11.5px; font-weight: bold; color: #2f7fc4; letter-spacing: -0.02em;
+    cursor: pointer; box-shadow: 0 3px 0 #2f7fc4;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
     position: relative;
-    width: 300px;
-    height: 190px;
-    margin-top: 6px;
   }
-  .stage-list { width: 100%; margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
-  .stage-btn {
-    display: flex; align-items: center; gap: 12px;
-    width: 100%;
-    padding: 13px 16px;
-    font-size: 19px; font-weight: bold;
-    font-family: inherit;
-    color: #263238;
-    background: #fff;
-    border: 3px solid #2f7fc4;
-    border-radius: 16px;
-    cursor: pointer;
-    box-shadow: 0 3px 0 #2f7fc4;
+  .dock-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2f7fc4; }
+  .dock-btn .d-emo { font-size: 21px; }
+  .dock-btn .d-badge {
+    position: absolute; top: -7px; right: -4px;
+    background: #d8402f; color: #fff; font-size: 10px; font-weight: bold;
+    padding: 1px 7px; border-radius: 999px;
   }
-  .stage-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2f7fc4; }
-  .stage-btn .s-emo { font-size: 26px; }
-  .stage-btn .s-done { margin-left: auto; color: #f9a825; font-size: 18px; }
-  .stage-btn.locked { opacity: .55; border-color: #90a4ae; box-shadow: 0 3px 0 #90a4ae; cursor: default; }
-  .howto {
-    margin-top: auto;
-    font-size: 13px;
-    line-height: 1.7;
-    color: #546e7a;
-    text-align: center;
-  }
+  .dock-btn.done { opacity: .55; }
 
   /* ---------- Game HUD ---------- */
   #screen-game { height: 100%; display: flex; flex-direction: column; }
   #hud {
-    height: 66px;
-    flex: 0 0 66px;
-    display: flex; align-items: center; gap: 8px;
-    padding: 6px 10px;
-    background: #2f7fc4;
-    color: #fff;
-    z-index: 30;
+    flex: 0 0 auto;
+    display: flex; align-items: center; gap: 7px;
+    padding: 6px 9px;
+    background: #2f7fc4; color: #fff; z-index: 30;
   }
   #btn-back {
-    flex: 0 0 auto;
-    width: 38px; height: 38px;
-    font-size: 19px;
-    border: none; border-radius: 10px;
-    background: rgba(255,255,255,.22); color: #fff;
-    cursor: pointer;
+    flex: 0 0 auto; width: 36px; height: 36px;
+    font-size: 18px; border: none; border-radius: 10px;
+    background: rgba(255,255,255,.22); color: #fff; cursor: pointer;
   }
-  #hud-stage { font-size: 14px; font-weight: bold; white-space: nowrap; }
+  #hud-stage { font-size: 13.5px; font-weight: bold; white-space: nowrap; }
   #gauge-wrap { flex: 1 1 auto; min-width: 0; }
-  #gauge-label { font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; }
+  #gauge-label { font-size: 11.5px; font-weight: bold; display: flex; justify-content: space-between; }
   #gauge-label .lv { color: #ffe082; }
-  #gauge {
-    height: 12px;
-    background: rgba(255,255,255,.3);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-top: 3px;
+  #gauge { height: 11px; background: rgba(255,255,255,.3); border-radius: 999px; overflow: hidden; margin-top: 2px; }
+  #gauge-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffd54f, #ff8f00); border-radius: 999px; transition: width .3s; }
+  #hud-left { font-size: 12.5px; font-weight: bold; white-space: nowrap; }
+  #hud-hearts { font-size: 12.5px; white-space: nowrap; }
+
+  /* チュートリアルガイドバー */
+  #tut-bar {
+    flex: 0 0 auto;
+    display: flex; align-items: center; gap: 8px;
+    background: #fff8e1; border-bottom: 3px solid #f9a825;
+    padding: 7px 12px; z-index: 29;
   }
-  #gauge-fill {
-    height: 100%; width: 0%;
-    background: linear-gradient(90deg, #ffd54f, #ff8f00);
-    border-radius: 999px;
-    transition: width .3s;
+  #tut-bar .t-face { font-size: 24px; flex: 0 0 auto; }
+  #tut-text { font-size: 15px; font-weight: bold; color: #5d4037; line-height: 1.4; }
+  #tut-arrow {
+    position: absolute; z-index: 16; pointer-events: none;
+    font-size: 30px; transform: translate(-50%, -100%);
+    animation: arrowBounce .55s ease-in-out infinite alternate;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.3));
   }
-  #hud-left { font-size: 13px; font-weight: bold; white-space: nowrap; }
+  @keyframes arrowBounce { from { margin-top: 0; } to { margin-top: -9px; } }
+  #tut-finger {
+    position: absolute; z-index: 16; pointer-events: none;
+    font-size: 34px; transform: translate(-30%, -30%);
+    animation: fingerDrag 1.5s ease-in-out infinite;
+  }
+  @keyframes fingerDrag { 0%,100% { margin-left: -34px; } 50% { margin-left: 34px; } }
 
   /* ---------- Stage area ---------- */
-  #stage-area {
-    position: relative;
-    flex: 1 1 auto;
-    overflow: hidden;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-  }
+  #stage-area { position: relative; flex: 1 1 auto; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
   #stage-area.bg-living  { background: linear-gradient(#ffe9c9 0%, #ffe9c9 58%, #d9a066 58.2%, #c68b4e 100%); }
   #stage-area.bg-kitchen { background: linear-gradient(#e3f2fd 0%, #e3f2fd 58%, #b0bec5 58.2%, #90a4ae 100%); }
+  #stage-area.bg-kids    { background: linear-gradient(#fff3e0 0%, #fff3e0 58%, #ffcc80 58.2%, #ffb74d 100%); }
+  #stage-area.bg-bath    { background: linear-gradient(#e0f7fa 0%, #e0f7fa 58%, #80deea 58.2%, #4dd0e1 100%); }
   #stage-area.bg-garden  { background: linear-gradient(#aee3ff 0%, #c8f0c0 58%, #81c784 58.2%, #66bb6a 100%); }
-  .room-deco { position: absolute; pointer-events: none; }
+  #stage-area.bg-balcony { background: linear-gradient(#b3e5fc 0%, #b3e5fc 58%, #cfd8dc 58.2%, #b0bec5 100%); }
+  #stage-area.bg-garage  { background: linear-gradient(#eceff1 0%, #eceff1 58%, #90a4ae 58.2%, #78909c 100%); }
+  #stage-area.bg-bedroom { background: linear-gradient(#ede7f6 0%, #ede7f6 58%, #b39ddb 58.2%, #9575cd 100%); }
+  #stage-area.bg-attic   { background: linear-gradient(#d7ccc8 0%, #d7ccc8 58%, #a1887f 58.2%, #8d6e63 100%); }
 
-  /* family */
-  #family {
-    position: absolute; top: 10px; left: 10px;
-    display: flex; align-items: flex-start; gap: 7px;
-    z-index: 12; pointer-events: none;
-    max-width: 78%;
-  }
+  #family { position: absolute; top: 10px; left: 10px; display: flex; align-items: flex-start; gap: 7px; z-index: 12; pointer-events: none; max-width: 80%; }
   #family-face {
-    flex: 0 0 auto;
-    width: 48px; height: 48px;
-    background: #fff;
-    border: 2px solid #2f7fc4;
-    border-radius: 50%;
-    font-size: 29px;
-    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 auto; width: 48px; height: 48px;
+    background: #fff; border: 2px solid #2f7fc4; border-radius: 50%;
+    font-size: 29px; display: flex; align-items: center; justify-content: center;
   }
   #bubble {
-    background: #fff;
-    border: 2px solid #2f7fc4;
-    border-radius: 12px;
-    padding: 6px 10px;
-    font-size: 13.5px;
-    font-weight: bold;
-    line-height: 1.45;
-    color: #37474f;
-    opacity: 0;
-    transition: opacity .35s;
-    position: relative;
+    background: #fff; border: 2px solid #2f7fc4; border-radius: 12px;
+    padding: 6px 10px; font-size: 13.5px; font-weight: bold; line-height: 1.45;
+    color: #37474f; opacity: 0; transition: opacity .35s; position: relative;
   }
-  #bubble::before {
-    content: "";
-    position: absolute; left: -8px; top: 14px;
-    border: 5px solid transparent;
-    border-right: 6px solid #2f7fc4;
-  }
+  #bubble::before { content: ""; position: absolute; left: -8px; top: 14px; border: 5px solid transparent; border-right: 6px solid #2f7fc4; }
   #bubble.show { opacity: 1; }
 
-  /* objects */
-  .obj {
-    position: absolute;
-    transform: translate(-50%, -100%);
-    text-align: center;
-    z-index: 5;
-    pointer-events: none;
-    line-height: 1;
-  }
+  .obj { position: absolute; transform: translate(-50%, -100%); text-align: center; z-index: 5; pointer-events: none; line-height: 1; }
   .obj .emo { display: block; }
   .obj.ready .emo { animation: bob 1.1s ease-in-out infinite; filter: drop-shadow(0 0 7px rgba(255,255,255,.95)); }
   @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
   .obj .nm {
-    display: inline-block;
-    margin-top: 1px;
-    font-size: 10px;
-    color: #455a64;
-    background: rgba(255,255,255,.8);
-    padding: 1px 5px;
-    border-radius: 6px;
+    display: inline-block; margin-top: 1px; font-size: 10px; color: #455a64;
+    background: rgba(255,255,255,.8); padding: 1px 5px; border-radius: 6px;
   }
   .obj .fridge {
-    width: 48px; height: 68px;
-    margin: 0 auto;
+    width: 48px; height: 68px; margin: 0 auto;
     background: linear-gradient(#f2f9ff, #cfe6f7);
-    border: 3px solid #8fb0c9;
-    border-radius: 7px;
-    position: relative;
+    border: 3px solid #8fb0c9; border-radius: 7px; position: relative;
   }
-  .obj .fridge::before {
-    content: ""; position: absolute; left: 0; right: 0; top: 22px;
-    border-top: 3px solid #8fb0c9;
+  .obj .fridge::before { content: ""; position: absolute; left: 0; right: 0; top: 22px; border-top: 3px solid #8fb0c9; }
+  .obj .fridge::after { content: ""; position: absolute; right: 5px; top: 7px; width: 4px; height: 11px; background: #8fb0c9; border-radius: 2px; box-shadow: 0 30px 0 #8fb0c9; }
+  .obj .ring {
+    position: absolute; left: 50%; top: -16px; transform: translateX(-50%);
+    width: 30px; height: 30px; border-radius: 50%;
+    display: none; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: bold; color: #1c5a94;
   }
-  .obj .fridge::after {
-    content: ""; position: absolute; right: 5px; top: 7px;
-    width: 4px; height: 11px;
-    background: #8fb0c9; border-radius: 2px;
-    box-shadow: 0 30px 0 #8fb0c9;
+  .obj .ring i {
+    background: #fff; width: 21px; height: 21px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-style: normal;
   }
   .suck-pop {
-    position: absolute;
-    z-index: 14;
-    font-size: 15px; font-weight: bold;
-    color: #2f7fc4;
-    text-shadow: 0 1px 0 #fff, 0 0 6px #fff;
-    pointer-events: none;
+    position: absolute; z-index: 14; font-size: 15px; font-weight: bold; color: #2f7fc4;
+    text-shadow: 0 1px 0 #fff, 0 0 6px #fff; pointer-events: none;
     animation: pop .45s ease-out forwards;
   }
   @keyframes pop { 0% { transform: translate(-50%,-50%) scale(.6); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(-50%,-140%) scale(1.15); opacity: 0; } }
-
-  /* ---------- Mizu (CSS placeholder art) ---------- */
-  .mz {
-    position: absolute;
-    width: 56px; height: 80px;
-    left: 0; top: 0;
-    z-index: 10;
-    pointer-events: none;
-  }
-  .mz-pack {
-    position: absolute; left: 1px; top: 30px;
-    width: 15px; height: 24px;
-    background: #fb8c00;
-    border-radius: 5px;
-    box-shadow: inset 0 -6px 0 rgba(0,0,0,.12);
-  }
-  .mz-body {
-    position: absolute; left: 13px; top: 29px;
-    width: 30px; height: 30px;
-    background: linear-gradient(90deg, #3a7bd5 0 32%, #ffffff 32% 68%, #3a7bd5 68%);
-    border-radius: 9px 9px 6px 6px;
-  }
-  .mz-arm {
-    position: absolute; left: 36px; top: 40px;
-    width: 19px; height: 8px;
-    background: #3a7bd5;
-    border-radius: 4px;
-    transform: rotate(38deg);
-    transform-origin: left center;
-  }
-  .mz-legs { position: absolute; left: 16px; top: 58px; width: 26px; height: 14px; }
-  .mz-legs i {
-    position: absolute; top: 0;
-    width: 9px; height: 13px;
-    background: #37474f;
-    border-radius: 0 0 3px 3px;
-  }
-  .mz-legs i::after {
-    content: ""; position: absolute; bottom: -3px; left: -1px;
-    width: 12px; height: 5px;
-    background: #e2483d; border-radius: 3px;
-  }
-  .mz-legs i:first-child { left: 1px; }
-  .mz-legs i:last-child { left: 15px; }
-  .mz-head {
-    position: absolute; left: 11px; top: 0;
-    width: 35px; height: 35px;
-    background: #ffdcb8;
-    border-radius: 50%;
-  }
-  .mz-hair {
-    position: absolute; left: -1px; top: -3px;
-    width: 37px; height: 19px;
-    background: #212121;
-    border-radius: 19px 19px 8px 8px;
-  }
-  .mz-eye {
-    position: absolute; right: 6px; top: 17px;
-    width: 5px; height: 6px;
-    background: #263238; border-radius: 50%;
-  }
-  .mz-cheek {
-    position: absolute; right: 1px; top: 23px;
-    width: 8px; height: 5px;
-    background: rgba(255,138,128,.65); border-radius: 50%;
-  }
-  .mz-mouth {
-    position: absolute; right: 5px; top: 24px;
-    width: 7px; height: 4px;
-    border-bottom: 2px solid #263238;
-    border-radius: 0 0 6px 6px;
-  }
-  .mz-stars {
-    position: absolute; left: 20px; top: -14px;
-    font-size: 20px;
-    display: none;
-  }
-  .mz.fallen .mz-stars { display: block; }
-
-  /* ---------- Vacuum ---------- */
-  #vacuum {
-    position: absolute;
-    left: 0; top: 0;
-    width: 58px; height: 40px;
-    z-index: 9;
-    pointer-events: none;
-  }
-  .vac-body {
-    position: absolute; left: 2px; top: 2px;
-    width: 54px; height: 30px;
-    background: linear-gradient(#ef6359, #c62828);
-    border-radius: 15px 15px 9px 9px;
-    box-shadow: inset 0 -6px 0 rgba(0,0,0,.15);
-  }
-  .vac-body::before {
-    content: ""; position: absolute; left: 10px; top: 6px;
-    width: 16px; height: 8px;
-    background: rgba(255,255,255,.5); border-radius: 5px;
-  }
-  .vac-light {
-    position: absolute; right: 8px; top: 7px;
-    width: 9px; height: 9px;
-    background: #ffe082; border-radius: 50%;
-    box-shadow: 0 0 7px #ffe082;
-  }
-  .vac-wheel {
-    position: absolute; left: 8px; bottom: 0;
-    width: 13px; height: 13px;
-    background: #37474f; border-radius: 50%;
-    box-shadow: 30px 0 0 #37474f;
-  }
-  #nozzle {
-    position: absolute;
-    left: 0; top: 0;
-    width: 42px; height: 15px;
-    background: #546e7a;
-    clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
-    z-index: 8;
-    pointer-events: none;
-  }
-  #hose-svg {
-    position: absolute; left: 0; top: 0;
-    width: 100%; height: 100%;
-    z-index: 7;
-    pointer-events: none;
-  }
-  #hose-path { stroke: #455a64; stroke-width: 5.5; fill: none; stroke-linecap: round; }
-
-  #toast {
-    position: absolute;
-    left: 50%; top: 34%;
-    transform: translate(-50%, -50%) scale(.7);
-    font-size: 27px; font-weight: bold;
-    color: #fff;
-    text-shadow: 0 2px 0 #2f7fc4, 0 0 12px rgba(47,127,196,.6);
-    opacity: 0;
-    z-index: 20;
-    pointer-events: none;
-    white-space: nowrap;
-  }
-  #toast.show { animation: toastA 1.6s ease-out forwards; }
-  @keyframes toastA {
-    0% { opacity: 0; transform: translate(-50%,-50%) scale(.7); }
-    15% { opacity: 1; transform: translate(-50%,-50%) scale(1.08); }
-    30% { transform: translate(-50%,-50%) scale(1); }
-    80% { opacity: 1; }
-    100% { opacity: 0; transform: translate(-50%,-60%) scale(1); }
-  }
-  .confetti {
-    position: absolute; z-index: 15; pointer-events: none;
-    animation: confFall 1.4s ease-in forwards;
-  }
-  @keyframes confFall { to { transform: translateY(190px) rotate(300deg); opacity: 0; } }
-
-  /* ---------- Clear overlay ---------- */
-  #clear-overlay {
-    position: absolute; inset: 0;
-    background: rgba(38,50,56,.5);
-    display: flex; align-items: center; justify-content: center;
-    z-index: 40;
-  }
-  .clear-card {
-    background: #fff;
-    border-radius: 22px;
-    padding: 24px 22px 18px;
-    width: 82%;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0,0,0,.3);
-  }
-  .clear-title { font-size: 34px; font-weight: bold; color: #2f7fc4; }
-  .clear-stars { font-size: 30px; color: #f9a825; letter-spacing: 4px; margin: 4px 0; }
-  .clear-stars .off { color: #cfd8dc; }
-  #clear-msg { font-size: 14px; color: #546e7a; margin: 4px 0 14px; line-height: 1.6; }
-  #btn-next {
-    display: block; width: 100%;
-    padding: 15px;
-    font-size: 21px; font-weight: bold; font-family: inherit;
-    color: #fff; background: #2f7fc4;
-    border: none; border-radius: 14px;
-    cursor: pointer;
-    box-shadow: 0 4px 0 #1c5a94;
-  }
-  #btn-next:active { transform: translateY(2px); box-shadow: 0 2px 0 #1c5a94; }
-  #btn-retry {
-    display: block; width: 60%;
-    margin: 12px auto 0;
-    padding: 9px;
-    font-size: 15px; font-weight: bold; font-family: inherit;
-    color: #2f7fc4; background: #e3f2fd;
-    border: none; border-radius: 11px;
-    cursor: pointer;
-  }
-  #btn-map {
-    display: block; margin: 10px auto 0;
-    font-size: 13.5px; font-family: inherit;
-    color: #78909c; background: none; border: none;
-    text-decoration: underline; cursor: pointer;
-  }
 </style>
 </head>
 <body>
 <div id="app">
+<style>
+  /* ---------- Mizu (CSS placeholder art) ---------- */
+  .mz { position: absolute; width: 56px; height: 80px; left: 0; top: 0; z-index: 10; pointer-events: none; }
+  .mz-pack { position: absolute; left: 1px; top: 30px; width: 15px; height: 24px; background: #fb8c00; border-radius: 5px; box-shadow: inset 0 -6px 0 rgba(0,0,0,.12); }
+  .mz-body { position: absolute; left: 13px; top: 29px; width: 30px; height: 30px; background: linear-gradient(90deg, #3a7bd5 0 32%, #ffffff 32% 68%, #3a7bd5 68%); border-radius: 9px 9px 6px 6px; }
+  .mz-arm { position: absolute; left: 36px; top: 40px; width: 19px; height: 8px; background: #3a7bd5; border-radius: 4px; transform: rotate(38deg); transform-origin: left center; }
+  .mz-legs { position: absolute; left: 16px; top: 58px; width: 26px; height: 14px; }
+  .mz-legs i { position: absolute; top: 0; width: 9px; height: 13px; background: #37474f; border-radius: 0 0 3px 3px; }
+  .mz-legs i::after { content: ""; position: absolute; bottom: -3px; left: -1px; width: 12px; height: 5px; background: #e2483d; border-radius: 3px; }
+  .mz-legs i:first-child { left: 1px; }
+  .mz-legs i:last-child { left: 15px; }
+  .mz-head { position: absolute; left: 11px; top: 0; width: 35px; height: 35px; background: #ffdcb8; border-radius: 50%; }
+  .mz-hair { position: absolute; left: -1px; top: -3px; width: 37px; height: 19px; background: #212121; border-radius: 19px 19px 8px 8px; }
+  .mz-eye { position: absolute; right: 6px; top: 17px; width: 5px; height: 6px; background: #263238; border-radius: 50%; }
+  .mz-cheek { position: absolute; right: 1px; top: 23px; width: 8px; height: 5px; background: rgba(255,138,128,.65); border-radius: 50%; }
+  .mz-mouth { position: absolute; right: 5px; top: 24px; width: 7px; height: 4px; border-bottom: 2px solid #263238; border-radius: 0 0 6px 6px; }
+  .mz-stars { position: absolute; left: 20px; top: -14px; font-size: 20px; display: none; }
+  .mz.fallen .mz-stars { display: block; }
 
-  <!-- Title / stage select -->
+  /* ---------- Vacuum ---------- */
+  #vacuum { position: absolute; left: 0; top: 0; width: 58px; height: 40px; z-index: 9; pointer-events: none; }
+  .vac-body { position: absolute; left: 2px; top: 2px; width: 54px; height: 30px; background: linear-gradient(#ef6359, #c62828); border-radius: 15px 15px 9px 9px; box-shadow: inset 0 -6px 0 rgba(0,0,0,.15); }
+  .vac-body::before { content: ""; position: absolute; left: 10px; top: 6px; width: 16px; height: 8px; background: rgba(255,255,255,.5); border-radius: 5px; }
+  .vac-light { position: absolute; right: 8px; top: 7px; width: 9px; height: 9px; background: #ffe082; border-radius: 50%; box-shadow: 0 0 7px #ffe082; }
+  .vac-wheel { position: absolute; left: 8px; bottom: 0; width: 13px; height: 13px; background: #37474f; border-radius: 50%; box-shadow: 30px 0 0 #37474f; }
+  #nozzle { position: absolute; left: 0; top: 0; width: 42px; height: 15px; background: #546e7a; clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); z-index: 8; pointer-events: none; }
+  #hose-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
+  #hose-path { stroke: #455a64; stroke-width: 5.5; fill: none; stroke-linecap: round; }
+
+  #toast {
+    position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%) scale(.7);
+    font-size: 27px; font-weight: bold; color: #fff;
+    text-shadow: 0 2px 0 #2f7fc4, 0 0 12px rgba(47,127,196,.6);
+    opacity: 0; z-index: 20; pointer-events: none; white-space: nowrap;
+  }
+  #toast.show { animation: toastA 1.6s ease-out forwards; }
+  @keyframes toastA { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.7); } 15% { opacity: 1; transform: translate(-50%,-50%) scale(1.08); } 30% { transform: translate(-50%,-50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-60%) scale(1); } }
+  .confetti { position: absolute; z-index: 15; pointer-events: none; animation: confFall 1.4s ease-in forwards; }
+  @keyframes confFall { to { transform: translateY(190px) rotate(300deg); opacity: 0; } }
+
+  /* ---------- Overlays / modals ---------- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 40;
+    background: rgba(38,50,56,.5);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card {
+    background: #fff; border-radius: 22px;
+    padding: 22px 20px 16px; width: 84%; max-width: 350px;
+    text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.3);
+    max-height: 88%; overflow-y: auto;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 24px; color: #2f7fc4; }
+  .card p { font-size: 14px; color: #546e7a; line-height: 1.65; margin: 6px 0; }
+  .clear-title { font-size: 34px; font-weight: bold; color: #2f7fc4; }
+  .clear-stars { font-size: 30px; color: #f9a825; letter-spacing: 4px; margin: 4px 0; }
+  .clear-stars .off { color: #cfd8dc; }
+  .btn-primary {
+    display: block; width: 100%; padding: 15px; margin-top: 12px;
+    font-size: 21px; font-weight: bold;
+    color: #fff; background: #2f7fc4; border: none; border-radius: 14px;
+    cursor: pointer; box-shadow: 0 4px 0 #1c5a94;
+  }
+  .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #1c5a94; }
+  .btn-primary.orange { background: #ff8f00; box-shadow: 0 4px 0 #c66900; }
+  .btn-primary:disabled { background: #b0bec5; box-shadow: 0 4px 0 #78909c; cursor: default; }
+  .btn-small {
+    display: block; width: 62%; margin: 12px auto 0; padding: 9px;
+    font-size: 15px; font-weight: bold; color: #2f7fc4;
+    background: #e3f2fd; border: none; border-radius: 11px; cursor: pointer;
+  }
+  .btn-text {
+    display: block; margin: 10px auto 0; font-size: 13.5px;
+    color: #78909c; background: none; border: none;
+    text-decoration: underline; cursor: pointer;
+  }
+  .reward-line { font-size: 16px; font-weight: bold; color: #ef6c00; margin: 4px 0; }
+
+  /* あそびかた */
+  .howto-step { display: flex; align-items: center; gap: 12px; text-align: left; margin: 12px 0; }
+  .howto-step .h-art {
+    flex: 0 0 64px; height: 64px; border-radius: 14px;
+    background: #e3f2fd; display: flex; align-items: center; justify-content: center;
+    font-size: 34px; position: relative; overflow: hidden;
+  }
+  .howto-step .h-txt { font-size: 14px; font-weight: bold; color: #37474f; line-height: 1.5; }
+  .howto-step .h-txt small { display: block; font-size: 12px; color: #78909c; font-weight: normal; }
+
+  /* クロスプロモ */
+  .promo-row {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; padding: 10px 12px; margin-top: 9px;
+    background: #f5fafd; border: 2px solid #b3d7f2; border-radius: 14px;
+    cursor: pointer; text-align: left;
+  }
+  .promo-row .p-emo { font-size: 30px; }
+  .promo-row .p-name { font-size: 16px; font-weight: bold; color: #37474f; }
+  .promo-row .p-desc { font-size: 11.5px; color: #78909c; }
+  .promo-row .p-go { margin-left: auto; font-size: 12px; font-weight: bold; color: #2f7fc4; white-space: nowrap; }
+
+  /* オプション行 */
+  .opt-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 2px; border-bottom: 1px solid #eceff1; font-size: 15px; font-weight: bold; color: #37474f; }
+  .toggle {
+    width: 56px; height: 30px; border-radius: 999px; border: none; cursor: pointer;
+    background: #b0bec5; position: relative; transition: background .2s;
+  }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .toggle.on { background: #2f7fc4; }
+  .toggle.on::after { left: 29px; }
+
+  #fake-ad .ad-box {
+    background: #263238; color: #fff; border-radius: 16px;
+    padding: 34px 18px; width: 84%; text-align: center;
+  }
+  #fake-ad .ad-box .ad-emo { font-size: 52px; }
+  #fake-ad .ad-box p { color: #cfd8dc; font-size: 14px; line-height: 1.6; }
+</style>
+
+  <!-- Title -->
   <section id="screen-title">
     <h1>ミズーの<br>なんでもそうじき</h1>
     <p class="tagline">そうじきで、家ごと吸っちゃう！？</p>
     <div class="title-art" id="title-art"></div>
-    <div class="stage-list" id="stage-list"></div>
-    <p class="howto">ドラッグでミズーを動かして、物を吸おう。<br>吸うほど掃除機がパワーアップ！<br>大きな物は、じゅうぶん強くなってから近づいてね。</p>
+    <div class="status-row title-status" id="title-status"></div>
+    <button class="big-btn" id="btn-to-map">▶ あそぶ</button>
+    <div class="sub-btn-row">
+      <button class="sub-btn" id="btn-promo-title">🎮 ほかのゲーム</button>
+      <button class="sub-btn" id="btn-howto-title">📖 あそびかた</button>
+    </div>
+    <p class="title-note">ドラッグでミズーを動かして、物を吸おう。<br>吸うほど掃除機がパワーアップ！</p>
+  </section>
+
+  <!-- Map -->
+  <section id="screen-map" class="hidden">
+    <div id="map-header">
+      <span class="map-title">🗺️ おそうじマップ</span>
+      <span class="status-row" id="map-status"></span>
+    </div>
+    <div id="map-area">
+      <svg id="map-path" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polyline id="map-polyline" points="" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+        <polyline id="map-polyline2" points="" fill="none" stroke="#2f7fc4" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.4 2" opacity="0.7"/>
+      </svg>
+      <div id="map-nodes"></div>
+      <div id="map-walker"></div>
+    </div>
+    <div id="banner-slot">📢 広告スペース（仮）</div>
+    <div id="map-dock">
+      <button class="dock-btn" id="dock-daily"><span class="d-emo">📅</span>デイリー<span class="d-badge hidden" id="daily-badge">NEW</span></button>
+      <button class="dock-btn" id="dock-howto"><span class="d-emo">📖</span>あそびかた</button>
+      <button class="dock-btn" id="dock-promo"><span class="d-emo">🎮</span>ほかのゲーム</button>
+      <button class="dock-btn" id="dock-options"><span class="d-emo">⚙️</span>オプション</button>
+      <button class="dock-btn" id="dock-title"><span class="d-emo">🏠</span>タイトル</button>
+    </div>
   </section>
 
   <!-- Game -->
@@ -440,11 +411,16 @@
       <button id="btn-back" aria-label="もどる">←</button>
       <div id="hud-stage">リビング</div>
       <div id="gauge-wrap">
-        <div id="gauge-label"><span>そうじきパワー</span><span class="lv" id="gauge-lv">Lv.1</span></div>
+        <div id="gauge-label"><span>パワー</span><span class="lv" id="gauge-lv">Lv.1</span></div>
         <div id="gauge"><div id="gauge-fill"></div></div>
       </div>
+      <div id="hud-hearts">❤️5</div>
       <div id="hud-left">のこり 0</div>
     </header>
+    <div id="tut-bar" class="hidden">
+      <span class="t-face">👩</span>
+      <span id="tut-text"></span>
+    </div>
     <div id="stage-area">
       <div id="family"><div id="family-face">👩</div><div id="bubble"></div></div>
       <svg id="hose-svg"><path id="hose-path" d=""/></svg>
@@ -452,38 +428,126 @@
       <div id="vacuum"><div class="vac-body"><div class="vac-light"></div></div><div class="vac-wheel"></div></div>
       <div id="nozzle"></div>
       <div id="mizu-slot"></div>
+      <div id="tut-arrow" class="hidden">⬇️</div>
+      <div id="tut-finger" class="hidden">👆</div>
       <div id="toast"></div>
     </div>
   </section>
 
   <!-- Clear -->
-  <div id="clear-overlay" class="hidden">
-    <div class="clear-card">
+  <div id="clear-overlay" class="overlay hidden">
+    <div class="card">
       <div class="clear-title">クリア！</div>
       <div class="clear-stars" id="clear-stars">★★★</div>
       <p id="clear-msg"></p>
-      <button id="btn-next">つぎへ</button>
-      <button id="btn-retry">もう一度</button>
-      <button id="btn-map">マップへ</button>
+      <div class="reward-line hidden" id="clear-reward"></div>
+      <button class="btn-primary orange" id="btn-next">つぎへ</button>
+      <button class="btn-small" id="btn-retry">もう一度</button>
+    </div>
+  </div>
+
+  <!-- 次の面スタート確認（マップ歩行後） -->
+  <div id="choice-overlay" class="overlay hidden">
+    <div class="card">
+      <h2 id="choice-title">つぎの おへや</h2>
+      <p id="choice-desc"></p>
+      <button class="btn-primary orange" id="btn-choice-start">▶ スタート</button>
+      <button class="btn-small" id="btn-choice-map">マップに戻る</button>
+    </div>
+  </div>
+
+  <!-- ハート -->
+  <div id="heart-overlay" class="overlay hidden">
+    <div class="card">
+      <h2>❤️ ハートが ないよ</h2>
+      <p id="heart-timer-text">時間で 少しずつ 回復するよ。</p>
+      <button class="btn-primary" id="btn-heart-coin">🪙 50コインで 全回復</button>
+      <button class="btn-primary orange" id="btn-heart-ad">📺 広告を見て 全回復</button>
+      <button class="btn-small" id="btn-heart-close">とじる</button>
+    </div>
+  </div>
+
+  <!-- 連続ログイン -->
+  <div id="streak-overlay" class="overlay hidden">
+    <div class="card">
+      <h2>🔥 ログインボーナス</h2>
+      <p id="streak-text"></p>
+      <div class="reward-line" id="streak-reward"></div>
+      <button class="btn-primary orange" id="btn-streak-ok">もらう</button>
+    </div>
+  </div>
+
+  <!-- あそびかた -->
+  <div id="howto-overlay" class="overlay hidden">
+    <div class="card">
+      <h2>📖 あそびかた</h2>
+      <div class="howto-step">
+        <div class="h-art">👆</div>
+        <div class="h-txt">ドラッグで ミズーを うごかす<small>掃除機の ノズルを 物に 近づけてね</small></div>
+      </div>
+      <div class="howto-step">
+        <div class="h-art">🧦</div>
+        <div class="h-txt">小さい物から 吸おう<small>吸うと パワーが たまっていくよ</small></div>
+      </div>
+      <div class="howto-step">
+        <div class="h-art">🛋️</div>
+        <div class="h-txt">パワーアップで 大きな物も！<small>Lv.2で いす、Lv.3で ソファや 車も 吸える</small></div>
+      </div>
+      <div class="howto-step">
+        <div class="h-art">💫</div>
+        <div class="h-txt">大きな物は まだ近づくと…<small>掃除機に 引っ張られて 転んじゃう！ じゅうぶん 強くなってからね</small></div>
+      </div>
+      <div class="howto-step">
+        <div class="h-art">🐌</div>
+        <div class="h-txt">重い物は じっくり吸う<small>ノズルを 近づけたまま 待つと だんだん 吸い込めるよ</small></div>
+      </div>
+      <button class="btn-primary" id="btn-howto-close">とじる</button>
+    </div>
+  </div>
+
+  <!-- ほかのゲーム -->
+  <div id="promo-overlay" class="overlay hidden">
+    <div class="card">
+      <h2>🎮 ほかのゲーム</h2>
+      <p>ミズー一家の ゲームは ほかにも あるよ！</p>
+      <div id="promo-list"></div>
+      <button class="btn-small" id="btn-promo-close">とじる</button>
+    </div>
+  </div>
+
+  <!-- オプション -->
+  <div id="options-overlay" class="overlay hidden">
+    <div class="card">
+      <h2>⚙️ オプション</h2>
+      <div class="opt-row"><span>🔊 サウンド</span><button class="toggle on" id="opt-sound" aria-label="サウンド切替"></button></div>
+      <div class="opt-row"><span>💾 セーブデータ</span><button class="btn-small" style="width:auto;margin:0;padding:7px 14px;" id="opt-reset">けす</button></div>
+      <p style="font-size:11.5px;">※ 絵は仮素材です（本番では差し替わります）</p>
+      <button class="btn-primary" id="btn-options-close">とじる</button>
+    </div>
+  </div>
+
+  <!-- 広告（仮） -->
+  <div id="fake-ad" class="overlay hidden" style="z-index:60;">
+    <div class="ad-box">
+      <div class="ad-emo">🧹✨</div>
+      <p>広告（仮表示）<br>本番では ここに 広告が 入ります</p>
+      <p id="fake-ad-count" style="font-size:20px;font-weight:bold;color:#fff;">2</p>
     </div>
   </div>
 
 </div>
 
-<script>
+<script id="gamedata">
 "use strict";
-/* ================= Data ================= */
-/* tier: 1=小(値1) 2=中(値2) 3=大(値3) / x,y は床の接地点（割合） */
+// === GAMEDATA BEGIN ===
+/* tier: 1=小(値1) 2=中(値2) 3=大(値3) / x,y は床の接地点（割合）
+   type: "flee"=逃げる "hop"=跳ねて逃げる "heavy"=じっくり吸う（heavyTime秒）
+   wind: true の面は 突風で tier1 が流される */
+const TIER_VALUE = { 1: 1, 2: 2, 3: 3 };
+const TIER_SIZE = { 1: 37, 2: 58, 3: 88 };
 const STAGES = [
-  {
-    name: "リビング", bg: "bg-living", emo: "🛋️",
-    family: { face: "👩", name: "ママ",
-      start: "おかたづけ、よろしくね！",
-      fall: "あらあら、大丈夫？",
-      power2: "あら！ いすも吸えるの？",
-      power3: "ソファまで…！？",
-      big: "ほんとに吸っちゃった…",
-      clear: "ぴっかぴか！ ありがとう！" },
+  { name: "リビング", bg: "bg-living", emo: "🛋️",
+    family: { face: "👩", start: "おかたづけ、よろしくね！", fall: "あらあら、大丈夫？", power2: "あら！ いすも吸えるの？", power3: "ソファまで…！？", big: "ほんとに吸っちゃった…", clear: "ぴっかぴか！ ありがとう！" },
     objects: [
       { emo: "🧦", nm: "くつした", tier: 1, x: 0.12, y: 0.80 },
       { emo: "🍌", nm: "バナナ", tier: 1, x: 0.30, y: 0.91 },
@@ -495,17 +559,9 @@ const STAGES = [
       { emo: "📺", nm: "テレビ", tier: 2, x: 0.56, y: 0.87 },
       { emo: "🪑", nm: "いす", tier: 2, x: 0.81, y: 0.71 },
       { emo: "🛋️", nm: "ソファ", tier: 3, x: 0.44, y: 0.94 }
-    ]
-  },
-  {
-    name: "キッチン", bg: "bg-kitchen", emo: "🍳",
-    family: { face: "👨", name: "パパ",
-      start: "キッチンも たのむぞ！",
-      fall: "おっとっと！",
-      power2: "れいぞうこも いけるか？",
-      power3: "食器棚まで吸う気か！？",
-      big: "ほんとに吸っちゃった…",
-      clear: "すっきりしたなぁ！" },
+    ] },
+  { name: "キッチン", bg: "bg-kitchen", emo: "🍳",
+    family: { face: "👨", start: "キッチンも たのむぞ！", fall: "おっとっと！", power2: "れいぞうこも いけるか？", power3: "食器棚まで吸う気か！？", big: "ほんとに吸っちゃった…", clear: "すっきりしたなぁ！" },
     objects: [
       { emo: "🥫", nm: "かんづめ", tier: 1, x: 0.10, y: 0.82 },
       { emo: "🍾", nm: "ボトル", tier: 1, x: 0.28, y: 0.91 },
@@ -518,42 +574,332 @@ const STAGES = [
       { emo: "🪑", nm: "いす", tier: 2, x: 0.58, y: 0.85 },
       { emo: "🪑", nm: "いす", tier: 2, x: 0.85, y: 0.79 },
       { emo: "🗄️", nm: "しょっきだな", tier: 3, x: 0.60, y: 0.94 }
-    ]
-  },
-  {
-    name: "お庭", bg: "bg-garden", emo: "🌳",
-    family: { face: "🧑", name: "お兄ちゃん",
-      start: "お庭も やっちゃおう！",
-      fall: "だいじょうぶかー？",
-      power2: "自転車も吸える！",
-      power3: "まさか 車まで…！？",
-      big: "車を吸っちゃった！！",
-      clear: "庭が すっかすかだ！" },
+    ] },
+  { name: "子ども部屋", bg: "bg-kids", emo: "🧸",
+    family: { face: "🧑", start: "おもちゃが 逃げるぞ！", fall: "だいじょうぶかー？", power2: "本棚も 吸えるぞ！", power3: "ベッドまで！？", big: "ベッドが 消えた…！", clear: "おもちゃ箱より すごい！" },
+    objects: [
+      { emo: "🧸", nm: "ぬいぐるみ", tier: 1, x: 0.12, y: 0.82 },
+      { emo: "🚂", nm: "きかんしゃ", tier: 1, x: 0.30, y: 0.70 },
+      { emo: "🪀", nm: "ヨーヨー", tier: 1, x: 0.48, y: 0.90 },
+      { emo: "🧩", nm: "パズル", tier: 1, x: 0.66, y: 0.76 },
+      { emo: "🎈", nm: "ふうせん", tier: 1, x: 0.84, y: 0.88 },
+      { emo: "🚙", nm: "にげる車", tier: 1, type: "flee", x: 0.52, y: 0.82 },
+      { emo: "📚", nm: "ほんだな", tier: 2, x: 0.18, y: 0.92 },
+      { emo: "🪑", nm: "いす", tier: 2, x: 0.78, y: 0.70 },
+      { emo: "🛏️", nm: "ベッド", tier: 3, x: 0.46, y: 0.95 }
+    ] },
+  { name: "お風呂場", bg: "bg-bath", emo: "🛁",
+    family: { face: "👩", start: "お風呂場も おねがいね", fall: "つるっと した？", power2: "バケツも 吸えるね", power3: "バスタブまで…！？", big: "バスタブが 消えた！", clear: "ピカピカで 気持ちいい！" },
+    objects: [
+      { emo: "🧼", nm: "せっけん", tier: 1, x: 0.11, y: 0.83 },
+      { emo: "🧴", nm: "シャンプー", tier: 1, x: 0.28, y: 0.70 },
+      { emo: "🪥", nm: "はぶらし", tier: 1, x: 0.44, y: 0.90 },
+      { emo: "🧽", nm: "スポンジ", tier: 1, x: 0.62, y: 0.78 },
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.80, y: 0.91 },
+      { emo: "🦆", nm: "はねるアヒル", tier: 1, type: "hop", x: 0.55, y: 0.68 },
+      { emo: "🪣", nm: "バケツ", tier: 2, x: 0.20, y: 0.93 },
+      { emo: "🧺", nm: "かご", tier: 2, x: 0.84, y: 0.76 },
+      { emo: "🛁", nm: "バスタブ", tier: 3, x: 0.50, y: 0.95 }
+    ] },
+  { name: "お庭", bg: "bg-garden", emo: "🌳",
+    family: { face: "🧑", start: "お庭も やっちゃおう！", fall: "だいじょうぶかー？", power2: "自転車も吸える！", power3: "大きな木まで…！？", big: "木が 消えちゃった！", clear: "庭が すっかすかだ！" },
     objects: [
       { emo: "🍂", nm: "おちば", tier: 1, x: 0.10, y: 0.84 },
       { emo: "🥫", nm: "あきかん", tier: 1, x: 0.26, y: 0.70 },
       { emo: "⚽", nm: "ボール", tier: 1, x: 0.42, y: 0.91 },
-      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.60, y: 0.80 },
-      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.78, y: 0.91 },
-      { emo: "🪣", nm: "バケツ", tier: 1, x: 0.90, y: 0.72 },
-      { emo: "🚲", nm: "じてんしゃ", tier: 2, x: 0.20, y: 0.91 },
-      { emo: "🪴", nm: "うえきばち", tier: 2, x: 0.52, y: 0.85 },
-      { emo: "🪴", nm: "うえきばち", tier: 2, x: 0.74, y: 0.68 },
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.62, y: 0.80 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.80, y: 0.91 },
+      { emo: "🚲", nm: "じてんしゃ", tier: 2, x: 0.20, y: 0.92 },
+      { emo: "🪴", nm: "重い うえきばち", tier: 2, type: "heavy", heavyTime: 1.4, x: 0.68, y: 0.88 },
+      { emo: "🌳", nm: "大きな木", tier: 3, x: 0.46, y: 0.95 }
+    ] },
+  { name: "ベランダ", bg: "bg-balcony", emo: "👕", wind: true,
+    family: { face: "👩", start: "風で 洗濯物が 飛んじゃう！", fall: "あらあら、大丈夫？", power2: "植木も 吸えるの？", power3: "大きな植木まで…！？", big: "ほんとに吸っちゃった…", clear: "洗濯物、回収完了！" },
+    objects: [
+      { emo: "👕", nm: "シャツ", tier: 1, x: 0.11, y: 0.82 },
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.27, y: 0.70 },
+      { emo: "🩳", nm: "ズボン", tier: 1, x: 0.43, y: 0.90 },
+      { emo: "👖", nm: "ジーンズ", tier: 1, x: 0.60, y: 0.77 },
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.76, y: 0.90 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.88, y: 0.70 },
+      { emo: "🪴", nm: "うえきばち", tier: 2, x: 0.20, y: 0.93 },
+      { emo: "🧺", nm: "せんたくかご", tier: 2, x: 0.82, y: 0.83 },
+      { emo: "🌳", nm: "大きな植木", tier: 3, x: 0.50, y: 0.95 }
+    ] },
+  { name: "ガレージ", bg: "bg-garage", emo: "🚗",
+    family: { face: "👨", start: "ガレージの 工具は 重いぞ", fall: "おっとっと！", power2: "工具箱は じっくりだな", power3: "エンジンまで！？", big: "エンジンが 消えた…", clear: "ガレージが 広くなった！" },
+    objects: [
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.10, y: 0.83 },
+      { emo: "🥫", nm: "オイルかん", tier: 1, x: 0.26, y: 0.70 },
+      { emo: "🔩", nm: "ボルト", tier: 1, x: 0.42, y: 0.90 },
+      { emo: "🔧", nm: "レンチ", tier: 1, x: 0.60, y: 0.78 },
+      { emo: "🍾", nm: "ボトル", tier: 1, x: 0.78, y: 0.90 },
+      { emo: "🧰", nm: "重い工具箱", tier: 2, type: "heavy", heavyTime: 1.4, x: 0.18, y: 0.93 },
+      { emo: "🛞", nm: "重いタイヤ", tier: 2, type: "heavy", heavyTime: 1.6, x: 0.55, y: 0.86 },
+      { emo: "🪣", nm: "バケツ", tier: 2, x: 0.84, y: 0.72 },
+      { emo: "⚙️", nm: "エンジン", tier: 3, x: 0.44, y: 0.95 }
+    ] },
+  { name: "寝室", bg: "bg-bedroom", emo: "🛏️", hard: true,
+    family: { face: "👩", start: "寝室は 物が いっぱいよ", fall: "あらあら、大丈夫？", power2: "ランプも 吸えるの？", power3: "ベッドも タンスも…！？", big: "ほんとに吸っちゃった…", clear: "ぐっすり 眠れそう！" },
+    objects: [
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.08, y: 0.80 },
+      { emo: "👕", nm: "シャツ", tier: 1, x: 0.20, y: 0.92 },
+      { emo: "🎀", nm: "リボン", tier: 1, x: 0.32, y: 0.72 },
+      { emo: "🧸", nm: "ぬいぐるみ", tier: 1, x: 0.44, y: 0.86 },
+      { emo: "🪀", nm: "ヨーヨー", tier: 1, x: 0.56, y: 0.70 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.68, y: 0.91 },
+      { emo: "🧩", nm: "ブロック", tier: 1, x: 0.80, y: 0.79 },
+      { emo: "🗞️", nm: "しんぶん", tier: 1, x: 0.90, y: 0.90 },
+      { emo: "🪑", nm: "いす", tier: 2, x: 0.14, y: 0.68 },
+      { emo: "💡", nm: "ランプ", tier: 2, x: 0.38, y: 0.94 },
+      { emo: "📚", nm: "ほんだな", tier: 2, x: 0.64, y: 0.82 },
+      { emo: "🧺", nm: "かご", tier: 2, x: 0.86, y: 0.68 },
+      { emo: "🛏️", nm: "ベッド", tier: 3, x: 0.30, y: 0.96 },
+      { emo: "🗄️", nm: "タンス", tier: 3, x: 0.72, y: 0.95 }
+    ] },
+  { name: "屋根裏部屋", bg: "bg-attic", emo: "📦",
+    family: { face: "👨", start: "屋根裏の 思い出の品々だ", fall: "ほこりまみれだぞ！", power2: "テレビも いけるか", power3: "タンスも ソファも！？", big: "思い出まで 吸ったな…", clear: "屋根裏が 空っぽだ！" },
+    objects: [
+      { emo: "🧸", nm: "ぬいぐるみ", tier: 1, x: 0.10, y: 0.82 },
+      { emo: "🪀", nm: "ヨーヨー", tier: 1, x: 0.26, y: 0.70 },
+      { emo: "🧩", nm: "パズル", tier: 1, x: 0.42, y: 0.90 },
+      { emo: "🧣", nm: "マフラー", tier: 1, x: 0.58, y: 0.78 },
+      { emo: "📸", nm: "カメラ", tier: 1, x: 0.74, y: 0.90 },
+      { emo: "🗞️", nm: "古い新聞", tier: 1, x: 0.88, y: 0.72 },
+      { emo: "📺", nm: "テレビ", tier: 2, x: 0.18, y: 0.93 },
+      { emo: "🪑", nm: "いす", tier: 2, x: 0.52, y: 0.86 },
+      { emo: "📚", nm: "本の山", tier: 2, x: 0.82, y: 0.84 },
+      { emo: "🗄️", nm: "タンス", tier: 3, x: 0.32, y: 0.95 },
+      { emo: "🛋️", nm: "ソファ", tier: 3, x: 0.66, y: 0.96 }
+    ] },
+  { name: "子ども部屋・改", bg: "bg-kids", emo: "🚙",
+    family: { face: "🧑", start: "今度は 逃げ足が 速いぞ！", fall: "だいじょうぶかー？", power2: "本棚も 吸えるぞ！", power3: "ベッドまで！？", big: "ベッドが 消えた…！", clear: "逃げるおもちゃ、完全制覇！" },
+    objects: [
+      { emo: "🧸", nm: "ぬいぐるみ", tier: 1, x: 0.10, y: 0.84 },
+      { emo: "🚂", nm: "きかんしゃ", tier: 1, x: 0.26, y: 0.70 },
+      { emo: "🪀", nm: "ヨーヨー", tier: 1, x: 0.44, y: 0.91 },
+      { emo: "🧩", nm: "パズル", tier: 1, x: 0.62, y: 0.76 },
+      { emo: "🚙", nm: "にげる車", tier: 1, type: "flee", x: 0.36, y: 0.82 },
+      { emo: "🏎️", nm: "にげるスポーツカー", tier: 1, type: "flee", x: 0.78, y: 0.88 },
+      { emo: "⚾", nm: "はねるボール", tier: 1, type: "hop", x: 0.56, y: 0.68 },
+      { emo: "🦆", nm: "はねるアヒル", tier: 1, type: "hop", x: 0.86, y: 0.72 },
+      { emo: "📚", nm: "ほんだな", tier: 2, x: 0.18, y: 0.93 },
+      { emo: "🪑", nm: "いす", tier: 2, x: 0.70, y: 0.94 },
+      { emo: "🛏️", nm: "ベッド", tier: 3, x: 0.46, y: 0.96 }
+    ] },
+  { name: "キッチン・改", bg: "bg-kitchen", emo: "🧊",
+    family: { face: "👨", start: "冷蔵庫は 重いぞ、じっくりだ", fall: "おっとっと！", power2: "冷蔵庫は 時間を かけてな", power3: "食器棚まで吸う気か！？", big: "ほんとに吸っちゃった…", clear: "キッチン 大そうじ完了！" },
+    objects: [
+      { emo: "🥫", nm: "かんづめ", tier: 1, x: 0.09, y: 0.82 },
+      { emo: "🍾", nm: "ボトル", tier: 1, x: 0.22, y: 0.70 },
+      { emo: "🥕", nm: "にんじん", tier: 1, x: 0.36, y: 0.90 },
+      { emo: "🍎", nm: "りんご", tier: 1, x: 0.50, y: 0.76 },
+      { emo: "🧅", nm: "たまねぎ", tier: 1, x: 0.64, y: 0.91 },
+      { emo: "🍞", nm: "パン", tier: 1, x: 0.78, y: 0.80 },
+      { emo: "🥛", nm: "コップ", tier: 1, x: 0.89, y: 0.68 },
+      { shape: "fridge", nm: "重い れいぞうこ", tier: 2, type: "heavy", heavyTime: 1.6, x: 0.28, y: 0.93 },
+      { emo: "🪑", nm: "いす", tier: 2, x: 0.56, y: 0.86 },
+      { emo: "🪑", nm: "いす", tier: 2, x: 0.84, y: 0.90 },
+      { emo: "🗄️", nm: "しょっきだな", tier: 3, x: 0.58, y: 0.95 }
+    ] },
+  { name: "お庭・改", bg: "bg-garden", emo: "🚗",
+    family: { face: "🧑", start: "ついに 車の 番だ！", fall: "だいじょうぶかー？", power2: "自転車も吸える！", power3: "まさか 車まで…！？", big: "車を吸っちゃった！！", clear: "庭が すっかすかだ！" },
+    objects: [
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.09, y: 0.84 },
+      { emo: "🥫", nm: "あきかん", tier: 1, x: 0.23, y: 0.70 },
+      { emo: "⚽", nm: "ボール", tier: 1, x: 0.38, y: 0.91 },
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.54, y: 0.78 },
+      { emo: "🪣", nm: "バケツ", tier: 1, x: 0.70, y: 0.90 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.86, y: 0.74 },
+      { emo: "🚲", nm: "じてんしゃ", tier: 2, x: 0.18, y: 0.93 },
+      { emo: "🪴", nm: "うえきばち", tier: 2, x: 0.80, y: 0.88 },
       { emo: "🚗", nm: "くるま", tier: 3, x: 0.50, y: 0.95 }
-    ]
-  }
+    ] },
+  { name: "ガレージ・改", bg: "bg-garage", emo: "🛞", hard: true,
+    family: { face: "👨", start: "重い物 だらけだ、気をつけろ", fall: "おっとっと！", power2: "じっくり いくんだぞ", power3: "車も エンジンも！？", big: "ガレージが 空っぽだ…", clear: "ガレージ 大そうじ完了！" },
+    objects: [
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.08, y: 0.82 },
+      { emo: "🥫", nm: "オイルかん", tier: 1, x: 0.20, y: 0.70 },
+      { emo: "🔩", nm: "ボルト", tier: 1, x: 0.33, y: 0.90 },
+      { emo: "🔧", nm: "レンチ", tier: 1, x: 0.47, y: 0.77 },
+      { emo: "🍾", nm: "ボトル", tier: 1, x: 0.61, y: 0.91 },
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.75, y: 0.80 },
+      { emo: "🧰", nm: "重い工具箱", tier: 2, type: "heavy", heavyTime: 1.4, x: 0.14, y: 0.93 },
+      { emo: "🛞", nm: "重いタイヤ", tier: 2, type: "heavy", heavyTime: 1.6, x: 0.42, y: 0.87 },
+      { emo: "🛞", nm: "重いタイヤ", tier: 2, type: "heavy", heavyTime: 1.6, x: 0.70, y: 0.93 },
+      { emo: "⚙️", nm: "エンジン", tier: 3, x: 0.28, y: 0.96 },
+      { emo: "🚗", nm: "くるま", tier: 3, x: 0.62, y: 0.96 }
+    ] },
+  { name: "リビング・改", bg: "bg-living", emo: "🏠",
+    family: { face: "👩", start: "今度は 全部入りよ！", fall: "あらあら、大丈夫？", power2: "あら！ いすも吸えるの？", power3: "ソファまで…！？", big: "ほんとに吸っちゃった…", clear: "リビングが 生まれ変わった！" },
+    objects: [
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.08, y: 0.82 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.21, y: 0.70 },
+      { emo: "🧸", nm: "ぬいぐるみ", tier: 1, x: 0.35, y: 0.90 },
+      { emo: "⚽", nm: "ボール", tier: 1, x: 0.50, y: 0.77 },
+      { emo: "🗞️", nm: "しんぶん", tier: 1, x: 0.65, y: 0.91 },
+      { emo: "🚙", nm: "にげる車", tier: 1, type: "flee", x: 0.80, y: 0.80 },
+      { emo: "⚾", nm: "はねるボール", tier: 1, type: "hop", x: 0.88, y: 0.68 },
+      { emo: "🪑", nm: "いす", tier: 2, x: 0.15, y: 0.93 },
+      { emo: "📺", nm: "テレビ", tier: 2, x: 0.55, y: 0.87 },
+      { emo: "🪴", nm: "重い うえきばち", tier: 2, type: "heavy", heavyTime: 1.4, x: 0.76, y: 0.93 },
+      { emo: "🛋️", nm: "ソファ", tier: 3, x: 0.42, y: 0.95 }
+    ] },
+  { name: "おうち大そうじ", bg: "bg-living", emo: "🏆",
+    family: { face: "👩", start: "最終決戦！ 家じゅう 全部よ！", fall: "あらあら、大丈夫？", power2: "その調子！", power3: "あとは 大物だけ！", big: "ほんとに吸っちゃった…", clear: "おうち まるごと ぴっかぴか！！" },
+    objects: [
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.06, y: 0.80 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.15, y: 0.92 },
+      { emo: "🧸", nm: "ぬいぐるみ", tier: 1, x: 0.25, y: 0.72 },
+      { emo: "⚽", nm: "ボール", tier: 1, x: 0.35, y: 0.86 },
+      { emo: "🥫", nm: "かんづめ", tier: 1, x: 0.46, y: 0.70 },
+      { emo: "🧩", nm: "ブロック", tier: 1, x: 0.56, y: 0.91 },
+      { emo: "👕", nm: "シャツ", tier: 1, x: 0.67, y: 0.79 },
+      { emo: "🚙", nm: "にげる車", tier: 1, type: "flee", x: 0.78, y: 0.90 },
+      { emo: "🦆", nm: "はねるアヒル", tier: 1, type: "hop", x: 0.88, y: 0.72 },
+      { emo: "🪑", nm: "いす", tier: 2, x: 0.11, y: 0.68 },
+      { emo: "📺", nm: "テレビ", tier: 2, x: 0.30, y: 0.94 },
+      { shape: "fridge", nm: "れいぞうこ", tier: 2, x: 0.50, y: 0.93 },
+      { emo: "🧰", nm: "重い工具箱", tier: 2, type: "heavy", heavyTime: 1.5, x: 0.72, y: 0.82 },
+      { emo: "🪴", nm: "うえきばち", tier: 2, x: 0.90, y: 0.88 },
+      { emo: "🛋️", nm: "ソファ", tier: 3, x: 0.24, y: 0.96 },
+      { emo: "🛏️", nm: "ベッド", tier: 3, x: 0.55, y: 0.96 },
+      { emo: "🚗", nm: "くるま", tier: 3, x: 0.82, y: 0.96 }
+    ] }
 ];
-const TIER_SIZE = { 1: 37, 2: 58, 3: 88 };   /* 絵のおおよその大きさ(px) */
-const TIER_VALUE = { 1: 1, 2: 2, 3: 3 };
 
+function computeThresholds(objects) {
+  const smallVal = objects.filter(o => o.tier === 1).reduce((s, o) => s + TIER_VALUE[o.tier], 0);
+  const medVal = objects.filter(o => o.tier === 2).reduce((s, o) => s + TIER_VALUE[o.tier], 0);
+  const total = objects.reduce((s, o) => s + TIER_VALUE[o.tier], 0);
+  return { smallVal, medVal, total, t2: Math.ceil(smallVal * 0.6), t3: smallVal + Math.ceil(medVal * 0.6) };
+}
+
+/* デイリー: 日付シードで配置が変わる生成ステージ */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const DAILY_THEMES = [
+  { name: "デイリー・リビング", bg: "bg-living", emo: "🛋️", t1: ["🧦", "🍌", "🧸", "⚽", "🗞️", "🧩"], t2: ["🪑", "📺"], t3: "🛋️", t3nm: "ソファ" },
+  { name: "デイリー・キッチン", bg: "bg-kitchen", emo: "🍳", t1: ["🥫", "🍾", "🥕", "🍎", "🧅", "🍞"], t2: ["🪑", "🪣"], t3: "🗄️", t3nm: "しょっきだな" },
+  { name: "デイリー・お庭", bg: "bg-garden", emo: "🌳", t1: ["🍂", "🥫", "⚽", "🧤", "🍌", "🪣"], t2: ["🚲", "🪴"], t3: "🚗", t3nm: "くるま" },
+  { name: "デイリー・子ども部屋", bg: "bg-kids", emo: "🧸", t1: ["🧸", "🚂", "🪀", "🧩", "🎈", "⚽"], t2: ["📚", "🪑"], t3: "🛏️", t3nm: "ベッド" }
+];
+function dailyStageFor(dateStr) {
+  const seed = parseInt(dateStr.replace(/-/g, ""), 10);
+  const rnd = mulberry32(seed);
+  const th = DAILY_THEMES[Math.floor(rnd() * DAILY_THEMES.length)];
+  const used = [];
+  function place() {
+    for (let tries = 0; tries < 40; tries++) {
+      const x = 0.08 + rnd() * 0.84, y = 0.67 + rnd() * 0.27;
+      if (used.every(u => Math.abs(u.x - x) > 0.11 || Math.abs(u.y - y) > 0.09)) { used.push({ x, y }); return { x, y }; }
+    }
+    const p = { x: 0.08 + rnd() * 0.84, y: 0.67 + rnd() * 0.27 };
+    used.push(p); return p;
+  }
+  const objects = [];
+  const n1 = 6 + Math.floor(rnd() * 3); /* tier1: 6-8 */
+  for (let i = 0; i < n1; i++) {
+    const p = place();
+    objects.push({ emo: th.t1[i % th.t1.length], nm: "おかたづけ", tier: 1, x: p.x, y: p.y });
+  }
+  /* 仕掛けを1つ混ぜる */
+  const gim = Math.floor(rnd() * 3);
+  const gp = place();
+  if (gim === 0) objects.push({ emo: "🚙", nm: "にげる車", tier: 1, type: "flee", x: gp.x, y: gp.y });
+  else if (gim === 1) objects.push({ emo: "🦆", nm: "はねるアヒル", tier: 1, type: "hop", x: gp.x, y: gp.y });
+  for (let i = 0; i < 3; i++) {
+    const p = place();
+    if (gim === 2 && i === 0) objects.push({ emo: "🧰", nm: "重い工具箱", tier: 2, type: "heavy", heavyTime: 1.5, x: p.x, y: p.y });
+    else objects.push({ emo: th.t2[i % th.t2.length], nm: "おかたづけ", tier: 2, x: p.x, y: p.y });
+  }
+  const p3 = place();
+  objects.push({ emo: th.t3, nm: th.t3nm, tier: 3, x: 0.5, y: 0.95 });
+  return {
+    name: th.name, bg: th.bg, emo: th.emo, daily: true,
+    family: { face: "👩", start: "今日の デイリーそうじ！", fall: "あらあら、大丈夫？", power2: "その調子！", power3: "あとは 大物だけ！", big: "ほんとに吸っちゃった…", clear: "デイリー 完了！" },
+    objects
+  };
+}
+// === GAMEDATA END ===
+</script>
+
+<script>
+"use strict";
 /* ================= Save ================= */
-const SAVE_KEY = "nandemo-soujiki-save-v1";
-let save = { unlocked: 1, cleared: [] };
+const SAVE_KEY = "nandemo-soujiki-save-v2";
+const HEART_MAX = 5, HEART_MS = 10 * 60 * 1000;
+function defaultSave() {
+  return {
+    unlocked: 1, cleared: [], stars: {},
+    hearts: HEART_MAX, heartTs: Date.now(),
+    coins: 0,
+    login: { lastDate: "", streak: 0 },
+    dailyDone: "",
+    tutDone: false,
+    sound: true
+  };
+}
+let save = defaultSave();
 try {
   const raw = localStorage.getItem(SAVE_KEY);
-  if (raw) { const p = JSON.parse(raw); if (p && p.unlocked) save = p; }
+  if (raw) { const p = JSON.parse(raw); if (p && typeof p.unlocked === "number") save = Object.assign(defaultSave(), p); }
 } catch (e) { /* ignore */ }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+
+/* ================= Dates ================= */
+function dateStrOf(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function todayStr() { return dateStrOf(new Date()); }
+function yesterdayStr() { const d = new Date(); d.setDate(d.getDate() - 1); return dateStrOf(d); }
+
+/* ================= Hearts / Coins ================= */
+function refreshHearts() {
+  if (save.hearts >= HEART_MAX) { save.heartTs = Date.now(); return; }
+  const now = Date.now();
+  const gained = Math.floor((now - save.heartTs) / HEART_MS);
+  if (gained > 0) {
+    save.hearts = Math.min(HEART_MAX, save.hearts + gained);
+    save.heartTs = save.hearts >= HEART_MAX ? now : save.heartTs + gained * HEART_MS;
+    persist();
+  }
+}
+function nextHeartMs() {
+  if (save.hearts >= HEART_MAX) return 0;
+  return Math.max(0, save.heartTs + HEART_MS - Date.now());
+}
+function consumeHeart() {
+  refreshHearts();
+  if (save.hearts <= 0) return false;
+  if (save.hearts >= HEART_MAX) save.heartTs = Date.now();
+  save.hearts--;
+  persist();
+  return true;
+}
+function refillHearts() { save.hearts = HEART_MAX; save.heartTs = Date.now(); persist(); }
+
+/* 連続ログイン＋デイリー配布（7日周期 10×6＋7日目50、節目ボーナス） */
+function processLogin() {
+  const today = todayStr();
+  if (save.login.lastDate === today) return null;
+  save.login.streak = save.login.lastDate === yesterdayStr() ? save.login.streak + 1 : 1;
+  save.login.lastDate = today;
+  const cycleDay = ((save.login.streak - 1) % 7) + 1;
+  const grant = cycleDay === 7 ? 50 : 10;
+  const MILE = { 3: 20, 7: 50, 14: 100, 30: 200 };
+  const bonus = MILE[save.login.streak] || 0;
+  save.coins += grant + bonus;
+  persist();
+  return { streak: save.login.streak, cycleDay, grant, bonus };
+}
 
 /* ================= Audio (WebAudio 簡易効果音) ================= */
 let AC = null;
@@ -563,6 +909,7 @@ function audio() {
   return AC;
 }
 function tone(f0, f1, dur, type, vol, delay) {
+  if (!save.sound) return;
   const ac = audio(); if (!ac) return;
   const t = ac.currentTime + (delay || 0);
   const o = ac.createOscillator(), g = ac.createGain();
@@ -579,13 +926,38 @@ function sfxPower()  { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.12, 
 function sfxFall()   { tone(420, 55, 0.5, "sine", 0.22); tone(210, 40, 0.5, "square", 0.06, 0.03); }
 function sfxClear()  { [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, f, 0.16, "triangle", 0.17, i * 0.11)); }
 function sfxClick()  { tone(660, 660, 0.06, "sine", 0.1); }
+function sfxCoin()   { tone(988, 988, 0.07, "square", 0.08); tone(1319, 1319, 0.14, "square", 0.08, 0.07); }
+function sfxOpen()   { [392, 523, 659].forEach((f, i) => tone(f, f, 0.1, "triangle", 0.14, i * 0.07)); }
 
-/* ================= DOM ================= */
+/* ================= DOM / screens ================= */
 const $ = (id) => document.getElementById(id);
-const screenTitle = $("screen-title"), screenGame = $("screen-game");
-const area = $("stage-area"), objLayer = $("objects");
-const mizuSlot = $("mizu-slot"), vacEl = $("vacuum"), nozEl = $("nozzle");
-const hosePath = $("hose-path"), bubble = $("bubble"), toast = $("toast");
+const screens = { title: $("screen-title"), map: $("screen-map"), game: $("screen-game") };
+function showScreen(name) {
+  Object.keys(screens).forEach(k => screens[k].classList.toggle("hidden", k !== name));
+  if (name !== "game") { G = null; }
+}
+function fmtMs(ms) {
+  const s = Math.ceil(ms / 1000);
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function statusHTML() {
+  refreshHearts();
+  let h = '<span class="chip" data-act="hearts">❤️×' + save.hearts;
+  if (save.hearts < HEART_MAX) h += ' <span class="sub">あと' + fmtMs(nextHeartMs()) + '</span>';
+  h += '</span>';
+  h += '<span class="chip static">🪙 ' + save.coins + '</span>';
+  if (save.login.streak > 0) h += '<span class="chip static">🔥 ' + save.login.streak + '日</span>';
+  return h;
+}
+function renderStatus() {
+  $("title-status").innerHTML = statusHTML();
+  $("map-status").innerHTML = statusHTML();
+  document.querySelectorAll('[data-act="hearts"]').forEach(el =>
+    el.addEventListener("click", () => { sfxClick(); openHeartOverlay(); }));
+}
+setInterval(() => {
+  if (!screens.title.classList.contains("hidden") || !screens.map.classList.contains("hidden")) renderStatus();
+}, 5000);
 
 function mizuHTML() {
   return '<div class="mz">' +
@@ -594,46 +966,227 @@ function mizuHTML() {
     '<div class="mz-head"><div class="mz-hair"></div><div class="mz-eye"></div><div class="mz-cheek"></div><div class="mz-mouth"></div></div>' +
     '<div class="mz-stars">💫</div></div>';
 }
-/* タイトル画面の仮絵（ミズー＋掃除機） */
 (function buildTitleArt() {
   const art = $("title-art");
   art.innerHTML =
-    '<div style="position:absolute;left:118px;top:96px;">' + mizuHTML() + '</div>' +
-    '<div style="position:absolute;left:52px;top:140px;width:58px;height:40px;">' +
+    '<div style="position:absolute;left:118px;top:88px;">' + mizuHTML() + '</div>' +
+    '<div style="position:absolute;left:52px;top:132px;width:58px;height:40px;">' +
       '<div class="vac-body" style="position:absolute;left:2px;top:2px;width:54px;height:30px;"><div class="vac-light"></div></div>' +
       '<div class="vac-wheel"></div></div>' +
-    '<svg style="position:absolute;left:0;top:0;width:300px;height:190px;">' +
-      '<path d="M 96 148 Q 130 118 168 158" stroke="#455a64" stroke-width="5.5" fill="none" stroke-linecap="round"/></svg>' +
-    '<div style="position:absolute;left:172px;top:168px;width:42px;height:15px;background:#546e7a;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);"></div>' +
-    '<div style="position:absolute;right:6px;top:118px;font-size:44px;">🛋️</div>' +
-    '<div style="position:absolute;left:6px;top:52px;font-size:30px;">🧸</div>';
+    '<svg style="position:absolute;left:0;top:0;width:300px;height:180px;">' +
+      '<path d="M 96 140 Q 130 110 168 150" stroke="#455a64" stroke-width="5.5" fill="none" stroke-linecap="round"/></svg>' +
+    '<div style="position:absolute;left:172px;top:160px;width:42px;height:15px;background:#546e7a;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);"></div>' +
+    '<div style="position:absolute;right:6px;top:110px;font-size:44px;">🛋️</div>' +
+    '<div style="position:absolute;left:6px;top:44px;font-size:30px;">🧸</div>';
 })();
 
-/* ================= Title / map ================= */
-function renderStageList() {
-  const list = $("stage-list");
-  list.innerHTML = "";
+/* ================= Map ================= */
+function nodePos(i) {
+  const row = Math.floor(i / 3), c = i % 3;
+  const col = row % 2 === 0 ? c : 2 - c;
+  return { x: [17, 50, 83][col], y: [9, 28, 47, 66, 85][row] };
+}
+function currentNodeIdx() {
+  return Math.min(save.unlocked, STAGES.length) - 1;
+}
+function placeWalker(idx, animateFrom) {
+  const w = $("map-walker");
+  const to = nodePos(idx);
+  if (animateFrom != null) {
+    const from = nodePos(animateFrom);
+    w.style.transition = "none";
+    w.style.left = from.x + "%"; w.style.top = from.y + "%";
+    void w.offsetWidth;
+    w.style.transition = "left 1.15s ease-in-out, top 1.15s ease-in-out";
+    w.classList.add("walk");
+    w.style.left = to.x + "%"; w.style.top = to.y + "%";
+  } else {
+    w.style.transition = "none";
+    w.style.left = to.x + "%"; w.style.top = to.y + "%";
+    w.classList.remove("walk");
+  }
+}
+function renderMap() {
+  const wrap = $("map-nodes");
+  wrap.innerHTML = "";
+  const pts = [];
   STAGES.forEach((st, i) => {
+    const p = nodePos(i);
+    pts.push(p.x + "," + p.y);
     const locked = i >= save.unlocked;
-    const btn = document.createElement("button");
-    btn.className = "stage-btn" + (locked ? " locked" : "");
-    btn.innerHTML = '<span class="s-emo">' + (locked ? "🔒" : st.emo) + '</span>' +
-      '<span>' + (i + 1) + ". " + st.name + '</span>' +
-      (save.cleared.includes(i) ? '<span class="s-done">★クリア</span>' : '');
-    if (!locked) btn.addEventListener("click", () => { sfxClick(); startStage(i); });
-    list.appendChild(btn);
+    const cleared = save.cleared.includes(i);
+    const el = document.createElement("button");
+    el.className = "node" + (locked ? " locked" : "") + (cleared ? " cleared" : "") +
+      (st.hard ? " hard" : "") + (i === currentNodeIdx() && !cleared ? " current" : "");
+    el.style.left = p.x + "%";
+    el.style.top = p.y + "%";
+    el.id = "node-" + i;
+    el.innerHTML = '<span class="n-num">' + (i + 1) + '</span>' +
+      '<span class="n-emo">' + (locked ? "🔒" : st.emo) + '</span>' +
+      (st.hard ? '<span class="n-hard">ハード</span>' : '') +
+      (cleared ? '<span class="n-star">' + "★".repeat(save.stars[i] || 1) + '</span>' : '');
+    if (!locked) el.addEventListener("click", () => { sfxClick(); tryStartStage(i); });
+    wrap.appendChild(el);
   });
+  $("map-polyline").setAttribute("points", pts.join(" "));
+  $("map-polyline2").setAttribute("points", pts.join(" "));
+  const walker = $("map-walker");
+  walker.innerHTML = mizuHTML();
+  walker.style.width = "56px"; walker.style.height = "80px";
+  walker.style.transform = "translate(-50%,-88%) scale(.55)";
+  walker.style.transformOrigin = "50% 100%";
+  /* デイリー状態 */
+  const doneToday = save.dailyDone === todayStr();
+  $("dock-daily").classList.toggle("done", doneToday);
+  $("daily-badge").classList.toggle("hidden", doneToday);
+  renderStatus();
+}
+let walkToken = 0;
+function showMap(walk) {
+  showScreen("map");
+  ["clear-overlay", "choice-overlay"].forEach(id => $(id).classList.add("hidden"));
+  renderMap();
+  const myWalk = ++walkToken;
+  if (walk && typeof walk.from === "number" && typeof walk.to === "number" && walk.to < STAGES.length) {
+    placeWalker(walk.to, walk.from);
+    setTimeout(() => {
+      if (myWalk !== walkToken || screens.map.classList.contains("hidden")) return;
+      $("map-walker").classList.remove("walk");
+      const node = $("node-" + walk.to);
+      if (node) { node.classList.add("opening"); }
+      sfxOpen();
+      setTimeout(() => {
+        if (myWalk !== walkToken || screens.map.classList.contains("hidden")) return;
+        const st = STAGES[walk.to];
+        $("choice-title").textContent = (walk.to + 1) + ". " + st.name;
+        $("choice-desc").textContent = st.hard ? "ハード面！ 物が たくさん あるよ。" : "つぎの おへやに ついたよ。";
+        $("choice-overlay").dataset.stage = String(walk.to);
+        $("choice-overlay").classList.remove("hidden");
+      }, 620);
+    }, 1250);
+  } else {
+    placeWalker(currentNodeIdx());
+  }
 }
 function showTitle() {
-  renderStageList();
-  screenGame.classList.add("hidden");
-  $("clear-overlay").classList.add("hidden");
-  screenTitle.classList.remove("hidden");
+  showScreen("title");
+  renderStatus();
 }
 
+/* ================= Modals ================= */
+function openHeartOverlay() {
+  refreshHearts();
+  $("heart-timer-text").innerHTML = save.hearts >= HEART_MAX
+    ? "ハートは まんたんだよ。"
+    : "ハートは 10分で 1つ 回復するよ。<br>つぎの回復まで あと <b>" + fmtMs(nextHeartMs()) + "</b>";
+  const coinBtn = $("btn-heart-coin");
+  coinBtn.disabled = save.coins < 50;
+  coinBtn.textContent = save.coins < 50
+    ? "🪙 50コインで 全回復（あと " + (50 - save.coins) + " コイン）"
+    : "🪙 50コインで 全回復";
+  $("heart-overlay").classList.remove("hidden");
+}
+function closeOverlays() {
+  ["heart-overlay", "howto-overlay", "promo-overlay", "options-overlay", "choice-overlay", "streak-overlay"].forEach(id => $(id).classList.add("hidden"));
+}
+$("btn-heart-close").addEventListener("click", () => { sfxClick(); $("heart-overlay").classList.add("hidden"); });
+$("btn-heart-coin").addEventListener("click", () => {
+  if (save.coins < 50) return;
+  save.coins -= 50;
+  refillHearts(); persist();
+  sfxCoin();
+  $("heart-overlay").classList.add("hidden");
+  renderStatus();
+});
+$("btn-heart-ad").addEventListener("click", () => {
+  $("heart-overlay").classList.add("hidden");
+  const ad = $("fake-ad");
+  ad.classList.remove("hidden");
+  let n = 2;
+  $("fake-ad-count").textContent = n;
+  const iv = setInterval(() => {
+    n--;
+    if (n <= 0) {
+      clearInterval(iv);
+      ad.classList.add("hidden");
+      refillHearts();
+      sfxPower();
+      renderStatus();
+      if (pendingStart != null) { const p = pendingStart; pendingStart = null; tryStartStage(p); }
+    } else {
+      $("fake-ad-count").textContent = n;
+    }
+  }, 1000);
+});
+$("btn-streak-ok").addEventListener("click", () => { sfxCoin(); $("streak-overlay").classList.add("hidden"); });
+$("btn-howto-close").addEventListener("click", () => { sfxClick(); $("howto-overlay").classList.add("hidden"); });
+$("btn-promo-close").addEventListener("click", () => { sfxClick(); $("promo-overlay").classList.add("hidden"); });
+$("btn-options-close").addEventListener("click", () => { sfxClick(); $("options-overlay").classList.add("hidden"); });
+$("opt-sound").addEventListener("click", () => {
+  save.sound = !save.sound;
+  $("opt-sound").classList.toggle("on", save.sound);
+  persist();
+  if (save.sound) sfxClick();
+});
+$("opt-reset").addEventListener("click", () => {
+  if (confirm("セーブデータを けして 最初からに しますか？")) {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    location.reload();
+  }
+});
+
+/* クロスプロモ */
+const PROMO = [
+  { emo: "⛳", name: "ミズーのパターゴルフ", desc: "スキマ時間に パターゴルフ", url: "https://apps.apple.com/app/id6835406940" },
+  { emo: "🧩", name: "ミズーのジグソーパズル", desc: "家族の絵の ジグソーパズル", url: "https://apps.apple.com/app/id6834699191" },
+  { emo: "🐷", name: "ぶた脱出", desc: "ぶたを 助ける パズル", url: "https://apps.apple.com/app/id6837985606" },
+  { emo: "🌍", name: "ミズーの地球儀", desc: "国を当てる クイズ", url: "https://apps.apple.com/app/id6837947073" },
+  { emo: "🎨", name: "いろソート", desc: "色を そろえる パズル", url: "https://apps.apple.com/app/id6838686262" },
+  { emo: "🃏", name: "ミズーの神経衰弱", desc: "絵合わせ カードゲーム", url: "https://apps.apple.com/app/id6836664341" }
+];
+(function buildPromo() {
+  const list = $("promo-list");
+  PROMO.forEach(p => {
+    const b = document.createElement("button");
+    b.className = "promo-row";
+    b.innerHTML = '<span class="p-emo">' + p.emo + '</span>' +
+      '<span><span class="p-name">' + p.name + '</span><br><span class="p-desc">' + p.desc + '</span></span>' +
+      '<span class="p-go">App Store ▸</span>';
+    b.addEventListener("click", () => window.open(p.url, "_blank"));
+    list.appendChild(b);
+  });
+})();
+function openHowto() { $("howto-overlay").classList.remove("hidden"); }
+function openPromo() { $("promo-overlay").classList.remove("hidden"); }
+function openOptions() { $("opt-sound").classList.toggle("on", save.sound); $("options-overlay").classList.remove("hidden"); }
+
+/* ================= Title / dock buttons ================= */
+$("btn-to-map").addEventListener("click", () => { sfxClick(); showMap(); });
+$("btn-promo-title").addEventListener("click", () => { sfxClick(); openPromo(); });
+$("btn-howto-title").addEventListener("click", () => { sfxClick(); openHowto(); });
+$("dock-howto").addEventListener("click", () => { sfxClick(); openHowto(); });
+$("dock-promo").addEventListener("click", () => { sfxClick(); openPromo(); });
+$("dock-options").addEventListener("click", () => { sfxClick(); openOptions(); });
+$("dock-title").addEventListener("click", () => { sfxClick(); showTitle(); });
+$("dock-daily").addEventListener("click", () => { sfxClick(); tryStartDaily(); });
+$("btn-choice-map").addEventListener("click", () => { sfxClick(); $("choice-overlay").classList.add("hidden"); });
+$("btn-choice-start").addEventListener("click", () => {
+  const idx = parseInt($("choice-overlay").dataset.stage || "0", 10);
+  $("choice-overlay").classList.add("hidden");
+  tryStartStage(idx);
+});
+</script>
+
+<script>
+"use strict";
 /* ================= Game ================= */
-let G = null; /* game state */
+var pendingStart = null;
+var G = null;
 let loopToken = 0;
+const area = $("stage-area"), objLayer = $("objects");
+const mizuSlot = $("mizu-slot"), vacEl = $("vacuum"), nozEl = $("nozzle");
+const hosePath = $("hose-path"), bubble = $("bubble"), toast = $("toast");
+const tutBar = $("tut-bar"), tutText = $("tut-text"), tutArrow = $("tut-arrow"), tutFinger = $("tut-finger");
 
 function say(text) {
   bubble.textContent = text;
@@ -648,59 +1201,73 @@ function showToast(text) {
   toast.classList.add("show");
 }
 
-function startStage(idx) {
-  const st = STAGES[idx];
-  screenTitle.classList.add("hidden");
-  screenGame.classList.remove("hidden");
+function tryStartStage(i) {
+  if (i === "daily") return tryStartDaily();
+  if (!consumeHeart()) { pendingStart = i; openHeartOverlay(); renderStatus(); return; }
+  startStage(STAGES[i], { idx: i, daily: false });
+}
+function tryStartDaily() {
+  if (!consumeHeart()) { pendingStart = "daily"; openHeartOverlay(); renderStatus(); return; }
+  startStage(dailyStageFor(todayStr()), { idx: -1, daily: true });
+}
+
+function startStage(st, meta) {
+  walkToken++;
+  showScreen("game");
   $("clear-overlay").classList.add("hidden");
+  $("choice-overlay").classList.add("hidden");
   area.className = st.bg;
   area.id = "stage-area";
-  $("hud-stage").textContent = (idx + 1) + ". " + st.name;
+  $("hud-stage").textContent = meta.daily ? st.name : (meta.idx + 1) + ". " + st.name;
   $("family-face").textContent = st.family.face;
+  document.querySelector("#tut-bar .t-face").textContent = st.family.face;
+  /* バーの表示を先に確定させてから領域サイズを測る（高さずれ防止） */
+  const tutActive0 = !meta.daily && meta.idx === 0 && !save.tutDone;
+  tutBar.classList.toggle("hidden", !tutActive0);
 
   const W = area.clientWidth, H = area.clientHeight;
-  const smallVal = st.objects.filter(o => o.tier === 1).reduce((s, o) => s + TIER_VALUE[o.tier], 0);
-  const medVal = st.objects.filter(o => o.tier === 2).reduce((s, o) => s + TIER_VALUE[o.tier], 0);
-  const total = st.objects.reduce((s, o) => s + TIER_VALUE[o.tier], 0);
-
+  const th = computeThresholds(st.objects);
   objLayer.innerHTML = "";
-  const objects = st.objects.map((def, i) => {
+  const objects = st.objects.map((def) => {
     const el = document.createElement("div");
     el.className = "obj";
     el.dataset.tier = def.tier;
-    const size = def.tier === 3 && def.emo === "🚗" ? 118 : TIER_SIZE[def.tier];
+    let size = def.tier === 3 && def.emo === "🚗" ? 118 : TIER_SIZE[def.tier];
+    if (def.tier === 3 && (def.emo === "🛏️" || def.emo === "🛁")) size = 100;
     if (def.shape === "fridge") {
-      el.innerHTML = '<div class="fridge"></div><span class="nm">' + def.nm + '</span>';
+      el.innerHTML = '<div class="fridge"></div><span class="nm">' + def.nm + '</span><span class="ring"><i>0%</i></span>';
     } else {
       el.innerHTML = '<span class="emo" style="font-size:' + size + 'px">' + def.emo + '</span>' +
-                     '<span class="nm">' + def.nm + '</span>';
+                     '<span class="nm">' + def.nm + '</span><span class="ring"><i>0%</i></span>';
     }
     const px = def.x * W, py = def.y * H;
     el.style.left = px + "px";
     el.style.top = py + "px";
     el.style.zIndex = String(4 + Math.round(def.y * 10));
     objLayer.appendChild(el);
-    return { def, el, px, py, size, tier: def.tier, sucked: false, sucking: false, coolUntil: 0 };
+    return { def, el, px, py, size, tier: def.tier, type: def.type || "normal",
+             heavyTime: def.heavyTime || 1.4, chan: 0, hops: 0, hopCool: 0,
+             sucked: false, sucking: false, coolUntil: 0,
+             ringEl: el.querySelector(".ring"), ringTxt: el.querySelector(".ring i") };
   });
 
   mizuSlot.innerHTML = mizuHTML();
+  const tutActive = tutActive0;
   G = {
-    idx, st, W, H, objects,
-    points: 0, total,
-    t2: Math.ceil(smallVal * 0.6),
-    t3: smallVal + Math.ceil(medVal * 0.6),
-    power: 1,
-    falls: 0,
-    cleared: false,
-    fallingUntil: 0,
-    x: W * 0.5, y: H * 0.88,
-    tx: W * 0.5, ty: H * 0.88,
+    idx: meta.idx, daily: meta.daily, st, W, H, objects,
+    points: 0, total: th.total, t2: th.t2, t3: th.t3,
+    power: 1, falls: 0, cleared: false, fallingUntil: 0,
+    x: W * 0.5, y: H * 0.88, tx: W * 0.5, ty: H * 0.88,
     vx: W * 0.5 - 70, vy: H * 0.88,
-    facing: 1,
-    dragging: false,
-    last: performance.now()
+    facing: 1, dragging: false, last: performance.now(),
+    tut: tutActive, flags: { dragged: false, suckedSmall: false, fell: false, suckedTier2: false },
+    windNext: performance.now() + 4200, windUntil: 0, windWarned: false,
+    nextAction: "map"
   };
   G.tk = ++loopToken;
+  tutBar.classList.toggle("hidden", !tutActive);
+  tutArrow.classList.add("hidden");
+  tutFinger.classList.add("hidden");
   updateHUD();
   say(st.family.start);
   const tk = G.tk;
@@ -711,13 +1278,13 @@ function updateHUD() {
   if (!G) return;
   const left = G.objects.filter(o => !o.sucked).length;
   $("hud-left").textContent = "のこり " + left;
+  $("hud-hearts").textContent = "❤️×" + save.hearts;
   $("gauge-lv").textContent = "Lv." + G.power;
   $("gauge-fill").style.width = Math.min(100, G.points / G.total * 100) + "%";
   G.objects.forEach(o => {
     if (!o.sucked) o.el.classList.toggle("ready", o.tier <= G.power);
   });
 }
-
 function powerFor(points) {
   if (points >= G.t3) return 3;
   if (points >= G.t2) return 2;
@@ -727,6 +1294,7 @@ function powerFor(points) {
 function suckObject(o, noz) {
   o.sucking = true;
   o.el.classList.remove("ready");
+  if (o.ringEl) o.ringEl.style.display = "none";
   const dx = noz.x - o.px, dy = (noz.y - 6) - (o.py - o.size / 2);
   o.el.style.transition = "transform .3s ease-in, opacity .3s";
   o.el.style.transform = "translate(-50%,-100%) translate(" + dx + "px," + dy + "px) scale(.05) rotate(160deg)";
@@ -740,10 +1308,14 @@ function suckObject(o, noz) {
   pop.style.top = (noz.y - 16) + "px";
   area.appendChild(pop);
   setTimeout(() => pop.remove(), 480);
+  const tk0 = G.tk;
   setTimeout(() => {
+    if (!G || G.tk !== tk0) return;
     o.sucked = true;
     o.el.style.display = "none";
     G.points += TIER_VALUE[o.tier];
+    if (o.tier === 1) G.flags.suckedSmall = true;
+    if (o.tier === 2) G.flags.suckedTier2 = true;
     const np = powerFor(G.points);
     if (np > G.power) {
       G.power = np;
@@ -764,7 +1336,6 @@ function checkClear() {
   G.cleared = true;
   sfxClear();
   say(G.st.family.clear);
-  /* confetti */
   const emojis = ["⭐", "🎉", "✨", "⭐", "✨"];
   for (let i = 0; i < 22; i++) {
     const c = document.createElement("div");
@@ -776,64 +1347,201 @@ function checkClear() {
     area.appendChild(c);
     setTimeout(() => c.remove(), 1500);
   }
-  if (!save.cleared.includes(G.idx)) save.cleared.push(G.idx);
-  if (G.idx + 2 > save.unlocked) save.unlocked = Math.min(STAGES.length, G.idx + 2);
-  persist();
   const falls = G.falls;
   const stars = falls === 0 ? 3 : falls <= 2 ? 2 : 1;
+  let reward = "";
+  if (G.daily) {
+    if (save.dailyDone !== todayStr()) {
+      save.dailyDone = todayStr();
+      save.coins += 10;
+      reward = "🎁 デイリー完了ボーナス 🪙+10";
+      sfxCoin();
+    }
+    G.nextAction = "map";
+    $("btn-next").textContent = "マップへ";
+  } else {
+    const idx = G.idx;
+    const firstClear = !save.cleared.includes(idx);
+    if (firstClear) {
+      save.cleared.push(idx);
+      if (idx + 2 > save.unlocked) save.unlocked = Math.min(STAGES.length, idx + 2);
+      save.coins += 5;
+      let heartMsg = "";
+      if (save.hearts < HEART_MAX) { save.hearts++; if (save.hearts >= HEART_MAX) save.heartTs = Date.now(); heartMsg = " ❤️+1"; }
+      reward = "🎁 初回クリア！ 🪙+5" + heartMsg;
+      sfxCoin();
+      if (G.tut) save.tutDone = true;
+    }
+    if (!save.stars[idx] || save.stars[idx] < stars) save.stars[idx] = stars;
+    G.nextAction = firstClear && idx < STAGES.length - 1 ? "walk" : "map";
+    $("btn-next").textContent = idx < STAGES.length - 1 ? "つぎへ" : "マップへ";
+  }
+  persist();
   $("clear-stars").innerHTML = [1, 2, 3].map(n =>
     '<span class="' + (n <= stars ? "" : "off") + '">★</span>').join("");
   $("clear-msg").textContent = G.st.family.clear +
     (falls === 0 ? " 一度も転ばなかった！" : " " + falls + "回 転んじゃった。");
-  $("btn-next").textContent = G.idx < STAGES.length - 1 ? "つぎへ" : "マップへ";
-  setTimeout(() => $("clear-overlay").classList.remove("hidden"), 650);
+  const rw = $("clear-reward");
+  rw.textContent = reward;
+  rw.classList.toggle("hidden", !reward);
+  tutBar.classList.add("hidden");
+  tutArrow.classList.add("hidden");
+  tutFinger.classList.add("hidden");
+  setTimeout(() => { if (G && G.cleared) $("clear-overlay").classList.remove("hidden"); }, 650);
 }
 
+/* ---------- Tutorial ---------- */
+function nearestObj(tier) {
+  let best = null, bd = 1e9;
+  for (const o of G.objects) {
+    if (o.sucked || o.sucking || o.tier !== tier) continue;
+    const d = Math.hypot(o.px - G.x, o.py - G.y);
+    if (d < bd) { bd = d; best = o; }
+  }
+  return best;
+}
+function tutUpdate() {
+  if (!G || !G.tut || G.cleared) { tutArrow.classList.add("hidden"); tutFinger.classList.add("hidden"); return; }
+  const f = G.flags;
+  const sofa = G.objects.find(o => o.tier === 3);
+  let text = null, target = null, finger = false;
+  if (!f.dragged) {
+    text = "ドラッグで ミズーを うごかしてね！"; finger = true;
+  } else if (!f.suckedSmall) {
+    text = "小さい物を ノズルに 近づけて 吸ってみて"; target = nearestObj(1);
+  } else if (!f.fell && G.power < 3 && sofa && !sofa.sucked) {
+    text = "大きなソファに 近づいてみて… どうなるかな？"; target = sofa;
+  } else if (f.fell && G.power < 2) {
+    text = "まだ吸えない！ 小さい物を たくさん吸うと パワーアップするよ"; target = nearestObj(1);
+  } else if (G.power >= 2 && !f.suckedTier2 && G.power < 3) {
+    text = "パワーアップ！ いすも 吸えるようになったよ"; target = nearestObj(2);
+  } else if (G.power >= 3 && sofa && !sofa.sucked) {
+    text = "ソファも 吸える！ 近づいてみて"; target = sofa;
+  } else {
+    tutBar.classList.add("hidden");
+    save.tutDone = true; persist();
+    tutArrow.classList.add("hidden"); tutFinger.classList.add("hidden");
+    return;
+  }
+  tutText.textContent = text;
+  if (finger) {
+    tutFinger.classList.remove("hidden");
+    tutFinger.style.left = G.x + "px";
+    tutFinger.style.top = (G.y - 46) + "px";
+    tutArrow.classList.add("hidden");
+  } else {
+    tutFinger.classList.add("hidden");
+    if (target) {
+      tutArrow.classList.remove("hidden");
+      tutArrow.style.left = target.px + "px";
+      tutArrow.style.top = (target.py - target.size - 30) + "px";
+    } else {
+      tutArrow.classList.add("hidden");
+    }
+  }
+}
+
+/* ---------- Main loop ---------- */
 function loop(now, tk) {
   if (!G || G.tk !== tk) return;
   const dt = Math.min(0.05, (now - G.last) / 1000);
   G.last = now;
   const falling = now < G.fallingUntil;
+  const W = G.W, H = G.H;
 
-  /* --- move Mizu --- */
   if (G.dragging && !falling && !G.cleared) {
+    G.flags.dragged = true;
     const dx = G.tx - G.x, dy = G.ty - G.y;
     const dist = Math.hypot(dx, dy);
     if (dist > 5) {
-      const sp = 430 * dt;
-      const step = Math.min(sp, dist);
+      const step = Math.min(430 * dt, dist);
       G.x += dx / dist * step;
       G.y += dy / dist * step;
       if (Math.abs(dx) > 4) G.facing = dx > 0 ? 1 : -1;
     }
   }
-  G.x = Math.max(30, Math.min(G.W - 30, G.x));
-  G.y = Math.max(G.H * 0.60, Math.min(G.H * 0.985, G.y));
+  G.x = Math.max(30, Math.min(W - 30, G.x));
+  G.y = Math.max(H * 0.60, Math.min(H * 0.985, G.y));
 
-  /* --- vacuum trails behind, nozzle in front --- */
   const vacTx = G.x - G.facing * 72, vacTy = G.y;
   G.vx += (vacTx - G.vx) * Math.min(1, dt * 7);
   G.vy += (vacTy - G.vy) * Math.min(1, dt * 7);
   const noz = { x: G.x + G.facing * 54, y: G.y };
 
-  /* --- suck / fall checks --- */
+  /* --- 風（ベランダ） --- */
+  if (G.st.wind && !G.cleared) {
+    if (!G.windWarned && now > G.windNext - 800) { G.windWarned = true; showToast("💨 かぜが くる…"); }
+    if (now > G.windNext) { G.windUntil = now + 1300; G.windNext = now + 5500 + Math.random() * 2500; G.windWarned = false; }
+    if (now < G.windUntil) {
+      for (const o of G.objects) {
+        if (o.sucked || o.sucking || o.tier !== 1) continue;
+        o.px += 150 * dt;
+        if (o.px > W - 24) o.px = W - 24;
+        o.el.style.left = o.px + "px";
+      }
+    }
+  }
+
+  /* --- 逃げる/跳ねる/吸う/転ぶ --- */
   if (!falling && !G.cleared) {
     for (const o of G.objects) {
       if (o.sucked || o.sucking) continue;
       const cx = o.px, cy = o.py - o.size / 2;
-      const d = Math.hypot(noz.x - cx, (noz.y - 8) - cy);
+      const dNoz = Math.hypot(noz.x - cx, (noz.y - 8) - cy);
       const radius = 44 + o.size * 0.38;
-      if (d < radius) {
-        if (o.tier <= G.power) {
+
+      if (o.type === "flee" && dNoz < 155) {
+        const away = Math.atan2(cy - (noz.y - 8), cx - noz.x);
+        o.px += Math.cos(away) * 100 * dt;
+        o.py += Math.sin(away) * 55 * dt;
+        o.px = Math.max(26, Math.min(W - 26, o.px));
+        o.py = Math.max(H * 0.64, Math.min(H * 0.97, o.py));
+        o.el.style.left = o.px + "px";
+        o.el.style.top = o.py + "px";
+      }
+      if (o.type === "hop" && dNoz < 118 && o.hops < 3 && now > o.hopCool) {
+        o.hops++;
+        o.hopCool = now + 750;
+        o.px = Math.max(30, Math.min(W - 30, o.px + (Math.random() * 170 - 85)));
+        o.py = Math.max(H * 0.65, Math.min(H * 0.96, o.py + (Math.random() * 90 - 45)));
+        o.el.style.transition = "left .32s ease-out, top .32s ease-out";
+        o.el.style.left = o.px + "px";
+        o.el.style.top = o.py + "px";
+        setTimeout(() => { o.el.style.transition = ""; }, 340);
+        tone(500, 900, 0.09, "sine", 0.06);
+        continue;
+      }
+
+      if (dNoz < radius) {
+        if (o.tier > G.power) {
+          if (now > o.coolUntil) {
+            o.coolUntil = now + 2600;
+            G.fallingUntil = now + 950;
+            G.falls++;
+            G.flags.fell = true;
+            sfxFall();
+            say(G.st.family.fall);
+            break;
+          }
+        } else if (o.type === "heavy") {
+          o.chan = Math.min(1, o.chan + dt / o.heavyTime);
+          if (o.ringEl) {
+            o.ringEl.style.display = "flex";
+            o.ringEl.style.background = "conic-gradient(#2f7fc4 " + Math.round(o.chan * 360) + "deg, #cfd8dc 0deg)";
+            o.ringTxt.textContent = Math.round(o.chan * 100) + "%";
+          }
+          if (o.chan >= 1) suckObject(o, noz);
+        } else {
           suckObject(o, noz);
-        } else if (now > o.coolUntil) {
-          /* 大きすぎる物に引っ張られて転ぶ */
-          o.coolUntil = now + 2600;
-          G.fallingUntil = now + 950;
-          G.falls++;
-          sfxFall();
-          say(G.st.family.fall);
-          break;
+        }
+      } else if (o.type === "heavy" && o.chan > 0) {
+        o.chan = Math.max(0, o.chan - dt * 1.4);
+        if (o.ringEl) {
+          if (o.chan <= 0) o.ringEl.style.display = "none";
+          else {
+            o.ringEl.style.background = "conic-gradient(#2f7fc4 " + Math.round(o.chan * 360) + "deg, #cfd8dc 0deg)";
+            o.ringTxt.textContent = Math.round(o.chan * 100) + "%";
+          }
         }
       }
     }
@@ -855,10 +1563,11 @@ function loop(now, tk) {
   const mx = (hx1 + hx2) / 2, my = Math.min(hy1, hy2) - 34;
   hosePath.setAttribute("d", "M " + hx1 + " " + hy1 + " Q " + mx + " " + my + " " + hx2 + " " + hy2);
 
+  tutUpdate();
   requestAnimationFrame((n) => loop(n, tk));
 }
 
-/* ================= Input (drag) ================= */
+/* ================= Input ================= */
 function areaPos(e) {
   const r = area.getBoundingClientRect();
   return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -869,7 +1578,7 @@ area.addEventListener("pointerdown", (e) => {
   const p = areaPos(e);
   G.tx = p.x; G.ty = p.y;
   G.dragging = true;
-  area.setPointerCapture(e.pointerId);
+  try { area.setPointerCapture(e.pointerId); } catch (err) {}
 });
 area.addEventListener("pointermove", (e) => {
   if (!G || !G.dragging) return;
@@ -879,25 +1588,62 @@ area.addEventListener("pointermove", (e) => {
 ["pointerup", "pointercancel"].forEach(ev =>
   area.addEventListener(ev, () => { if (G) G.dragging = false; }));
 
-/* ================= Buttons ================= */
-$("btn-back").addEventListener("click", () => { sfxClick(); G = null; showTitle(); });
-$("btn-retry").addEventListener("click", () => { sfxClick(); startStage(G ? G.idx : 0); });
-$("btn-map").addEventListener("click", () => { sfxClick(); G = null; showTitle(); });
+/* ================= Game buttons ================= */
+$("btn-back").addEventListener("click", () => { sfxClick(); showMap(); });
+$("btn-retry").addEventListener("click", () => {
+  sfxClick();
+  if (!G) return;
+  const idx = G.idx, wasDaily = G.daily;
+  $("clear-overlay").classList.add("hidden");
+  if (wasDaily) tryStartDaily(); else tryStartStage(idx);
+});
 $("btn-next").addEventListener("click", () => {
   sfxClick();
-  if (!G) { showTitle(); return; }
-  if (G.idx < STAGES.length - 1) startStage(G.idx + 1);
-  else { G = null; showTitle(); }
+  if (!G) { showMap(); return; }
+  const act = G.nextAction, idx = G.idx;
+  $("clear-overlay").classList.add("hidden");
+  if (act === "walk") showMap({ from: idx, to: idx + 1 });
+  else showMap();
 });
+
+/* ================= Init ================= */
+$("opt-sound").classList.toggle("on", save.sound);
+refreshHearts();
+showTitle();
+const loginInfo = processLogin();
+if (loginInfo) {
+  $("streak-text").innerHTML = "<b>" + loginInfo.streak + "日</b> 連続ログイン！<br>" +
+    "（7日周期の " + loginInfo.cycleDay + "日目）";
+  $("streak-reward").textContent = "🪙 +" + (loginInfo.grant + loginInfo.bonus) +
+    (loginInfo.bonus ? "（うち節目ボーナス +" + loginInfo.bonus + "）" : "");
+  setTimeout(() => { $("streak-overlay").classList.remove("hidden"); renderStatus(); }, 450);
+}
+renderStatus();
 
 /* テスト用デバッグハンドル */
 window.__soujiki = {
   get power() { return G ? G.power : 0; },
   get cleared() { return G ? G.cleared : false; },
-  get falls() { return G ? G.falls : 0; }
+  get falls() { return G ? G.falls : 0; },
+  get hearts() { return save.hearts; },
+  get coins() { return save.coins; },
+  get save() { return save; },
+  get tutStep() {
+    if (!G || !G.tut) return -1;
+    return $("tut-text").textContent;
+  },
+  mizu() { return G ? { x: G.x, y: G.y } : null; },
+  areaRect() { const r = area.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; },
+  objects() {
+    if (!G) return [];
+    return G.objects.map(o => ({ px: o.px, py: o.py, tier: o.tier, type: o.type, size: o.size, sucked: o.sucked, nm: o.def.nm }));
+  },
+  start(i) { tryStartStage(i); },
+  startDaily() { tryStartDaily(); },
+  toMap() { showMap(); },
+  setSave(patch) { Object.assign(save, patch); persist(); },
+  refill() { refillHearts(); }
 };
-
-renderStageList();
 </script>
 </body>
 </html>
