@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>ミズーのまち探検 PLATEAU版 — 東京駅（国土交通省PLATEAUデータ）</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#bfe3f5;
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    -webkit-user-select:none;user-select:none;touch-action:none}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  .card{position:absolute;background:rgba(255,255,255,.92);border-radius:14px;
+    box-shadow:0 2px 10px rgba(30,80,120,.18);color:#23455c}
+  #title{top:10px;left:10px;padding:8px 14px;pointer-events:none;max-width:78vw}
+  #title h1{margin:0;font-size:17px;letter-spacing:.02em}
+  #title p{margin:2px 0 0;font-size:11px;color:#5b7a8d}
+  #help{left:10px;bottom:34px;padding:7px 12px;font-size:12px;pointer-events:none}
+  #credit{position:absolute;right:8px;bottom:8px;font-size:10px;color:#33586e;
+    background:rgba(255,255,255,.85);padding:4px 8px;border-radius:8px;pointer-events:none;
+    max-width:92vw;text-align:right;line-height:1.5}
+  #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:#bfe3f5;color:#23455c;font-size:16px;z-index:10}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="title" class="card">
+  <h1>🏙️ ミズーのまち探検 PLATEAU版</h1>
+  <p>東京駅周辺 — 国土交通省PLATEAUの実データ（LOD2＋テクスチャ）で再現</p>
+</div>
+<div id="help" class="card">ドラッグ／スワイプで ミズーが歩くよ 🚶</div>
+<div id="credit">建物データ出典：国土交通省 PLATEAU（3D都市モデル 千代田区 2023年度）<br>道路・線路・広場：© OpenStreetMap contributors (ODbL)</div>
+<div id="loading">まちを読み込み中…</div>
+
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+var D = window.CITY_DATA;
+var WALL = [0xd8cfc0, 0xc4ccd4, 0xb9c8d8, 0xd9c9a8, 0xc9d4c5, 0xd6d6d6, 0xbfb4a6, 0xccd6e4, 0xa24936];
+var ROOF = [0x8d9299, 0x7e858d, 0x93989a, 0x8a8474, 0x7d8b74, 0x8d9299, 0x84796a, 0x7e8b99, 0x51655b];
+
+var renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+document.getElementById('app').appendChild(renderer.domElement);
+
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbfe3f5);
+scene.fog = new THREE.Fog(0xbfe3f5, 700, 1600);
+
+var camera = new THREE.PerspectiveCamera(46, window.innerWidth/window.innerHeight, 0.5, 4000);
+
+var sun = new THREE.DirectionalLight(0xfff2d8, 1.15);
+sun.position.set(-260, 420, 180);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -560; sun.shadow.camera.right = 560;
+sun.shadow.camera.top = 560; sun.shadow.camera.bottom = -560;
+sun.shadow.camera.far = 1400;
+sun.shadow.bias = -0.0006;
+scene.add(sun);
+scene.add(new THREE.AmbientLight(0xdcefff, 0.75));
+var hemi = new THREE.HemisphereLight(0xcfe8ff, 0x9db98a, 0.35);
+scene.add(hemi);
+
+// ---------- ground ----------
+var ground = new THREE.Mesh(
+  new THREE.CircleGeometry(505, 56),
+  new THREE.MeshLambertMaterial({color:0xa8c69a}));
+ground.rotation.x = -Math.PI/2; ground.position.y = -0.08;
+ground.receiveShadow = true;
+scene.add(ground);
+var plazaMat = new THREE.MeshLambertMaterial({color:0xd9d2c2});
+D.p.forEach(function(pl){
+  var sh = new THREE.Shape();
+  for (var i=0;i<pl.length;i+=2){
+    if (i===0) sh.moveTo(pl[i], pl[i+1]); else sh.lineTo(pl[i], pl[i+1]);
+  }
+  var m = new THREE.Mesh(new THREE.ShapeGeometry(sh), plazaMat);
+  m.rotation.x = Math.PI/2; m.position.y = 0.0;
+  m.receiveShadow = true;
+  scene.add(m);
+});
+
+// ---------- ribbons (roads / rails from OSM data) ----------
+function ribbon(flat, w, y, mat){
+  // flat: [x, z, x, z, ...] world coords (same format as the OSM demo data)
+  var hw = w/2, pos = [], idx = [], n = flat.length/2;
+  for (var i=0;i<n;i++){
+    var px = flat[i*2], pz = flat[i*2+1];
+    var ni = Math.min(i+1, n-1)*2, pi = Math.max(i-1, 0)*2;
+    var dx = flat[ni]-flat[pi], dz = flat[ni+1]-flat[pi+1];
+    var len = Math.hypot(dx, dz) || 1; dx/=len; dz/=len;
+    var nx = -dz, nz = dx, base = i*2;
+    pos.push(px+nx*hw, y, pz+nz*hw, px-nx*hw, y, pz-nz*hw);
+    if (i>0){ var b=(i-1)*2; idx.push(b, b+1, base, b+1, base+1, base); }
+  }
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  var m = new THREE.Mesh(g, mat);
+  m.receiveShadow = true;
+  return m;
+}
+var roadMat = new THREE.MeshLambertMaterial({color:0x9aa0a4});
+D.r.forEach(function(rd){
+  var w = rd[1] >= 13 ? 9.5 : (rd[1] === 12 ? 7.5 : 6);
+  scene.add(ribbon(rd[0], w, 0.06, roadMat));
+});
+var railMat = new THREE.MeshLambertMaterial({color:0x77685a});
+D.l.forEach(function(rl){ scene.add(ribbon(rl, 3.4, 0.12, railMat)); });
+
+// ---------- procedural window texture (for untextured LOD2 walls) ----------
+function makeWindowTexture(){
+  var cv = document.createElement('canvas'); cv.width = 128; cv.height = 128;
+  var c = cv.getContext('2d');
+  c.fillStyle = '#e9e7e2'; c.fillRect(0,0,128,128);
+  for (var gy=0; gy<4; gy++){
+    for (var gx=0; gx<4; gx++){
+      var lit = ((gx*7+gy*13)%5!==0);
+      c.fillStyle = lit ? '#5d7484' : '#87a0b0';
+      c.fillRect(6+gx*32, 8+gy*32, 20, 18);
+      c.fillStyle = 'rgba(255,255,255,.35)';
+      c.fillRect(6+gx*32, 8+gy*32, 20, 5);
+    }
+  }
+  var t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+var winTex = makeWindowTexture();
+
+// ---------- polygon triangulation helper ----------
+var _v = [];
+function newell(pts){
+  var nx=0, ny=0, nz=0;
+  for (var i=0;i<pts.length;i++){
+    var a = pts[i], b = pts[(i+1)%pts.length];
+    nx += (a[1]-b[1])*(a[2]+b[2]);
+    ny += (a[2]-b[2])*(a[0]+b[0]);
+    nz += (a[0]-b[0])*(a[1]+b[1]);
+  }
+  var l = Math.hypot(nx,ny,nz)||1;
+  return [nx/l, ny/l, nz/l];
+}
+function triangulate(pts){
+  // pts: [[x,y,z],...] (no duplicated closing point). Returns index triples.
+  var n = newell(pts);
+  var ax = Math.abs(n[0]), ay = Math.abs(n[1]), az = Math.abs(n[2]);
+  var proj;
+  if (ay >= ax && ay >= az) proj = function(p){ return new THREE.Vector2(p[0], p[2]); };
+  else if (ax >= az) proj = function(p){ return new THREE.Vector2(p[2], p[1]); };
+  else proj = function(p){ return new THREE.Vector2(p[0], p[1]); };
+  var contour = pts.map(proj);
+  var faces = THREE.ShapeUtils.triangulateShape(contour, []);
+  var out = [];
+  for (var i=0;i<faces.length;i++){
+    var f = faces[i], a = pts[f[0]], b = pts[f[1]], c = pts[f[2]];
+    var ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2];
+    var vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
+    var fnx = uy*vz-uz*vy, fny = uz*vx-ux*vz, fnz = ux*vy-uy*vx;
+    if (fnx*n[0] + fny*n[1] + fnz*n[2] < 0) out.push(f[0], f[2], f[1]);
+    else out.push(f[0], f[1], f[2]);
+  }
+  return out;
+}
+
+// ---------- buildings (PLATEAU LOD2 surfaces) ----------
+var texArrays = D.tex.map(function(){ return {pos:[], uv:[], idx:[], vc:0}; });
+var procWall = {pos:[], uv:[], col:[], idx:[], vc:0};
+var flatArr  = {pos:[], col:[], idx:[], vc:0};
+
+function pushTri(arr, pts, uvs, colHex){
+  var tris = triangulate(pts);
+  for (var i=0;i<pts.length;i++){
+    arr.pos.push(pts[i][0], pts[i][1], pts[i][2]);
+    if (uvs) arr.uv.push(uvs[i][0], uvs[i][1]);
+    if (colHex !== undefined && arr.col){
+      var c = new THREE.Color(colHex);
+      arr.col.push(c.r, c.g, c.b);
+    }
+  }
+  for (var j=0;j<tris.length;j++) arr.idx.push(arr.vc + tris[j]);
+  arr.vc += pts.length;
+}
+
+var tmpC = new THREE.Color();
+D.s.forEach(function(b){
+  var wallCol = WALL[b.ci % WALL.length], roofCol = ROOF[b.ci % ROOF.length];
+  b.p.forEach(function(poly){
+    var type = poly[0], atlas = poly[1], flat = poly[2], uvf = poly[3];
+    var pts = [];
+    for (var i=0;i<flat.length;i+=3) pts.push([flat[i], flat[i+1], -flat[i+2]]);
+    // note: source z is "south-positive"; scene z = -sourceZ (north up)
+    if (pts.length > 1){
+      var f0 = pts[0], l0 = pts[pts.length-1];
+      if (Math.abs(f0[0]-l0[0])<0.01 && Math.abs(f0[1]-l0[1])<0.01 && Math.abs(f0[2]-l0[2])<0.01) pts.pop();
+    }
+    if (pts.length < 3) return;
+    if (atlas >= 0 && uvf){
+      var uvs = [];
+      for (var k=0;k<uvf.length;k+=2) uvs.push([uvf[k], uvf[k+1]]);
+      if (uvs.length > pts.length) uvs.length = pts.length;
+      if (uvs.length === pts.length) pushTri(texArrays[atlas], pts, uvs);
+      else pushTri(flatArr, pts, null, type==='r' ? roofCol : wallCol);
+    } else if (type === 'w' || type === 'x'){
+      // procedural windows: uv from world coords (3m per tile)
+      var n = newell(pts);
+      var uvs2 = pts.map(function(p){
+        var u = (Math.abs(n[0]) > Math.abs(n[2])) ? p[2] : p[0];
+        return [u/3.0, p[1]/3.0];
+      });
+      pushTri(procWall, pts, uvs2, wallCol);
+    } else {
+      pushTri(flatArr, pts, null, type==='r'||type==='c' ? roofCol : wallCol);
+    }
+  });
+});
+
+function buildMesh(arr, mat){
+  if (!arr.vc) return null;
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(arr.pos, 3));
+  if (arr.uv && arr.uv.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(arr.uv, 2));
+  if (arr.col && arr.col.length) g.setAttribute('color', new THREE.Float32BufferAttribute(arr.col, 3));
+  g.setIndex(arr.idx);
+  g.computeVertexNormals();
+  var m = new THREE.Mesh(g, mat);
+  m.castShadow = true; m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+var texLoader = new THREE.TextureLoader();
+D.tex.forEach(function(path, i){
+  var tex = texLoader.load(path);
+  tex.flipY = false;
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = 4;
+  buildMesh(texArrays[i], new THREE.MeshLambertMaterial({map: tex, side: THREE.DoubleSide}));
+});
+buildMesh(procWall, new THREE.MeshLambertMaterial({map: winTex, vertexColors: true, side: THREE.DoubleSide}));
+buildMesh(flatArr, new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide}));
+
+// ---------- LOD1-only buildings (extrude, like the OSM version) ----------
+var lod1WallMats = WALL.map(function(wc){
+  return new THREE.MeshLambertMaterial({color: wc, map: winTex});
+});
+var lod1RoofMats = ROOF.map(function(rc){ return new THREE.MeshLambertMaterial({color: rc}); });
+D.b.forEach(function(b){
+  var flat = b[0], h = b[1], ci = b[2];
+  var sh = new THREE.Shape();
+  for (var i=0;i<flat.length;i+=2){
+    if (i===0) sh.moveTo(flat[i], flat[i+1]); else sh.lineTo(flat[i], flat[i+1]);
+  }
+  var g = new THREE.ExtrudeGeometry(sh, {depth: h, bevelEnabled: false});
+  var m = new THREE.Mesh(g, [lod1RoofMats[ci % ROOF.length], lod1WallMats[ci % WALL.length]]);
+  m.rotation.x = Math.PI/2;
+  m.castShadow = true; m.receiveShadow = true;
+  scene.add(m);
+});
+
+// ---------- station label ----------
+function makeLabel(){
+  var cv = document.createElement('canvas'); cv.width = 512; cv.height = 160;
+  var c = cv.getContext('2d');
+  c.fillStyle = 'rgba(122,52,32,0.92)';
+  if (c.roundRect){ c.beginPath(); c.roundRect(56, 18, 400, 112, 30); c.fill(); }
+  else c.fillRect(56, 18, 400, 112);
+  c.fillStyle = '#ffffff';
+  c.font = 'bold 64px "Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText('東京駅', 256, 78);
+  var t = new THREE.CanvasTexture(cv);
+  t.encoding = THREE.sRGBEncoding;
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, depthTest: false}));
+  sp.scale.set(52, 16, 1);
+  sp.renderOrder = 5;
+  return sp;
+}
+var label = makeLabel();
+label.position.set(D.stationPt[0], D.stationPt[2] + 10, -D.stationPt[1]);
+scene.add(label);
+
+// ---------- Mizu (official art, same as OSM version) ----------
+var mizuTex = new THREE.TextureLoader().load('mizu.webp');
+mizuTex.encoding = THREE.sRGBEncoding;
+var mizu = new THREE.Sprite(new THREE.SpriteMaterial({map: mizuTex, transparent: true}));
+var MIZU_H = 8.5;
+mizu.scale.set(MIZU_H*0.82, MIZU_H, 1);
+mizu.center.set(0.5, 0);
+var mx = -140, mz = 10; // Marunouchi plaza, west of the station building (scene coords)
+mizu.position.set(mx, 0, mz);
+scene.add(mizu);
+var shadow = new THREE.Mesh(new THREE.CircleGeometry(2.6, 20),
+  new THREE.MeshBasicMaterial({color:0x2c4a2e, transparent:true, opacity:0.28}));
+shadow.rotation.x = -Math.PI/2; shadow.position.y = 0.06;
+scene.add(shadow);
+
+// ---------- camera / controls (same spec as OSM version) ----------
+var follow = true;
+var camPos = new THREE.Vector3(), camTgt = new THREE.Vector3(0,0,0);
+var YAW = -0.65;
+function camOffset(){
+  return new THREE.Vector3(Math.sin(YAW)*54, 40, Math.cos(YAW)*54);
+}
+function setCam(px, py, pz, tx, ty, tz){
+  follow = false;
+  camPos.set(px, py, pz); camTgt.set(tx, ty, tz);
+}
+function snapFollow(){
+  var o = camOffset();
+  camPos.set(mx + o.x, o.y, mz + o.z);
+  camTgt.set(mx, 4, mz);
+}
+snapFollow();
+
+var dragging = false, px = 0, py = 0, vx = 0, vz = 0;
+var el = renderer.domElement;
+function pdown(x, y){ dragging = true; px = x; py = y; }
+function pmove(x, y){
+  if (!dragging) return;
+  vx = (x - px) * 0.55; vz = (y - py) * 0.55;
+  px = x; py = y;
+}
+function pup(){ dragging = false; vx = 0; vz = 0; }
+el.addEventListener('mousedown', function(e){ pdown(e.clientX, e.clientY); });
+window.addEventListener('mousemove', function(e){ pmove(e.clientX, e.clientY); });
+window.addEventListener('mouseup', pup);
+el.addEventListener('touchstart', function(e){ var t = e.touches[0]; pdown(t.clientX, t.clientY); }, {passive:true});
+el.addEventListener('touchmove', function(e){ var t = e.touches[0]; pmove(t.clientX, t.clientY); }, {passive:true});
+el.addEventListener('touchend', pup);
+
+window.addEventListener('resize', function(){
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+var keys = {};
+window.addEventListener('keydown', function(e){ keys[e.key.toLowerCase()] = true; });
+window.addEventListener('keyup', function(e){ keys[e.key.toLowerCase()] = false; });
+
+var clock = new THREE.Clock();
+var walking = 0, firstFrame = true;
+function tick(){
+  requestAnimationFrame(tick);
+  var dt = Math.min(clock.getDelta(), 0.05);
+  var mvx = vx, mvz = vz;
+  if (keys['arrowup']||keys['w']) mvz -= 1.4;
+  if (keys['arrowdown']||keys['s']) mvz += 1.4;
+  if (keys['arrowleft']||keys['a']) mvx -= 1.4;
+  if (keys['arrowright']||keys['d']) mvx += 1.4;
+  var mag = Math.hypot(mvx, mvz);
+  if (mag > 0.05){
+    var sp = 30 * Math.min(mag, 1.6);
+    mx += (mvx/mag) * sp * dt;
+    mz += (mvz/mag) * sp * dt;
+    var rr = Math.hypot(mx, mz);
+    if (rr > 480){ mx *= 480/rr; mz *= 480/rr; }
+    walking += dt * 9;
+    mizu.position.y = Math.abs(Math.sin(walking)) * 1.1;
+    mizu.material.rotation = Math.sin(walking) * 0.05;
+    if (mvx < -0.2) mizu.material.rotation -= 0.04;
+    if (mvx > 0.2) mizu.material.rotation += 0.04;
+  } else {
+    mizu.position.y *= 0.8;
+    mizu.material.rotation *= 0.85;
+  }
+  mizu.position.x = mx; mizu.position.z = mz;
+  shadow.position.x = mx; shadow.position.z = mz;
+  if (follow){
+    var o = camOffset();
+    camPos.lerp(new THREE.Vector3(mx + o.x, o.y, mz + o.z), 0.12);
+    camTgt.lerp(new THREE.Vector3(mx, 4, mz), 0.15);
+  }
+  camera.position.copy(camPos);
+  camera.lookAt(camTgt);
+  renderer.render(scene, camera);
+  if (firstFrame){
+    firstFrame = false;
+    var ld = document.getElementById('loading');
+    if (ld) ld.style.display = 'none';
+  }
+}
+tick();
+
+window.__city = {
+  mizuPos: function(){ return [mx, mz]; },
+  setMizu: function(x, z){ mx = x; mz = z; },
+  setCam: setCam,
+  follow: function(){ follow = true; snapFollow(); },
+  buildingCount: D.meta.buildings,
+  lod2Count: D.meta.lod2,
+  stationPt: D.stationPt,
+  scene: scene
+};
+})();
+</script>
+</body>
+</html>
