@@ -1,0 +1,61 @@
+/* Floating controls leave the illustrated world behind the entire viewport. */
+html:has(#scrMap.on),body:has(#scrMap.on){touch-action:pan-y}
+#scrMap{
+ --map-top:calc(72px + env(safe-area-inset-top));
+ --map-bottom:calc(76px + env(safe-area-inset-bottom));
+ --garden-fill:radial-gradient(ellipse at 20% 8%,#f6ead059,transparent 26%),linear-gradient(180deg,#b8d8cf 0%,#d4e6cc 19%,#f5e5b7 32%,#dcebbf 48%,#e9eac0 71%,#c4e2b6 100%);
+ width:100%;height:100dvh;background:#c4e2b6;
+}
+#scrMap #mapScroll{
+ position:absolute;inset:0;width:auto;height:auto;overflow:hidden auto;
+ padding-top:var(--map-top);padding-bottom:var(--map-bottom);
+ scroll-padding-top:var(--map-top);scroll-padding-bottom:var(--map-bottom);
+ scrollbar-width:none;
+}
+#scrMap #mapScroll::-webkit-scrollbar{display:none}
+.trailWorld{
+ width:100%;background:var(--garden-fill);
+ position:relative;
+}
+.trailWorld::before,.trailWorld::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+}
+.trailWorld::before{
+ background:radial-gradient(ellipse at 0% 45%,#83be9240,transparent 44%),radial-gradient(ellipse at 100% 53%,#8ac49e62,transparent 42%);
+}
+.trailWorld::after{
+ background-image:radial-gradient(#56836637 0.7px,transparent 0.9px);
+ background-size:15px 19px;opacity:.5;
+}
+#scrMap #mapTrack{width:min(100%,680px);background:none;box-shadow:none;z-index:1}
+#scrMap .trailBar,#scrMap .trailFooter{
+ pointer-events:none;position:absolute;left:0;right:0;width:100%;margin:0;border:0;
+ background:none;box-shadow:none;z-index:4;
+}
+#scrMap .trailBar{top:0;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+#scrMap .trailBarInner{
+ box-sizing:border-box;width:100%;max-width:680px;
+ padding:4px 6px 4px 5px;gap:8px;border-radius:19px;
+ background:#fff9e8ee;border:1px solid #fffdf1;box-shadow:0 4px 14px #45735533;
+}
+#scrMap .trailBack,#scrMap .trailDaily,#scrMap .trailLocate{pointer-events:auto;touch-action:manipulation}
+#scrMap .trailHeading small{display:none}
+#scrMap .trailHeading h2{margin:0;font-size:clamp(14px,4.5vw,23px)}
+#scrMap .trailStats{max-width:none;flex-wrap:nowrap}
+#scrMap .trailStats .pill{padding:4px 5px}
+#scrMap .trailFooter{
+ bottom:0;justify-content:space-between;
+ max-width:700px;left:50%;right:auto;transform:translateX(-50%);
+ padding:0 max(10px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+}
+#scrMap .trailDaily{width:auto;max-width:calc(100% - 110px);margin:0;min-height:47px;gap:6px}
+#scrMap .trailDaily strong{font-size:14px}
+#scrMap .trailDaily small{display:none}
+#scrMap .trailDaily .reward{font-size:11px;padding:0 1px 0 2px}
+#scrMap .trailLocate{min-height:44px;padding:5px 11px;white-space:nowrap}
+@media(max-width:335px){
+ #scrMap .trailBarInner{gap:5px}
+ #scrMap .trailStats .pill{font-size:10px;padding-inline:4px}
+}
+#scrMap #mapScroll{background:var(--garden-fill);background-attachment:local}
+.trailWorld{background:none}
