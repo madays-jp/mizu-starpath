@@ -130,7 +130,7 @@
 </div></div>
 <div class="modal" id="modalFail"><div class="card">
   <h2>ざんねん…</h2>
-  <div style="font-size:16px;margin-bottom:10px">3こ落としちゃった。<br>台のまんなかをねらってみよう。</div>
+  <div id="failMsg" style="font-size:16px;margin-bottom:10px">3こ落としちゃった。<br>台のまんなかをねらってみよう。</div>
   <button class="btn" id="btnRetry2">もう一度</button>
   <button class="btn sub2" id="btnToMap">マップへ</button>
 </div></div>
@@ -147,7 +147,7 @@
 </div></div>
 <div class="modal" id="modalHow"><div class="card" style="text-align:left">
   <h2 style="text-align:center">あそびかた</h2>
-  <p style="font-size:15.5px;line-height:1.75">① 指で左右にうごかして、ばしょを決めよう。<br>② 「まわす」で向きをかえよう。<br>③ 「おとす！」で台にのせよう。<br>④ 3こ落ちるとおしまい。AIとたいせんでは、タワーをくずした方が負け。</p>
+  <p style="font-size:15.5px;line-height:1.75">① 指で左右にうごかして、ばしょを決めよう。<br>② 「まわす」で向きをかえよう。<br>③ 「おとす！」で台にのせよう。<br>④ 落としていい数は面でちがうよ。上の「おちた ○/○」がいっぱいになるとおしまい。AIとたいせんでは、タワーをくずした方が負け。</p>
   <button class="btn" id="btnHowClose">とじる</button>
 </div></div>
 <div class="modal" id="modalPromo"><div class="card">
@@ -192,14 +192,18 @@ function streakLabel(){$('streakInfo').textContent=save.streak>0?('🔥 '+save.s
 const STAGE_NAMES=['はじめの台','なかよしタワー','ほしの丘','ボールの坂','パパの見張り台','ママの台所タワー','風の丘','星空タワー','雲の上の台','お兄ちゃんの挑戦'];
 function stageDef(n){
   const hard=n%5===0;
-  return {n,hard,target:Math.min(16,5+Math.ceil(n*.55)),platW:n===1?288:n===2?220:Math.max(118,196-n*2.6-(hard?18:0)),name:STAGE_NAMES[(n-1)%STAGE_NAMES.length]+(n>10?' '+Math.ceil(n/10):''),seed:n*7919+13};
+  // バランス調整（2026-12-09）: 3面以降が厳しすぎたため、目標の伸びと台の縮小を緩やかにし、落下許容を面ごとに持たせる。あわせて makeBody 側で摩擦・空気抵抗・スリープ閾値を上げ、積み上げの滑り落ちを抑えた。1・2面の数値は従来どおり。
+  const target=n===1?6:n===2?7:Math.min(12,5+Math.ceil(n*.32));
+  const platW=n===1?288:n===2?220:Math.max(225,260-Math.round(n*.8)-(hard?6:0));
+  const falls=n<=2?3:8;
+  return {n,hard,target,platW,falls,name:STAGE_NAMES[(n-1)%STAGE_NAMES.length]+(n>10?' '+Math.ceil(n/10):''),seed:n*7919+13};
 }
 const TOTAL=30;
 function dailyDef(){
   const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
   const themes=[{t:'ほし多めの日',bias:'star'},{t:'ボールの日',bias:'ball'},{t:'かぞくの日',bias:'family'}];
   const th=themes[doy%3];
-  return {n:0,daily:true,target:10,platW:150,name:'デイリー：'+th.t,bias:th.bias,seed:doy*104729+7};
+  return {n:0,daily:true,target:9,platW:225,falls:7,name:'デイリー：'+th.t,bias:th.bias,seed:doy*104729+7};
 }
 function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
 // ---------- audio ----------
@@ -368,7 +372,7 @@ function choose(r,bias){
 }
 function makeQueue(def){
  if(def.n===1)return [unique[0],unique[1],alt[2],unique[2],unique[3],alt[0],unique[4],alt[1]];
- const r=rng(def.seed);return Array.from({length:def.target+2},()=>choose(r,def.bias));
+ const r=rng(def.seed);return Array.from({length:def.target+8},()=>choose(r,def.bias));
 }
 // ---------- play ----------
 const cv=document.createElement('canvas');cv.id='gameCv';cv.style.display='none';
@@ -384,6 +388,7 @@ fit();addEventListener('resize',fit);document.addEventListener('fullscreenchange
 const ctx=cv.getContext('2d');
 let engine=null,platform=null,cur=null,curStage=null,mode='stage';
 let serial=0,rot=0,nextRot=0,aiRng=null,dropAge=0;let state='idle',aimX=W/2,settledCount=0,fallCount=0,camY=0,settleTimer=0,pieceQueue=[],tutStep=0,turn='you',particles=[];
+function fallMax(){return (curStage&&curStage.falls)||3;}
 function tut(msg){const t=$('tut');if(!msg){t.style.display='none';return;}t.textContent=msg;t.style.display='block';}
 function setupWorld(def){
   serial++;rot=nextRot=0;aimPointer=null;engine=Engine.create({enableSleeping:true,positionIterations:8,velocityIterations:7});
@@ -401,7 +406,7 @@ function startStage(n){
   pieceQueue=makeQueue(curStage);
   settledCount=0;fallCount=0;camY=0;tutStep=0;particles=[];
   setupWorld(curStage);
-  $('phTarget').textContent='0 / '+curStage.target;$('phFall').textContent='おちた: 0';$('phHeight').textContent='0cm';
+  $('phTarget').textContent='0 / '+curStage.target;$('phFall').textContent='おちた: 0 / '+fallMax();$('phHeight').textContent='0cm';
   if(n===1)tut('ゆびで うごかす → おとす！');else tut(null);
   state='aim';aimX=W/2;
 }
@@ -462,7 +467,7 @@ function onTick(){
     Composite.remove(engine.world,b);
     if(!b.plugin.counted||state==='done')continue;
     if(mode==='battle'&&(state==='aim'||state==='falling')){battleEnd(turn==='you'?'ai':'you');return;}
-    if(mode!=='battle'){settledCount=Math.max(0,settledCount-1);fallCount++;if(!pieceQueue.length||fallCount>=3)return fail();}
+    if(mode!=='battle'){settledCount=Math.max(0,settledCount-1);fallCount++;if(!pieceQueue.length||fallCount>=fallMax())return fail();}
   }
  }
  if(state==='falling'&&cur){
@@ -470,7 +475,7 @@ function onTick(){
    if(b.position.y>PLAT_Y+145||Math.abs(b.position.x-W/2)>470){
      Composite.remove(engine.world,b);cur=null;
      if(mode==='battle')return battleEnd(turn==='you'?'ai':'you');
-     fallCount++;afterPiece();if(fallCount>=3||!curKind())return fail();state='aim';
+     fallCount++;afterPiece();if(fallCount>=fallMax()||!curKind())return fail();state='aim';
    }else{
      const active=stack.filter(v=>v!==b).every(v=>v.speed<.32&&v.angularSpeed<.028);
      settleTimer=b.speed<.28&&b.angularSpeed<.023&&active&&dropAge>350?settleTimer+16.67:0;
@@ -490,12 +495,12 @@ function onTick(){
      }else if(dropAge>25000){
        // Prefer a playable restart over an endless roll.
        if(mode==='battle')return battleEnd(turn==='you'?'ai':'you');
-       Composite.remove(engine.world,b);cur=null;fallCount++;afterPiece();if(fallCount>=3||!curKind())return fail();state='aim';
+       Composite.remove(engine.world,b);cur=null;fallCount++;afterPiece();if(fallCount>=fallMax()||!curKind())return fail();state='aim';
      }
    }
  }
  if(mode!=='battle')$('phTarget').textContent=settledCount+' / '+curStage.target;
- $('phFall').textContent='おちた: '+fallCount;
+ $('phFall').textContent='おちた: '+fallCount+(mode==='battle'?'':' / '+fallMax());
  $('phHeight').textContent=Math.max(0,Math.round((PLAT_Y-PLAT_H/2-worldTop())/4))+'cm';
  const target=Math.max(0,H*.46-worldTop());
  camY+=(target-camY)*.085;
@@ -517,7 +522,7 @@ function clearStage(){
     $('clearMsg').textContent='デイリークリア！ コイン+30';
     $('btnNext').textContent='マップへ';
   }else{
-    const stars=fallCount===0?3:fallCount===1?2:1;
+    const stars=fallCount===0?3:fallCount<=Math.floor(fallMax()/2)?2:1;
     const n=curStage.n,first=!save.stars[n];
     if(stars>(save.stars[n]||0))save.stars[n]=stars;
     if(first)save.coins+=5;
@@ -529,7 +534,7 @@ function clearStage(){
   }
   const session=serial;setTimeout(()=>{if(session===serial)$('modalClear').classList.add('on');},390);
 }
-function fail(){state='done';const session=serial;setTimeout(()=>{if(session===serial)$('modalFail').classList.add('on');},320);}
+function fail(){state='done';$('failMsg').innerHTML=fallMax()+'こ落としちゃった。<br>台のまんなかをねらってみよう。';const session=serial;setTimeout(()=>{if(session===serial)$('modalFail').classList.add('on');},320);}
 $('btnNext').onclick=()=>{$('modalClear').classList.remove('on');highlightNext=(mode==='stage'&&curStage.n<TOTAL)?curStage.n+1:0;endPlay();renderMap();show('scrMap');highlightNext=0;};
 $('btnRetry').onclick=()=>{$('modalClear').classList.remove('on');const n=curStage?curStage.n:1;endPlay();startStage(n);};
 $('btnRetry2').onclick=()=>{$('modalFail').classList.remove('on');const n=curStage?curStage.n:1;endPlay();startStage(n);};
@@ -575,7 +580,7 @@ function makeBody(x,y,k,a){let b;
  else if(k.ball)b=Bodies.circle(x,y,26,{},18);
  else if(k.star){const inner=13.5,outer=30;const pts=Array.from({length:10},(_,i)=>{const z=-Math.PI/2+i*Math.PI/5,r=i%2?inner:outer;return{x:Math.cos(z)*r,y:Math.sin(z)*r};});b=Body.create({parts:pts.map((p,i)=>{const q=pts[(i+1)%10],cx=(x+x+p.x+x+q.x)/3,cy=(y+y+p.y+y+q.y)/3;return Bodies.fromVertices(cx,cy,[[{x:0,y:0},p,q]]);})});Body.setPosition(b,{x,y});}
  else b=Bodies.rectangle(x,y,48,48,{chamfer:{radius:6}});
- Body.set(b,{friction:.78,frictionStatic:1.45,density:k.id==='papa'?.0033:k.id==='mama'?.0026:.0022,sleepThreshold:45,frictionAir:.032,restitution:k.ball?.12:.025});Body.setAngle(b,a);return b;
+ Body.set(b,{friction:1.05,frictionStatic:2.6,density:k.id==='papa'?.0033:k.id==='mama'?.0026:.0022,sleepThreshold:80,frictionAir:.06,restitution:k.ball?.12:.025});Body.setAngle(b,a);return b;
 }
 function shape(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 function ellipse(x,y,w,h,fill){ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,2*Math.PI);ctx.fillStyle=fill;ctx.fill();}
