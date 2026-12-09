@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ミズーのまち歩きデモ｜東京駅（OSM実データ）</title>
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#bfd9e8;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;}
+  #app{position:fixed;inset:0;}
+  canvas{display:block;touch-action:none;}
+  .card{position:fixed;left:12px;top:12px;background:rgba(255,255,255,.92);border-radius:14px;padding:10px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18);color:#234;max-width:78vw;}
+  .card h1{font-size:16px;margin:0 0 4px;}
+  .card p{font-size:12px;margin:0;line-height:1.5;color:#456;}
+  #attr{position:fixed;right:10px;bottom:8px;font-size:11px;color:#345;background:rgba(255,255,255,.75);border-radius:8px;padding:3px 8px;}
+  #attr a{color:#2670b8;text-decoration:none;}
+  #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#456;font-size:14px;background:#bfd9e8;z-index:5;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="card">
+  <h1>🏙️ ミズーのまち歩きデモ（東京駅）</h1>
+  <p>ドラッグ（スワイプ）でミズーが歩きます。街は OpenStreetMap の実データ（建物の輪郭・高さ）から作ったジオラマです。</p>
+</div>
+<div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL） / 建物データ取得: Overpass API</div>
+<div id="loading">まちを作っています…</div>
+
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+var D = window.CITY_DATA;
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbfd9e8);
+scene.fog = new THREE.Fog(0xbfd9e8, 700, 1600);
+
+var camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.5, 4000);
+var renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('app').appendChild(renderer.domElement);
+
+var hemi = new THREE.HemisphereLight(0xeaf4ff, 0x9a8f7a, 0.8);
+scene.add(hemi);
+var sun = new THREE.DirectionalLight(0xfff2d8, 0.85);
+sun.position.set(-260, 380, 180);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -560; sun.shadow.camera.right = 560;
+sun.shadow.camera.top = 560; sun.shadow.camera.bottom = -560;
+sun.shadow.camera.far = 1200;
+sun.shadow.bias = -0.0006;
+scene.add(sun);
+
+// ---- ground ----
+var ground = new THREE.Mesh(
+  new THREE.CircleGeometry(505, 64),
+  new THREE.MeshLambertMaterial({color:0xb3c69c})
+);
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// ---- buildings ----
+var WALL = [0xf2e3c9, 0xe8b4a0, 0xa8c3e0, 0xb5d3ae, 0xd9d9d9, 0xe6cf8f, 0xc9a0c0, 0xb9c4c9, 0xa24936];
+var wallMats = WALL.map(function(c){ return new THREE.MeshLambertMaterial({color:c}); });
+var roofMats = WALL.map(function(c){
+  var col = new THREE.Color(c); col.multiplyScalar(0.72);
+  return new THREE.MeshLambertMaterial({color:col});
+});
+roofMats[8] = new THREE.MeshLambertMaterial({color:0x51655b}); // station roof
+
+function signedArea(pts){ var a=0; for(var i=0;i<pts.length-1;i+=2){ var j=(i+2)%pts.length; a += pts[i]*pts[j+1]-pts[j]*pts[i+1]; } return a/2; }
+
+var stationPts = [];
+D.b.forEach(function(b){
+  var flat = b[0], h = b[1], ci = b[2], st = b[3];
+  // shape space: (x, -z); ensure CCW
+  var sp = [];
+  for (var i=0;i<flat.length;i+=2){ sp.push(flat[i], -flat[i+1]); }
+  if (signedArea(sp) < 0){ var rev=[]; for (var k=sp.length-2;k>=0;k-=2){ rev.push(sp[k], sp[k+1]); } sp = rev; }
+  var shape = new THREE.Shape();
+  shape.moveTo(sp[0], sp[1]);
+  for (var m=2;m<sp.length;m+=2) shape.lineTo(sp[m], sp[m+1]);
+  shape.closePath();
+  if (b[4]){ // holes (courtyards etc.)
+    b[4].forEach(function(hole){
+      var hp = [];
+      for (var hi=0;hi<hole.length;hi+=2) hp.push(new THREE.Vector2(hole[hi], -hole[hi+1]));
+      shape.holes.push(new THREE.Path(hp));
+    });
+  }
+  var geo = new THREE.ExtrudeGeometry(shape, {depth:h, bevelEnabled:false});
+  geo.rotateX(-Math.PI/2);
+  var mesh = new THREE.Mesh(geo, [roofMats[ci], wallMats[ci]]);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  scene.add(mesh);
+  if (st) for (var q=0;q<flat.length;q+=2) stationPts.push(flat[q], flat[q+1]);
+});
+
+// station label
+if (stationPts.length){
+  var sx=0, sz=0, n=stationPts.length/2;
+  for (var i2=0;i2<stationPts.length;i2+=2){ sx+=stationPts[i2]; sz+=stationPts[i2+1]; }
+  sx/=n; sz/=n;
+  var lc = document.createElement('canvas'); lc.width=512; lc.height=128;
+  var lg = lc.getContext('2d');
+  lg.fillStyle='rgba(164,73,54,0.92)';
+  lg.beginPath(); lg.roundRect(56,14,400,100,26); lg.fill();
+  lg.fillStyle='#fff'; lg.font='bold 62px sans-serif'; lg.textAlign='center'; lg.textBaseline='middle';
+  lg.fillText('東京駅', 256, 66);
+  var ltex = new THREE.CanvasTexture(lc);
+  var label = new THREE.Sprite(new THREE.SpriteMaterial({map:ltex, transparent:true, depthTest:false}));
+  label.position.set(sx, 34, sz); label.scale.set(52, 13, 1);
+  scene.add(label);
+}
+
+// ---- ribbons (roads / rails) ----
+function ribbonGeo(list, y, colorFn){
+  var pos = [], col = [], idx = [], vo = 0;
+  list.forEach(function(item){
+    var flat = item[0], w = item[1];
+    var c = new THREE.Color(colorFn(w));
+    var pts = [];
+    for (var i=0;i<flat.length;i+=2) pts.push([flat[i], flat[i+1]]);
+    for (var j=0;j<pts.length;j++){
+      var p = pts[j];
+      var pPrev = pts[Math.max(0,j-1)], pNext = pts[Math.min(pts.length-1,j+1)];
+      var dx = pNext[0]-pPrev[0], dz = pNext[1]-pPrev[1];
+      var len = Math.hypot(dx,dz) || 1; dx/=len; dz/=len;
+      var nx = -dz, nz = dx;
+      pos.push(p[0]+nx*w/2, y, p[1]+nz*w/2, p[0]-nx*w/2, y, p[1]-nz*w/2);
+      col.push(c.r,c.g,c.b, c.r,c.g,c.b);
+      if (j>0){ var a=vo+(j-1)*2; idx.push(a, a+1, a+2, a+1, a+3, a+2); }
+    }
+    vo += pts.length*2;
+  });
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col,3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+var roadMesh = new THREE.Mesh(
+  ribbonGeo(D.r, 0.12, function(w){ return w>=9 ? 0x6f767e : (w>=6 ? 0x878e95 : 0xa3a9af); }),
+  new THREE.MeshLambertMaterial({vertexColors:true})
+);
+roadMesh.receiveShadow = true;
+scene.add(roadMesh);
+
+var railList = D.l.map(function(f){ return [f, 6.5]; });
+var railMesh = new THREE.Mesh(
+  ribbonGeo(railList, 0.3, function(){ return 0x767d87; }),
+  new THREE.MeshLambertMaterial({vertexColors:true})
+);
+scene.add(railMesh);
+
+// plazas
+var plazaMat = new THREE.MeshLambertMaterial({color:0xe9e2cf});
+D.p.forEach(function(flat){
+  var sp = [];
+  for (var i=0;i<flat.length;i+=2) sp.push(flat[i], -flat[i+1]);
+  if (signedArea(sp) < 0){ var rev=[]; for (var k=sp.length-2;k>=0;k-=2){ rev.push(sp[k], sp[k+1]); } sp = rev; }
+  var shape = new THREE.Shape();
+  shape.moveTo(sp[0], sp[1]);
+  for (var m=2;m<sp.length;m+=2) shape.lineTo(sp[m], sp[m+1]);
+  shape.closePath();
+  var g = new THREE.ShapeGeometry(shape);
+  g.rotateX(-Math.PI/2);
+  var mesh = new THREE.Mesh(g, plazaMat);
+  mesh.position.y = 0.07; mesh.receiveShadow = true;
+  scene.add(mesh);
+});
+
+// ---- Mizu sprite ----
+var mizuPos = new THREE.Vector3(-105, 0, 18); // Marunouchi plaza, west of the station
+var mizu = null;
+function makeFallbackTexture(){
+  var c = document.createElement('canvas'); c.width=256; c.height=320;
+  var g = c.getContext('2d');
+  g.fillStyle='#3a6fd8'; g.fillRect(78,150,100,90);       // jacket
+  g.fillStyle='#f5f5f5'; g.fillRect(108,150,40,90);        // hoodie
+  g.fillStyle='#8a6f4d'; g.fillRect(52,150,26,80); g.fillRect(178,150,26,80); // backpack
+  g.fillStyle='#ffd9b8'; g.beginPath(); g.arc(128,100,52,0,7); g.fill();     // face
+  g.fillStyle='#222'; g.beginPath(); g.arc(128,84,54,Math.PI,0); g.fill();   // hair
+  g.fillStyle='#3a6fd8'; g.fillRect(84,240,34,52); g.fillRect(138,240,34,52); // legs
+  return new THREE.CanvasTexture(c);
+}
+function buildMizu(tex){
+  var mat = new THREE.SpriteMaterial({map:tex, transparent:true, alphaTest:0.45});
+  mizu = new THREE.Sprite(mat);
+  var aspect = tex.image.width / tex.image.height;
+  var H = 8.5;
+  mizu.scale.set(H*aspect, H, 1);
+  mizu.position.copy(mizuPos).setY(H/2);
+  scene.add(mizu);
+}
+(function loadMizu(){
+  var img = new Image();
+  img.onload = function(){
+    try {
+      var W = img.width, H = img.height;
+      var cx0 = Math.floor(W*0.315), cx1 = Math.floor(W*0.735);
+      var cy0 = Math.floor(H*0.198), cy1 = Math.floor(H*0.985);
+      var cw = cx1-cx0, ch = cy1-cy0;
+      var c = document.createElement('canvas'); c.width=cw; c.height=ch;
+      var g = c.getContext('2d');
+      g.drawImage(img, cx0, cy0, cw, ch, 0, 0, cw, ch);
+      var data = g.getImageData(0,0,cw,ch), px = data.data;
+      // flood fill near-white background from the borders
+      var seen = new Uint8Array(cw*ch);
+      var stack = [];
+      function isBg(i){ var o=i*4; return px[o]>242 && px[o+1]>242 && px[o+2]>242; }
+      function push(x,y){ if(x<0||y<0||x>=cw||y>=ch) return; var i=y*cw+x; if(!seen[i] && isBg(i)){ seen[i]=1; stack.push(i); } }
+      for (var x=0;x<cw;x++){ push(x,0); push(x,ch-1); }
+      for (var y=0;y<ch;y++){ push(0,y); push(cw-1,y); }
+      while (stack.length){
+        var i = stack.pop(), o = i*4;
+        px[o+3] = 0;
+        var ix = i%cw, iy = (i/cw)|0;
+        push(ix+1,iy); push(ix-1,iy); push(ix,iy+1); push(ix,iy-1);
+      }
+      g.putImageData(data,0,0);
+      buildMizu(new THREE.CanvasTexture(c));
+    } catch(e){ buildMizu(makeFallbackTexture()); }
+  };
+  img.onerror = function(){ buildMizu(makeFallbackTexture()); };
+  img.src = 'mizu.webp';
+})();
+
+// ---- controls ----
+var drag = null, keys = {};
+renderer.domElement.addEventListener('pointerdown', function(e){
+  drag = {sx:e.clientX, sy:e.clientY, cx:e.clientX, cy:e.clientY};
+  renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener('pointermove', function(e){
+  if (drag){ drag.cx = e.clientX; drag.cy = e.clientY; }
+});
+function endDrag(){ drag = null; }
+renderer.domElement.addEventListener('pointerup', endDrag);
+renderer.domElement.addEventListener('pointercancel', endDrag);
+addEventListener('keydown', function(e){ keys[e.key.toLowerCase()] = true; });
+addEventListener('keyup', function(e){ keys[e.key.toLowerCase()] = false; });
+
+// ---- camera ----
+var YAW = -0.65;
+var camMode = 'follow';
+var camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+function followCam(dt){
+  var tx = mizuPos.x + Math.sin(YAW)*54, tz = mizuPos.z + Math.cos(YAW)*54;
+  camPos.x += (tx - camPos.x) * Math.min(1, dt*4);
+  camPos.z += (tz - camPos.z) * Math.min(1, dt*4);
+  camPos.y += (40 - camPos.y) * Math.min(1, dt*4);
+  camera.position.copy(camPos);
+  camLook.set(mizuPos.x, 4, mizuPos.z);
+  camera.lookAt(camLook);
+}
+camPos.set(mizuPos.x + Math.sin(YAW)*54, 40, mizuPos.z + Math.cos(YAW)*54);
+
+// debug / verification hooks
+window.__city = {
+  mizuPos: function(){ return {x:mizuPos.x, z:mizuPos.z}; },
+  setMizu: function(x,z){ mizuPos.x=x; mizuPos.z=z; },
+  setCam: function(px,py,pz,lx,ly,lz){ camMode='free'; camera.position.set(px,py,pz); camera.lookAt(lx,ly,lz); },
+  follow: function(){ camMode='follow'; },
+  buildingCount: D.b.length
+};
+
+// ---- main loop ----
+var clock = new THREE.Clock();
+var walking = 0, phase = 0, firstFrame = true;
+function animate(){
+  requestAnimationFrame(animate);
+  var dt = Math.min(clock.getDelta(), 0.05);
+  // input vector (screen space)
+  var ix = 0, iy = 0;
+  if (drag){
+    ix = (drag.cx - drag.sx) / 55; iy = (drag.cy - drag.sy) / 55;
+    var m = Math.hypot(ix, iy); if (m > 1){ ix/=m; iy/=m; }
+  }
+  if (keys['arrowleft']||keys['a']) ix -= 1;
+  if (keys['arrowright']||keys['d']) ix += 1;
+  if (keys['arrowup']||keys['w']) iy -= 1;
+  if (keys['arrowdown']||keys['s']) iy += 1;
+  var mag = Math.min(1, Math.hypot(ix, iy));
+  if (mag > 0.12){
+    // camera forward/right on the ground plane
+    var fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+    var right = new THREE.Vector3(fwd.z, 0, -fwd.x).negate();
+    var dir = new THREE.Vector3()
+      .addScaledVector(right, ix)
+      .addScaledVector(fwd, -iy);
+    if (dir.lengthSq() > 0){
+      dir.normalize();
+      var sp = 30 * mag;
+      mizuPos.addScaledVector(dir, sp * dt);
+      var r = Math.hypot(mizuPos.x, mizuPos.z);
+      if (r > 480){ mizuPos.multiplyScalar(480 / r); }
+      walking = Math.min(1, walking + dt*6);
+    }
+  } else {
+    walking = Math.max(0, walking - dt*6);
+  }
+  if (mizu){
+    phase += dt * (4 + walking*7);
+    var bob = walking * Math.abs(Math.sin(phase)) * 0.55;
+    mizu.position.set(mizuPos.x, mizu.scale.y/2 + bob, mizuPos.z);
+    mizu.material.rotation = walking * Math.sin(phase) * 0.045;
+  }
+  if (camMode === 'follow') followCam(dt);
+  renderer.render(scene, camera);
+  if (firstFrame){
+    firstFrame = false;
+    var el = document.getElementById('loading');
+    if (el) el.style.display = 'none';
+  }
+}
+animate();
+
+addEventListener('resize', function(){
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+})();
+</script>
+</body>
+</html>
