@@ -199,6 +199,22 @@
   #stage-area.bg-garage  { background: linear-gradient(#eceff1 0%, #eceff1 58%, #90a4ae 58.2%, #78909c 100%); }
   #stage-area.bg-bedroom { background: linear-gradient(#ede7f6 0%, #ede7f6 58%, #b39ddb 58.2%, #9575cd 100%); }
   #stage-area.bg-attic   { background: linear-gradient(#d7ccc8 0%, #d7ccc8 58%, #a1887f 58.2%, #8d6e63 100%); }
+  #stage-area.bg-park    { background: linear-gradient(#bfe8ff 0%, #d9f5c8 55%, #7cc47f 55.2%, #57a75b 100%); }
+  #stage-area.bg-street  { background: linear-gradient(#ffe3c2 0%, #ffe3c2 58%, #c9b8a8 58.2%, #b09a86 100%); }
+  #stage-area.bg-town    { background: linear-gradient(#ffecb3 0%, #ffe9c9 58%, #bcaaa4 58.2%, #a1887f 100%); }
+  #stage-area.bg-nature  { background: linear-gradient(#aee3ff 0%, #c5e8b0 55%, #6fae67 55.2%, #558b4f 100%); }
+  #stage-area.bg-mountain{ background: linear-gradient(#90caf9 0%, #bbdefb 55%, #9a8a7a 55.2%, #7d6a58 100%); }
+  #stage-area.bg-sea     { background: linear-gradient(#aee3ff 0%, #d8f4ff 44%, #ffe9a8 44.2%, #ffe9a8 57%, #4fb3e8 57.2%, #2f8fd0 100%); }
+  #stage-area.bg-final   { background: linear-gradient(#23235e 0%, #3d348b 55%, #4a4a72 55.2%, #34345e 100%); }
+  .obj.huge .emo { filter: drop-shadow(0 0 16px rgba(255,236,170,.95)); }
+
+  /* マップのページ切り替えタブ */
+  #map-tabs { flex: 0 0 auto; display: flex; gap: 8px; padding: 2px 10px 6px; }
+  .map-tab {
+    flex: 1; padding: 7px; font-size: 15px; font-weight: bold; color: #2f7fc4;
+    background: rgba(255,255,255,.55); border: 3px solid #90a4ae; border-radius: 999px; cursor: pointer;
+  }
+  .map-tab.on { background: #fff; border-color: #2f7fc4; box-shadow: 0 3px 0 #2f7fc4; }
 
   #family { position: absolute; top: 10px; left: 10px; display: flex; align-items: flex-start; gap: 7px; z-index: 12; pointer-events: none; max-width: 80%; }
   #family-face {
@@ -387,6 +403,10 @@
       <span class="map-title">🗺️ おそうじマップ</span>
       <span class="status-row" id="map-status"></span>
     </div>
+    <div id="map-tabs">
+      <button class="map-tab on" id="tab-page-0">🏠 おうち</button>
+      <button class="map-tab" id="tab-page-1">🌳 おそと</button>
+    </div>
     <div id="map-area">
       <svg id="map-path" viewBox="0 0 100 100" preserveAspectRatio="none">
         <polyline id="map-polyline" points="" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
@@ -491,7 +511,7 @@
       </div>
       <div class="howto-step">
         <div class="h-art">🛋️</div>
-        <div class="h-txt">パワーアップで 大きな物も！<small>Lv.2で いす、Lv.3で ソファや 車も 吸える</small></div>
+        <div class="h-txt">パワーアップで 大きな物も！<small>Lv.2で いす、Lv.3で 車、Lv.4で おうちや 山、Lv.5では 月まで！？</small></div>
       </div>
       <div class="howto-step">
         <div class="h-art">💫</div>
@@ -540,11 +560,13 @@
 <script id="gamedata">
 "use strict";
 // === GAMEDATA BEGIN ===
-/* tier: 1=小(値1) 2=中(値2) 3=大(値3) / x,y は床の接地点（割合）
+/* tier: 1=小(値1) 2=中(値2) 3=大(値3) 4=特大(値4) 5=超特大(値5) / x,y は床の接地点（割合）
    type: "flee"=逃げる "hop"=跳ねて逃げる "heavy"=じっくり吸う（heavyTime秒）
+         "drop"=近づくと dropEmo を落とす（クリア条件外のボーナス実）
+   last: true の物は 他を全部吸うまで吸えない（最終面の月）
    wind: true の面は 突風で tier1 が流される */
-const TIER_VALUE = { 1: 1, 2: 2, 3: 3 };
-const TIER_SIZE = { 1: 37, 2: 58, 3: 88 };
+const TIER_VALUE = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 };
+const TIER_SIZE = { 1: 37, 2: 58, 3: 88, 4: 118, 5: 150 };
 const STAGES = [
   { name: "リビング", bg: "bg-living", emo: "🛋️",
     family: { face: "👩", start: "おかたづけ、よろしくね！", fall: "あらあら、大丈夫？", power2: "あら！ いすも吸えるの？", power3: "ソファまで…！？", big: "ほんとに吸っちゃった…", clear: "ぴっかぴか！ ありがとう！" },
@@ -765,14 +787,270 @@ const STAGES = [
       { emo: "🛋️", nm: "ソファ", tier: 3, x: 0.24, y: 0.96 },
       { emo: "🛏️", nm: "ベッド", tier: 3, x: 0.55, y: 0.96 },
       { emo: "🚗", nm: "くるま", tier: 3, x: 0.82, y: 0.96 }
+    ] },
+  /* ================= 家の外編（16〜30面） ================= */
+  { name: "ご近所の通り", bg: "bg-street", emo: "🚏",
+    family: { face: "👩", start: "家の外も おそうじ しちゃおう！", fall: "あらあら、大丈夫？", power2: "ポストも 吸えるの？", power3: "バス停まで…！？", big: "ほんとに吸っちゃった…", clear: "ご近所が ぴっかぴか！" },
+    objects: [
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.10, y: 0.82 },
+      { emo: "📩", nm: "てがみ", tier: 1, x: 0.24, y: 0.70 },
+      { emo: "🥫", nm: "あきかん", tier: 1, x: 0.38, y: 0.90 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.52, y: 0.78 },
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.66, y: 0.91 },
+      { emo: "🗞️", nm: "しんぶん", tier: 1, x: 0.80, y: 0.72 },
+      { emo: "⚾", nm: "はねるボール", tier: 1, type: "hop", x: 0.91, y: 0.79 },
+      { emo: "📮", nm: "ポスト", tier: 2, x: 0.16, y: 0.93 },
+      { emo: "🚲", nm: "じてんしゃ", tier: 2, x: 0.50, y: 0.94 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.84, y: 0.94 },
+      { emo: "🚏", nm: "バス停", tier: 3, x: 0.34, y: 0.96 }
+    ] },
+  { name: "こうえん", bg: "bg-park", emo: "🌳", wind: true,
+    family: { face: "🧑", start: "公園の おちばが まってるぞ！", fall: "だいじょうぶかー？", power2: "ベンチも 吸えるぞ！", power3: "すべり台まで！？", big: "ほんとに吸っちゃった…", clear: "公園が すっきりだ！" },
+    objects: [
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.10, y: 0.80 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.26, y: 0.90 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.42, y: 0.72 },
+      { emo: "⚽", nm: "ボール", tier: 1, x: 0.58, y: 0.88 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.72, y: 0.76 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.86, y: 0.90 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.18, y: 0.94 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.36, y: 0.94 },
+      { emo: "🗑️", nm: "ごみばこ", tier: 2, x: 0.66, y: 0.94 },
+      { emo: "🛝", nm: "すべり台", tier: 3, x: 0.52, y: 0.96 }
+    ] },
+  { name: "こうえんの池", bg: "bg-park", emo: "🦆",
+    family: { face: "👩", start: "池の まわりも おねがいね", fall: "あらあら、大丈夫？", power2: "ベンチも 吸えるね", power3: "ふんすいまで…！？", big: "ふんすいが 消えた！", clear: "池のほとり、ぴっかぴか！" },
+    objects: [
+      { emo: "🦆", nm: "はねるアヒル", tier: 1, type: "hop", x: 0.14, y: 0.84 },
+      { emo: "🐸", nm: "はねるカエル", tier: 1, type: "hop", x: 0.32, y: 0.72 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.48, y: 0.90 },
+      { emo: "⚽", nm: "ボール", tier: 1, x: 0.64, y: 0.78 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.80, y: 0.90 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.22, y: 0.94 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.72, y: 0.94 },
+      { emo: "⛲", nm: "ふんすい", tier: 3, x: 0.48, y: 0.96 }
+    ] },
+  { name: "木の実の公園", bg: "bg-park", emo: "🍎",
+    family: { face: "👨", start: "大きな木に 近づくと 木の実が 落ちるぞ", fall: "おっとっと！", power2: "ベンチも いけるな", power3: "木も 吸う気か！？", big: "大きな木が 消えた…", clear: "木の実も 木も 全部 回収！" },
+    objects: [
+      { emo: "🍎", nm: "りんご", tier: 1, x: 0.12, y: 0.88 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.28, y: 0.74 },
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.44, y: 0.91 },
+      { emo: "⚽", nm: "ボール", tier: 1, x: 0.62, y: 0.80 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.78, y: 0.90 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.18, y: 0.94 },
+      { emo: "🪴", nm: "重い うえきばち", tier: 2, type: "heavy", heavyTime: 1.4, x: 0.82, y: 0.94 },
+      { emo: "🌳", nm: "大きな木", tier: 3, type: "drop", dropEmo: "🍎", dropNm: "木の実", x: 0.50, y: 0.97 }
+    ] },
+  { name: "まちの入口", bg: "bg-town", emo: "🚦",
+    family: { face: "🧑", start: "まちに 入るぞ！ 大きな木が あるな", fall: "だいじょうぶかー？", power2: "ポストも 吸えるぞ！", power3: "自動販売機まで！？", power4: "大きな木まで 吸えるなんて…！", big: "ほんとに吸っちゃった…", clear: "まちの入口、すっきり！" },
+    objects: [
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.09, y: 0.82 },
+      { emo: "📩", nm: "てがみ", tier: 1, x: 0.22, y: 0.71 },
+      { emo: "🥫", nm: "あきかん", tier: 1, x: 0.36, y: 0.90 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.50, y: 0.79 },
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.64, y: 0.91 },
+      { emo: "🗞️", nm: "しんぶん", tier: 1, x: 0.78, y: 0.73 },
+      { emo: "📮", nm: "ポスト", tier: 2, x: 0.14, y: 0.93 },
+      { emo: "🚲", nm: "じてんしゃ", tier: 2, x: 0.58, y: 0.94 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.86, y: 0.90 },
+      { emo: "🏧", nm: "じどうはんばいき", tier: 3, x: 0.30, y: 0.95 },
+      { emo: "🚏", nm: "バス停", tier: 3, x: 0.72, y: 0.96 },
+      { emo: "🌲", nm: "おおきな木", tier: 4, x: 0.46, y: 0.97 }
+    ] },
+  { name: "商店街", bg: "bg-town", emo: "🏪",
+    family: { face: "👩", start: "商店街の おそうじよ！", fall: "あらあら、大丈夫？", power2: "看板も 吸えるの？", power3: "屋台まで…！？", power4: "お店まで 吸うの…！？", big: "ほんとに吸っちゃった…", clear: "商店街が ぴっかぴか！" },
+    objects: [
+      { emo: "🍞", nm: "パン", tier: 1, x: 0.09, y: 0.83 },
+      { emo: "🍎", nm: "りんご", tier: 1, x: 0.21, y: 0.71 },
+      { emo: "🥕", nm: "にんじん", tier: 1, x: 0.34, y: 0.90 },
+      { emo: "🍩", nm: "ドーナツ", tier: 1, x: 0.47, y: 0.79 },
+      { emo: "🧅", nm: "たまねぎ", tier: 1, x: 0.60, y: 0.91 },
+      { emo: "🥛", nm: "ミルク", tier: 1, x: 0.73, y: 0.74 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.84, y: 0.80 },
+      { emo: "🪧", nm: "かんばん", tier: 2, x: 0.15, y: 0.94 },
+      { emo: "🧺", nm: "かご", tier: 2, x: 0.55, y: 0.94 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.90, y: 0.95 },
+      { emo: "🍢", nm: "やたい", tier: 3, x: 0.32, y: 0.96 },
+      { emo: "🚚", nm: "トラック", tier: 3, x: 0.70, y: 0.96 },
+      { emo: "🏪", nm: "ちいさな おみせ", tier: 4, x: 0.50, y: 0.97 }
+    ] },
+  { name: "バス通り", bg: "bg-town", emo: "🚌",
+    family: { face: "👨", start: "バスは 重いぞ、じっくりだ", fall: "おっとっと！", power2: "看板も いけるな", power3: "バスは 時間を かけてな", power4: "家まで 吸う気か…！", big: "バスが 消えた…", clear: "バス通り、すっきり！" },
+    objects: [
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.09, y: 0.82 },
+      { emo: "🎫", nm: "きっぷ", tier: 1, x: 0.22, y: 0.72 },
+      { emo: "📰", nm: "しんぶん", tier: 1, x: 0.35, y: 0.90 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.48, y: 0.79 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.61, y: 0.91 },
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.74, y: 0.74 },
+      { emo: "🪧", nm: "かんばん", tier: 2, x: 0.16, y: 0.94 },
+      { emo: "📮", nm: "ポスト", tier: 2, x: 0.56, y: 0.94 },
+      { emo: "🚲", nm: "じてんしゃ", tier: 2, x: 0.86, y: 0.90 },
+      { emo: "🚌", nm: "バス", tier: 3, type: "heavy", heavyTime: 1.8, x: 0.34, y: 0.96 },
+      { emo: "🚚", nm: "トラック", tier: 3, x: 0.72, y: 0.96 },
+      { emo: "🏠", nm: "おうち", tier: 4, x: 0.52, y: 0.97 }
+    ] },
+  { name: "駅前", bg: "bg-town", emo: "🚃",
+    family: { face: "🧑", start: "駅前だ！ 電車は 止まってるぞ", fall: "だいじょうぶかー？", power2: "ベンチも 吸えるぞ！", power3: "電車は じっくりだ！", power4: "ビルまで…！？", big: "電車が 消えた…！", clear: "駅前が すっかすかだ！" },
+    objects: [
+      { emo: "🧳", nm: "にもつ", tier: 1, x: 0.09, y: 0.84 },
+      { emo: "🎫", nm: "きっぷ", tier: 1, x: 0.21, y: 0.71 },
+      { emo: "📰", nm: "しんぶん", tier: 1, x: 0.34, y: 0.90 },
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.47, y: 0.78 },
+      { emo: "🥫", nm: "あきかん", tier: 1, x: 0.60, y: 0.91 },
+      { emo: "🍙", nm: "おにぎり", tier: 1, x: 0.73, y: 0.75 },
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.86, y: 0.89 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.14, y: 0.94 },
+      { emo: "🗑️", nm: "ごみばこ", tier: 2, x: 0.52, y: 0.93 },
+      { emo: "🚲", nm: "じてんしゃ", tier: 2, x: 0.84, y: 0.94 },
+      { emo: "🚃", nm: "でんしゃ", tier: 3, type: "heavy", heavyTime: 2.0, x: 0.32, y: 0.96 },
+      { emo: "🚚", nm: "トラック", tier: 3, x: 0.70, y: 0.96 },
+      { emo: "🏢", nm: "ちいさなビル", tier: 4, x: 0.50, y: 0.97 }
+    ] },
+  { name: "商店街・改", bg: "bg-town", emo: "🎪", hard: true,
+    family: { face: "👩", start: "商店街、今日は 物が いっぱいよ！", fall: "あらあら、大丈夫？", power2: "その調子！", power3: "屋台も トラックも！", power4: "お店まで…！", big: "ほんとに吸っちゃった…", clear: "商店街 大そうじ完了！" },
+    objects: [
+      { emo: "🍞", nm: "パン", tier: 1, x: 0.07, y: 0.82 },
+      { emo: "🍎", nm: "りんご", tier: 1, x: 0.16, y: 0.70 },
+      { emo: "🥕", nm: "にんじん", tier: 1, x: 0.26, y: 0.90 },
+      { emo: "🚙", nm: "にげる車", tier: 1, type: "flee", x: 0.38, y: 0.79 },
+      { emo: "🍩", nm: "ドーナツ", tier: 1, x: 0.50, y: 0.91 },
+      { emo: "🦆", nm: "はねるアヒル", tier: 1, type: "hop", x: 0.62, y: 0.72 },
+      { emo: "🧅", nm: "たまねぎ", tier: 1, x: 0.74, y: 0.88 },
+      { emo: "🥛", nm: "ミルク", tier: 1, x: 0.86, y: 0.76 },
+      { emo: "🪧", nm: "かんばん", tier: 2, x: 0.12, y: 0.94 },
+      { emo: "🧺", nm: "かご", tier: 2, x: 0.44, y: 0.94 },
+      { emo: "🧰", nm: "重い工具箱", tier: 2, type: "heavy", heavyTime: 1.4, x: 0.68, y: 0.94 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.90, y: 0.93 },
+      { emo: "🍢", nm: "やたい", tier: 3, x: 0.28, y: 0.96 },
+      { emo: "🚚", nm: "トラック", tier: 3, x: 0.76, y: 0.96 },
+      { emo: "🏪", nm: "ちいさな おみせ", tier: 4, x: 0.52, y: 0.97 }
+    ] },
+  { name: "まちの広場", bg: "bg-town", emo: "⛲",
+    family: { face: "👨", start: "広場の ふんすいが 目印だ", fall: "おっとっと！", power2: "ベンチも いけるな", power3: "ふんすいまで…！", power4: "ビルも 吸うのか…！", big: "広場が 空っぽだ…", clear: "広場が ぴっかぴか！" },
+    objects: [
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.09, y: 0.83 },
+      { emo: "⚽", nm: "ボール", tier: 1, x: 0.22, y: 0.71 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.35, y: 0.90 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.48, y: 0.79 },
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.61, y: 0.91 },
+      { emo: "🗞️", nm: "しんぶん", tier: 1, x: 0.74, y: 0.75 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.15, y: 0.94 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.55, y: 0.94 },
+      { emo: "🗑️", nm: "ごみばこ", tier: 2, x: 0.86, y: 0.90 },
+      { emo: "⛲", nm: "ふんすい", tier: 3, x: 0.34, y: 0.96 },
+      { emo: "🌳", nm: "大きな木", tier: 3, x: 0.74, y: 0.96 },
+      { emo: "🏢", nm: "ちいさなビル", tier: 4, x: 0.52, y: 0.97 }
+    ] },
+  { name: "山の入口", bg: "bg-nature", emo: "⛰️",
+    family: { face: "🧑", start: "山に 来たぞ！ 丘が 見えるな", fall: "だいじょうぶかー？", power2: "丸太も 吸えるぞ！", power3: "テントまで！？", power4: "丘まで 吸うなんて…！", big: "丘が 消えちゃった！", clear: "山の入口、すっきり！" },
+    objects: [
+      { emo: "🪨", nm: "こいし", tier: 1, x: 0.09, y: 0.83 },
+      { emo: "🌼", nm: "おはな", tier: 1, x: 0.22, y: 0.72 },
+      { emo: "🍄", nm: "きのこ", tier: 1, x: 0.35, y: 0.90 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.48, y: 0.79 },
+      { emo: "🥜", nm: "まつぼっくり", tier: 1, x: 0.61, y: 0.91 },
+      { emo: "🍎", nm: "りんご", tier: 1, x: 0.74, y: 0.76 },
+      { emo: "🪵", nm: "まるた", tier: 2, x: 0.16, y: 0.94 },
+      { emo: "🪨", nm: "いわ", tier: 2, x: 0.56, y: 0.93 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.86, y: 0.89 },
+      { emo: "🌲", nm: "木", tier: 3, x: 0.32, y: 0.96 },
+      { emo: "⛺", nm: "テント", tier: 3, x: 0.72, y: 0.96 },
+      { emo: "⛰️", nm: "おか", tier: 4, x: 0.50, y: 0.97 }
+    ] },
+  { name: "池のほとり", bg: "bg-nature", emo: "🏞️",
+    family: { face: "👩", start: "池の まわりも おねがいね", fall: "あらあら、大丈夫？", power2: "ボートも 吸えるね", power3: "大きな木まで…！", power4: "山まで…！？", big: "ほんとに吸っちゃった…", clear: "池のほとり、ぴっかぴか！" },
+    objects: [
+      { emo: "🦆", nm: "はねるアヒル", tier: 1, type: "hop", x: 0.11, y: 0.84 },
+      { emo: "🐸", nm: "はねるカエル", tier: 1, type: "hop", x: 0.26, y: 0.72 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.40, y: 0.90 },
+      { emo: "🪨", nm: "こいし", tier: 1, x: 0.54, y: 0.79 },
+      { emo: "🌼", nm: "おはな", tier: 1, x: 0.68, y: 0.91 },
+      { emo: "🍄", nm: "きのこ", tier: 1, x: 0.82, y: 0.76 },
+      { emo: "🛶", nm: "ボート", tier: 2, x: 0.18, y: 0.94 },
+      { emo: "🪨", nm: "いわ", tier: 2, x: 0.60, y: 0.94 },
+      { emo: "🪵", nm: "まるた", tier: 2, x: 0.86, y: 0.92 },
+      { emo: "🌳", nm: "大きな木", tier: 3, x: 0.34, y: 0.96 },
+      { emo: "🌲", nm: "木", tier: 3, x: 0.74, y: 0.96 },
+      { emo: "⛰️", nm: "やま", tier: 4, x: 0.52, y: 0.97 }
+    ] },
+  { name: "山道", bg: "bg-mountain", emo: "🗻", hard: true,
+    family: { face: "👨", start: "山道は 大物ぞろいだ、気をつけろ", fall: "おっとっと！", power2: "岩も いけるな", power3: "山小屋まで…！", power4: "山も 吸うのか…！", power5: "雲まで 届くなんて…！", big: "山が 消えた…", clear: "山道 大そうじ完了！" },
+    objects: [
+      { emo: "🪨", nm: "こいし", tier: 1, x: 0.08, y: 0.83 },
+      { emo: "🍄", nm: "きのこ", tier: 1, x: 0.19, y: 0.71 },
+      { emo: "🌼", nm: "おはな", tier: 1, x: 0.31, y: 0.90 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.43, y: 0.79 },
+      { emo: "🥜", nm: "まつぼっくり", tier: 1, x: 0.55, y: 0.91 },
+      { emo: "🍎", nm: "りんご", tier: 1, x: 0.67, y: 0.75 },
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.79, y: 0.89 },
+      { emo: "🪨", nm: "いわ", tier: 2, x: 0.13, y: 0.94 },
+      { emo: "🪵", nm: "まるた", tier: 2, x: 0.50, y: 0.94 },
+      { emo: "🪨", nm: "重い岩", tier: 2, type: "heavy", heavyTime: 1.6, x: 0.83, y: 0.93 },
+      { emo: "🛖", nm: "やまごや", tier: 3, x: 0.30, y: 0.96 },
+      { emo: "🌲", nm: "木", tier: 3, x: 0.70, y: 0.96 },
+      { emo: "⛰️", nm: "やま", tier: 4, x: 0.44, y: 0.97 },
+      { emo: "☁️", nm: "おおきな雲", tier: 5, x: 0.70, y: 0.68 }
+    ] },
+  { name: "空と海", bg: "bg-sea", emo: "🌊",
+    family: { face: "🧑", start: "海に 来たぞ！ 波も 雲も 吸っちゃえ！", fall: "だいじょうぶかー？", power2: "パラソルも 吸えるぞ！", power3: "船まで！？", power4: "大波まで…！", power5: "雲まで 届くなんて…！", big: "波が 消えちゃった！", clear: "海辺が すっきりだ！" },
+    objects: [
+      { emo: "🐚", nm: "かいがら", tier: 1, x: 0.09, y: 0.83 },
+      { emo: "⭐", nm: "ヒトデ", tier: 1, x: 0.22, y: 0.72 },
+      { emo: "🦀", nm: "にげるカニ", tier: 1, type: "flee", x: 0.35, y: 0.90 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.48, y: 0.79 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.61, y: 0.91 },
+      { emo: "⚽", nm: "ボール", tier: 1, x: 0.74, y: 0.76 },
+      { emo: "⛱️", nm: "パラソル", tier: 2, x: 0.16, y: 0.94 },
+      { emo: "🛶", nm: "ボート", tier: 2, x: 0.56, y: 0.94 },
+      { emo: "🛟", nm: "うきわ", tier: 2, x: 0.86, y: 0.90 },
+      { emo: "🚢", nm: "ふね", tier: 3, x: 0.32, y: 0.96 },
+      { emo: "🌴", nm: "ヤシの木", tier: 3, x: 0.64, y: 0.96 },
+      { emo: "🌊", nm: "おおなみ", tier: 4, x: 0.50, y: 0.97 },
+      { emo: "☁️", nm: "おおきな雲", tier: 5, x: 0.82, y: 0.68 }
+    ] },
+  { name: "まちぜんぶ大そうじ", bg: "bg-final", emo: "🌕", finale: true,
+    family: { face: "👩", start: "最終決戦！ 町ぜんぶ… 最後は 月よ！", fall: "あらあら、大丈夫？", power2: "その調子！", power3: "あとは 大物だけ！", power4: "家も 山も…！", power5: "月まで 届くなんて…！", big: "ほんとに吸っちゃった…", clear: "みんな: 月まで 吸っちゃったー！！ 町ぜんぶ ぴっかぴか！" },
+    objects: [
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.07, y: 0.82 },
+      { emo: "📩", nm: "てがみ", tier: 1, x: 0.18, y: 0.70 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.29, y: 0.90 },
+      { emo: "⚽", nm: "ボール", tier: 1, x: 0.40, y: 0.77 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.51, y: 0.89 },
+      { emo: "🐚", nm: "かいがら", tier: 1, x: 0.62, y: 0.72 },
+      { emo: "📮", nm: "ポスト", tier: 2, x: 0.12, y: 0.95 },
+      { emo: "🚲", nm: "じてんしゃ", tier: 2, x: 0.58, y: 0.95 },
+      { emo: "🪧", nm: "かんばん", tier: 2, x: 0.74, y: 0.84 },
+      { emo: "🚗", nm: "くるま", tier: 3, x: 0.27, y: 0.97 },
+      { emo: "🚌", nm: "バス", tier: 3, type: "heavy", heavyTime: 1.8, x: 0.47, y: 0.97 },
+      { emo: "🌳", nm: "大きな木", tier: 3, x: 0.80, y: 0.88 },
+      { emo: "🏠", nm: "おうち", tier: 4, x: 0.66, y: 0.97 },
+      { emo: "⛰️", nm: "やま", tier: 4, x: 0.91, y: 0.97 },
+      { emo: "🌊", nm: "うみ", tier: 5, x: 0.14, y: 0.97 },
+      { emo: "☁️", nm: "おおきな雲", tier: 5, x: 0.80, y: 0.67 },
+      { emo: "🌕", nm: "つき", tier: 5, last: true, x: 0.48, y: 0.67 }
     ] }
 ];
 
 function computeThresholds(objects) {
-  const smallVal = objects.filter(o => o.tier === 1).reduce((s, o) => s + TIER_VALUE[o.tier], 0);
-  const medVal = objects.filter(o => o.tier === 2).reduce((s, o) => s + TIER_VALUE[o.tier], 0);
-  const total = objects.reduce((s, o) => s + TIER_VALUE[o.tier], 0);
-  return { smallVal, medVal, total, t2: Math.ceil(smallVal * 0.6), t3: smallVal + Math.ceil(medVal * 0.6) };
+  const vals = {};
+  let total = 0, maxTier = 1;
+  objects.forEach(o => {
+    vals[o.tier] = (vals[o.tier] || 0) + TIER_VALUE[o.tier];
+    total += TIER_VALUE[o.tier];
+    if (o.tier > maxTier) maxTier = o.tier;
+  });
+  /* Lv.L の到達点 = それ未満の tier の合計 + 直前 tier の 60%（従来の t2/t3 式を一般化） */
+  const th = {};
+  let acc = 0;
+  for (let L = 2; L <= maxTier; L++) {
+    th[L] = acc + Math.ceil((vals[L - 1] || 0) * 0.6);
+    acc += vals[L - 1] || 0;
+  }
+  return { vals, total, th, maxTier,
+    smallVal: vals[1] || 0, medVal: vals[2] || 0,
+    t2: th[2] != null ? th[2] : Infinity, t3: th[3] != null ? th[3] : Infinity };
 }
 
 /* デイリー: 日付シードで配置が変わる生成ステージ */
@@ -853,6 +1131,13 @@ try {
   if (raw) { const p = JSON.parse(raw); if (p && typeof p.unlocked === "number") save = Object.assign(defaultSave(), p); }
 } catch (e) { /* ignore */ }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+/* 旧版（15面）からの移行: クリア済みの次の面までは必ず開いている状態にそろえる
+   （15面クリア済みセーブでは unlocked が旧上限15に張り付くため、16面が開くよう補正） */
+if (save.cleared.length) {
+  const mx = Math.max.apply(null, save.cleared);
+  const want = Math.min(STAGES.length, mx + 2);
+  if (save.unlocked < want) { save.unlocked = want; persist(); }
+}
 
 /* ================= Dates ================= */
 function dateStrOf(d) {
@@ -981,6 +1266,10 @@ function mizuHTML() {
 })();
 
 /* ================= Map ================= */
+/* マップは15面ごとの2ページ（おうち / おそと）。nodePos はページ内ローカル番号 */
+const PAGE_SIZE = 15;
+let mapPage = 0;
+function pageOf(i) { return Math.floor(i / PAGE_SIZE); }
 function nodePos(i) {
   const row = Math.floor(i / 3), c = i % 3;
   const col = row % 2 === 0 ? c : 2 - c;
@@ -991,9 +1280,11 @@ function currentNodeIdx() {
 }
 function placeWalker(idx, animateFrom) {
   const w = $("map-walker");
-  const to = nodePos(idx);
-  if (animateFrom != null) {
-    const from = nodePos(animateFrom);
+  if (pageOf(idx) !== mapPage) { w.style.display = "none"; return; }
+  w.style.display = "";
+  const to = nodePos(idx - mapPage * PAGE_SIZE);
+  if (animateFrom != null && pageOf(animateFrom) === mapPage) {
+    const from = nodePos(animateFrom - mapPage * PAGE_SIZE);
     w.style.transition = "none";
     w.style.left = from.x + "%"; w.style.top = from.y + "%";
     void w.offsetWidth;
@@ -1009,9 +1300,14 @@ function placeWalker(idx, animateFrom) {
 function renderMap() {
   const wrap = $("map-nodes");
   wrap.innerHTML = "";
+  $("tab-page-0").classList.toggle("on", mapPage === 0);
+  $("tab-page-1").classList.toggle("on", mapPage === 1);
   const pts = [];
-  STAGES.forEach((st, i) => {
-    const p = nodePos(i);
+  const start = mapPage * PAGE_SIZE;
+  const end = Math.min(STAGES.length, start + PAGE_SIZE);
+  for (let i = start; i < end; i++) {
+    const st = STAGES[i];
+    const p = nodePos(i - start);
     pts.push(p.x + "," + p.y);
     const locked = i >= save.unlocked;
     const cleared = save.cleared.includes(i);
@@ -1027,7 +1323,7 @@ function renderMap() {
       (cleared ? '<span class="n-star">' + "★".repeat(save.stars[i] || 1) + '</span>' : '');
     if (!locked) el.addEventListener("click", () => { sfxClick(); tryStartStage(i); });
     wrap.appendChild(el);
-  });
+  }
   $("map-polyline").setAttribute("points", pts.join(" "));
   $("map-polyline2").setAttribute("points", pts.join(" "));
   const walker = $("map-walker");
@@ -1045,10 +1341,12 @@ let walkToken = 0;
 function showMap(walk) {
   showScreen("map");
   ["clear-overlay", "choice-overlay"].forEach(id => $(id).classList.add("hidden"));
-  renderMap();
   const myWalk = ++walkToken;
   if (walk && typeof walk.from === "number" && typeof walk.to === "number" && walk.to < STAGES.length) {
-    placeWalker(walk.to, walk.from);
+    const crossPage = pageOf(walk.from) !== pageOf(walk.to);
+    mapPage = pageOf(walk.to);
+    renderMap();
+    placeWalker(walk.to, crossPage ? null : walk.from);
     setTimeout(() => {
       if (myWalk !== walkToken || screens.map.classList.contains("hidden")) return;
       $("map-walker").classList.remove("walk");
@@ -1059,12 +1357,15 @@ function showMap(walk) {
         if (myWalk !== walkToken || screens.map.classList.contains("hidden")) return;
         const st = STAGES[walk.to];
         $("choice-title").textContent = (walk.to + 1) + ". " + st.name;
-        $("choice-desc").textContent = st.hard ? "ハード面！ 物が たくさん あるよ。" : "つぎの おへやに ついたよ。";
+        $("choice-desc").textContent = st.hard ? "ハード面！ 物が たくさん あるよ。"
+          : (walk.to >= PAGE_SIZE ? "つぎの ばしょに ついたよ。" : "つぎの おへやに ついたよ。");
         $("choice-overlay").dataset.stage = String(walk.to);
         $("choice-overlay").classList.remove("hidden");
       }, 620);
-    }, 1250);
+    }, crossPage ? 500 : 1250);
   } else {
+    mapPage = pageOf(currentNodeIdx());
+    renderMap();
     placeWalker(currentNodeIdx());
   }
 }
@@ -1169,6 +1470,8 @@ $("dock-promo").addEventListener("click", () => { sfxClick(); openPromo(); });
 $("dock-options").addEventListener("click", () => { sfxClick(); openOptions(); });
 $("dock-title").addEventListener("click", () => { sfxClick(); showTitle(); });
 $("dock-daily").addEventListener("click", () => { sfxClick(); tryStartDaily(); });
+$("tab-page-0").addEventListener("click", () => { if (mapPage !== 0) { sfxClick(); mapPage = 0; renderMap(); placeWalker(currentNodeIdx()); } });
+$("tab-page-1").addEventListener("click", () => { if (mapPage !== 1) { sfxClick(); mapPage = 1; renderMap(); placeWalker(currentNodeIdx()); } });
 $("btn-choice-map").addEventListener("click", () => { sfxClick(); $("choice-overlay").classList.add("hidden"); });
 $("btn-choice-start").addEventListener("click", () => {
   const idx = parseInt($("choice-overlay").dataset.stage || "0", 10);
@@ -1211,6 +1514,32 @@ function tryStartDaily() {
   startStage(dailyStageFor(todayStr()), { idx: -1, daily: true });
 }
 
+/* 物の見た目サイズ上書き（絵文字単位） */
+const SIZE_OVERRIDE = { "🚗": 118, "🛏️": 100, "🛁": 100, "🏠": 132, "🏪": 132, "🏢": 138,
+  "⛰️": 140, "🗻": 146, "🌕": 205, "☁️": 150, "🌊": 150, "⛲": 110, "🌳": 104, "🌲": 112, "🛝": 104, "🚢": 116 };
+function makeObject(def, W, H) {
+  const el = document.createElement("div");
+  el.className = "obj" + (def.tier >= 5 ? " huge" : "");
+  el.dataset.tier = def.tier;
+  const size = SIZE_OVERRIDE[def.emo] || TIER_SIZE[def.tier];
+  if (def.shape === "fridge") {
+    el.innerHTML = '<div class="fridge"></div><span class="nm">' + def.nm + '</span><span class="ring"><i>0%</i></span>';
+  } else {
+    el.innerHTML = '<span class="emo" style="font-size:' + size + 'px">' + def.emo + '</span>' +
+                   '<span class="nm">' + def.nm + '</span><span class="ring"><i>0%</i></span>';
+  }
+  const px = def.x * W, py = def.y * H;
+  el.style.left = px + "px";
+  el.style.top = py + "px";
+  el.style.zIndex = String(4 + Math.round(def.y * 10));
+  objLayer.appendChild(el);
+  return { def, el, px, py, size, tier: def.tier, type: def.type || "normal",
+           heavyTime: def.heavyTime || 1.4, chan: 0, hops: 0, hopCool: 0,
+           sucked: false, sucking: false, coolUntil: 0, bonus: !!def.bonus,
+           drops: 0, dropCool: 0,
+           ringEl: el.querySelector(".ring"), ringTxt: el.querySelector(".ring i") };
+}
+
 function startStage(st, meta) {
   walkToken++;
   showScreen("game");
@@ -1228,34 +1557,13 @@ function startStage(st, meta) {
   const W = area.clientWidth, H = area.clientHeight;
   const th = computeThresholds(st.objects);
   objLayer.innerHTML = "";
-  const objects = st.objects.map((def) => {
-    const el = document.createElement("div");
-    el.className = "obj";
-    el.dataset.tier = def.tier;
-    let size = def.tier === 3 && def.emo === "🚗" ? 118 : TIER_SIZE[def.tier];
-    if (def.tier === 3 && (def.emo === "🛏️" || def.emo === "🛁")) size = 100;
-    if (def.shape === "fridge") {
-      el.innerHTML = '<div class="fridge"></div><span class="nm">' + def.nm + '</span><span class="ring"><i>0%</i></span>';
-    } else {
-      el.innerHTML = '<span class="emo" style="font-size:' + size + 'px">' + def.emo + '</span>' +
-                     '<span class="nm">' + def.nm + '</span><span class="ring"><i>0%</i></span>';
-    }
-    const px = def.x * W, py = def.y * H;
-    el.style.left = px + "px";
-    el.style.top = py + "px";
-    el.style.zIndex = String(4 + Math.round(def.y * 10));
-    objLayer.appendChild(el);
-    return { def, el, px, py, size, tier: def.tier, type: def.type || "normal",
-             heavyTime: def.heavyTime || 1.4, chan: 0, hops: 0, hopCool: 0,
-             sucked: false, sucking: false, coolUntil: 0,
-             ringEl: el.querySelector(".ring"), ringTxt: el.querySelector(".ring i") };
-  });
+  const objects = st.objects.map((def) => makeObject(def, W, H));
 
   mizuSlot.innerHTML = mizuHTML();
   const tutActive = tutActive0;
   G = {
     idx: meta.idx, daily: meta.daily, st, W, H, objects,
-    points: 0, total: th.total, t2: th.t2, t3: th.t3,
+    points: 0, total: th.total, t2: th.t2, t3: th.t3, th: th.th, maxTier: th.maxTier,
     power: 1, falls: 0, cleared: false, fallingUntil: 0,
     x: W * 0.5, y: H * 0.88, tx: W * 0.5, ty: H * 0.88,
     vx: W * 0.5 - 70, vy: H * 0.88,
@@ -1276,7 +1584,7 @@ function startStage(st, meta) {
 
 function updateHUD() {
   if (!G) return;
-  const left = G.objects.filter(o => !o.sucked).length;
+  const left = G.objects.filter(o => !o.sucked && !o.bonus).length;
   $("hud-left").textContent = "のこり " + left;
   $("hud-hearts").textContent = "❤️×" + save.hearts;
   $("gauge-lv").textContent = "Lv." + G.power;
@@ -1286,9 +1594,9 @@ function updateHUD() {
   });
 }
 function powerFor(points) {
-  if (points >= G.t3) return 3;
-  if (points >= G.t2) return 2;
-  return 1;
+  let p = 1;
+  for (let L = 2; L <= G.maxTier; L++) { if (points >= G.th[L]) p = L; }
+  return p;
 }
 
 function suckObject(o, noz) {
@@ -1321,8 +1629,8 @@ function suckObject(o, noz) {
       G.power = np;
       sfxPower();
       showToast("パワーアップ！ Lv." + np);
-      say(np === 2 ? G.st.family.power2 : G.st.family.power3);
-    } else if (o.tier === 3) {
+      say(G.st.family["power" + np] || G.st.family.big);
+    } else if (o.tier >= 3) {
       say(G.st.family.big);
     }
     updateHUD();
@@ -1332,10 +1640,11 @@ function suckObject(o, noz) {
 
 function checkClear() {
   if (!G || G.cleared) return;
-  if (G.objects.some(o => !o.sucked)) return;
+  if (G.objects.some(o => !o.sucked && !o.bonus)) return;
   G.cleared = true;
   sfxClear();
   say(G.st.family.clear);
+  if (G.st.finale) showToast("🌕 つきも すっちゃった！！");
   const emojis = ["⭐", "🎉", "✨", "⭐", "✨"];
   for (let i = 0; i < 22; i++) {
     const c = document.createElement("div");
@@ -1512,8 +1821,24 @@ function loop(now, tk) {
         continue;
       }
 
+      /* --- 木の実を落とす（drop）: 近づくと tier1 の実が落ちる（ボーナス扱い） --- */
+      if (o.type === "drop" && o.drops < 3 && now > o.dropCool && dNoz < 215) {
+        o.drops++;
+        o.dropCool = now + 2800;
+        const fx = Math.max(30, Math.min(W - 30, o.px + (Math.random() * 80 - 40)));
+        const fy = Math.min(H * 0.97, o.py - 4);
+        G.objects.push(makeObject({ emo: o.def.dropEmo || "🍎", nm: o.def.dropNm || "木の実", tier: 1, x: fx / W, y: fy / H, bonus: true }, W, H));
+        tone(700, 1200, 0.08, "sine", 0.05);
+      }
+
       if (dNoz < radius) {
-        if (o.tier > G.power) {
+        if (o.def.last && G.objects.some(x => !x.sucked && x !== o && !x.bonus)) {
+          /* 最終面の月: 他を全部吸うまで吸えない */
+          if (now > o.coolUntil) {
+            o.coolUntil = now + 3200;
+            say("つきは さいご！ ほかを 全部 吸ってからね");
+          }
+        } else if (o.tier > G.power) {
           if (now > o.coolUntil) {
             o.coolUntil = now + 2600;
             G.fallingUntil = now + 950;
@@ -1555,7 +1880,7 @@ function loop(now, tk) {
     mz.style.transformOrigin = "50% 92%";
     mz.classList.toggle("fallen", falling);
   }
-  const vScale = 1 + (G.power - 1) * 0.16;
+  const vScale = 1; /* ミズーと掃除機の大きさは据え置き（吸える物だけが非常識に大きくなる） */
   vacEl.style.transform = "translate(" + (G.vx - 29) + "px," + (G.vy - 40) + "px) scaleX(" + G.facing + ") scale(" + vScale + ")";
   nozEl.style.transform = "translate(" + (noz.x - 21) + "px," + (noz.y - 13) + "px) scaleX(" + G.facing + ")";
   const hx1 = G.vx + G.facing * 16, hy1 = G.vy - 34;
@@ -1636,11 +1961,12 @@ window.__soujiki = {
   areaRect() { const r = area.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; },
   objects() {
     if (!G) return [];
-    return G.objects.map(o => ({ px: o.px, py: o.py, tier: o.tier, type: o.type, size: o.size, sucked: o.sucked, nm: o.def.nm }));
+    return G.objects.map(o => ({ px: o.px, py: o.py, tier: o.tier, type: o.type, size: o.size, sucked: o.sucked, nm: o.def.nm, last: !!o.def.last, bonus: o.bonus }));
   },
   start(i) { tryStartStage(i); },
   startDaily() { tryStartDaily(); },
   toMap() { showMap(); },
+  walkTest(from, to) { showMap({ from, to }); },
   setSave(patch) { Object.assign(save, patch); persist(); },
   refill() { refillHearts(); }
 };
