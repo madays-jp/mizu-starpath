@@ -127,15 +127,15 @@
     padding: 8px 10px 12px;
   }
   .dock-btn {
-    flex: 1; padding: 9px 1px 7px;
-    background: #fff; border: 3px solid #2f7fc4; border-radius: 14px;
-    font-size: 11.5px; font-weight: bold; color: #2f7fc4; letter-spacing: -0.02em;
+    flex: 1; padding: 8px 0 6px;
+    background: #fff; border: 3px solid #2f7fc4; border-radius: 13px;
+    font-size: 10.5px; font-weight: bold; color: #2f7fc4; letter-spacing: -0.03em;
     cursor: pointer; box-shadow: 0 3px 0 #2f7fc4;
     display: flex; flex-direction: column; align-items: center; gap: 1px;
     position: relative;
   }
   .dock-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2f7fc4; }
-  .dock-btn .d-emo { font-size: 21px; }
+  .dock-btn .d-emo { font-size: 19px; }
   .dock-btn .d-badge {
     position: absolute; top: -7px; right: -4px;
     background: #d8402f; color: #fff; font-size: 10px; font-weight: bold;
@@ -215,6 +215,50 @@
     background: rgba(255,255,255,.55); border: 3px solid #90a4ae; border-radius: 999px; cursor: pointer;
   }
   .map-tab.on { background: #fff; border-color: #2f7fc4; box-shadow: 0 3px 0 #2f7fc4; }
+  .map-tab.locked { color: #78909c; border-color: #b0bec5; background: rgba(236,239,241,.7); }
+  #map-subtabs { flex: 0 0 auto; display: flex; gap: 8px; padding: 0 10px 6px; }
+  .map-subtab {
+    flex: 1; padding: 5px; font-size: 13.5px; font-weight: bold; color: #2f7fc4;
+    background: rgba(255,255,255,.45); border: 2px solid #90a4ae; border-radius: 999px; cursor: pointer;
+  }
+  .map-subtab.on { background: #fff; border-color: #2f7fc4; }
+  #map-msg {
+    flex: 0 0 auto; margin: 0 10px 6px; padding: 7px 10px;
+    background: #fff8e1; border: 2px solid #f9a825; border-radius: 12px;
+    font-size: 13.5px; font-weight: bold; color: #5d4037; text-align: center;
+  }
+
+  /* 金の物 */
+  .obj.gold .emo { filter: sepia(1) saturate(4.5) hue-rotate(2deg) brightness(1.15) drop-shadow(0 0 9px rgba(255,193,7,.95)); }
+  .obj.gold .nm { background: #fff3c4; border: 1.5px solid #e6a800; color: #7a5200; font-weight: bold; }
+  .obj.gold .fridge { background: linear-gradient(#fff3b0, #f6cf5f); border-color: #d4a017; }
+  .obj.gold .fridge::before { border-top-color: #d4a017; }
+  .obj.gold .fridge::after { background: #d4a017; box-shadow: 0 30px 0 #d4a017; }
+
+  /* 図鑑 */
+  .zukan-rate { font-size: 16px; font-weight: bold; color: #37474f; margin: 2px 0 4px; }
+  .zukan-bar { height: 12px; background: #eceff1; border-radius: 999px; overflow: hidden; margin: 4px 0 8px; }
+  .zukan-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd54f, #ff8f00); }
+  .zukan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .z-cell {
+    background: #f5fafd; border: 2px solid #b3d7f2; border-radius: 12px;
+    padding: 7px 3px 5px; text-align: center; line-height: 1.25;
+  }
+  .z-cell .z-emo { font-size: 30px; display: block; }
+  .z-cell .z-nm { font-size: 11.5px; font-weight: bold; color: #37474f; display: block; }
+  .z-cell .z-meta { font-size: 9.5px; color: #78909c; display: block; }
+  .z-cell.got-gold { border-color: #e6a800; background: #fff8e1; }
+  .z-cell.undiscovered { opacity: .55; }
+  .z-cell.undiscovered .z-emo { filter: grayscale(1); }
+
+  /* 週間ミッション */
+  .mission-row { text-align: left; background: #f5fafd; border: 2px solid #b3d7f2; border-radius: 14px; padding: 10px 12px; margin-top: 10px; }
+  .mission-row .m-txt { font-size: 15px; font-weight: bold; color: #37474f; }
+  .mission-row .m-bar { height: 10px; background: #eceff1; border-radius: 999px; overflow: hidden; margin: 7px 0 4px; }
+  .mission-row .m-bar i { display: block; height: 100%; background: linear-gradient(90deg, #7cc4ff, #2f7fc4); }
+  .mission-row .m-meta { font-size: 12px; color: #78909c; font-weight: bold; }
+  .mission-row.done { background: #fff8e1; border-color: #f9a825; }
+  .mission-row.done .m-txt { color: #ef6c00; }
 
   #family { position: absolute; top: 10px; left: 10px; display: flex; align-items: flex-start; gap: 7px; z-index: 12; pointer-events: none; max-width: 80%; }
   #family-face {
@@ -404,9 +448,14 @@
       <span class="status-row" id="map-status"></span>
     </div>
     <div id="map-tabs">
-      <button class="map-tab on" id="tab-page-0">🏠 おうち</button>
-      <button class="map-tab" id="tab-page-1">🌳 おそと</button>
+      <button class="map-tab on" id="tab-ch-0">第1章 おうちと町</button>
+      <button class="map-tab" id="tab-ch-1">第2章 日本をそうじ</button>
     </div>
+    <div id="map-subtabs">
+      <button class="map-subtab on" id="tab-sub-0">🏠 おうち</button>
+      <button class="map-subtab" id="tab-sub-1">🌳 おそと</button>
+    </div>
+    <div id="map-msg" class="hidden"></div>
     <div id="map-area">
       <svg id="map-path" viewBox="0 0 100 100" preserveAspectRatio="none">
         <polyline id="map-polyline" points="" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
@@ -418,6 +467,8 @@
     <div id="banner-slot">📢 広告スペース（仮）</div>
     <div id="map-dock">
       <button class="dock-btn" id="dock-daily"><span class="d-emo">📅</span>デイリー<span class="d-badge hidden" id="daily-badge">NEW</span></button>
+      <button class="dock-btn" id="dock-zukan"><span class="d-emo">📚</span>ずかん</button>
+      <button class="dock-btn" id="dock-mission"><span class="d-emo">🎯</span>ミッション<span class="d-badge hidden" id="mission-badge"></span></button>
       <button class="dock-btn" id="dock-howto"><span class="d-emo">📖</span>あそびかた</button>
       <button class="dock-btn" id="dock-promo"><span class="d-emo">🎮</span>ほかのゲーム</button>
       <button class="dock-btn" id="dock-options"><span class="d-emo">⚙️</span>オプション</button>
@@ -476,6 +527,42 @@
     </div>
   </div>
 
+  <!-- スタート確認（パワーブースト選択） -->
+  <div id="start-overlay" class="overlay hidden">
+    <div class="card">
+      <h2 id="start-title">1. リビング</h2>
+      <p id="start-desc"></p>
+      <button class="btn-primary orange" id="btn-start-go">▶ スタート</button>
+      <button class="btn-primary" id="btn-start-boost">📺 広告を見て パワー+1でスタート</button>
+      <p style="font-size:12px;">広告を見ると 最初から Lv.2 の パワーで 始められるよ</p>
+      <button class="btn-small" id="btn-start-close">とじる</button>
+    </div>
+  </div>
+
+  <!-- 吸ったもの図鑑 -->
+  <div id="zukan-overlay" class="overlay hidden">
+    <div class="card">
+      <h2>📚 吸ったもの図鑑</h2>
+      <div class="zukan-rate" id="zukan-rate">0 / 0 しゅるい</div>
+      <div class="zukan-bar"><i id="zukan-bar-fill" style="width:0%"></i></div>
+      <div class="reward-line hidden" id="zukan-reward"></div>
+      <p style="font-size:12px;">物を 吸うと 図鑑に 登録されるよ。たまに 出る ✨金の物 も 集めよう！</p>
+      <div class="zukan-grid" id="zukan-grid"></div>
+      <button class="btn-primary" id="btn-zukan-close">とじる</button>
+    </div>
+  </div>
+
+  <!-- 週間ミッション -->
+  <div id="mission-overlay" class="overlay hidden">
+    <div class="card">
+      <h2>🎯 週間ミッション</h2>
+      <p id="mission-week" style="font-size:12.5px;"></p>
+      <div id="mission-list"></div>
+      <p style="font-size:12px;">ミッションは 毎週 月曜日に 切り替わるよ</p>
+      <button class="btn-primary" id="btn-mission-close">とじる</button>
+    </div>
+  </div>
+
   <!-- ハート -->
   <div id="heart-overlay" class="overlay hidden">
     <div class="card">
@@ -520,6 +607,10 @@
       <div class="howto-step">
         <div class="h-art">🐌</div>
         <div class="h-txt">重い物は じっくり吸う<small>ノズルを 近づけたまま 待つと だんだん 吸い込めるよ</small></div>
+      </div>
+      <div class="howto-step">
+        <div class="h-art">📚</div>
+        <div class="h-txt">吸った物は 図鑑に たまる<small>たまに出る ✨金の物 は レア！ 週間ミッションでも コインが もらえるよ</small></div>
       </div>
       <button class="btn-primary" id="btn-howto-close">とじる</button>
     </div>
@@ -1030,6 +1121,174 @@ const STAGES = [
       { emo: "🌊", nm: "うみ", tier: 5, x: 0.14, y: 0.97 },
       { emo: "☁️", nm: "おおきな雲", tier: 5, x: 0.80, y: 0.67 },
       { emo: "🌕", nm: "つき", tier: 5, last: true, x: 0.48, y: 0.67 }
+    ] },
+  /* ================= 第2章「日本をそうじ」（31〜40面） ================= */
+  { name: "東京タワー", bg: "bg-town", emo: "🗼", chapter: 2,
+    family: { face: "👨", start: "東京タワーを 吸っちゃう！？", fall: "おっとっと！", power2: "ポストも いけるな", power3: "タワーまで…！？", big: "タワーが 消えた…", clear: "東京タワー、回収完了！" },
+    objects: [
+      { emo: "🎫", nm: "きっぷ", tier: 1, x: 0.10, y: 0.82 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.24, y: 0.70 },
+      { emo: "🍙", nm: "おにぎり", tier: 1, x: 0.38, y: 0.90 },
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.52, y: 0.78 },
+      { emo: "🗞️", nm: "しんぶん", tier: 1, x: 0.66, y: 0.91 },
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.80, y: 0.72 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.90, y: 0.86 },
+      { emo: "📮", nm: "ポスト", tier: 2, x: 0.16, y: 0.93 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.52, y: 0.94 },
+      { emo: "🚲", nm: "じてんしゃ", tier: 2, x: 0.84, y: 0.94 },
+      { emo: "🗼", nm: "東京タワー", tier: 3, size: 150, x: 0.38, y: 0.97 }
+    ] },
+  { name: "雷門", bg: "bg-street", emo: "🏮", chapter: 2,
+    family: { face: "👩", start: "浅草の 雷門よ！", fall: "あらあら、大丈夫？", power2: "ちょうちんも 吸えるの？", power3: "大ちょうちんまで…！？", big: "ほんとに吸っちゃった…", clear: "雷門、ぴっかぴか！" },
+    objects: [
+      { emo: "🍘", nm: "せんべい", tier: 1, x: 0.10, y: 0.83 },
+      { emo: "🍡", nm: "だんご", tier: 1, x: 0.24, y: 0.71 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.38, y: 0.90 },
+      { emo: "🎈", nm: "ふうせん", tier: 1, x: 0.52, y: 0.78 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.66, y: 0.91 },
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.80, y: 0.73 },
+      { emo: "🗞️", nm: "しんぶん", tier: 1, x: 0.90, y: 0.87 },
+      { emo: "🏮", nm: "ちょうちん", tier: 2, x: 0.18, y: 0.93 },
+      { emo: "🧺", nm: "かご", tier: 2, x: 0.56, y: 0.94 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.84, y: 0.93 },
+      { emo: "🏮", nm: "おおちょうちん", tier: 3, size: 125, x: 0.46, y: 0.97 }
+    ] },
+  { name: "通天閣", bg: "bg-town", emo: "🏙️", chapter: 2,
+    family: { face: "🧑", start: "大阪の 通天閣だ！", fall: "だいじょうぶかー？", power2: "看板も 吸えるぞ！", power3: "トラックまで！？", power4: "通天閣まで 吸うなんて…！", big: "ほんとに吸っちゃった…", clear: "通天閣、すっきりだ！" },
+    objects: [
+      { emo: "🍢", nm: "くしかつ", tier: 1, x: 0.10, y: 0.82 },
+      { emo: "🐙", nm: "たこやき", tier: 1, x: 0.24, y: 0.70 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.38, y: 0.90 },
+      { emo: "🎫", nm: "きっぷ", tier: 1, x: 0.52, y: 0.78 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.66, y: 0.91 },
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.80, y: 0.72 },
+      { emo: "🗞️", nm: "しんぶん", tier: 1, x: 0.90, y: 0.86 },
+      { emo: "🪧", nm: "かんばん", tier: 2, x: 0.16, y: 0.93 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.54, y: 0.94 },
+      { emo: "🚲", nm: "じてんしゃ", tier: 2, x: 0.84, y: 0.94 },
+      { emo: "🚚", nm: "トラック", tier: 3, x: 0.30, y: 0.96 },
+      { emo: "🏙️", nm: "通天閣", tier: 4, size: 145, x: 0.58, y: 0.97 }
+    ] },
+  { name: "金閣寺", bg: "bg-nature", emo: "🏯", chapter: 2,
+    family: { face: "👩", start: "金閣寺よ、そっと 吸ってね", fall: "あらあら、大丈夫？", power2: "ボートも 吸えるね", power3: "木まで…！", power4: "金閣寺まで…！？", big: "金ぴかが 消えた…", clear: "金閣寺、回収完了！" },
+    objects: [
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.10, y: 0.83 },
+      { emo: "🌼", nm: "おはな", tier: 1, x: 0.24, y: 0.71 },
+      { emo: "🪨", nm: "こいし", tier: 1, x: 0.38, y: 0.90 },
+      { emo: "🍄", nm: "きのこ", tier: 1, x: 0.52, y: 0.78 },
+      { emo: "🍎", nm: "りんご", tier: 1, x: 0.66, y: 0.91 },
+      { emo: "🥜", nm: "まつぼっくり", tier: 1, x: 0.80, y: 0.74 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.90, y: 0.87 },
+      { emo: "🪵", nm: "まるた", tier: 2, x: 0.18, y: 0.93 },
+      { emo: "🛶", nm: "ボート", tier: 2, x: 0.56, y: 0.94 },
+      { emo: "🪨", nm: "いわ", tier: 2, x: 0.84, y: 0.93 },
+      { emo: "🌲", nm: "木", tier: 3, x: 0.30, y: 0.96 },
+      { emo: "🏯", nm: "金閣寺", tier: 4, size: 140, x: 0.60, y: 0.97 }
+    ] },
+  { name: "姫路城", bg: "bg-park", emo: "🏯", chapter: 2, hard: true,
+    family: { face: "👨", start: "白い お城だ、物も 多いぞ", fall: "おっとっと！", power2: "ベンチも いけるな", power3: "ふんすいまで…！", power4: "お城まで 吸うのか…！", big: "お城が 消えた…", clear: "姫路城 大そうじ完了！" },
+    objects: [
+      { emo: "🌼", nm: "おはな", tier: 1, x: 0.08, y: 0.82 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.18, y: 0.70 },
+      { emo: "🪨", nm: "こいし", tier: 1, x: 0.30, y: 0.90 },
+      { emo: "🎈", nm: "ふうせん", tier: 1, x: 0.42, y: 0.77 },
+      { emo: "🍎", nm: "りんご", tier: 1, x: 0.54, y: 0.91 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.66, y: 0.73 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.78, y: 0.88 },
+      { emo: "🗞️", nm: "しんぶん", tier: 1, x: 0.90, y: 0.79 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.14, y: 0.94 },
+      { emo: "🗑️", nm: "ごみばこ", tier: 2, x: 0.48, y: 0.94 },
+      { emo: "🪵", nm: "まるた", tier: 2, x: 0.82, y: 0.93 },
+      { emo: "🌳", nm: "大きな木", tier: 3, x: 0.28, y: 0.96 },
+      { emo: "⛲", nm: "ふんすい", tier: 3, x: 0.68, y: 0.96 },
+      { emo: "🏯", nm: "姫路城", tier: 4, size: 150, x: 0.50, y: 0.97 }
+    ] },
+  { name: "厳島の鳥居", bg: "bg-sea", emo: "⛩️", chapter: 2,
+    family: { face: "👩", start: "海に 浮かぶ 鳥居よ", fall: "あらあら、大丈夫？", power2: "ボートも 吸えるね", power3: "船まで…！", power4: "大鳥居まで…！？", big: "鳥居が 消えた…", clear: "厳島、ぴっかぴか！" },
+    objects: [
+      { emo: "🐚", nm: "かいがら", tier: 1, x: 0.10, y: 0.83 },
+      { emo: "⭐", nm: "ヒトデ", tier: 1, x: 0.24, y: 0.71 },
+      { emo: "🦀", nm: "にげるカニ", tier: 1, type: "flee", x: 0.38, y: 0.90 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.52, y: 0.78 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.66, y: 0.91 },
+      { emo: "⚽", nm: "ボール", tier: 1, x: 0.80, y: 0.74 },
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.90, y: 0.87 },
+      { emo: "🛶", nm: "ボート", tier: 2, x: 0.18, y: 0.93 },
+      { emo: "🛟", nm: "うきわ", tier: 2, x: 0.56, y: 0.94 },
+      { emo: "⛱️", nm: "パラソル", tier: 2, x: 0.84, y: 0.93 },
+      { emo: "🚢", nm: "ふね", tier: 3, x: 0.30, y: 0.96 },
+      { emo: "⛩️", nm: "おおとりい", tier: 4, size: 135, x: 0.60, y: 0.97 }
+    ] },
+  { name: "時計台", bg: "bg-street", emo: "🕰️", chapter: 2,
+    family: { face: "🧑", start: "札幌の 時計台だ！", fall: "だいじょうぶかー？", power2: "ベンチも 吸えるぞ！", power3: "トラックまで！？", power4: "時計台まで…！？", big: "ほんとに吸っちゃった…", clear: "時計台、すっきりだ！" },
+    objects: [
+      { emo: "🧳", nm: "にもつ", tier: 1, x: 0.10, y: 0.82 },
+      { emo: "🎫", nm: "きっぷ", tier: 1, x: 0.24, y: 0.70 },
+      { emo: "📰", nm: "しんぶん", tier: 1, x: 0.38, y: 0.90 },
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.52, y: 0.78 },
+      { emo: "🥫", nm: "あきかん", tier: 1, x: 0.66, y: 0.91 },
+      { emo: "🍙", nm: "おにぎり", tier: 1, x: 0.80, y: 0.73 },
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.90, y: 0.86 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.16, y: 0.93 },
+      { emo: "🗑️", nm: "ごみばこ", tier: 2, x: 0.54, y: 0.94 },
+      { emo: "🚲", nm: "じてんしゃ", tier: 2, x: 0.84, y: 0.94 },
+      { emo: "🚚", nm: "トラック", tier: 3, x: 0.30, y: 0.96 },
+      { emo: "🕰️", nm: "時計台", tier: 4, size: 130, x: 0.58, y: 0.97 }
+    ] },
+  { name: "灯台", bg: "bg-sea", emo: "🔆", chapter: 2,
+    family: { face: "👨", start: "岬の 灯台だ、明るいぞ", fall: "おっとっと！", power2: "ボートも いけるな", power3: "船も 木も！", power4: "灯台まで…！", big: "灯台が 消えた…", clear: "岬が すっきりした！" },
+    objects: [
+      { emo: "🐚", nm: "かいがら", tier: 1, x: 0.10, y: 0.83 },
+      { emo: "⭐", nm: "ヒトデ", tier: 1, x: 0.24, y: 0.71 },
+      { emo: "🦀", nm: "にげるカニ", tier: 1, type: "flee", x: 0.38, y: 0.90 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.52, y: 0.79 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.66, y: 0.91 },
+      { emo: "⚽", nm: "ボール", tier: 1, x: 0.80, y: 0.74 },
+      { emo: "🧦", nm: "くつした", tier: 1, x: 0.90, y: 0.87 },
+      { emo: "🛶", nm: "ボート", tier: 2, x: 0.18, y: 0.93 },
+      { emo: "🛟", nm: "うきわ", tier: 2, x: 0.54, y: 0.94 },
+      { emo: "🪨", nm: "いわ", tier: 2, x: 0.84, y: 0.92 },
+      { emo: "🚢", nm: "ふね", tier: 3, x: 0.30, y: 0.96 },
+      { emo: "🌴", nm: "ヤシの木", tier: 3, x: 0.68, y: 0.96 },
+      { emo: "🔆", nm: "とうだい", tier: 4, size: 125, x: 0.50, y: 0.97 }
+    ] },
+  { name: "五重塔", bg: "bg-park", emo: "🗼", chapter: 2, hard: true,
+    family: { face: "👩", start: "五重塔よ、物も いっぱい！", fall: "あらあら、大丈夫？", power2: "その調子！", power3: "大きな木も！", power4: "五重塔まで…！", big: "ほんとに吸っちゃった…", clear: "五重塔 大そうじ完了！" },
+    objects: [
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.08, y: 0.82 },
+      { emo: "🌼", nm: "おはな", tier: 1, x: 0.18, y: 0.70 },
+      { emo: "🪨", nm: "こいし", tier: 1, x: 0.30, y: 0.90 },
+      { emo: "🍎", nm: "りんご", tier: 1, x: 0.42, y: 0.77 },
+      { emo: "🍄", nm: "きのこ", tier: 1, x: 0.54, y: 0.91 },
+      { emo: "🧃", nm: "ジュース", tier: 1, x: 0.66, y: 0.73 },
+      { emo: "🍌", nm: "バナナ", tier: 1, x: 0.78, y: 0.88 },
+      { emo: "🗞️", nm: "しんぶん", tier: 1, x: 0.90, y: 0.79 },
+      { emo: "🪑", nm: "ベンチ", tier: 2, x: 0.14, y: 0.94 },
+      { emo: "🪵", nm: "まるた", tier: 2, x: 0.48, y: 0.94 },
+      { emo: "🗑️", nm: "ごみばこ", tier: 2, x: 0.82, y: 0.93 },
+      { emo: "🌳", nm: "大きな木", tier: 3, x: 0.28, y: 0.96 },
+      { emo: "🌲", nm: "木", tier: 3, x: 0.68, y: 0.96 },
+      { emo: "🗼", nm: "五重塔", tier: 4, size: 150, x: 0.50, y: 0.97 }
+    ] },
+  { name: "富士山", bg: "bg-mountain", emo: "🗻", chapter: 2, finale: true, finaleToast: "🗻 富士山も 吸っちゃった！！",
+    family: { face: "🧑", start: "最終決戦！ 日本の てっぺん、富士山だ！", fall: "だいじょうぶかー？", power2: "その調子！", power3: "あとは 大物だけ！", power4: "山まで…！", power5: "富士山まで 届くなんて…！", big: "ほんとに吸っちゃった…", clear: "日本ぜんぶ ぴっかぴか！！" },
+    objects: [
+      { emo: "🪨", nm: "こいし", tier: 1, x: 0.07, y: 0.82 },
+      { emo: "🍄", nm: "きのこ", tier: 1, x: 0.17, y: 0.70 },
+      { emo: "🌼", nm: "おはな", tier: 1, x: 0.28, y: 0.90 },
+      { emo: "🍂", nm: "おちば", tier: 1, x: 0.39, y: 0.78 },
+      { emo: "🥜", nm: "まつぼっくり", tier: 1, x: 0.50, y: 0.91 },
+      { emo: "🍎", nm: "りんご", tier: 1, x: 0.61, y: 0.74 },
+      { emo: "🧤", nm: "てぶくろ", tier: 1, x: 0.72, y: 0.88 },
+      { emo: "🗞️", nm: "しんぶん", tier: 1, x: 0.85, y: 0.80 },
+      { emo: "🪨", nm: "いわ", tier: 2, x: 0.13, y: 0.94 },
+      { emo: "🪵", nm: "まるた", tier: 2, x: 0.45, y: 0.94 },
+      { emo: "🛖", nm: "やまごや", tier: 2, x: 0.80, y: 0.93 },
+      { emo: "🌲", nm: "木", tier: 3, x: 0.26, y: 0.96 },
+      { emo: "⛺", nm: "テント", tier: 3, x: 0.62, y: 0.96 },
+      { emo: "⛰️", nm: "やま", tier: 4, x: 0.36, y: 0.97 },
+      { emo: "☁️", nm: "おおきな雲", tier: 5, x: 0.80, y: 0.67 },
+      { emo: "🗻", nm: "富士山", tier: 5, last: true, size: 205, x: 0.48, y: 0.69 }
     ] }
 ];
 
@@ -1064,10 +1323,18 @@ function mulberry32(seed) {
   };
 }
 const DAILY_THEMES = [
-  { name: "デイリー・リビング", bg: "bg-living", emo: "🛋️", t1: ["🧦", "🍌", "🧸", "⚽", "🗞️", "🧩"], t2: ["🪑", "📺"], t3: "🛋️", t3nm: "ソファ" },
-  { name: "デイリー・キッチン", bg: "bg-kitchen", emo: "🍳", t1: ["🥫", "🍾", "🥕", "🍎", "🧅", "🍞"], t2: ["🪑", "🪣"], t3: "🗄️", t3nm: "しょっきだな" },
-  { name: "デイリー・お庭", bg: "bg-garden", emo: "🌳", t1: ["🍂", "🥫", "⚽", "🧤", "🍌", "🪣"], t2: ["🚲", "🪴"], t3: "🚗", t3nm: "くるま" },
-  { name: "デイリー・子ども部屋", bg: "bg-kids", emo: "🧸", t1: ["🧸", "🚂", "🪀", "🧩", "🎈", "⚽"], t2: ["📚", "🪑"], t3: "🛏️", t3nm: "ベッド" }
+  { name: "デイリー・リビング", bg: "bg-living", emo: "🛋️",
+    t1: [["🧦", "くつした"], ["🍌", "バナナ"], ["🧸", "ぬいぐるみ"], ["⚽", "ボール"], ["🗞️", "しんぶん"], ["🧩", "ブロック"]],
+    t2: [["🪑", "いす"], ["📺", "テレビ"]], t3: "🛋️", t3nm: "ソファ" },
+  { name: "デイリー・キッチン", bg: "bg-kitchen", emo: "🍳",
+    t1: [["🥫", "かんづめ"], ["🍾", "ボトル"], ["🥕", "にんじん"], ["🍎", "りんご"], ["🧅", "たまねぎ"], ["🍞", "パン"]],
+    t2: [["🪑", "いす"], ["🪣", "バケツ"]], t3: "🗄️", t3nm: "しょっきだな" },
+  { name: "デイリー・お庭", bg: "bg-garden", emo: "🌳",
+    t1: [["🍂", "おちば"], ["🥫", "あきかん"], ["⚽", "ボール"], ["🧤", "てぶくろ"], ["🍌", "バナナ"], ["🪣", "バケツ"]],
+    t2: [["🚲", "じてんしゃ"], ["🪴", "うえきばち"]], t3: "🚗", t3nm: "くるま" },
+  { name: "デイリー・子ども部屋", bg: "bg-kids", emo: "🧸",
+    t1: [["🧸", "ぬいぐるみ"], ["🚂", "きかんしゃ"], ["🪀", "ヨーヨー"], ["🧩", "パズル"], ["🎈", "ふうせん"], ["⚽", "ボール"]],
+    t2: [["📚", "ほんだな"], ["🪑", "いす"]], t3: "🛏️", t3nm: "ベッド" }
 ];
 function dailyStageFor(dateStr) {
   const seed = parseInt(dateStr.replace(/-/g, ""), 10);
@@ -1086,7 +1353,8 @@ function dailyStageFor(dateStr) {
   const n1 = 6 + Math.floor(rnd() * 3); /* tier1: 6-8 */
   for (let i = 0; i < n1; i++) {
     const p = place();
-    objects.push({ emo: th.t1[i % th.t1.length], nm: "おかたづけ", tier: 1, x: p.x, y: p.y });
+    const pair = th.t1[i % th.t1.length];
+    objects.push({ emo: pair[0], nm: pair[1], tier: 1, x: p.x, y: p.y });
   }
   /* 仕掛けを1つ混ぜる */
   const gim = Math.floor(rnd() * 3);
@@ -1096,7 +1364,7 @@ function dailyStageFor(dateStr) {
   for (let i = 0; i < 3; i++) {
     const p = place();
     if (gim === 2 && i === 0) objects.push({ emo: "🧰", nm: "重い工具箱", tier: 2, type: "heavy", heavyTime: 1.5, x: p.x, y: p.y });
-    else objects.push({ emo: th.t2[i % th.t2.length], nm: "おかたづけ", tier: 2, x: p.x, y: p.y });
+    else { const pair = th.t2[i % th.t2.length]; objects.push({ emo: pair[0], nm: pair[1], tier: 2, x: p.x, y: p.y }); }
   }
   const p3 = place();
   objects.push({ emo: th.t3, nm: th.t3nm, tier: 3, x: 0.5, y: 0.95 });
@@ -1122,7 +1390,10 @@ function defaultSave() {
     login: { lastDate: "", streak: 0 },
     dailyDone: "",
     tutDone: false,
-    sound: true
+    sound: true,
+    zukan: {},        /* nm -> { emo, stage, count, gold } */
+    zukanMile: [],    /* 達成済みの図鑑節目（%） */
+    weekly: null      /* { week, defs:[{type,cat,target,reward}], progress:[], done:[] } */
   };
 }
 let save = defaultSave();
@@ -1184,6 +1455,151 @@ function processLogin() {
   save.coins += grant + bonus;
   persist();
   return { streak: save.login.streak, cycleDay, grant, bonus };
+}
+
+/* ================= 図鑑（コレクション） ================= */
+function emoOf(def) { return def.emo || (def.shape === "fridge" ? "🧊" : "❓"); }
+/* 全種リスト: 全40面の物 + drop の実 + デイリーの物（名前で一意化） */
+function allSpecies() {
+  const map = {};
+  const add = (nm, emo) => { if (nm && !map[nm]) map[nm] = emo; };
+  STAGES.forEach(st => st.objects.forEach(o => {
+    add(o.nm, emoOf(o));
+    if (o.type === "drop" && o.dropNm) add(o.dropNm, o.dropEmo || "🍎");
+  }));
+  DAILY_THEMES.forEach(th => {
+    th.t1.forEach(pr => add(pr[1], pr[0]));
+    th.t2.forEach(pr => add(pr[1], pr[0]));
+    add(th.t3nm, th.t3);
+  });
+  return map;
+}
+function zukanRate() {
+  const total = Object.keys(allSpecies()).length;
+  const got = Object.keys(save.zukan).length;
+  return { got, total, pct: total ? Math.floor(got / total * 100) : 0 };
+}
+const ZUKAN_MILESTONES = [
+  { p: 25, coin: 50 }, { p: 50, coin: 100 }, { p: 75, coin: 200 }, { p: 100, coin: 400 }
+];
+function checkZukanMilestones() {
+  const r = zukanRate();
+  let granted = 0;
+  const hits = [];
+  ZUKAN_MILESTONES.forEach(m => {
+    if (r.pct >= m.p && !save.zukanMile.includes(m.p)) {
+      save.zukanMile.push(m.p);
+      save.coins += m.coin;
+      granted += m.coin;
+      hits.push(m.p + "%");
+    }
+  });
+  if (granted) { persist(); sfxCoin(); }
+  return granted ? "📚 ずかん " + hits.join("・") + " 到達！ 🪙+" + granted : "";
+}
+
+/* ================= 週間ミッション ================= */
+const EMO_CATEGORY = {
+  "🍌": "food", "🍎": "food", "🍞": "food", "🥕": "food", "🧅": "food", "🥫": "food",
+  "🍾": "food", "🥛": "food", "🍩": "food", "🍙": "food", "🍢": "food", "🧃": "food",
+  "🥜": "food", "🍄": "food", "🍘": "food", "🍡": "food",
+  "🧸": "toy", "🚂": "toy", "🪀": "toy", "🧩": "toy", "🎈": "toy", "⚽": "toy",
+  "⚾": "toy", "🚙": "toy", "🏎️": "toy", "🦆": "toy", "🐸": "toy"
+};
+const CAT_NAMES = { food: "たべもの系", toy: "おもちゃ系" };
+const MISSION_POOL = [
+  { type: "suckTotal", targets: [40, 60, 90], reward: 50 },
+  { type: "suckCat", cat: "food", targets: [15, 20, 30], reward: 50 },
+  { type: "suckCat", cat: "toy", targets: [15, 20, 30], reward: 50 },
+  { type: "hardClear", targets: [2, 3], reward: 60 },
+  { type: "dailyClear", targets: [2, 3], reward: 60 },
+  { type: "noFallClear", targets: [2, 3], reward: 60 },
+  { type: "goldSuck", targets: [1, 2], reward: 80 },
+  { type: "stageClear", targets: [5, 8, 12], reward: 50 }
+];
+function weekIdOf(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const dow = (x.getDay() + 6) % 7; /* 月曜始まり */
+  x.setDate(x.getDate() - dow);
+  return dateStrOf(x);
+}
+function genWeekly(wid) {
+  const rnd = mulberry32(parseInt(wid.replace(/-/g, ""), 10));
+  const pool = MISSION_POOL.slice();
+  const defs = [];
+  for (let k = 0; k < 3 && pool.length; k++) {
+    const i = Math.floor(rnd() * pool.length);
+    const base = pool.splice(i, 1)[0];
+    defs.push({
+      type: base.type, cat: base.cat || null,
+      target: base.targets[Math.floor(rnd() * base.targets.length)],
+      reward: base.reward
+    });
+  }
+  return { week: wid, defs, progress: defs.map(() => 0), done: defs.map(() => false) };
+}
+function ensureWeekly() {
+  const wid = weekIdOf(new Date());
+  if (!save.weekly || save.weekly.week !== wid) {
+    save.weekly = genWeekly(wid);
+    persist();
+  }
+  return save.weekly;
+}
+function missionText(def) {
+  switch (def.type) {
+    case "suckTotal": return "物を " + def.target + "個 吸う";
+    case "suckCat": return CAT_NAMES[def.cat] + "を " + def.target + "個 吸う";
+    case "hardClear": return "ハード面を " + def.target + "回 クリア";
+    case "dailyClear": return "デイリーを " + def.target + "日分 クリア";
+    case "noFallClear": return "転ばずに " + def.target + "回 クリア";
+    case "goldSuck": return "金の物を " + def.target + "個 吸う";
+    case "stageClear": return "面を " + def.target + "回 クリア";
+    default: return "ミッション";
+  }
+}
+function missionMatches(def, key) {
+  if (def.type === "suckTotal") return key === "suckTotal";
+  if (def.type === "suckCat") return key === "suckCat:" + def.cat;
+  return def.type === key;
+}
+function addWeeklyProgress(key, n) {
+  const w = ensureWeekly();
+  let changed = false;
+  w.defs.forEach((def, i) => {
+    if (w.done[i] || !missionMatches(def, key)) return;
+    w.progress[i] = Math.min(def.target, w.progress[i] + n);
+    changed = true;
+    if (w.progress[i] >= def.target) {
+      w.done[i] = true;
+      save.coins += def.reward;
+      sfxCoin();
+      if (typeof G !== "undefined" && G) showToast("🎯 ミッション達成！ 🪙+" + def.reward);
+    }
+  });
+  if (changed) persist();
+}
+/* 吸った物を図鑑へ登録し、週間ミッションの吸う系を進める（ゲーム側から呼ばれる） */
+function registerSuck(o) {
+  const nm = o.def.nm;
+  if (nm) {
+    let e = save.zukan[nm];
+    if (!e) {
+      e = save.zukan[nm] = {
+        emo: emoOf(o.def),
+        stage: (typeof G !== "undefined" && G) ? (G.daily ? "デイリー" : (G.idx + 1) + ". " + G.st.name) : "",
+        count: 0, gold: false
+      };
+      if (typeof G !== "undefined" && G) G.newSpecies = (G.newSpecies || 0) + 1;
+    }
+    e.count++;
+    if (o.gold) e.gold = true;
+  }
+  addWeeklyProgress("suckTotal", 1);
+  const cat = EMO_CATEGORY[o.def.emo];
+  if (cat) addWeeklyProgress("suckCat:" + cat, 1);
+  if (o.gold) addWeeklyProgress("goldSuck", 1);
+  persist();
 }
 
 /* ================= Audio (WebAudio 簡易効果音) ================= */
@@ -1297,11 +1713,19 @@ function placeWalker(idx, animateFrom) {
     w.classList.remove("walk");
   }
 }
+function chapter2Unlocked() { return save.cleared.includes(29); }
 function renderMap() {
   const wrap = $("map-nodes");
   wrap.innerHTML = "";
-  $("tab-page-0").classList.toggle("on", mapPage === 0);
-  $("tab-page-1").classList.toggle("on", mapPage === 1);
+  $("tab-ch-0").classList.toggle("on", mapPage < 2);
+  const chTab = $("tab-ch-1");
+  const ch2 = chapter2Unlocked();
+  chTab.classList.toggle("on", mapPage === 2);
+  chTab.classList.toggle("locked", !ch2);
+  chTab.textContent = ch2 ? "第2章 日本をそうじ" : "🔒 第2章 日本をそうじ";
+  $("map-subtabs").style.display = mapPage < 2 ? "flex" : "none";
+  $("tab-sub-0").classList.toggle("on", mapPage === 0);
+  $("tab-sub-1").classList.toggle("on", mapPage === 1);
   const pts = [];
   const start = mapPage * PAGE_SIZE;
   const end = Math.min(STAGES.length, start + PAGE_SIZE);
@@ -1321,7 +1745,7 @@ function renderMap() {
       '<span class="n-emo">' + (locked ? "🔒" : st.emo) + '</span>' +
       (st.hard ? '<span class="n-hard">ハード</span>' : '') +
       (cleared ? '<span class="n-star">' + "★".repeat(save.stars[i] || 1) + '</span>' : '');
-    if (!locked) el.addEventListener("click", () => { sfxClick(); tryStartStage(i); });
+    if (!locked) el.addEventListener("click", () => { sfxClick(); openStart(i); });
     wrap.appendChild(el);
   }
   $("map-polyline").setAttribute("points", pts.join(" "));
@@ -1335,6 +1759,7 @@ function renderMap() {
   const doneToday = save.dailyDone === todayStr();
   $("dock-daily").classList.toggle("done", doneToday);
   $("daily-badge").classList.toggle("hidden", doneToday);
+  updateMissionBadge();
   renderStatus();
 }
 let walkToken = 0;
@@ -1388,7 +1813,8 @@ function openHeartOverlay() {
   $("heart-overlay").classList.remove("hidden");
 }
 function closeOverlays() {
-  ["heart-overlay", "howto-overlay", "promo-overlay", "options-overlay", "choice-overlay", "streak-overlay"].forEach(id => $(id).classList.add("hidden"));
+  ["heart-overlay", "howto-overlay", "promo-overlay", "options-overlay", "choice-overlay", "streak-overlay",
+   "start-overlay", "zukan-overlay", "mission-overlay"].forEach(id => $(id).classList.add("hidden"));
 }
 $("btn-heart-close").addEventListener("click", () => { sfxClick(); $("heart-overlay").classList.add("hidden"); });
 $("btn-heart-coin").addEventListener("click", () => {
@@ -1399,8 +1825,8 @@ $("btn-heart-coin").addEventListener("click", () => {
   $("heart-overlay").classList.add("hidden");
   renderStatus();
 });
-$("btn-heart-ad").addEventListener("click", () => {
-  $("heart-overlay").classList.add("hidden");
+/* 仮広告（2秒表示してからコールバック） */
+function showFakeAd(cb) {
   const ad = $("fake-ad");
   ad.classList.remove("hidden");
   let n = 2;
@@ -1410,14 +1836,23 @@ $("btn-heart-ad").addEventListener("click", () => {
     if (n <= 0) {
       clearInterval(iv);
       ad.classList.add("hidden");
-      refillHearts();
-      sfxPower();
-      renderStatus();
-      if (pendingStart != null) { const p = pendingStart; pendingStart = null; tryStartStage(p); }
+      if (cb) cb();
     } else {
       $("fake-ad-count").textContent = n;
     }
   }, 1000);
+}
+$("btn-heart-ad").addEventListener("click", () => {
+  $("heart-overlay").classList.add("hidden");
+  showFakeAd(() => {
+    refillHearts();
+    sfxPower();
+    renderStatus();
+    if (pendingStart != null) {
+      const p = pendingStart; pendingStart = null;
+      if (p.idx === "daily") tryStartDaily(p.boost); else tryStartStage(p.idx, p.boost);
+    }
+  });
 });
 $("btn-streak-ok").addEventListener("click", () => { sfxCoin(); $("streak-overlay").classList.add("hidden"); });
 $("btn-howto-close").addEventListener("click", () => { sfxClick(); $("howto-overlay").classList.add("hidden"); });
@@ -1461,6 +1896,98 @@ function openHowto() { $("howto-overlay").classList.remove("hidden"); }
 function openPromo() { $("promo-overlay").classList.remove("hidden"); }
 function openOptions() { $("opt-sound").classList.toggle("on", save.sound); $("options-overlay").classList.remove("hidden"); }
 
+/* ================= 図鑑 / ミッション画面 ================= */
+function openZukan() {
+  const granted = checkZukanMilestones();
+  const rw = $("zukan-reward");
+  rw.textContent = granted;
+  rw.classList.toggle("hidden", !granted);
+  const species = allSpecies();
+  const r = zukanRate();
+  $("zukan-rate").textContent = "登録 " + r.got + " / " + r.total + " しゅるい（" + r.pct + "%）";
+  $("zukan-bar-fill").style.width = r.pct + "%";
+  const grid = $("zukan-grid");
+  grid.innerHTML = "";
+  Object.keys(species).forEach(nm => {
+    const e = save.zukan[nm];
+    const cell = document.createElement("div");
+    if (e) {
+      cell.className = "z-cell" + (e.gold ? " got-gold" : "");
+      cell.innerHTML = '<span class="z-emo">' + e.emo + '</span>' +
+        '<span class="z-nm">' + (e.gold ? "✨" : "") + nm + '</span>' +
+        '<span class="z-meta">' + e.stage + ' / ' + e.count + '個</span>';
+    } else {
+      cell.className = "z-cell undiscovered";
+      cell.innerHTML = '<span class="z-emo">❓</span>' +
+        '<span class="z-nm">？？？</span>' +
+        '<span class="z-meta">まだ みつけてない</span>';
+    }
+    grid.appendChild(cell);
+  });
+  $("zukan-overlay").classList.remove("hidden");
+  renderStatus();
+}
+function openMissions() {
+  const w = ensureWeekly();
+  const d = new Date(w.week + "T00:00:00");
+  $("mission-week").textContent = d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日（月）からの 1週間";
+  const list = $("mission-list");
+  list.innerHTML = "";
+  w.defs.forEach((def, i) => {
+    const row = document.createElement("div");
+    row.className = "mission-row" + (w.done[i] ? " done" : "");
+    const pct = Math.min(100, Math.round(w.progress[i] / def.target * 100));
+    row.innerHTML = '<div class="m-txt">' + (w.done[i] ? "✅ " : "🎯 ") + missionText(def) + '</div>' +
+      '<div class="m-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="m-meta">' + w.progress[i] + " / " + def.target + (w.done[i] ? "　達成！ 🪙+" + def.reward : "　ごほうび 🪙" + def.reward) + '</div>';
+    list.appendChild(row);
+  });
+  $("mission-overlay").classList.remove("hidden");
+}
+function updateMissionBadge() {
+  const w = ensureWeekly();
+  const left = w.defs.filter((d, i) => !w.done[i]).length;
+  const b = $("mission-badge");
+  b.textContent = left > 0 ? String(left) : "✓";
+  b.classList.remove("hidden");
+}
+$("btn-zukan-close").addEventListener("click", () => { sfxClick(); $("zukan-overlay").classList.add("hidden"); });
+$("btn-mission-close").addEventListener("click", () => { sfxClick(); $("mission-overlay").classList.add("hidden"); });
+
+/* ================= スタート確認（ブースト選択） ================= */
+let startCtx = null; /* { idx: number | "daily" } */
+function openStart(idx) {
+  startCtx = { idx };
+  $("choice-overlay").classList.add("hidden");
+  if (idx === "daily") {
+    $("start-title").textContent = "📅 デイリーそうじ";
+    $("start-desc").textContent = save.dailyDone === todayStr()
+      ? "今日の デイリーは クリア済み。もう一度 遊べるよ（ボーナスは 明日また）。"
+      : "今日だけの 特別な おそうじ！ クリアで 🪙+10。";
+  } else {
+    const st = STAGES[idx];
+    $("start-title").textContent = (idx + 1) + ". " + st.name;
+    $("start-desc").textContent = (st.chapter === 2 ? "第2章「日本をそうじ」" : idx >= 15 ? "家の外編" : "おうち編") +
+      (st.hard ? "（ハード面）" : "") + "　物は " + st.objects.length + "個 あるよ。";
+  }
+  $("start-overlay").classList.remove("hidden");
+}
+function doStart(boost) {
+  if (!startCtx) return;
+  const idx = startCtx.idx;
+  startCtx = null;
+  $("start-overlay").classList.add("hidden");
+  if (idx === "daily") tryStartDaily(boost); else tryStartStage(idx, boost);
+}
+$("btn-start-go").addEventListener("click", () => { sfxClick(); doStart(false); });
+$("btn-start-boost").addEventListener("click", () => {
+  sfxClick();
+  const ctx = startCtx;
+  $("start-overlay").classList.add("hidden");
+  showFakeAd(() => { startCtx = ctx; doStart(true); });
+});
+$("btn-start-close").addEventListener("click", () => { sfxClick(); startCtx = null; $("start-overlay").classList.add("hidden"); });
+
 /* ================= Title / dock buttons ================= */
 $("btn-to-map").addEventListener("click", () => { sfxClick(); showMap(); });
 $("btn-promo-title").addEventListener("click", () => { sfxClick(); openPromo(); });
@@ -1469,14 +1996,34 @@ $("dock-howto").addEventListener("click", () => { sfxClick(); openHowto(); });
 $("dock-promo").addEventListener("click", () => { sfxClick(); openPromo(); });
 $("dock-options").addEventListener("click", () => { sfxClick(); openOptions(); });
 $("dock-title").addEventListener("click", () => { sfxClick(); showTitle(); });
-$("dock-daily").addEventListener("click", () => { sfxClick(); tryStartDaily(); });
-$("tab-page-0").addEventListener("click", () => { if (mapPage !== 0) { sfxClick(); mapPage = 0; renderMap(); placeWalker(currentNodeIdx()); } });
-$("tab-page-1").addEventListener("click", () => { if (mapPage !== 1) { sfxClick(); mapPage = 1; renderMap(); placeWalker(currentNodeIdx()); } });
+$("dock-daily").addEventListener("click", () => { sfxClick(); openStart("daily"); });
+$("dock-zukan").addEventListener("click", () => { sfxClick(); openZukan(); });
+$("dock-mission").addEventListener("click", () => { sfxClick(); openMissions(); });
+function gotoMapPage(p) {
+  mapPage = p;
+  $("map-msg").classList.add("hidden");
+  renderMap();
+  placeWalker(currentNodeIdx());
+}
+$("tab-ch-0").addEventListener("click", () => { if (mapPage === 2) { sfxClick(); gotoMapPage(0); } });
+$("tab-ch-1").addEventListener("click", () => {
+  sfxClick();
+  if (!chapter2Unlocked()) {
+    renderMap();
+    const m = $("map-msg");
+    m.textContent = "🔒 第2章は 第1章を 全部 クリアすると 開くよ";
+    m.classList.remove("hidden");
+    return;
+  }
+  if (mapPage !== 2) gotoMapPage(2);
+});
+$("tab-sub-0").addEventListener("click", () => { if (mapPage !== 0) { sfxClick(); gotoMapPage(0); } });
+$("tab-sub-1").addEventListener("click", () => { if (mapPage !== 1) { sfxClick(); gotoMapPage(1); } });
 $("btn-choice-map").addEventListener("click", () => { sfxClick(); $("choice-overlay").classList.add("hidden"); });
 $("btn-choice-start").addEventListener("click", () => {
   const idx = parseInt($("choice-overlay").dataset.stage || "0", 10);
   $("choice-overlay").classList.add("hidden");
-  tryStartStage(idx);
+  openStart(idx);
 });
 </script>
 
@@ -1504,14 +2051,14 @@ function showToast(text) {
   toast.classList.add("show");
 }
 
-function tryStartStage(i) {
-  if (i === "daily") return tryStartDaily();
-  if (!consumeHeart()) { pendingStart = i; openHeartOverlay(); renderStatus(); return; }
-  startStage(STAGES[i], { idx: i, daily: false });
+function tryStartStage(i, boost) {
+  if (i === "daily") return tryStartDaily(boost);
+  if (!consumeHeart()) { pendingStart = { idx: i, boost: !!boost }; openHeartOverlay(); renderStatus(); return; }
+  startStage(STAGES[i], { idx: i, daily: false, boost: !!boost });
 }
-function tryStartDaily() {
-  if (!consumeHeart()) { pendingStart = "daily"; openHeartOverlay(); renderStatus(); return; }
-  startStage(dailyStageFor(todayStr()), { idx: -1, daily: true });
+function tryStartDaily(boost) {
+  if (!consumeHeart()) { pendingStart = { idx: "daily", boost: !!boost }; openHeartOverlay(); renderStatus(); return; }
+  startStage(dailyStageFor(todayStr()), { idx: -1, daily: true, boost: !!boost });
 }
 
 /* 物の見た目サイズ上書き（絵文字単位） */
@@ -1519,14 +2066,15 @@ const SIZE_OVERRIDE = { "🚗": 118, "🛏️": 100, "🛁": 100, "🏠": 132, "
   "⛰️": 140, "🗻": 146, "🌕": 205, "☁️": 150, "🌊": 150, "⛲": 110, "🌳": 104, "🌲": 112, "🛝": 104, "🚢": 116 };
 function makeObject(def, W, H) {
   const el = document.createElement("div");
-  el.className = "obj" + (def.tier >= 5 ? " huge" : "");
+  el.className = "obj" + (def.tier >= 5 ? " huge" : "") + (def.gold ? " gold" : "");
   el.dataset.tier = def.tier;
-  const size = SIZE_OVERRIDE[def.emo] || TIER_SIZE[def.tier];
+  const size = def.size || SIZE_OVERRIDE[def.emo] || TIER_SIZE[def.tier];
+  const nmLabel = (def.gold ? "✨金の" : "") + def.nm;
   if (def.shape === "fridge") {
-    el.innerHTML = '<div class="fridge"></div><span class="nm">' + def.nm + '</span><span class="ring"><i>0%</i></span>';
+    el.innerHTML = '<div class="fridge"></div><span class="nm">' + nmLabel + '</span><span class="ring"><i>0%</i></span>';
   } else {
     el.innerHTML = '<span class="emo" style="font-size:' + size + 'px">' + def.emo + '</span>' +
-                   '<span class="nm">' + def.nm + '</span><span class="ring"><i>0%</i></span>';
+                   '<span class="nm">' + nmLabel + '</span><span class="ring"><i>0%</i></span>';
   }
   const px = def.x * W, py = def.y * H;
   el.style.left = px + "px";
@@ -1535,7 +2083,7 @@ function makeObject(def, W, H) {
   objLayer.appendChild(el);
   return { def, el, px, py, size, tier: def.tier, type: def.type || "normal",
            heavyTime: def.heavyTime || 1.4, chan: 0, hops: 0, hopCool: 0,
-           sucked: false, sucking: false, coolUntil: 0, bonus: !!def.bonus,
+           sucked: false, sucking: false, coolUntil: 0, bonus: !!def.bonus, gold: !!def.gold,
            drops: 0, dropCool: 0,
            ringEl: el.querySelector(".ring"), ringTxt: el.querySelector(".ring i") };
 }
@@ -1557,7 +2105,13 @@ function startStage(st, meta) {
   const W = area.clientWidth, H = area.clientHeight;
   const th = computeThresholds(st.objects);
   objLayer.innerHTML = "";
-  const objects = st.objects.map((def) => makeObject(def, W, H));
+  /* 金の物: 各面 約30% の確率で 1つだけ出現（last・bonus は除く。出現しなくても詰まらない） */
+  const defs = st.objects.map(d => Object.assign({}, d));
+  if (Math.random() < 0.3) {
+    const cand = defs.filter(d => !d.last && !d.bonus);
+    if (cand.length) cand[Math.floor(Math.random() * cand.length)].gold = true;
+  }
+  const objects = defs.map((def) => makeObject(def, W, H));
 
   mizuSlot.innerHTML = mizuHTML();
   const tutActive = tutActive0;
@@ -1576,6 +2130,12 @@ function startStage(st, meta) {
   tutBar.classList.toggle("hidden", !tutActive);
   tutArrow.classList.add("hidden");
   tutFinger.classList.add("hidden");
+  /* パワーブースト（リワード広告）: Lv.2 のしきい値から開始 */
+  if (meta.boost && G.maxTier >= 2) {
+    G.points = G.th[2];
+    G.power = 2;
+    setTimeout(() => { if (G && !G.cleared) showToast("📺 パワーブースト！ Lv.2 スタート"); }, 400);
+  }
   updateHUD();
   say(st.family.start);
   const tk = G.tk;
@@ -1621,6 +2181,8 @@ function suckObject(o, noz) {
     if (!G || G.tk !== tk0) return;
     o.sucked = true;
     o.el.style.display = "none";
+    registerSuck(o);
+    if (o.gold) showToast("✨ 金の" + o.def.nm + " を ゲット！");
     G.points += TIER_VALUE[o.tier];
     if (o.tier === 1) G.flags.suckedSmall = true;
     if (o.tier === 2) G.flags.suckedTier2 = true;
@@ -1644,7 +2206,7 @@ function checkClear() {
   G.cleared = true;
   sfxClear();
   say(G.st.family.clear);
-  if (G.st.finale) showToast("🌕 つきも すっちゃった！！");
+  if (G.st.finale) showToast(G.st.finaleToast || "🌕 つきも すっちゃった！！");
   const emojis = ["⭐", "🎉", "✨", "⭐", "✨"];
   for (let i = 0; i < 22; i++) {
     const c = document.createElement("div");
@@ -1686,6 +2248,17 @@ function checkClear() {
     $("btn-next").textContent = idx < STAGES.length - 1 ? "つぎへ" : "マップへ";
   }
   persist();
+  /* 週間ミッション進捗＋図鑑の節目チェック */
+  addWeeklyProgress("stageClear", 1);
+  if (G.st.hard) addWeeklyProgress("hardClear", 1);
+  if (G.daily) addWeeklyProgress("dailyClear", 1);
+  if (falls === 0) addWeeklyProgress("noFallClear", 1);
+  const zMsg = checkZukanMilestones();
+  if (zMsg) reward = reward ? reward + "　" + zMsg : zMsg;
+  if (G.newSpecies) {
+    const zn = "📚 新しい物 " + G.newSpecies + "種を 図鑑に登録！";
+    reward = reward ? reward + "　" + zn : zn;
+  }
   $("clear-stars").innerHTML = [1, 2, 3].map(n =>
     '<span class="' + (n <= stars ? "" : "off") + '">★</span>').join("");
   $("clear-msg").textContent = G.st.family.clear +
@@ -1836,7 +2409,7 @@ function loop(now, tk) {
           /* 最終面の月: 他を全部吸うまで吸えない */
           if (now > o.coolUntil) {
             o.coolUntil = now + 3200;
-            say("つきは さいご！ ほかを 全部 吸ってからね");
+            say(o.def.nm + "は さいご！ ほかを 全部 吸ってからね");
           }
         } else if (o.tier > G.power) {
           if (now > o.coolUntil) {
@@ -1961,9 +2534,13 @@ window.__soujiki = {
   areaRect() { const r = area.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; },
   objects() {
     if (!G) return [];
-    return G.objects.map(o => ({ px: o.px, py: o.py, tier: o.tier, type: o.type, size: o.size, sucked: o.sucked, nm: o.def.nm, last: !!o.def.last, bonus: o.bonus }));
+    return G.objects.map(o => ({ px: o.px, py: o.py, tier: o.tier, type: o.type, size: o.size, sucked: o.sucked, nm: o.def.nm, last: !!o.def.last, bonus: o.bonus, gold: !!o.gold }));
   },
+  get zukan() { return save.zukan; },
+  get weekly() { return save.weekly; },
+  zukanRate() { return zukanRate(); },
   start(i) { tryStartStage(i); },
+  startBoost(i) { tryStartStage(i, true); },
   startDaily() { tryStartDaily(); },
   toMap() { showMap(); },
   walkTest(from, to) { showMap({ from, to }); },
