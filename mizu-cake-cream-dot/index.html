@@ -1,0 +1,188 @@
+<!doctype html><html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff4eb"><title>ミズーのケーキ｜むにーーーっ試作</title>
+<style>
+:root{color:#55362d;background:#f8dbc9;font:16px system-ui,'Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif;color-scheme:light}*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 15% 2%,#fffaef 0,#fffaef00 65%),linear-gradient(155deg,#fff3e5,#fbd6c7)}main{max-width:480px;margin:auto;padding:max(14px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));display:grid;gap:9px}.head{display:flex;align-items:end;justify-content:space-between;gap:6px;padding:0 4px}.brand{color:#805342;font-size:10px;letter-spacing:.19em;font-weight:850;margin:0 0 4px}h1{font-size:clamp(21px,5.5vw,32px);line-height:1.18;letter-spacing:.014em;margin:0}.count{min-width:81px;align-self:center;text-align:right;white-space:nowrap;background:#e5f5fd;border:1px solid #8fc3da;padding:5px 8px;border-radius:12px;color:#24546b;font-variant-numeric:tabular-nums}.count small{display:block;font-weight:750;font-size:9px}.count strong{font-size:20px}.canvasBox{overflow:hidden;position:relative;border:1px solid #90bfd1;border-radius:20px;background:#f6d1be;line-height:0;box-shadow:0 9px 26px #aa685329}.canvasBox canvas{display:block;width:100%;height:auto;max-height:min(67svh,580px);aspect-ratio:360/422;touch-action:none;cursor:crosshair}.canvasBox canvas:focus-visible{outline:3px solid #2c6d86;outline-offset:-4px}.help{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:0 4px}.help p{margin:0;line-height:1.34;font-size:13px;font-weight:700}.help button{border:1px solid #85b5cf;background:#e2f4fc;color:#234e66;font-family:inherit;font-weight:750;font-size:13px;padding:9px 12px;border-radius:10px;min-height:44px;cursor:pointer;white-space:nowrap}.help button:focus-visible{outline:2px solid #29627d;outline-offset:2px}.tip{font-size:11px;color:#785244;margin:0 4px;line-height:1.4}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-height:610px){main{padding-top:9px;gap:7px}.canvasBox canvas{max-height:calc(100svh - 153px)}}
+</style></head><body><main>
+<header class="head"><div><p class="brand">MA DAYS ｜ 手ざわりの試作</p><h1>ミズーのケーキ</h1></div><div class="count"><small>しぼった量</small><strong id="grams">0.0</strong> g</div></header>
+<div class="canvasBox"><canvas width="720" height="844" id="cake" tabindex="0" role="img" aria-label="ケーキに生クリームをしぼる試作。ケーキの上で押し続けると盛り上がります。キーボードは矢印で移動しスペースを押し続ける。"></canvas></div>
+<div class="help"><p id="hint">ケーキを押したままにすると<br>クリームが むにーーーっ。</p><button type="button" id="reset">やり直す</button></div>
+<p class="tip">押したまま動かせるよ。指をはなすと、ふわっと角が立つ。</p>
+<span id="live" class="sr" aria-live="polite"></span>
+</main><script>
+(()=>{
+'use strict';
+const cvs=document.querySelector('#cake'),grams=document.querySelector('#grams'),hint=document.querySelector('#hint'),live=document.querySelector('#live');
+const W=360,H=422, CX=180,CY=236, RX=140,RY=82, cream=[],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let g=cvs.getContext('2d',{alpha:false}),plateArt={},lift=null;
+let active=null,cur=null,aim={x:180,y:234},pointer={x:180,y:234},pressure=0,last=performance.now(),mass=0,t=0,joined=false,started=false,keyboard=false,lastText='';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),e=(x)=>x*x*(3-2*x),hyp=(x,y)=>Math.hypot(x,y),tau=Math.PI*2;
+const near=(x,y)=>hyp((x-CX)/RX,(y-CY)/RY)<.94;
+const rim=(x,y)=>{let q=hyp((x-CX)/RX,(y-CY)/RY)/.94;return q>1?{x:CX+(x-CX)/q,y:CY+(y-CY)/q}:{x,y}};
+const color=(i,a=1)=>i===0?'rgba(105,62,36,'+a+')':'rgba(255,251,234,'+a+')';
+function grad(x0,y0,x1,y1,stops){let u=g.createLinearGradient(x0,y0,x1,y1);for(const [p,c] of stops)u.addColorStop(p,c);return u}
+function ell(x,y,a,b,fill){g.beginPath();g.ellipse(x,y,Math.max(.01,a),Math.max(.01,b),0,0,tau);g.fillStyle=fill;g.fill()}
+function path(fill,stroke=null,width=1){g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}}
+let seed=8256;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+const tableDots=Array.from({length:920},()=>[rand()*W,rand()*H,rand()*1.14+.27,rand()*.115]);
+const sponge=Array.from({length:256},()=>[rand(),rand(),rand()*.8+.22,rand()*.44]);
+const pipDots=Array.from({length:92},()=>[rand()*tau,rand()*.93,rand()*.72+.18,rand()*.135]);
+function scene(){
+ g.fillStyle=grad(0,0,280,H,[[0,'#fff0dc'],[.44,'#fbdac9'],[1,'#efb09f']]);g.fillRect(0,0,W,H);
+ for(const [x,y,r,a] of tableDots)ell(x,y,r,.65,color(1,a));
+ let u=g.createRadialGradient(180,308,18,180,312,178);u.addColorStop(0,'#8c464263');u.addColorStop(1,'#8c464200');
+ ell(180,315,178,77,u);ell(180,293,163,97,'#db9c96');ell(179,291,163,95,'#fff3ed');
+ let p=grad(25,224,320,384,[[0,'#fffefd'],[.53,'#fce1dd'],[1,'#f7c9c2']]);
+ ell(180,284,161,92,p);ell(180,281,147,81,'#f1bcb5');ell(179,279,146,80,'#fff1df');
+ // The icing edge and cake sides read as material, not as a flat sticker.
+ g.beginPath();g.moveTo(CX-RX,CY);g.bezierCurveTo(42,265,18,301,84,330);g.bezierCurveTo(137,358,238,360,290,324);g.bezierCurveTo(332,300,320,266,CX+RX,CY);g.closePath();
+ path(grad(55,244,313,335,[[0,'#edb66e'],[.34,'#f8cb88'],[.65,'#d88951'],[1,'#b76c48']]),'#b57860',1.3);g.save();g.clip();
+ for(const [a,b,r,z] of sponge)ell(40+a*279,244+b*106,r*1.15,r*.67,color(0,z));
+ for(let i=0;i<2;i++){g.beginPath();g.moveTo(32,259+i*21);g.bezierCurveTo(68,317+i*23,274,355+i*22,330,261+i*13);g.strokeStyle=i?'#ffe6bf':'#ffeecb';g.lineWidth=i?6:8;g.stroke();g.strokeStyle=i?'#b86e56':'#cf8972';g.lineWidth=1.1;g.stroke()}
+ g.restore();
+ ell(CX,CY+2,RX,RY+1,'#dba687');
+ ell(CX,CY-1,RX,RY,grad(64,162,299,322,[[0,'#fffdf5'],[.55,'#fff5e4'],[1,'#efd1ab']]));
+ g.strokeStyle='#fffdf3';g.lineWidth=1.7;g.beginPath();g.ellipse(CX-3,CY-4,RX-5,RY-5,0,3.41,5.91);g.stroke();
+ for(const [a,s,r,z] of pipDots)ell(CX+Math.cos(a)*140*s,CY+Math.sin(a)*79*s,r,r*.70,color(0,z));
+ // Scratch board trimming and unintrusive center hint.
+ if(!started){
+   g.strokeStyle='#b7786466';g.lineWidth=1;g.setLineDash([4,5]);g.beginPath();g.ellipse(180,234,68,31,0,0,tau);g.stroke();g.setLineDash([]);
+   g.fillStyle='#995f4d';g.font='800 13px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('ここを おしてみよう',180,234);
+ }
+}
+function beginDollop(x,y){
+ const z=cream.filter(p=>hyp(p.x-x,p.y-y)<p.rad*.46).reduce((m,p)=>Math.max(m,p.z+p.height*.69),0);
+ const o={x,y,z:Math.min(63,z),fill:1.85,height:4,rad:7,phase:((cream.length*.75)%tau),leanX:0,leanY:0,released:false,time:t};
+ cream.push(o);cur=o;
+}
+function release(){
+ if(cur){if(!reduce)lift={x:cur.x+cur.leanX,y:cur.y-cur.z-cur.height+cur.leanY,time:t};cur.released=true;cur.time=t;cur.releaseX=cur.leanX;cur.releaseY=cur.leanY}
+ cur=null;active=null;keyboard=false;joined=false;
+}
+function activate(id,x,y){
+ if(!near(x,y)||active!==null)return false;
+ active=id;lift=null;aim={x,y};pointer={x,y};pressure=.23;started=true;joined=false;beginDollop(x,y);mass+=.18;return true;
+}
+function dynamics(dt){
+ pressure+=((active!==null?1:0)-pressure)*(1-Math.exp(-dt*(active!==null?17:12)));
+ const n=rim(pointer.x,pointer.y),q=1-Math.exp(-dt*21);
+ aim.x+=(n.x-aim.x)*q;aim.y+=(n.y-aim.y)*q;
+ if(active!==null&&!near(pointer.x,pointer.y)){if(cur){cur.released=true;cur.time=t;cur.releaseX=0;cur.releaseY=0;cur=null;}return}
+ if(active!==null){
+   if(!cur){aim.x=pointer.x;aim.y=pointer.y;beginDollop(aim.x,aim.y);}
+   const d=hyp(aim.x-cur.x,aim.y-cur.y);
+   if(d>Math.max(11,cur.rad*.70)){
+      const dx=(aim.x-cur.x)/d,dy=(aim.y-cur.y)/d, gap=Math.min(d,Math.max(12,cur.rad*.70));
+      // A moving mouth folds directly onto the last mound, providing a continuous, overlapping edge.
+      cur.leanX=dx*4;cur.leanY=dy*2;cur.released=true;cur.time=t;cur.releaseX=cur.leanX;cur.releaseY=cur.leanY;
+      const x=cur.x+dx*gap,y=cur.y+dy*gap;beginDollop(x,y);joined=true;
+   }
+   cur.fill+=dt*(13+11*pressure);
+   cur.rad=Math.min(28,7+4.7*Math.sqrt(cur.fill));
+   cur.height=Math.min(73,3+18*Math.log(1+cur.fill*.22));
+   cur.leanX=clamp((aim.x-cur.x)*.71,-13,13);cur.leanY=clamp((aim.y-cur.y)*.40,-7,7);
+   mass+=dt*(3+19*pressure);
+ }
+}
+function rimPath(x,y,r,v,angle,lobes,amplitude){
+ g.beginPath();
+ for(let i=0;i<=72;i++){let a=i*tau/72;const k=1+Math.cos(a*lobes+angle)*amplitude+Math.cos(a*2+angle)*.026;
+ let px=x+Math.cos(a)*r*k, py=y+Math.sin(a)*v*k;
+ if(i===0)g.moveTo(px,py);else g.lineTo(px,py)}
+ g.closePath();
+}
+function mound(o){
+ const {x,y,z,rad:r,height:h}=o, b=y-z, settle=o.released?(reduce?0:Math.max(0,1-(t-o.time)/.32)):1;
+ const len=h*(o.released?(1+.035*settle):1), leanX=o.released?(o.releaseX||0)*settle:o.leanX,leanY=o.released?(o.releaseY||0)*settle:o.leanY;
+ if(!z){ell(x+4,y+5,r*1.15,r*.53,'#81563624');ell(x+1,y+3,r*.96,r*.41,'#8f5d3934')}
+ const lane=(q,a)=>{
+   const k=a+o.phase+q*1.16;
+   const profile=q<.16?(.83+.99*q):Math.pow(Math.max(0,1-(q-.16)/.84),.52);
+   const radius=r*Math.max(.025,profile)*(1+Math.cos(k*7)*.137);
+   return [x+leanX*q+Math.cos(a)*radius,b-len*q+leanY*q+Math.sin(a)*radius*.41];
+ };
+ // Each of the seven ridges is one shaded extruded surface. No circles are spawned or dropped.
+ const sectors=40, layers=22;
+ const rings=Array.from({length:layers+1},(_,j)=>Array.from({length:sectors},(_,i)=>lane(j/layers,i*tau/sectors)));
+ for(let j=0;j<layers;j++){
+  const q0=j/layers,q1=(j+1)/layers;
+  for(let i0=0;i0<sectors;i0++){
+   const i=(i0+sectors/2)%sectors;
+   const a=i*tau/sectors,an=(i+1.17)*tau/sectors;
+   const shade=.56+.28*Math.cos(a+2.18)+.13*Math.cos(a*7+o.phase*7+q0*8+1.2)+q0*.16;
+   const cs=clamp(shade,0,1), R=Math.round(211+44*cs),G=Math.round(164+90*cs),B=Math.round(108+141*cs);
+   const next=(i+1)%sectors;let p=rings[j][i],u=rings[j][next],v=rings[j+1][next],w=rings[j+1][i];
+   g.beginPath();g.moveTo(...p);g.lineTo(...u);g.lineTo(...v);g.lineTo(...w);g.closePath();path('rgb('+R+','+G+','+B+')');
+  }
+ }
+ // Fine glossy edge on one side, then a small, naturally pinched peak.
+ if(h>11){
+  g.beginPath();
+  for(let j=0;j<=18;j++){const q=.08+j/21,p=lane(q,3.90-q*.32);if(!j)g.moveTo(...p);else g.lineTo(...p)}
+  g.strokeStyle='#fffdf0b4';g.lineWidth=Math.max(1,r*.07);g.lineCap='round';g.stroke();
+ }
+ if(o.released){g.beginPath();g.moveTo(x+leanX-3,b-len+2);g.quadraticCurveTo(x+leanX-3,b-len-1,x+leanX+(o.releaseX||0)*.16+1,b-len-4);g.quadraticCurveTo(x+leanX+3,b-len+1,x+leanX+4,b-len+2);g.closePath();path('#fff4d8')}
+}
+function nozzle(x,y,intensity,shadow){
+ g.save();g.translate(x,y);g.rotate(-.57);
+ if(shadow){g.globalAlpha=.17;ell(21,27,31,8,'#803f32');g.globalAlpha=1}
+ // tip at origin; wide fabric bag turns into a firm brass collar and an eight-point metal opening.
+ g.beginPath();g.moveTo(-6,-21);g.bezierCurveTo(-12,-40,-27,-60,-31,-96);g.bezierCurveTo(-18,-111,9,-117,27,-109);g.bezierCurveTo(32,-85,22,-59,10,-21);g.closePath();
+ path(grad(-29,-108,38,-42,[[0,'#a7b9c4'],[.3,'#f8fdff'],[.54,'#d4e1e8'],[.76,'#a0aebb'],[1,'#6b8197']]),'#627b8b',1.2);
+ g.beginPath();g.moveTo(-20,-93);g.bezierCurveTo(-17,-67,-7,-49,-1,-29);g.strokeStyle='#fcffffb7';g.lineWidth=2.2;g.stroke();
+ g.beginPath();g.moveTo(-28,-101);g.bezierCurveTo(-15,-98,5,-104,27,-109);g.strokeStyle='#667a91';g.lineWidth=1.4;g.stroke();
+ g.beginPath();g.moveTo(-9,-24);g.lineTo(11,-24);g.lineTo(8,-13);g.lineTo(6,-2);g.lineTo(3,0);g.lineTo(0,-2);g.lineTo(-3,0);g.lineTo(-6,-3);g.lineTo(-8,-14);g.closePath();
+ path(grad(-10,-25,13,-4,[[0,'#72707a'],[.30,'#fffae9'],[.56,'#e6c38c'],[.79,'#9b7c65'],[1,'#5a5357']]),'#756362',1);
+ g.strokeStyle='#fffaeec8';g.lineWidth=.8;g.beginPath();g.moveTo(-4,-20);g.lineTo(-3,-8);g.stroke();
+ if(intensity>.10)ell(0,-1,4,1.9,'#fff5d8');
+ g.restore();
+}
+function cachedScene(dpr){
+ const key=started?'made':'empty';
+ if(!plateArt[key]){const under=g,c=document.createElement('canvas');c.width=cvs.width;c.height=cvs.height;g=c.getContext('2d',{alpha:false});g.setTransform(dpr,0,0,dpr,0,0);scene();g=under;plateArt[key]=c}
+ g.drawImage(plateArt[key],0,0,W,H)
+}
+function renderMound(o,dpr){
+ if(!o.released||(!reduce&&t-o.time<.34)){mound(o);return}
+ if(!o.cache){
+  const gx=Math.floor(o.x-o.rad*1.23-8),gy=Math.floor(o.y-o.z-o.height-10),ww=Math.ceil(o.rad*2.46+16),hh=Math.ceil(o.height+o.rad*.75+19);
+  const under=g,c=document.createElement('canvas');c.width=Math.ceil(ww*dpr);c.height=Math.ceil(hh*dpr);
+  g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,-gx*dpr,-gy*dpr);mound(o);g=under;
+  o.cache={c,gx,gy,ww,hh};
+ }
+ const {c,gx,gy,ww,hh}=o.cache;g.drawImage(c,gx,gy,ww,hh)
+}
+function draw(){
+ const dpr=cvs.width/W;g.setTransform(dpr,0,0,dpr,0,0);cachedScene(dpr);
+ const list=[...cream].sort((a,b)=>a.y-b.y||a.z-b.z);
+ for(const o of list)renderMound(o,dpr);
+ if(cur&&active!==null&&near(pointer.x,pointer.y)){
+  let q=cur,y=q.y-q.z-q.height+q.leanY,x=q.x+q.leanX;
+  // The polished tip remains attached to the soft peak as the deposited body grows upward.
+  nozzle(x,y+1,pressure,false);
+ }else if(lift&&t-lift.time<.33){ const z=(t-lift.time)/.33;g.globalAlpha=Math.max(0,1-z*z);nozzle(lift.x-z*10,lift.y-z*29,0,false);g.globalAlpha=1; }else if(!started){nozzle(213,219,0,true)}
+ if(mass.toFixed(1)!==lastText){lastText=mass.toFixed(1);grams.textContent=lastText;}
+}
+function frame(now){const dt=clamp((now-last)/1000,0,.04);last=now;t+=dt;dynamics(dt);draw();requestAnimationFrame(frame)}
+function coordinates(ev){const b=cvs.getBoundingClientRect();return {x:(ev.clientX-b.left)*W/b.width,y:(ev.clientY-b.top)*H/b.height}}
+function swallow(evt){evt.preventDefault()}
+cvs.addEventListener('pointerdown',ev=>{if(ev.button!==0&&ev.pointerType!=='touch')return;const p=coordinates(ev);if(!activate(ev.pointerId,p.x,p.y))return;cvs.setPointerCapture(ev.pointerId);hint.innerHTML='しぼっているよ。<br>はなすと、角が立つよ。';swallow(ev)});
+cvs.addEventListener('pointermove',ev=>{if(active===ev.pointerId)pointer=coordinates(ev)});
+function up(ev){
+ if(active!==ev.pointerId)return;release();hint.innerHTML='もっと盛りたいところを<br>押してみよう。';
+ live.textContent='生クリーム '+mass.toFixed(1)+'グラム'; if(ev.cancelable)swallow(ev);
+}
+for(const n of ['pointerup','pointercancel','lostpointercapture'])cvs.addEventListener(n,up);
+window.addEventListener('blur',()=>{if(active!==null)release()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&active!==null)release()});
+cvs.addEventListener('keydown',e=>{
+ const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
+ if(delta){let p=rim(pointer.x+delta[0],pointer.y+delta[1]);pointer={x:CX+(p.x-CX)*.998,y:CY+(p.y-CY)*.998};e.preventDefault()}
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat&&activate('keyboard',pointer.x,pointer.y))keyboard=true}
+});
+cvs.addEventListener('keyup',e=>{if(keyboard&&e.code==='Space'){e.preventDefault();release();live.textContent=mass.toFixed(1)+'グラム'}});
+cvs.addEventListener('blur',()=>{if(keyboard)release()});
+document.querySelector('#reset').onclick=()=>{release();lift=null;cream.length=0;mass=0;started=false;pressure=0;pointer={x:180,y:234};aim={...pointer};hint.innerHTML='ケーキを押したままにすると<br>クリームが むにーーーっ。';live.textContent='やり直しました。';draw()};
+requestAnimationFrame(frame);
+})();
+</script></body></html>
