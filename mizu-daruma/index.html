@@ -236,6 +236,11 @@ addEventListener('resize',()=>{
  requestAnimationFrame(()=>{mapResizePending=false;if($('scr-map').classList.contains('on')&&Math.abs(($('mapGrid').clientWidth||0)-paintWidth)>1)renderMap(true);});
 });
 let walking=false;
+// Direction art for map walking: once DOT delivers art/mizu-back.webp /
+// art/mizu-front.webp, the walker (and the "here" marker) use them
+// automatically; until then everything falls back to the side-view step art.
+const MIZU_DIR={back:false,front:false};
+['back','front'].forEach(k=>{const im=new Image();im.onload=()=>{MIZU_DIR[k]=true;};im.src='art/mizu-'+k+'.webp';});
 function locateStage(){
  if(walking)return;
  const sc=$('mapScroll'),active=Number(S.unlocked)||1;
@@ -271,7 +276,7 @@ function renderMap(keepPosition=false){
   b.type='button';b.className='trailStep'+(here?' here':'')+(cleared?' cleared':'')+(locked?' lock':'')+(n%5===0?' special':'');b.dataset.stage=String(n);b.style.left=(p.x/width*100)+'%';b.style.top=p.y+'px';b.disabled=locked;
   b.setAttribute('aria-label',n+'面'+(locked?' まだ遊べません':here?' いまここ':cleared?' 星'+cleared+'つ':''));
   if(here)b.setAttribute('aria-current','step');
-  b.innerHTML='<span class="stepNum">'+n+(locked?'<small aria-hidden="true">🔒</small>':'')+'</span>'+(here?'<img class="mapMizu'+(p.x>width*.5?' onLeft':'')+'" src="art/mizu-step.webp" alt=""><span class="stepLabel">いまここ</span>':cleared?'<span class="stepLabel stars">'+('★'.repeat(cleared))+'</span>':n%5===0?'<span class="stepLabel">とくべつ</span>':'');
+  b.innerHTML='<span class="stepNum">'+n+(locked?'<small aria-hidden="true">🔒</small>':'')+'</span>'+(here?'<img class="mapMizu'+(p.x>width*.5?' onLeft':'')+'" src="'+(MIZU_DIR.back&&n<30?'art/mizu-back.webp':'art/mizu-step.webp')+'"'+(MIZU_DIR.back&&n<30?' style="transform:none"':'')+' alt=""><span class="stepLabel">いまここ</span>':cleared?'<span class="stepLabel stars">'+('★'.repeat(cleared))+'</span>':n%5===0?'<span class="stepLabel">とくべつ</span>':'');
   if(!locked)b.onclick=()=>startStage(n,false);g.appendChild(b);
  }
  if(keepPosition)sc.scrollTop=previous;else requestAnimationFrame(locateStage);
@@ -296,11 +301,22 @@ function startWalkFlow(fromStage){
     g.appendChild(img);
     sc.style.pointerEvents='none';
     const mid=(a.y+b.y)/2,dur=1400;let t0=null;
+    let curMode='side',flip=(b.x<a.x?-1:1);
     function frame(ts){
       if(t0===null)t0=ts;
       const raw=Math.min(1,(ts-t0)/dur),t=raw<.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2,u=1-t;
       img.style.left=(u*u*u*a.x+3*u*u*t*a.x+3*u*t*t*b.x+t*t*t*b.x)+'px';
       img.style.top=(u*u*u*a.y+3*u*u*t*mid+3*u*t*t*mid+t*t*t*b.y)+'px';
+      // Face the walking direction: tangent of the bezier path.
+      // Vertical-dominant -> back (up) / front (down) art when available,
+      // otherwise the side-view step art flipped by horizontal motion.
+      const vx=6*u*t*(b.x-a.x),vy=1.5*(b.y-a.y)*(u*u+t*t);
+      let mode='side';
+      if(Math.abs(vy)>Math.abs(vx)*1.15)mode=vy<0?'back':'front';
+      if(mode!=='side'&&!MIZU_DIR[mode])mode='side';
+      if(mode!==curMode){curMode=mode;img.src=mode==='side'?'art/mizu-step.webp':'art/mizu-'+mode+'.webp';}
+      if(mode==='side'&&Math.abs(vx)>4)flip=vx<0?-1:1;
+      img.style.transform='translate(-50%,-100%) scaleX('+(mode==='side'?flip:1)+')';
       img.style.translate='0 '+(-Math.abs(Math.sin(raw*Math.PI*5))*7)+'px';
       const y=parseFloat(img.style.top);
       sc.scrollTop=Math.max(0,Math.min(sc.scrollHeight-sc.clientHeight,y-sc.clientHeight*.55));
