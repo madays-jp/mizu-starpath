@@ -17,7 +17,7 @@
   .c1{top:16px;left:18px;width:64px;height:20px}.c1:before{width:30px;height:30px;top:-14px;left:10px}.c1:after{width:22px;height:22px;top:-9px;left:36px}
   .c2{top:44px;left:230px;width:48px;height:15px;opacity:.75}.c2:before{width:22px;height:22px;top:-10px;left:8px}.c2:after{width:16px;height:16px;top:-6px;left:27px}
   #distLand{position:absolute;top:30%;left:0;width:100%;height:5%;background:#7ec850;border-radius:0 0 50% 50%/0 0 100% 100%;opacity:.85}
-  #boatBox{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);text-align:center;transition:width .8s ease}
+  #boatBox{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);text-align:center;transition:width .8s ease;touch-action:none}
   #boatRock{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 80%}
   @keyframes bob{0%,100%{transform:rotate(-1.6deg) translateY(0)}50%{transform:rotate(1.6deg) translateY(-5px)}}
   #boatRock.surge{animation:surge .38s ease-out}
@@ -42,7 +42,7 @@
   #goalFill{height:100%;width:0%;background:linear-gradient(90deg,#6ec1ff,#ffd93b);border-radius:99px;transition:width .3s}
 
   /* ===== ボタン・助っ人 ===== */
-  #rowBtn{display:block;width:94%;margin:10px auto 0;padding:15px 0;font-size:21px;font-weight:bold;color:#08305a;background:#ffd93b;border:none;border-radius:999px;box-shadow:0 5px 0 #d9a92b;cursor:pointer;touch-action:manipulation}
+  #rowBtn{display:block;width:94%;margin:10px auto 0;padding:15px 0;font-size:21px;font-weight:bold;color:#08305a;background:#ffd93b;border:none;border-radius:999px;box-shadow:0 5px 0 #d9a92b;cursor:pointer;touch-action:none}
   #rowBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a92b}
   #crew{display:flex;gap:6px;margin-top:9px}
   .mate{flex:1;background:#123c66;border-radius:12px;padding:6px 4px;text-align:center;font-size:11.5px;color:#7fa8cc;line-height:1.35}
@@ -85,7 +85,7 @@
       </div>
     </div>
     <div id="wake"></div>
-    <div id="sizeTag">ボート：30cm</div>
+    <div id="sizeTag">ボート：1.5m</div>
   </div>
 
   <div id="bubble"><b>ミズー</b>「ボートで世界一周するんだ！」</div>
@@ -99,9 +99,9 @@
   <button id="rowBtn">🚣 漕ぐ！</button>
 
   <div id="crew">
-    <div class="mate" id="matePapa"><span class="face">🧔</span>パパ<br><span class="st">まだ来てない</span></div>
-    <div class="mate" id="mateMama"><span class="face">👩</span>ママ<br><span class="st">まだ来てない</span></div>
     <div class="mate" id="mateBro"><span class="face">🧒</span>お兄ちゃん<br><span class="st">まだ来てない</span></div>
+    <div class="mate" id="mateMama"><span class="face">👩</span>ママ<br><span class="st">まだ来てない</span></div>
+    <div class="mate" id="matePapa"><span class="face">🧔</span>パパ<br><span class="st">まだ来てない</span></div>
   </div>
 </div>
 
@@ -132,7 +132,7 @@
     <h2>🌏 世界一周できた！？</h2>
     <img class="mz" src="mizu.png" alt="ミズー">
     <p id="goalText">40,000km、漕ぎきった……！</p>
-    <p>――と、そのとき。<br>「ミズー、ごはんよー」の声で目が覚めた。<br>枕元には、おもちゃのボート（30cm）。</p>
+    <p>――と、そのとき。<br>「ミズー、ごはんよー」の声で目が覚めた。<br>枕元には、おもちゃのボート（30cm）。<br>そうか、あのおもちゃを見て思いついた夢だったんだ。</p>
     <p><b>夢だったけど、漕いだ距離は本物だもん。</b></p>
     <button class="btn" id="againBtn">もう一周する（2周目）</button>
     <p class="small">※2周目の仕様はこれから。まずは1周目をどうぞ。</p>
@@ -145,21 +145,23 @@ var GOAL = 40000000; // 40,000km を m で
 var SAVE_KEY = "dream-boat-v1";
 
 // ボートのサイズ段階（1周目：変わるのはサイズだけ。呼び名はずっと「ボート」）
+// ※at（距離しきい値）と per は初版から不変。サイズ表記だけを底上げしたので、既存セーブの段階対応は変わらない
 var STAGES = [
-  {at:0,        size:"30cm",  label:"おもちゃのボート",   w:118, per:1,   next:1000},
-  {at:1000,     size:"2m",    label:"ちょっと大きなボート", w:150, per:3,   next:10000},
-  {at:10000,    size:"5m",    label:"だいぶ大きなボート",  w:182, per:9,   next:100000},
-  {at:100000,   size:"12m",   label:"かなり大きなボート",  w:214, per:27,  next:1000000},
-  {at:1000000,  size:"30m",   label:"すごく大きなボート",  w:248, per:81,  next:10000000},
-  {at:10000000, size:"80m",   label:"とてつもなく大きなボート", w:284, per:243, next:20000000},
-  {at:20000000, size:"200m",  label:"巨大なボート",        w:322, per:729, next:null}
+  {at:0,        size:"1.5m",  label:"ミズー専用ボート",   w:118, per:1,   next:1000},
+  {at:1000,     size:"3m",    label:"ちょっと大きなボート", w:150, per:3,   next:10000},
+  {at:10000,    size:"7m",    label:"だいぶ大きなボート",  w:182, per:9,   next:100000},
+  {at:100000,   size:"18m",   label:"かなり大きなボート",  w:214, per:27,  next:1000000},
+  {at:1000000,  size:"45m",   label:"すごく大きなボート",  w:248, per:81,  next:10000000},
+  {at:10000000, size:"110m",  label:"とてつもなく大きなボート", w:284, per:243, next:20000000},
+  {at:20000000, size:"250m",  label:"巨大なボート",        w:322, per:729, next:null}
 ];
 
 // 助っ人（画面を開いている間だけ自動で漕ぐ。オフライン進行なし）
+// 合流順はユーザー指定で にいに→ママ→パパ。区切りと速さの階段（弱い→強い）は初版のまま割り当て直した
 var CREW = [
-  {id:"matePapa", name:"パパ",       at:1000,    speed:2,   join:"<b>パパ</b>「お、父さんも漕ぐぞ」"},
-  {id:"mateMama", name:"ママ",       at:100000,  speed:15,  join:"<b>ママ</b>「あら、もうこんなに来たのね」"},
-  {id:"mateBro",  name:"お兄ちゃん", at:5000000, speed:120, join:"<b>お兄ちゃん</b>「おれも乗る！」"}
+  {id:"mateBro",  name:"お兄ちゃん", at:1000,    speed:2,   join:"<b>お兄ちゃん</b>「おれも漕ぐ！ いっしょに行こうぜ」"},
+  {id:"mateMama", name:"ママ",       at:100000,  speed:15,  join:"<b>ママ</b>「あら、もうこんなに来たのね。ママも漕ぐわ」"},
+  {id:"matePapa", name:"パパ",       at:5000000, speed:120, join:"<b>パパ</b>「お待たせ。父さんも本気で漕ぐぞ」"}
 ];
 
 // 距離の区切りごとの家族のツッコミ
@@ -171,10 +173,10 @@ var LINES = [
   {at:50000,   html:"<b>ママ</b>「50km。お弁当、持ってきて正解だったわね」"},
   {at:100000,  html:"<b>パパ</b>「100km！ 東京からなら、もう結構なところまで来てるぞ」"},
   {at:500000,  html:"<b>お兄ちゃん</b>「東京〜大阪くらい漕いだってこと？ マジで？」"},
-  {at:1000000, html:"<b>ミズー</b>「1,000km！ ボートも30メートルになった！」<br><b>パパ</b>「……それ、もう船じゃ」<br><b>ミズー</b>「ボートだもん！」"},
+  {at:1000000, html:"<b>ミズー</b>「1,000km！ ボートも45メートルになった！」<br><b>パパ</b>「……それ、もう船じゃ」<br><b>ミズー</b>「ボートだもん！」"},
   {at:5000000, html:"<b>ママ</b>「5,000km。地球の8分の1よ」"},
   {at:10000000,html:"<b>パパ</b>「10,000km、地球の4分の1！ マラソンなら237回分だ」"},
-  {at:20000000,html:"<b>お兄ちゃん</b>「半分来た！ ボート200メートルだけど」<br><b>ミズー</b>「ボートはボート！」"},
+  {at:20000000,html:"<b>お兄ちゃん</b>「半分来た！ ボート250メートルだけど」<br><b>ミズー</b>「ボートはボート！」"},
   {at:30000000,html:"<b>ママ</b>「あと10,000km。……あと、って言う距離じゃないけどね」"},
   {at:39999000,html:"<b>みんな</b>「あと1km！！」"}
 ];
@@ -282,8 +284,7 @@ function splash(){
   }
 }
 
-var rowBtn = document.getElementById("rowBtn");
-rowBtn.addEventListener("click", function(){
+function rowOnce(){
   var st = stageOf(S.dist);
   var prev = S.dist;
   S.dist += st.per;
@@ -299,7 +300,41 @@ rowBtn.addEventListener("click", function(){
     S.goalSeen = true; save();
     setTimeout(showGoal, 900);
   }
+}
+
+var rowBtn = document.getElementById("rowBtn");
+// 短押し（キーボード等、pointerを経由しないclick）は従来どおり1回漕ぐ
+rowBtn.addEventListener("click", function(){
+  if(rowBtn._viaPointer){ rowBtn._viaPointer = false; return; }
+  rowOnce();
 });
+
+// 押しっぱなしでも漕げる：押している間は一定間隔で自動で漕ぎ続ける
+// 間隔140ms（約7回/秒）は速めの連打とほぼ同じ進み具合
+var holdTimer = null;
+function startHold(){
+  if(holdTimer) return;
+  rowOnce();
+  holdTimer = setInterval(rowOnce, 140);
+}
+function stopHold(){
+  if(holdTimer){ clearInterval(holdTimer); holdTimer = null; }
+}
+function bindHold(el, markPointer){
+  el.addEventListener("pointerdown", function(e){
+    if(markPointer) rowBtn._viaPointer = true;
+    if(e.cancelable) e.preventDefault();
+    startHold();
+  });
+  el.addEventListener("pointerleave", stopHold);
+  el.addEventListener("pointercancel", stopHold);
+  el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+}
+bindHold(rowBtn, true);   // 漕ぐボタン
+bindHold(boatBox, false); // ボート付近のタップ領域
+window.addEventListener("pointerup", stopHold);
+window.addEventListener("blur", stopHold);
+document.addEventListener("visibilitychange", function(){ if(document.hidden) stopHold(); });
 
 // 助っ人の自動進行：画面を開いている間だけ（100ms刻み、非表示タブでは止まる）
 setInterval(function(){
