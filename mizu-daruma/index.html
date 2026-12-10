@@ -33,6 +33,9 @@
   .btn.sub{background:#dfe6ff;box-shadow:0 4px 0 #a9b8e8;font-size:15px}
   .bigbtn{display:block;width:92%;margin:10px auto;padding:16px 0;font-size:19px;font-weight:bold;color:#5d4037;background:#ffd93b;border:none;border-radius:999px;box-shadow:0 4px 0 #d9a92b;cursor:pointer}
   .link{display:block;text-align:center;color:#9fc2ff;font-size:14.5px;margin:8px 0;text-decoration:none}
+  .mapMizuWalk{position:absolute;width:71px;height:96px;object-fit:contain;z-index:6;pointer-events:none;filter:drop-shadow(0 2px 1px #2a553969)}
+  .trailStep.gateOpen .stepNum{animation:gateOpenAnim 1s ease}
+  @keyframes gateOpenAnim{0%{transform:scale(1)}30%{transform:scale(1.3) rotate(-5deg)}60%{transform:scale(1.14) rotate(3deg)}100%{transform:scale(1)}}
 </style>
 <link rel="stylesheet" href="garden.css">
 <link rel="stylesheet" href="full-game.css">
@@ -98,6 +101,12 @@
     </div>
   </section>
 </div>
+<div class="modal" id="nextM"><div class="card">
+  <h2 id="nextTitle">つぎのステージ</h2>
+  <div id="nextMsg" style="font-size:16px;line-height:1.7"></div>
+  <button class="btn" id="nextStart">スタート</button>
+  <button class="btn sub" id="nextMap">マップに戻る</button>
+</div></div>
 <div class="modal" id="streakM"><div class="card">
   <h2>ログインぼーなす</h2>
   <div id="streakMsg" style="font-size:16px;line-height:1.7"></div>
@@ -226,7 +235,9 @@ addEventListener('resize',()=>{
  mapResizePending=true;
  requestAnimationFrame(()=>{mapResizePending=false;if($('scr-map').classList.contains('on')&&Math.abs(($('mapGrid').clientWidth||0)-paintWidth)>1)renderMap(true);});
 });
+let walking=false;
 function locateStage(){
+ if(walking)return;
  const sc=$('mapScroll'),active=Number(S.unlocked)||1;
  if(!sc.clientHeight)return;
  sc.scrollTop=Math.max(0,Math.min(sc.scrollHeight-sc.clientHeight,mapPoint(Math.min(30,active)).y-sc.clientHeight*.61));
@@ -265,6 +276,51 @@ function renderMap(keepPosition=false){
  }
  if(keepPosition)sc.scrollTop=previous;else requestAnimationFrame(locateStage);
 }
+// ---------- clear -> map walk flow (standard) ----------
+let pendingNext=0;
+function startWalkFlow(fromStage){
+  const toStage=fromStage+1;pendingNext=toStage;
+  walking=true;
+  show('scr-map');
+  requestAnimationFrame(()=>{
+    renderMap(true);
+    const g=$('mapGrid'),sc=$('mapScroll'),width=paintWidth||g.clientWidth||420;
+    const a=mapPoint(fromStage,width),b=mapPoint(toStage,width);
+    const dest=g.querySelector('button[data-stage="'+toStage+'"]');
+    const still=dest?dest.querySelector('.mapMizu'):null;
+    if(still)still.style.visibility='hidden';
+    const img=document.createElement('img');
+    img.src='art/mizu-step.webp';img.alt='';img.className='mapMizuWalk';
+    img.style.left=a.x+'px';img.style.top=a.y+'px';
+    img.style.transform='translate(-50%,-100%) scaleX('+(b.x<a.x?-1:1)+')';
+    g.appendChild(img);
+    sc.style.pointerEvents='none';
+    const mid=(a.y+b.y)/2,dur=1400;let t0=null;
+    function frame(ts){
+      if(t0===null)t0=ts;
+      const raw=Math.min(1,(ts-t0)/dur),t=raw<.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2,u=1-t;
+      img.style.left=(u*u*u*a.x+3*u*u*t*a.x+3*u*t*t*b.x+t*t*t*b.x)+'px';
+      img.style.top=(u*u*u*a.y+3*u*u*t*mid+3*u*t*t*mid+t*t*t*b.y)+'px';
+      img.style.translate='0 '+(-Math.abs(Math.sin(raw*Math.PI*5))*7)+'px';
+      const y=parseFloat(img.style.top);
+      sc.scrollTop=Math.max(0,Math.min(sc.scrollHeight-sc.clientHeight,y-sc.clientHeight*.55));
+      if(raw<1){requestAnimationFrame(frame);return;}
+      img.remove();walking=false;sc.style.pointerEvents='';
+      renderMap(true);
+      const btn=$('mapGrid').querySelector('button[data-stage="'+toStage+'"]');
+      if(btn)btn.classList.add('gateOpen');
+      tone2(880,0,.12,.05);tone2(1174,.09,.18,.05);
+      setTimeout(()=>{
+        $('nextTitle').textContent=toStage+'面の扉が開いた！';
+        $('nextMsg').innerHTML='ミズーは '+toStage+'面 へ進んだよ。<br>すぐ始める？';
+        $('nextM').classList.add('on');
+      },650);
+    }
+    requestAnimationFrame(frame);
+  });
+}
+$('nextStart').onclick=()=>{$('nextM').classList.remove('on');startStage(pendingNext,false);};
+$('nextMap').onclick=()=>{$('nextM').classList.remove('on');locateStage();};
 // ---------- game ----------
 let G=null,pressT=0;
 function startStage(n,isDaily,seedParams){
@@ -306,6 +362,7 @@ function cleared(){
   if(G.isDaily){
     if(S.dailyDone!==todayStr()){S.dailyDone=todayStr();S.coins+=30;coinMsg='<br>デイリーぼーなす 🪙+30';}
   }else{
+    G.advanced=G.stage===S.unlocked&&S.unlocked<30;
     if(!S.stars[G.stage]){S.coins+=5;coinMsg='<br>初クリア 🪙+5';}
     if(stars>(S.stars[G.stage]||0))S.stars[G.stage]=stars;
     if(G.stage===S.unlocked&&S.unlocked<30)S.unlocked++;
@@ -317,7 +374,7 @@ function cleared(){
   $('clearStars').textContent='★★★'.slice(0,stars)+'☆☆☆'.slice(0,3-stars);
   $('clearStars').setAttribute('aria-label','星 '+stars+' こ');
   $('clearMsg').innerHTML='<span class="resultTime">'+G.time.toFixed(1)+' 秒</span>　<span>みつかった：'+G.caught+' 回</span>'+coinMsg;
-  $('nextBtn').textContent=G.isDaily||G.stage===30?'マップへ':'つぎの面へ';
+  $('nextBtn').textContent=G.isDaily||G.stage===30?'マップへ':G.advanced?'つぎへ':'つぎの面へ';
   $('clearMapBtn').hidden=true;
   $('retryBtn').hidden=G.isDaily;
   $('clearM').classList.add('on');
@@ -327,6 +384,7 @@ function cleared(){
 $('nextBtn').onclick=()=>{
   $('clearM').classList.remove('on');
   if(G.isDaily||G.stage===30){renderMap();show('scr-map');}
+  else if(G.advanced)startWalkFlow(G.stage);
   else startStage(G.stage+1,false);
 };
 $('retryBtn').onclick=()=>{if(!G||G.isDaily)return;$('clearM').classList.remove('on');startStage(G.stage,false);};
