@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ミズーの夢物語 ボートで世界一周しちゃえ〜</title>
+<link rel="icon" href="data:,">
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#0b2a4a;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;color:#eaf6ff;-webkit-user-select:none;user-select:none;overflow:hidden}
+  #wrap{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:8px 10px;box-sizing:border-box}
+
+  /* ===== 海のシーン ===== */
+  #sea{position:relative;flex:1 1 37%;border-radius:16px;overflow:hidden;background:linear-gradient(#8fd8ff 0%,#bfeaff 34%,#3d9bd6 34.5%,#1f6fb4 70%,#155a96 100%);box-shadow:0 8px 24px rgba(0,0,10,.45)}
+  #sun{position:absolute;top:10px;right:14px;width:44px;height:44px;border-radius:50%;background:#ffd93b;box-shadow:0 0 24px #ffd93b88}
+  .cloud{position:absolute;background:#fff;border-radius:999px;opacity:.92}
+  .cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+  .c1{top:16px;left:18px;width:64px;height:20px}.c1:before{width:30px;height:30px;top:-14px;left:10px}.c1:after{width:22px;height:22px;top:-9px;left:36px}
+  .c2{top:44px;left:230px;width:48px;height:15px;opacity:.75}.c2:before{width:22px;height:22px;top:-10px;left:8px}.c2:after{width:16px;height:16px;top:-6px;left:27px}
+  #distLand{position:absolute;top:30%;left:0;width:100%;height:5%;background:#7ec850;border-radius:0 0 50% 50%/0 0 100% 100%;opacity:.85}
+  #boatBox{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);text-align:center;transition:width .8s ease}
+  #boatRock{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 80%}
+  @keyframes bob{0%,100%{transform:rotate(-1.6deg) translateY(0)}50%{transform:rotate(1.6deg) translateY(-5px)}}
+  #boatRock.surge{animation:surge .38s ease-out}
+  @keyframes surge{0%{transform:translateX(0) rotate(0)}35%{transform:translateX(14px) rotate(-2.5deg)}100%{transform:translateX(0) rotate(0)}}
+  #mizu{position:relative;z-index:2;display:block;margin:0 auto -6px;width:34%;max-width:74px}
+  #boatSvg{display:block;width:100%}
+  .splash{position:absolute;border-radius:50%;background:#eafcff;pointer-events:none;z-index:3}
+  #wake{position:absolute;left:8%;top:82%;width:60%;height:10px;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(2px)}
+  #sizeTag{position:absolute;left:8px;bottom:8px;background:rgba(6,40,74,.72);color:#cfeeff;font-size:12px;padding:4px 10px;border-radius:999px}
+  #port{position:absolute;left:6px;top:36%;font-size:20px}
+
+  /* ===== 吹き出し ===== */
+  #bubble{position:relative;background:#fffdf5;color:#23356e;border-radius:14px;padding:9px 13px;margin-top:8px;font-size:14.5px;line-height:1.5;min-height:40px;box-shadow:0 4px 12px rgba(0,0,10,.3);transition:opacity .4s ease}
+  #bubble b{color:#d8402f}
+  #bubble.hide{opacity:0}
+
+  /* ===== カウンタ ===== */
+  #counter{text-align:center;margin-top:8px}
+  #remain{font-size:24px;font-weight:bold;color:#ffd93b}
+  #sub{font-size:12.5px;color:#a8cdea;margin-top:2px}
+  #goalBar{height:9px;background:#123c66;border-radius:99px;margin:8px 4px 0;overflow:hidden}
+  #goalFill{height:100%;width:0%;background:linear-gradient(90deg,#6ec1ff,#ffd93b);border-radius:99px;transition:width .3s}
+
+  /* ===== ボタン・助っ人 ===== */
+  #rowBtn{display:block;width:94%;margin:10px auto 0;padding:15px 0;font-size:21px;font-weight:bold;color:#08305a;background:#ffd93b;border:none;border-radius:999px;box-shadow:0 5px 0 #d9a92b;cursor:pointer;touch-action:manipulation}
+  #rowBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a92b}
+  #crew{display:flex;gap:6px;margin-top:9px}
+  .mate{flex:1;background:#123c66;border-radius:12px;padding:6px 4px;text-align:center;font-size:11.5px;color:#7fa8cc;line-height:1.35}
+  .mate.on{background:#1d5a8a;color:#eaf6ff}
+  .mate .face{font-size:19px;display:block}
+  .mate b{color:#ffd93b}
+
+  /* ===== タイトル / ゴール ===== */
+  .modal{position:fixed;inset:0;background:rgba(5,20,44,.78);display:none;align-items:center;justify-content:center;z-index:9;padding:16px;box-sizing:border-box}
+  .modal.on{display:flex}
+  .card{background:#fffdf5;border-radius:20px;width:min(90vw,370px);padding:24px 22px;text-align:center;color:#23356e;box-shadow:0 12px 30px rgba(0,0,0,.4);max-height:92dvh;overflow:auto}
+  .card h1{font-size:24px;margin:4px 0 2px;line-height:1.35}
+  .card h2{font-size:23px;margin:2px 0 10px}
+  .card p{font-size:14.5px;line-height:1.65;margin:8px 0}
+  .card .ttlBoat{width:62%;margin:6px auto 0}
+  .card img.mz{width:88px;margin-top:2px}
+  .ttlStage{position:relative;width:70%;margin:108px auto 0}
+  .ttlStage svg{width:100%;display:block}
+  .ttlStage img{position:absolute;left:50%;bottom:54%;width:30%;transform:translateX(-50%)}
+  .btn{display:block;width:84%;margin:12px auto 2px;padding:14px 0;font-size:18px;font-weight:bold;color:#08305a;background:#ffd93b;border:none;border-radius:999px;box-shadow:0 4px 0 #d9a92b;cursor:pointer}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #d9a92b}
+  .small{font-size:12px;color:#7c89b8}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="sea">
+    <div id="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+    <div id="distLand"></div><div id="port">⚓</div>
+    <div id="boatBox">
+      <div id="boatRock">
+        <img id="mizu" src="mizu.png" alt="ミズー">
+        <svg id="boatSvg" viewBox="0 0 200 74">
+          <path d="M14 34 L186 34 L168 64 Q100 74 32 64 Z" fill="#c96f2e"/>
+          <path d="M14 34 L186 34 L180 46 L20 46 Z" fill="#a8551f"/>
+          <rect x="96" y="6" width="6" height="30" fill="#8a5a2b"/>
+          <path d="M102 8 L102 32 L128 32 Z" fill="#fffdf5"/>
+          <path d="M96 12 L96 32 L78 32 Z" fill="#ffd93b"/>
+        </svg>
+      </div>
+    </div>
+    <div id="wake"></div>
+    <div id="sizeTag">ボート：30cm</div>
+  </div>
+
+  <div id="bubble"><b>ミズー</b>「ボートで世界一周するんだ！」</div>
+
+  <div id="counter">
+    <div id="remain">あと 40,000 km</div>
+    <div id="sub">漕いだ距離：0 m ／ 漕いだ回数：0 回</div>
+    <div id="goalBar"><div id="goalFill"></div></div>
+  </div>
+
+  <button id="rowBtn">🚣 漕ぐ！</button>
+
+  <div id="crew">
+    <div class="mate" id="matePapa"><span class="face">🧔</span>パパ<br><span class="st">まだ来てない</span></div>
+    <div class="mate" id="mateMama"><span class="face">👩</span>ママ<br><span class="st">まだ来てない</span></div>
+    <div class="mate" id="mateBro"><span class="face">🧒</span>お兄ちゃん<br><span class="st">まだ来てない</span></div>
+  </div>
+</div>
+
+<!-- タイトル -->
+<div class="modal on" id="titleModal">
+  <div class="card">
+    <p class="small">ミズーの夢物語</p>
+    <h1>ボートで世界一周<br>しちゃえ〜</h1>
+    <div class="ttlStage">
+      <img src="mizu.png" alt="ミズー">
+      <svg viewBox="0 0 200 74">
+        <path d="M14 34 L186 34 L168 64 Q100 74 32 64 Z" fill="#c96f2e"/>
+        <path d="M14 34 L186 34 L180 46 L20 46 Z" fill="#a8551f"/>
+        <rect x="96" y="6" width="6" height="30" fill="#8a5a2b"/>
+        <path d="M102 8 L102 32 L128 32 Z" fill="#fffdf5"/>
+        <path d="M96 12 L96 32 L78 32 Z" fill="#ffd93b"/>
+      </svg>
+    </div>
+    <p>目標は地球一周 <b>40,000km</b>。<br>マラソン約948回分、東京〜大阪の約80回分。<br>……ボートで。</p>
+    <button class="btn" id="startBtn">出発する！</button>
+    <p class="small" id="saveNote"></p>
+  </div>
+</div>
+
+<!-- ゴール（夢オチ） -->
+<div class="modal" id="goalModal">
+  <div class="card">
+    <h2>🌏 世界一周できた！？</h2>
+    <img class="mz" src="mizu.png" alt="ミズー">
+    <p id="goalText">40,000km、漕ぎきった……！</p>
+    <p>――と、そのとき。<br>「ミズー、ごはんよー」の声で目が覚めた。<br>枕元には、おもちゃのボート（30cm）。</p>
+    <p><b>夢だったけど、漕いだ距離は本物だもん。</b></p>
+    <button class="btn" id="againBtn">もう一周する（2周目）</button>
+    <p class="small">※2周目の仕様はこれから。まずは1周目をどうぞ。</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+var GOAL = 40000000; // 40,000km を m で
+var SAVE_KEY = "dream-boat-v1";
+
+// ボートのサイズ段階（1周目：変わるのはサイズだけ。呼び名はずっと「ボート」）
+var STAGES = [
+  {at:0,        size:"30cm",  label:"おもちゃのボート",   w:118, per:1,   next:1000},
+  {at:1000,     size:"2m",    label:"ちょっと大きなボート", w:150, per:3,   next:10000},
+  {at:10000,    size:"5m",    label:"だいぶ大きなボート",  w:182, per:9,   next:100000},
+  {at:100000,   size:"12m",   label:"かなり大きなボート",  w:214, per:27,  next:1000000},
+  {at:1000000,  size:"30m",   label:"すごく大きなボート",  w:248, per:81,  next:10000000},
+  {at:10000000, size:"80m",   label:"とてつもなく大きなボート", w:284, per:243, next:20000000},
+  {at:20000000, size:"200m",  label:"巨大なボート",        w:322, per:729, next:null}
+];
+
+// 助っ人（画面を開いている間だけ自動で漕ぐ。オフライン進行なし）
+var CREW = [
+  {id:"matePapa", name:"パパ",       at:1000,    speed:2,   join:"<b>パパ</b>「お、父さんも漕ぐぞ」"},
+  {id:"mateMama", name:"ママ",       at:100000,  speed:15,  join:"<b>ママ</b>「あら、もうこんなに来たのね」"},
+  {id:"mateBro",  name:"お兄ちゃん", at:5000000, speed:120, join:"<b>お兄ちゃん</b>「おれも乗る！」"}
+];
+
+// 距離の区切りごとの家族のツッコミ
+var LINES = [
+  {at:100,     html:"<b>ママ</b>「まだ港が見えるわよ」"},
+  {at:1000,    html:"<b>パパ</b>「1km！ ……地球一周は40,000kmだけどな」"},
+  {at:5000,    html:"<b>ミズー</b>「見て！ ボートが少し大きくなった！」"},
+  {at:10000,   html:"<b>お兄ちゃん</b>「10kmか。あと3,999回これをやれば一周だね」"},
+  {at:50000,   html:"<b>ママ</b>「50km。お弁当、持ってきて正解だったわね」"},
+  {at:100000,  html:"<b>パパ</b>「100km！ 東京からなら、もう結構なところまで来てるぞ」"},
+  {at:500000,  html:"<b>お兄ちゃん</b>「東京〜大阪くらい漕いだってこと？ マジで？」"},
+  {at:1000000, html:"<b>ミズー</b>「1,000km！ ボートも30メートルになった！」<br><b>パパ</b>「……それ、もう船じゃ」<br><b>ミズー</b>「ボートだもん！」"},
+  {at:5000000, html:"<b>ママ</b>「5,000km。地球の8分の1よ」"},
+  {at:10000000,html:"<b>パパ</b>「10,000km、地球の4分の1！ マラソンなら237回分だ」"},
+  {at:20000000,html:"<b>お兄ちゃん</b>「半分来た！ ボート200メートルだけど」<br><b>ミズー</b>「ボートはボート！」"},
+  {at:30000000,html:"<b>ママ</b>「あと10,000km。……あと、って言う距離じゃないけどね」"},
+  {at:39999000,html:"<b>みんな</b>「あと1km！！」"}
+];
+
+var S = {dist:0, taps:0, laps:1, lineIdx:0, crew:[], goalSeen:false};
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{
+    var d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    if(d && typeof d.dist === "number"){
+      S.dist = d.dist;
+      S.taps = typeof d.taps === "number" ? d.taps : 0;
+      S.laps = typeof d.laps === "number" ? d.laps : 1;
+      S.crew = Object.prototype.toString.call(d.crew) === "[object Array]" ? d.crew : [];
+      S.goalSeen = !!d.goalSeen;
+    }
+  }catch(e){}
+}
+
+function stageOf(dist){
+  var st = STAGES[0];
+  for(var i=0;i<STAGES.length;i++){ if(dist >= STAGES[i].at) st = STAGES[i]; }
+  return st;
+}
+function fmtM(m){
+  if(m < 1000) return Math.floor(m) + " m";
+  var km = m/1000;
+  if(km < 100) return (Math.round(km*10)/10).toLocaleString() + " km";
+  return Math.floor(km).toLocaleString() + " km";
+}
+function fmtRemain(m){
+  var left = Math.max(0, GOAL - m);
+  if(left <= 0) return "ゴール！";
+  return "あと " + fmtM(left);
+}
+
+var boatBox = document.getElementById("boatBox");
+var boatRock = document.getElementById("boatRock");
+var sea = document.getElementById("sea");
+var bubble = document.getElementById("bubble");
+var sizeTag = document.getElementById("sizeTag");
+var remainEl = document.getElementById("remain");
+var subEl = document.getElementById("sub");
+var goalFill = document.getElementById("goalFill");
+var lastStageAt = -1;
+
+function say(html){
+  bubble.classList.add("hide");
+  setTimeout(function(){ bubble.innerHTML = html; bubble.classList.remove("hide"); }, 220);
+}
+
+function render(){
+  var st = stageOf(S.dist);
+  remainEl.textContent = fmtRemain(S.dist);
+  subEl.textContent = "漕いだ距離：" + fmtM(S.dist) + " ／ 漕いだ回数：" + S.taps.toLocaleString() + " 回" +
+    (S.laps > 1 ? " ／ " + S.laps + "周目" : "");
+  goalFill.style.width = Math.min(100, S.dist/GOAL*100) + "%";
+  sizeTag.textContent = "ボート：" + st.size + "（" + st.label + "）";
+  if(st.at !== lastStageAt){
+    lastStageAt = st.at;
+    boatBox.style.width = st.w + "px";
+  }
+  CREW.forEach(function(c){
+    var el = document.getElementById(c.id);
+    var on = S.crew.indexOf(c.id) >= 0;
+    el.classList.toggle("on", on);
+    el.querySelector(".st").innerHTML = on ? ("漕いでる <b>+" + c.speed + "m/秒</b>") : (fmtM(c.at) + "で合流");
+  });
+}
+
+function checkMilestones(prev, now){
+  // ボートのサイズアップ
+  var ps = stageOf(prev), ns = stageOf(now);
+  if(ns.at !== ps.at && ns.at > 0){
+    say("<b>ミズー</b>「ボートが大きくなった！ " + ns.size + "！」<br><b>パパ</b>「……それはもう船では」<br><b>ミズー</b>「ボートだもん！」");
+  }
+  // 助っ人の合流
+  CREW.forEach(function(c){
+    if(prev < c.at && now >= c.at && S.crew.indexOf(c.id) < 0){
+      S.crew.push(c.id);
+      setTimeout(function(){ say(c.join); }, 600);
+    }
+  });
+  // 区切りセリフ
+  LINES.forEach(function(L){
+    if(prev < L.at && now >= L.at){ setTimeout(function(){ say(L.html); }, 1200); }
+  });
+}
+
+function splash(){
+  for(var i=0;i<7;i++){
+    var d = document.createElement("div");
+    d.className = "splash";
+    var s = 4 + Math.random()*7;
+    d.style.width = s+"px"; d.style.height = s+"px";
+    d.style.left = (38 + Math.random()*30) + "%";
+    d.style.top = "72%";
+    sea.appendChild(d);
+    var dx = (Math.random()*70-35), dy = -(18+Math.random()*30);
+    d.animate([
+      {transform:"translate(0,0)", opacity:1},
+      {transform:"translate("+dx+"px,"+dy+"px)", opacity:0}
+    ], {duration:480+Math.random()*220, easing:"ease-out"});
+    (function(el){ setTimeout(function(){ el.remove(); }, 760); })(d);
+  }
+}
+
+var rowBtn = document.getElementById("rowBtn");
+rowBtn.addEventListener("click", function(){
+  var st = stageOf(S.dist);
+  var prev = S.dist;
+  S.dist += st.per;
+  S.taps += 1;
+  boatRock.classList.remove("surge");
+  void boatRock.offsetWidth;
+  boatRock.classList.add("surge");
+  splash();
+  checkMilestones(prev, S.dist);
+  render();
+  save();
+  if(S.dist >= GOAL && !S.goalSeen){
+    S.goalSeen = true; save();
+    setTimeout(showGoal, 900);
+  }
+});
+
+// 助っ人の自動進行：画面を開いている間だけ（100ms刻み、非表示タブでは止まる）
+setInterval(function(){
+  if(document.hidden || S.crew.length === 0) return;
+  var add = 0;
+  CREW.forEach(function(c){ if(S.crew.indexOf(c.id) >= 0) add += c.speed; });
+  if(add <= 0) return;
+  var prev = S.dist;
+  S.dist += add * 0.1;
+  checkMilestones(prev, S.dist);
+  render();
+  save();
+  if(S.dist >= GOAL && !S.goalSeen){
+    S.goalSeen = true; save();
+    setTimeout(showGoal, 900);
+  }
+}, 100);
+
+function showGoal(){
+  document.getElementById("goalModal").classList.add("on");
+}
+document.getElementById("againBtn").addEventListener("click", function(){
+  S.dist = 0; S.taps = 0; S.laps += 1; S.crew = []; S.goalSeen = false; lastStageAt = -1;
+  document.getElementById("goalModal").classList.remove("on");
+  say("<b>ミズー</b>「" + S.laps + "周目、いくぞー！」");
+  render(); save();
+});
+
+document.getElementById("startBtn").addEventListener("click", function(){
+  document.getElementById("titleModal").classList.remove("on");
+});
+
+load();
+if(S.dist > 0){
+  document.getElementById("saveNote").textContent = "つづきがあるよ（" + fmtM(S.dist) + " 漕いだところ）";
+  say("<b>ミズー</b>「おかえり！ つづきを漕ごう！」");
+}
+render();
+</script>
+</body>
+</html>
