@@ -31,17 +31,37 @@
   .remain b { color:#e8833a; font-size:19px; }
 
   /* ---- 1年の道 ---- */
-  .road-area { margin-top:44px; position:relative; }
+  .road-area { margin-top:152px; position:relative; }
   .marker {
-    position:absolute; top:-34px; transform:translateX(-50%);
-    text-align:center; transition:left .6s linear; pointer-events:none;
-    z-index:2;
+    position:absolute; bottom:30px; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center;
+    transition:left .6s linear; pointer-events:none;
+    z-index:3;
   }
-  .marker .star { font-size:26px; color:#ffb52e; text-shadow:0 1px 0 #fff, 0 2px 6px rgba(255,181,46,.45); line-height:1; }
-  .marker .name {
-    display:inline-block; margin-top:1px; font-size:11px; font-weight:700; color:#fff;
-    background:#1f9bd8; border-radius:8px; padding:1px 7px;
+  .marker .mizu { width:52px; height:auto; display:block;
+    filter:drop-shadow(0 2px 3px rgba(90,150,190,.35)); }
+  .bubble {
+    position:absolute; bottom:calc(100% + 8px); left:50%;
+    width:max-content; max-width:172px; padding:6px 10px;
+    background:#fff; border:2px solid #bfe3f5; border-radius:13px;
+    font-size:11.5px; font-weight:700; color:#4a7d99; line-height:1.45;
+    text-align:center; transition:transform .6s linear;
   }
+  .bubble::after {
+    content:""; position:absolute; left:var(--tail,50%); bottom:-7px;
+    width:10px; height:10px; margin-left:-6px;
+    background:#fff; border-right:2px solid #bfe3f5; border-bottom:2px solid #bfe3f5;
+    transform:rotate(45deg);
+  }
+  /* 季節の風景 */
+  .scenery { position:absolute; left:0; right:0; bottom:51px; height:0; z-index:1; pointer-events:none; }
+  .scenery .item { position:absolute; bottom:0; transform:translateX(-50%); }
+  .scenery svg { display:block; }
+  /* 節目の旗（25％・50％・75％） */
+  .flag { position:absolute; bottom:51px; width:2px; height:17px;
+    background:#a9c3d2; z-index:2; pointer-events:none; }
+  .flag i { position:absolute; top:0; left:2px; width:11px; height:8px;
+    border-radius:0 3px 3px 0; display:block; }
   .road {
     display:flex; height:34px; border-radius:17px; overflow:hidden;
     box-shadow:inset 0 0 0 2px rgba(255,255,255,.85), 0 3px 10px rgba(90,150,190,.22);
@@ -101,9 +121,72 @@
   <div class="remain">今年は あと <b id="remainDays">--</b> 日</div>
 
   <div class="road-area">
+    <div class="scenery" aria-hidden="true">
+      <!-- 春：桜の木（4月ごろ） -->
+      <div class="item" style="left:29%">
+        <svg width="46" height="42" viewBox="0 0 48 44">
+          <path d="M24 43 L24 31" stroke="#8a5a3b" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M24 33 C20 28 16 26 12 26 M24 31 C27 26 31 24 35 24" stroke="#8a5a3b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <circle cx="12" cy="19" r="8" fill="#ffb9cf"/>
+          <circle cx="24" cy="12" r="10.5" fill="#ffc7d9"/>
+          <circle cx="36" cy="19" r="8" fill="#ffb9cf"/>
+          <circle cx="18" cy="21" r="6" fill="#ffd3e2"/>
+          <circle cx="30" cy="21" r="6" fill="#ffd3e2"/>
+        </svg>
+      </div>
+      <!-- 夏：太陽（7月ごろ） -->
+      <div class="item" style="left:54%; bottom:14px">
+        <svg width="34" height="34" viewBox="0 0 40 40">
+          <g stroke="#ffb52e" stroke-width="3" stroke-linecap="round">
+            <line x1="20" y1="2" x2="20" y2="8"/><line x1="20" y1="32" x2="20" y2="38"/>
+            <line x1="2" y1="20" x2="8" y2="20"/><line x1="32" y1="20" x2="38" y2="20"/>
+            <line x1="7" y1="7" x2="11" y2="11"/><line x1="29" y1="29" x2="33" y2="33"/>
+            <line x1="33" y1="7" x2="29" y2="11"/><line x1="11" y1="29" x2="7" y2="33"/>
+          </g>
+          <circle cx="20" cy="20" r="8.5" fill="#ffd23e"/>
+        </svg>
+      </div>
+      <!-- 夏：海の波（8月ごろ） -->
+      <div class="item" style="left:64%">
+        <svg width="44" height="20" viewBox="0 0 46 22">
+          <path d="M3 15 Q10 6 17 12 Q24 18 31 12 Q38 6 44 13" stroke="#1f9bd8" fill="none" stroke-width="3" stroke-linecap="round"/>
+          <path d="M6 20 Q12 14 19 18" stroke="#57bde9" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <!-- 秋：紅葉の木（10月ごろ） -->
+      <div class="item" style="left:79%">
+        <svg width="46" height="42" viewBox="0 0 48 44">
+          <path d="M24 43 L24 31" stroke="#7a4a2e" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M24 33 C20 28 16 26 12 26 M24 31 C27 26 31 24 35 24" stroke="#7a4a2e" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <circle cx="12" cy="19" r="8" fill="#ef8f4c"/>
+          <circle cx="24" cy="12" r="10.5" fill="#e8833a"/>
+          <circle cx="36" cy="19" r="8" fill="#d8402f"/>
+          <circle cx="18" cy="21" r="6" fill="#f5b95e"/>
+          <circle cx="30" cy="21" r="6" fill="#ef8f4c"/>
+        </svg>
+      </div>
+      <!-- 冬：雪だるま（12月ごろ） -->
+      <div class="item" style="left:95.5%">
+        <svg width="32" height="40" viewBox="0 0 36 44">
+          <circle cx="18" cy="34" r="9.5" fill="#ffffff" stroke="#cfe0ec" stroke-width="1.6"/>
+          <circle cx="18" cy="20" r="7" fill="#ffffff" stroke="#cfe0ec" stroke-width="1.6"/>
+          <rect x="10.5" y="24.5" width="15" height="4" rx="2" fill="#e8833a"/>
+          <circle cx="15.6" cy="19" r="1.2" fill="#33566b"/>
+          <circle cx="20.4" cy="19" r="1.2" fill="#33566b"/>
+          <path d="M18 20.5 L23.5 22 L18 23 Z" fill="#e8833a"/>
+          <circle cx="18" cy="31" r="1.3" fill="#33566b"/>
+          <circle cx="18" cy="36" r="1.3" fill="#33566b"/>
+        </svg>
+      </div>
+    </div>
+    <!-- 節目の旗 -->
+    <div class="flag" style="left:25%"><i style="background:#ff8fab"></i></div>
+    <div class="flag" style="left:50%"><i style="background:#1f9bd8"></i></div>
+    <div class="flag" style="left:75%"><i style="background:#e8833a"></i></div>
+
     <div class="marker" id="marker" style="left:0%">
-      <div class="star">★</div>
-      <div><span class="name">ミズー</span></div>
+      <div class="bubble" id="bubble">…</div>
+      <img class="mizu" src="mizu.png" alt="ミズー">
     </div>
     <div class="road" id="road">
       <div class="done" id="roadDone" style="width:0%"></div>
@@ -134,6 +217,23 @@
   "use strict";
   var road = document.getElementById('road');
   var ticks = document.getElementById('ticks');
+  var bubble = document.getElementById('bubble');
+
+  // ミズーのひとこと（月ごとに変わる）
+  var LINES = [
+    'あたらしい1年、はじまったよ！',   // 1月
+    'まだまだ寒いね。あたたかくしてね', // 2月
+    '春が近づいてきたね',               // 3月
+    '桜が咲くころだね',                 // 4月
+    'だいぶ進んできたね',               // 5月
+    'もうすぐ半分だね',                 // 6月
+    '今年の半分を過ぎたよ！',           // 7月
+    '夏まっさかり。暑さに気をつけてね', // 8月
+    '少し涼しくなってきたね',           // 9月
+    '今年もあと少しになってきたね',     // 10月
+    'あと2か月。早いね',                // 11月
+    '今年もあと少しだね'                // 12月
+  ];
 
   // 月ごとの道セグメント（長さ＝その月の日数）と目盛りを作る
   function buildRoad(year){
@@ -159,6 +259,7 @@
   function fmt(v){ return v.toFixed(1); }
 
   var builtYear = null;
+  var shownMonth = -1;
   function update(){
     var now = new Date();
     var y = now.getFullYear();
@@ -172,6 +273,15 @@
     document.getElementById('marker').style.left = yp + '%';
     document.getElementById('remainDays').textContent =
       Math.floor((yEnd - now.getTime()) / 86400000);
+
+    // 吹き出しが画面端ではみ出さないよう、端では寄せる
+    var shift = yp <= 15 ? -14 : (yp >= 85 ? -86 : -50);
+    bubble.style.transform = 'translateX(' + shift + '%)';
+    bubble.style.setProperty('--tail', (-shift) + '%');
+    if (shownMonth !== now.getMonth()){
+      shownMonth = now.getMonth();
+      bubble.textContent = LINES[shownMonth];
+    }
 
     var mStart = new Date(y, now.getMonth(), 1).getTime();
     var mEnd   = new Date(y, now.getMonth() + 1, 1).getTime();
