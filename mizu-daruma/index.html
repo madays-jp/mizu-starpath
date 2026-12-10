@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ミズーのだるまさんがころんだ</title>
 <style>
   html,body{margin:0;padding:0;background:#1c2440;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;color:#eaf0ff;-webkit-user-select:none;user-select:none}
@@ -34,6 +34,9 @@
   .bigbtn{display:block;width:92%;margin:10px auto;padding:16px 0;font-size:19px;font-weight:bold;color:#5d4037;background:#ffd93b;border:none;border-radius:999px;box-shadow:0 4px 0 #d9a92b;cursor:pointer}
   .link{display:block;text-align:center;color:#9fc2ff;font-size:14.5px;margin:8px 0;text-decoration:none}
 </style>
+<link rel="stylesheet" href="garden.css">
+<link rel="stylesheet" href="full-game.css">
+<link rel="stylesheet" href="prize-garden.css">
 </head>
 <body>
 <div id="wrap">
@@ -44,39 +47,57 @@
   </div>
   <!-- TITLE -->
   <div class="screen on" id="scr-title">
-    <canvas id="titleCv" width="420" height="330"></canvas>
+    <div class="titleBackdrop" aria-hidden="true"></div>
+    <header class="titleText"><span>ミズー一家の</span><h1>だるまさんが<br>ころんだ</h1><p>みつからずに、プリンまで。</p></header>
+    <div class="titleControls">
     <button class="bigbtn" id="toMap">あそぶ</button>
     <div class="topbtns">
       <button class="tbtn" id="dailyBtnT">📅 デイリー</button>
       <button class="tbtn" id="howBtn">📖 あそびかた</button>
-      <button class="tbtn" id="promoBtn">🎮 ほかのゲーム</button>
+      <button class="tbtn" id="promoBtn">ほかのゲーム</button>
+    </div>
     </div>
   </div>
   <!-- MAP -->
-  <div class="screen" id="scr-map">
-    <div style="text-align:center;font-weight:bold;font-size:18px;margin:6px 0">ステージをえらんでね</div>
-    <div class="grid" id="mapGrid"></div>
-    <button class="bigbtn" id="dailyBtn">📅 デイリーチャレンジ</button>
-    <button class="bigbtn" id="backTitle" style="background:#39478a;color:#dfe8ff;box-shadow:0 4px 0 #26305a">タイトルへ</button>
-  </div>
+  <section class="screen" id="scr-map" aria-label="ステージマップ">
+    <header class="mapBar">
+      <button class="edgeBack" id="backTitle" type="button" aria-label="タイトルへ">‹</button>
+      <div class="gardenName"><small>ミズー一家のにわ</small><h2>プリンまでの小道</h2></div>
+      <div class="edgeStats" id="mapStats"></div>
+    </header>
+    <div id="mapScroll" role="region" aria-label="ステージの道" tabindex="0"><div id="mapGrid" class="paintedTrail"></div></div>
+    <div class="mapDock"><button type="button" id="dailyBtn">✦ デイリー</button><button type="button" id="locateStage">いまここへ</button></div>
+  </section>
   <!-- PLAY -->
-  <div class="screen" id="scr-play">
-    <div style="text-align:center;font-weight:bold" id="playStageName">ステージ1</div>
+  <section class="screen" id="scr-play" aria-label="ゲーム画面">
     <canvas id="cv" width="420" height="380"></canvas>
-    <div id="chant">　</div>
-    <div id="info">ママが歌っている間だけ、長押しで進めます</div>
-    <button id="holdBtn">長押しで進む</button>
-    <button class="bigbtn" id="quitBtn" style="background:#39478a;color:#dfe8ff;box-shadow:0 4px 0 #26305a">マップへもどる</button>
-  </div>
+    <header class="playBar">
+      <button class="edgeBack" id="quitBtn" type="button" aria-label="マップへ戻る">‹</button>
+      <div id="playStageName">ステージ1</div><div id="playTime">0.0 秒</div><div id="turnCue">じゅんび</div>
+    </header>
+    <div class="playDock">
+      <div class="playWords"><div id="chant" aria-live="off">　</div><div id="info">ママが背中を向けている間だけ、長押しで進めます</div></div>
+      <button id="holdBtn">長押しで進む</button>
+    </div>
+  </section>
 </div>
-<div class="modal" id="clearM"><div class="card">
-  <h2 id="clearTitle">プリンにたどり着いた！</h2>
-  <div id="clearStars" style="font-size:34px;letter-spacing:4px"></div>
-  <div id="clearMsg" style="font-size:15.5px;line-height:1.75"></div>
-  <button class="btn" id="nextBtn">つぎへ</button>
-  <button class="btn sub" id="retryBtn">もう一度</button>
-  <button class="btn sub" id="clearMapBtn">マップへ</button>
-</div></div>
+<div class="modal" id="clearM" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
+  <div class="clearScene" aria-hidden="true"></div>
+  <div class="prizeBurst" aria-hidden="true"><i>✦</i><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✧</i></div>
+  <section class="clearPanel">
+    <header class="clearHeroWords">
+      <div class="clearKicker" id="clearLevel">ステージクリア</div>
+      <h2 id="clearTitle">プリンゲット！</h2>
+      <div id="clearStars" aria-label="星"></div>
+    </header>
+    <div class="clearDock">
+      <div id="clearMsg"></div>
+      <button class="btn clearNext" id="nextBtn">つぎの面へ</button>
+      <div class="clearLinks"><button class="btn sub" id="retryBtn">もう一度</button>
+      <button class="btn sub" id="clearMapBtn">マップへ</button></div>
+    </div>
+  </section>
+</div>
 <div class="modal" id="streakM"><div class="card">
   <h2>ログインぼーなす</h2>
   <div id="streakMsg" style="font-size:16px;line-height:1.7"></div>
@@ -127,6 +148,13 @@ function stageParams(n){ // n: 1..30
     name:hard?'ステージ'+n+'（特別）':'ステージ'+n
   };
 }
+function dailyParams(date=new Date()){
+  // A short, readable daily rather than reusing a late campaign stage.
+  const day=date.getDay();
+  return {name:'デイリー',dist:[74,68,72,76,68,75,70][day],fake:0,
+    chantMin:[3.18,3.05,3.12,3.2,3.08,3.22,3.14][day],chantVar:.45,
+    watch:1.2,papa:false,releaseGrace:.46,windup:.60};
+}
 const PHRASE='だるまさんが';
 // ---------- save ----------
 let S=JSON.parse(localStorage.getItem('daruma-save-v2')||'null')||{unlocked:1,stars:{},coins:0,hearts:5,heartAt:0,lastDay:'',streak:0,dailyDone:''};
@@ -145,6 +173,7 @@ function renderHud(){
   $('heartsPill').classList.toggle('warn',S.hearts===0);
   $('coinsPill').textContent='🪙 '+S.coins;
   $('starsPill').textContent='⭐ '+Object.values(S.stars).reduce((a,b)=>a+b,0);
+  $('mapStats').textContent='♥ '+S.hearts+'  🪙 '+S.coins+'  ★ '+Object.values(S.stars).reduce((a,b)=>a+b,0);
 }
 // ---------- login streak ----------
 const STREAK=[10,15,20,30,40,50,100];
@@ -163,29 +192,83 @@ function checkStreak(){
 $('streakOk').onclick=()=>{$('streakM').classList.remove('on');renderHud();};
 // ---------- screens ----------
 function show(id){
+  document.body.classList.toggle('on-title',id==='scr-title');
+  document.body.classList.toggle('immersive',id!=='scr-title');
+  if(id==='scr-map')requestAnimationFrame(locateStage);
   ['scr-title','scr-map','scr-play'].forEach(s=>$(s).classList.toggle('on',s===id));
   renderHud();
 }
-$('toMap').onclick=()=>{renderMap();show('scr-map');};
-$('backTitle').onclick=()=>show('scr-title');
+let mapFullscreenOwned=false;
+function enterMapFullscreen(){
+ const root=document.documentElement;
+ if(!document.fullscreenEnabled||document.fullscreenElement||!root?.requestFullscreen)return;
+ try{Promise.resolve(root.requestFullscreen()).then(()=>{mapFullscreenOwned=Boolean(document.fullscreenElement);},()=>{});}catch(_){}
+}
+$('toMap').onclick=()=>{show('scr-map');renderMap();enterMapFullscreen();};
+$('backTitle').onclick=()=>{
+  show('scr-title');
+  if(mapFullscreenOwned&&document.fullscreenElement){mapFullscreenOwned=false;try{document.exitFullscreen()?.catch(()=>{});}catch(_){}}
+};
 $('howBtn').onclick=()=>$('howM').classList.add('on');
 $('howClose').onclick=()=>$('howM').classList.remove('on');
 $('promoBtn').onclick=()=>$('promoM').classList.add('on');
 $('promoClose').onclick=()=>$('promoM').classList.remove('on');
-function renderMap(){
-  const g=$('mapGrid');g.innerHTML='';
-  for(let n=1;n<=30;n++){
-    const p=stageParams(n);
-    const b=document.createElement('button');
-    b.className='node'+(p.hard?' hard':'')+(n<S.unlocked?' done':'')+(n===S.unlocked?' cur':'')+(n>S.unlocked?' lock':'');
-    b.innerHTML=n+(S.stars[n]?'<small>'+'★'.repeat(S.stars[n])+'</small>':'<small>　</small>');
-    if(n<=S.unlocked)b.onclick=()=>startStage(n,false);
-    g.appendChild(b);
-  }
+const TRAIL_LEN=30,TRAIL_DY=245,TRAIL_HEAD=159,TRAIL_HEIGHT=TRAIL_HEAD+TRAIL_DY*(TRAIL_LEN-1)+220;
+const GARDEN_CHAPTERS=[
+ ["はじまりの庭","そっと いっぽ"],["花と木の小道","パパにも きをつけて"],["ひかる池","とまって よくみて"],
+ ["もみじの坂","あせらず ゆっくり"],["夕やけの庭","プリンまで あとすこし"],["プリンの広場","さいごまで そっと"]
+];
+const TRAIL_X=[.44,.24,.39,.67,.76,.53,.24,.37,.67,.76];
+function mapPoint(n,width=420){return {x:TRAIL_X[(n-1)%TRAIL_X.length]*width,y:TRAIL_HEAD+(TRAIL_LEN-n)*TRAIL_DY};}
+let paintWidth=0,mapResizePending=false;
+addEventListener('resize',()=>{
+ if(!$('scr-map').classList.contains('on')||mapResizePending)return;
+ mapResizePending=true;
+ requestAnimationFrame(()=>{mapResizePending=false;if($('scr-map').classList.contains('on')&&Math.abs(($('mapGrid').clientWidth||0)-paintWidth)>1)renderMap(true);});
+});
+function locateStage(){
+ const sc=$('mapScroll'),active=Number(S.unlocked)||1;
+ if(!sc.clientHeight)return;
+ sc.scrollTop=Math.max(0,Math.min(sc.scrollHeight-sc.clientHeight,mapPoint(Math.min(30,active)).y-sc.clientHeight*.61));
+}
+$('locateStage').onclick=locateStage;
+function renderMap(keepPosition=false){
+ const g=$('mapGrid'),sc=$('mapScroll'),previous=sc.scrollTop,active=Number(S.unlocked)||1;
+ const width=Math.max(280,g.clientWidth||document.documentElement?.clientWidth||420);
+ const tileH=Math.round(Math.max(470,Math.min(1120,width*1.48)));
+ const propW=Math.max(118,Math.min(220,width*.34));
+ paintWidth=width;g.style.height=TRAIL_HEIGHT+'px';
+ let prev={x:Math.round(width*.44),y:TRAIL_HEIGHT-4};let d='M '+prev.x+' '+prev.y,w=d;
+ for(let n=1;n<=30;n++){
+   const p=mapPoint(n,width),m=(prev.y+p.y)/2;
+   const seg=' C '+prev.x+' '+m+' '+p.x+' '+m+' '+p.x+' '+p.y;d+=seg;if(n<=active)w+=seg;prev=p;
+ }
+ const props=['cherry','pond','flowers','bridge','arch','pavilion'];
+ let deco='', terrain='';
+ GARDEN_CHAPTERS.forEach(([name,tag],i)=>{
+    const start=i*5+1,y=mapPoint(start).y+93;
+    terrain+='<div class="gardenChapter chapter'+i+'" style="top:'+y+'px"><b>'+name+'</b><small>'+tag+'</small></div>';
+ });
+
+ for(let n=1;n<=30;n++){
+  const p=mapPoint(n,width),k=props[(n-1)%props.length],x=p.x>width*.48?width*.035:width*.965-propW,y=p.y-propW*.38-(n%2)*11;
+  deco+='<image href="art/trail/'+k+'.webp" x="'+x+'" y="'+y+'" width="'+propW+'" height="'+propW+'" preserveAspectRatio="xMidYMid meet"/>';
+ }
+ g.innerHTML='<svg class="mapPath" viewBox="0 0 '+width+' '+TRAIL_HEIGHT+'" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="gardenScenery" patternUnits="userSpaceOnUse" width="'+width+'" height="'+(tileH*2)+'"><image href="art/map-garden.webp" width="'+width+'" height="'+tileH+'" preserveAspectRatio="xMidYMid slice"/><image href="art/map-garden.webp" width="'+width+'" height="'+tileH+'" preserveAspectRatio="xMidYMid slice" transform="translate(0 '+(tileH*2)+') scale(1 -1)"/></pattern><pattern id="grain" width="24" height="23" patternUnits="userSpaceOnUse"><path d="M5 9h1m14-5h1m-2 13h1m-8 2h1" stroke="#587d52" opacity=".23" stroke-width="1.2"/></pattern></defs><rect width="'+width+'" height="'+TRAIL_HEIGHT+'" fill="url(#gardenScenery)"/><rect width="'+width+'" height="'+TRAIL_HEIGHT+'" fill="url(#grain)"/><path d="'+d+'" fill="none" stroke="#758f61" opacity=".35" stroke-width="62" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#fff0b4" stroke-width="47" stroke-linecap="round"/><path d="'+w+'" fill="none" stroke="#efbc5d" stroke-width="40" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#a38550" opacity=".48" stroke-width="2" stroke-dasharray="3 11"/>'+deco+'</svg>'+terrain;
+ for(let n=1;n<=30;n++){
+  const p=mapPoint(n,width),b=document.createElement('button'),cleared=S.stars[n]||0,locked=n>active,here=n===active&&!(n===30&&cleared);
+  b.type='button';b.className='trailStep'+(here?' here':'')+(cleared?' cleared':'')+(locked?' lock':'')+(n%5===0?' special':'');b.dataset.stage=String(n);b.style.left=(p.x/width*100)+'%';b.style.top=p.y+'px';b.disabled=locked;
+  b.setAttribute('aria-label',n+'面'+(locked?' まだ遊べません':here?' いまここ':cleared?' 星'+cleared+'つ':''));
+  if(here)b.setAttribute('aria-current','step');
+  b.innerHTML='<span class="stepNum">'+n+(locked?'<small aria-hidden="true">🔒</small>':'')+'</span>'+(here?'<img class="mapMizu'+(p.x>width*.5?' onLeft':'')+'" src="art/mizu-step.webp" alt=""><span class="stepLabel">いまここ</span>':cleared?'<span class="stepLabel stars">'+('★'.repeat(cleared))+'</span>':n%5===0?'<span class="stepLabel">とくべつ</span>':'');
+  if(!locked)b.onclick=()=>startStage(n,false);g.appendChild(b);
+ }
+ if(keepPosition)sc.scrollTop=previous;else requestAnimationFrame(locateStage);
 }
 // ---------- game ----------
 let G=null,pressT=0;
 function startStage(n,isDaily,seedParams){
+  stopHold();
   regenHearts();
   if(S.hearts<=0){alert('ハートがありません（10分で1つ回復します）');return;}
   S.hearts--;if(S.hearts<5&&!S.heartAt)S.heartAt=Date.now();persist();
@@ -195,7 +278,7 @@ function startStage(n,isDaily,seedParams){
      papaPhase:'chant',papaT:0,papaDur:2+Math.random()*2,papaWatch:0,tutStep:n===1?0:99};
   $('playStageName').textContent=isDaily?'デイリーチャレンジ':p.name;
   $('chant').textContent='　';
-  $('info').textContent=n===1?'まず1回、長押しで進んでみよう':'ママが歌っている間だけ、長押しで進めます';
+  $('info').textContent=isDaily?'きょうはママだけ。あわてずに、プリンまで！':n===1?'まず1回、長押しで進んでみよう':'ママが歌っている間だけ、長押しで進めます';
   show('scr-play');bgmStart();
 }
 function startChant(){
@@ -229,12 +312,16 @@ function cleared(){
     if(S.hearts<5){S.hearts++;coinMsg+=' ❤️+1';}
   }
   persist();
-  $('clearTitle').textContent=G.isDaily?'デイリークリア！':(G.stage===30?'全ステージ制覇！プリンゲット！':'プリンにたどり着いた！');
+  $('clearLevel').textContent=G.isDaily?'デイリークリア！':(G.stage===30?'30面 ぜんぶクリア！':G.stage+'面 クリア！');
+  $('clearTitle').textContent='プリンゲット！';
   $('clearStars').textContent='★★★'.slice(0,stars)+'☆☆☆'.slice(0,3-stars);
-  $('clearStars').style.color=stars===3?'#d8402f':stars===2?'#e3a008':'#2f5fd0';
-  $('clearMsg').innerHTML='タイム '+G.time.toFixed(1)+' 秒<br>あぶなかった回数 '+G.nearMiss+' 回 ／ 見つかった回数 '+G.caught+' 回'+coinMsg;
-  $('nextBtn').textContent=G.isDaily||G.stage===30?'マップへ':'つぎへ';
+  $('clearStars').setAttribute('aria-label','星 '+stars+' こ');
+  $('clearMsg').innerHTML='<span class="resultTime">'+G.time.toFixed(1)+' 秒</span>　<span>みつかった：'+G.caught+' 回</span>'+coinMsg;
+  $('nextBtn').textContent=G.isDaily||G.stage===30?'マップへ':'つぎの面へ';
+  $('clearMapBtn').hidden=true;
+  $('retryBtn').hidden=G.isDaily;
   $('clearM').classList.add('on');
+  $('nextBtn').focus?.({preventScroll:true});
   renderHud();
 }
 $('nextBtn').onclick=()=>{
@@ -242,26 +329,46 @@ $('nextBtn').onclick=()=>{
   if(G.isDaily||G.stage===30){renderMap();show('scr-map');}
   else startStage(G.stage+1,false);
 };
-$('retryBtn').onclick=()=>{$('clearM').classList.remove('on');startStage(G.stage,G.isDaily,G.isDaily?G.p:null);};
+$('retryBtn').onclick=()=>{if(!G||G.isDaily)return;$('clearM').classList.remove('on');startStage(G.stage,false);};
 $('clearMapBtn').onclick=()=>{$('clearM').classList.remove('on');renderMap();show('scr-map');};
 $('quitBtn').onclick=()=>{G=null;renderMap();show('scr-map');};
 $('dailyBtn').onclick=()=>{
   if(S.dailyDone===todayStr()){alert('今日のデイリーはクリア済みです');return;}
-  const d=new Date();const seed=d.getFullYear()*372+d.getMonth()*31+d.getDate();
-  const p=stageParams(10+seed%18);p.name='デイリー';
-  startStage(0,true,p);
+  startStage(0,true,dailyParams());
 };
 $('dailyBtnT').onclick=()=>$('dailyBtn').click();
 // input
-function press(e){e.preventDefault();if(!G)return;if(G.phase==='ready')startChant();G.holding=true;pressT=performance.now();}
-function release(){
+let heldPointer=null;
+function press(e){
+  if(!G||(e.button!=null&&e.button!==0)||heldPointer!==null)return;
+  e.preventDefault();
+  heldPointer=e.pointerId;
+  // Keep the drag and release on this surface if the finger slips outside.
+  const surface=e.currentTarget;
+  if(surface?.setPointerCapture){
+    try{surface.setPointerCapture(e.pointerId);}catch(_){}
+  }
+  if(G.phase==='ready')startChant();
+  G.holding=true;pressT=performance.now();
+}
+function stopHold(e,scoreNearMiss=false){
+  if(e&&e.pointerId!==heldPointer)return;
+  heldPointer=null;
   if(!G)return;
-  if(G.holding&&G.phase==='watch'&&G.phaseT<.22){G.nearMiss++;$('info').textContent='セーフ！ あぶなかった…';}
+  if(scoreNearMiss&&G.holding&&G.phase==='watch'&&G.phaseT<(G.p.releaseGrace??.22)){G.nearMiss++;$('info').textContent='セーフ！ あぶなかった…';}
   G.holding=false;
 }
 $('holdBtn').addEventListener('pointerdown',press);
-addEventListener('pointerup',release);
 cv.addEventListener('pointerdown',press);
+addEventListener('pointerup',e=>stopHold(e,true));
+// Android Chrome opens the page context menu on a long press unless canceled.
+addEventListener('contextmenu',e=>{
+  if($('scr-play').classList.contains('on')&&e.cancelable)e.preventDefault();
+}, {capture:true,passive:false});
+addEventListener('pointercancel',e=>stopHold(e));
+addEventListener('lostpointercapture',e=>stopHold(e));
+addEventListener('blur',()=>stopHold());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHold();});
 // ---------- loop ----------
 let last=performance.now();
 function loop(now){
@@ -298,7 +405,7 @@ function loop(now){
       if(G.phaseT>=1.1)startChant();
     }else if(G.phase==='watch'){
       G.phaseT+=dt;
-      if(G.holding&&G.phaseT>.12)caughtBy('ママ');
+      if(G.holding&&G.phaseT>(G.p.releaseGrace??.12))caughtBy('ママ');
       else if(G.phaseT>=G.watchDur)startChant();
     }else if(G.phase==='caught'){
       G.phaseT+=dt;
@@ -308,77 +415,87 @@ function loop(now){
   }
 }
 // ---------- draw ----------
-function drawChar(x,y,scale,body,watching,caughtPose,bun){
-  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
-  ctx.fillStyle=body;ctx.strokeStyle='rgba(20,20,60,.3)';ctx.lineWidth=2;
-  ctx.beginPath();ctx.roundRect(-17,14,34,50,12);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#ffe0bd';ctx.beginPath();ctx.arc(0,0,17,0,7);ctx.fill();
-  if(bun){ctx.fillStyle='#4a3226';ctx.beginPath();ctx.arc(0,-14,9,0,7);ctx.fill();}
-  else{ctx.fillStyle='#ff7043';ctx.fillRect(-17,-19,34,7);}
-  if(watching){
-    ctx.fillStyle='#233';ctx.beginPath();ctx.arc(-6,0,2.4,0,7);ctx.fill();ctx.beginPath();ctx.arc(6,0,2.4,0,7);ctx.fill();
-    ctx.strokeStyle='#233';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,6,5,.15*Math.PI,.85*Math.PI);ctx.stroke();
-  }else if(caughtPose){
-    ctx.fillStyle='#333';ctx.beginPath();ctx.arc(-5,-1,2.6,0,7);ctx.fill();ctx.beginPath();ctx.arc(7,-1,2.6,0,7);ctx.fill();
-    ctx.strokeStyle='#333';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(1,7,4,0,7);ctx.stroke();
-  }else{
-    ctx.fillStyle='#333';ctx.beginPath();ctx.arc(-5,0,2.6,0,7);ctx.fill();ctx.beginPath();ctx.arc(7,0,2.6,0,7);ctx.fill();
-    ctx.strokeStyle='#333';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(1,5,6,.15*Math.PI,.85*Math.PI);ctx.stroke();
-  }
-  ctx.restore();
+// Posed sprites use grounded foot anchors. A quick shoulder squeeze signals a turn.
+function newArt(key){
+ if(typeof Image!=='function')return null;
+ const im=new Image();im.src='art/'+key+'.webp';return im;
+}
+const art=Object.fromEntries(['garden','mama-back','mama-front','mizu-step','mizu-freeze','papa-back','papa-front'].map(key=>[key,newArt(key)]));
+function ready(im){return im&&im.complete&&im.naturalWidth>0}
+function sprite(key,x,y,h,flip=false,turn=1){
+ const im=art[key];if(!ready(im))return;
+ const w=h*im.naturalWidth/im.naturalHeight;
+ ctx.save();ctx.translate(x,y);ctx.scale((flip?-1:1)*turn,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
+}
+function shadow(x,y,w){
+ ctx.save();ctx.fillStyle='#55432932';ctx.beginPath();ctx.ellipse(x,y,w,4.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function pudding(x,y){
+ ctx.save();ctx.translate(x,y);
+ const table=ctx.createLinearGradient(0,-7,0,40);table.addColorStop(0,'#c89156');table.addColorStop(1,'#80502e');ctx.fillStyle=table;
+ ctx.beginPath();ctx.moveTo(-17,0);ctx.lineTo(-22,42);ctx.lineTo(-16,42);ctx.lineTo(-10,0);ctx.moveTo(17,0);ctx.lineTo(22,42);ctx.lineTo(16,42);ctx.lineTo(10,0);ctx.fill();
+ ctx.fillStyle='#a46e41';ctx.beginPath();ctx.roundRect(-27,-6,54,9,4);ctx.fill();
+ ctx.fillStyle='#dcaa6a';ctx.beginPath();ctx.ellipse(0,-6,27,6,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff8e6';ctx.beginPath();ctx.ellipse(0,-9,20,5.8,0,0,Math.PI*2);ctx.fill();
+ const custard=ctx.createLinearGradient(-14,0,12,0);custard.addColorStop(0,'#e0a04c');custard.addColorStop(.5,'#ffde8d');custard.addColorStop(1,'#d99746');
+ ctx.fillStyle=custard;ctx.beginPath();ctx.moveTo(-10,-26);ctx.quadraticCurveTo(-17,-18,-15,-12);ctx.quadraticCurveTo(0,-6,15,-12);ctx.quadraticCurveTo(16,-18,10,-26);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#9c4d2a';ctx.beginPath();ctx.ellipse(0,-25,10,3.7,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#ffecac';ctx.beginPath();ctx.ellipse(-4,-26,3,1,0,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+const cue=$('turnCue');
+function layoutGame(width,height){
+ const zoom=Math.min(width/420,height/380),W=width/zoom,H=height/zoom;
+ const side=(W-420)/2;
+ return {zoom,W,H,side,ground:Math.min(H*.835,H-109/zoom)};
 }
 function draw(t){
-  ctx.fillStyle='#f7e8c9';ctx.fillRect(0,0,420,380);
-  ctx.fillStyle='#d9b98a';ctx.fillRect(0,300,420,80);
-  ctx.fillStyle='#b98d5f';ctx.fillRect(0,300,420,6);
-  const x0=46,x1=322;
-  ctx.strokeStyle='#c9a86a';ctx.lineWidth=3;ctx.setLineDash([8,8]);
-  ctx.beginPath();ctx.moveTo(x0,318);ctx.lineTo(x1,318);ctx.stroke();ctx.setLineDash([]);
-  const mx=x0+(x1-x0)*Math.min(1,G.pos/G.p.dist);
-  ctx.fillStyle='#8a5a2b';ctx.fillRect(x1+6,262,54,10);ctx.fillRect(x1+12,272,6,30);ctx.fillRect(x1+48,272,6,30);
-  ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillText('🍮',x1+33,262);
-  const watching=G.phase==='watch'||G.phase==='caught';
-  drawChar(392,232,1,'#ba68c8',watching,false,true);
-  if(watching){ctx.font='bold 15px sans-serif';ctx.fillStyle='#d8402f';ctx.fillText(G.phase==='caught'?'みつけた！':'！',392,196);}
-  else{ctx.font='13px sans-serif';ctx.fillStyle='#8a6d3b';ctx.fillText('♪',414,224+Math.sin(t*3)*2);}
-  if(G.p.papa){
-    const px=x0+(x1-x0)*.58;
-    const pw=G.papaPhase==='watch';
-    drawChar(px,196,.82,'#5c6bc0',pw,false,false);
-    ctx.font='bold 11px sans-serif';ctx.fillStyle='#3949ab';ctx.fillText('パパ',px,168);
-    if(pw){ctx.fillStyle='#d8402f';ctx.fillText('！',px+18,178);}
-  }
-  const bob=G.holding&&(G.phase==='chant'||G.phase==='laugh')?Math.sin(t*14)*3:0;
-  drawChar(mx,238+bob,1.05,'#6ec1ff',false,G.phase==='caught',false);
-  ctx.fillStyle='#5d4a26';ctx.font='bold 13px sans-serif';ctx.textAlign='left';
-  ctx.fillText((G.isDaily?'デイリー':G.p.name)+' ／ タイム '+G.time.toFixed(1)+'秒',12,24);
-  if(G.phase==='ready'){$('chant').textContent='　';ctx.font='bold 15px sans-serif';ctx.fillText('ボタンを押すと始まります',12,48);}
+ const w=cv.clientWidth||420,h=cv.clientHeight||380;
+ const density=typeof devicePixelRatio==='number'?Math.min(2,devicePixelRatio):1;
+ const px=Math.round(w*density),py=Math.round(h*density);
+ if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py;}
+ const {zoom,W,H,side,ground}=layoutGame(w,h);
+ ctx.setTransform(density*zoom,0,0,density*zoom,0,0);
+ if(ready(art.garden)){
+   const im=art.garden,z=Math.max(W/im.naturalWidth,H/im.naturalHeight),iw=z*im.naturalWidth,ih=z*im.naturalHeight;
+   const top=Math.max(H-ih,Math.min(0,ground-.81*ih));
+   ctx.drawImage(im,(W-iw)/2,top,iw,ih);
+ }else{ctx.fillStyle='#e7e8ba';ctx.fillRect(0,0,W,H);ctx.fillStyle='#e2c797';ctx.fillRect(0,ground-27,W,H-ground+27);}
+ const x0=side+43,x1=side+309,mamaX=side+370,papaX=side+205;
+ const mx=x0+(x1-x0)*Math.min(1,G.pos/G.p.dist);
+ const mamaFront=G.phase==='watch'||G.phase==='caught';
+ const papaFront=G.p.papa&&G.papaPhase==='watch';
+ const stop=mamaFront||papaFront;
+ const leaveSoon=G.isDaily&&G.phase==='chant'&&G.chantDur-G.phaseT<=.53;
+ const label=G.phase==='caught'?'みつかった！':G.phase==='clear'?'クリア！':mamaFront?'ママがみてる！':papaFront?'パパがみてる！':G.phase==='ready'?'じゅんび':leaveSoon?'そろそろ はなして':'いま、すすめる';
+ if(cue.textContent!==label)cue.textContent=label;
+ const time=G.time.toFixed(1)+' 秒';if($('playTime').textContent!==time)$('playTime').textContent=time;
+ cue.dataset.state=stop?'stop':G.phase==='ready'?'ready':leaveSoon?'warning':'go';
+ if(stop){const edge=ctx.createLinearGradient(0,0,0,H);edge.addColorStop(0,'#a01b3933');edge.addColorStop(.39,'#a01b3900');edge.addColorStop(1,'#a01b3922');ctx.fillStyle=edge;ctx.fillRect(0,0,W,H);}
+ ctx.strokeStyle='#fff6d69e';ctx.lineWidth=2;ctx.setLineDash([5,8]);ctx.beginPath();ctx.moveTo(x0,ground+1);ctx.lineTo(x1,ground+1);ctx.stroke();ctx.setLineDash([]);
+ const windup=G.p.windup??.18;
+ const anticipation=G.phase==='chant'&&G.ending==='ころんだ'?Math.max(0,Math.min(1,1-(G.chantDur-G.phaseT)/windup)):0;
+ const mamaSqueeze=mamaFront?Math.min(1,.6+G.phaseT*4):1-.27*anticipation;
+ shadow(mamaX,ground-24,23);
+ // The source pose looks right. Mirror it only while she watches the player to her left.
+ sprite(mamaFront?'mama-front':'mama-back',mamaX,ground-24,156,mamaFront,mamaSqueeze);
+ shadow(side+322,ground-15,23);pudding(side+322,ground-56);
+ if(G.p.papa){shadow(papaX,ground-78,19);sprite(papaFront?'papa-front':'papa-back',papaX,ground-78,120,false,papaFront?Math.min(1,.58+G.papaT*4):1);}
+ const moving=G.holding&&(G.phase==='chant'||G.phase==='laugh')&&!stop;
+ shadow(mx,ground+3,24);
+ sprite(stop?'mizu-freeze':'mizu-step',mx,ground+2+(moving?Math.sin(t*18)*2.2:0),118,true);
+ ctx.textAlign='center';ctx.font='900 15px sans-serif';
+ if(mamaFront||papaFront){
+   const bx=mamaFront?mamaX-6:papaX,by=mamaFront?ground-195:ground-208;
+   ctx.fillStyle='#aa3443';ctx.beginPath();ctx.arc(bx,by,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.fillText('！',bx,by+5);
+ }else if(G.phase==='chant'){ctx.fillStyle='#fff8db';ctx.fillText('♪',mamaX+28,ground-181+Math.sin(t*3)*3);}
 }
-// title art
-(function(){
-  const c=$('titleCv'),x=c.getContext('2d');
-  x.fillStyle='#f7e8c9';x.fillRect(0,0,420,330);
-  x.fillStyle='#d9b98a';x.fillRect(0,262,420,68);
-  x.font='900 34px sans-serif';x.textAlign='center';x.fillStyle='#5d4037';
-  x.fillText('だるまさんが',210,66);x.fillText('ころんだ',210,108);
-  x.font='15px sans-serif';x.fillStyle='#8a6d3b';x.fillText('〜プリンまで、見つからずに進めるか〜',210,138);
-  x.font='52px sans-serif';x.fillText('🍮',352,238);
-  x.fillStyle='#ba68c8';x.beginPath();x.roundRect(330,196,38,52,12);x.fill();
-  x.fillStyle='#ffe0bd';x.beginPath();x.arc(349,182,18,0,7);x.fill();
-  x.fillStyle='#4a3226';x.beginPath();x.arc(349,166,9,0,7);x.fill();
-  x.fillStyle='#6ec1ff';x.beginPath();x.roundRect(52,206,40,48,12);x.fill();
-  x.fillStyle='#333';x.beginPath();x.arc(66,232,3.4,0,7);x.fill();x.beginPath();x.arc(80,232,3.4,0,7);x.fill();
-  x.strokeStyle='#333';x.lineWidth=2;x.beginPath();x.arc(73,239,7,.15*Math.PI,.85*Math.PI);x.stroke();
-  x.fillStyle='#ff7043';x.fillRect(52,200,40,8);
-  x.strokeStyle='#c9a86a';x.lineWidth=3;x.setLineDash([8,8]);x.beginPath();x.moveTo(46,282);x.lineTo(330,282);x.stroke();
-})();
 // ---------- boot ----------
 checkStreak();
 renderHud();
 show('scr-title');
 requestAnimationFrame(loop);
 setInterval(renderHud,30000);
-window.__game={get G(){return G;},get S(){return S;},startStage,stageParams};
+
 })();
 </script>
 </body>

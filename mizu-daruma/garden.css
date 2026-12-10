@@ -1,0 +1,49 @@
+:root{--cream:#fff8e7;--deep:#304a3a;--soft:#dce8d3;--gold:#f4cd78}
+html,body{background:#dce8d3;color:var(--deep)}
+body{min-height:100svh}
+#wrap{box-sizing:border-box;width:100%;max-width:510px;padding:max(6px,env(safe-area-inset-top)) 9px max(16px,env(safe-area-inset-bottom));}
+body.on-title #wrap{max-width:none;padding:0}
+body.on-title #wrap>.hud{position:fixed;z-index:2;top:calc(6px + env(safe-area-inset-top));left:0;right:0;margin:0;pointer-events:none}
+.hud .pill{background:#fff9e6e5;color:#405841;padding:6px 12px;font-size:13px;box-shadow:0 2px 7px #3a5e3c20}
+.hud .pill.warn{color:#9a2e41}
+#scr-title.on{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:100dvh;box-sizing:border-box;overflow:hidden;background:#dde8c9;padding:calc(45px + env(safe-area-inset-top)) 12px calc(13px + env(safe-area-inset-bottom))}
+.titleBackdrop{position:absolute;inset:0;z-index:-2;background:url('art/cover.webp') center 50% / cover no-repeat}
+.titleBackdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#fff6d8a6,transparent 33%,transparent 66%,#2845353d 79%,#304a3bbe)}
+.titleText{text-align:center;color:#294335;text-shadow:0 1px 1px #fff1cb,0 3px 12px #fef1c0;}
+.titleText span{font-size:clamp(14px,4vw,22px);font-weight:900;letter-spacing:.16em}
+.titleText h1{font-size:clamp(30px,9.4vw,66px);font-weight:1000;line-height:1.04;margin:.1em 0 .13em;paint-order:stroke fill;-webkit-text-stroke:.105em #fff5d7;letter-spacing:-.035em}
+.titleText p{font-size:clamp(12px,3.6vw,18px);font-weight:900;margin:.35em auto;background:#fff8dfdb;border-radius:999px;padding:4px 10px;width:max-content}
+.titleControls{width:min(100%,395px);padding-top:22px}
+#toMap{min-height:49px;margin:0 auto 11px}
+.titleControls .topbtns{gap:5px}
+.titleControls .tbtn,.tbtn{min-height:40px;background:#fff8e7;color:#2e5443;padding:8px 11px;border:1px solid #fffbe8}
+canvas{border-radius:17px;box-shadow:0 3px 13px #4161464c}
+.playBar{display:flex;gap:7px;align-items:center;justify-content:space-between;background:#fff9e8;border-radius:14px;margin:3px 0 8px;padding:6px 10px;font-size:14px;font-weight:900}
+#turnCue{background:#f7e4aa;color:#675020;border-radius:12px;font-size:13px;padding:5px 9px;white-space:nowrap}
+#turnCue[data-state="stop"]{background:#a92e43;color:#fff5e9}
+#turnCue[data-state="go"]{background:#377457;color:#fffce9}
+#chant{color:#344f38;line-height:1.1;min-height:29px;margin-top:7px;font-size:clamp(16px,5.5vw,25px)}
+#info{color:#526752;line-height:1.3;font-size:13px;min-height:22px}
+#holdBtn{background:#ffde8a;box-shadow:0 4px 0 #bd8a49;min-height:50px;margin:8px auto;padding:12px 0;font-size:18px}
+.bigbtn{background:#ffde8a;box-shadow:0 4px 0 #bd8a49}
+#quitBtn,#backTitle{background:#fff9e7!important;color:#365443;box-shadow:0 3px 0 #a6be9b;margin:9px auto;font-size:14px;padding:10px 0}
+.mapHeading{text-align:center;padding:18px 0 9px}
+.mapHeading span{font-size:12px;font-weight:850;letter-spacing:.1em}
+.mapHeading h2{font-size:25px;margin:.15rem 0 .4rem}
+.node{min-height:46px;background:#5c7b64;color:#ffffef}
+.node.cur{background:#ffdd85}
+.node.hard:not(.cur){background:#795d55;color:#ffe8ce}
+.modal .card{box-sizing:border-box;color:#35533f}
+@media(orientation:landscape){
+ #scr-title.on{align-items:start;padding-left:clamp(15px,7vw,94px);justify-content:center;gap:15px}
+ .titleText,.titleControls{width:min(47vw,390px)}
+ .titleBackdrop{background-size:auto 128%;background-position:81% 49%}
+ .titleBackdrop::after{background:linear-gradient(90deg,#e2ebcfff 0%,#e2ebcfff 25%,#e2ebcfb8 43%,transparent 62%,transparent 86%,#deeaca 100%)}
+ #scr-title .titleText h1{font-size:clamp(27px,6.8vh,58px)}
+}
+@media(max-height:690px) and (orientation:portrait){#cv{max-height:54dvh;object-fit:contain;background:#e4d8ac} #wrap>.hud{margin-top:3px;margin-bottom:3px}}
+#scr-play #quitBtn,#scr-map #backTitle{background:#fff9e7!important;color:#365443!important;box-shadow:0 3px 0 #a6be9b!important}
+
+/* Avoid native callouts on the hold-to-move gameplay surfaces. */
+#scr-play,#scr-play *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#scr-play #cv,#scr-play #holdBtn{touch-action:none;-webkit-user-drag:none}
