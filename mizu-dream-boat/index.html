@@ -50,6 +50,44 @@
   .mate .face{font-size:19px;display:block}
   .mate b{color:#ffd93b}
 
+  /* ===== 会心の一撃 ===== */
+  #critBox{display:none;margin:8px 4px 0;background:#5a1608;border:2px solid #ff9d2e;border-radius:12px;padding:7px 10px 9px;text-align:center;box-shadow:0 0 14px rgba(255,120,20,.45)}
+  #critBox.on{display:block}
+  #critText{font-size:15.5px;font-weight:bold;color:#ffd93b}
+  #critText .who{color:#fff}
+  #critBar{height:8px;background:#2a0d04;border-radius:99px;margin-top:6px;overflow:hidden}
+  #critFill{height:100%;width:100%;background:linear-gradient(90deg,#ff5a2e,#ffd93b);border-radius:99px}
+  #cutin{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,170,30,.34) 0deg 7deg,rgba(20,10,0,.28) 7deg 14deg)}
+  #cutin.on{display:flex}
+  #cutinInner{text-align:center;animation:cutinZoom .38s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes cutinZoom{0%{transform:scale(.3) rotate(-6deg);opacity:0}100%{transform:scale(1) rotate(-2deg);opacity:1}}
+  #cutin.out #cutinInner{transition:opacity .3s,transform .3s;opacity:0;transform:scale(1.25) rotate(-2deg)}
+  #cutinFace{font-size:104px;line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+  #cutinName{font-size:27px;font-weight:bold;color:#fff;text-shadow:0 3px 0 #b33c00,0 0 18px rgba(255,160,0,.8);margin-top:2px}
+  #cutinShout{font-size:52px;font-weight:bold;color:#ffd93b;-webkit-text-stroke:2px #b33c00;text-shadow:0 4px 0 #b33c00,0 0 26px rgba(255,180,0,.9);letter-spacing:2px}
+  #cutinSub{font-size:16px;font-weight:bold;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5);margin-top:4px}
+  body.shake #wrap{animation:shakeAnim .45s}
+
+  /* ===== 乗り換え合流演出 ===== */
+  #transfer{position:fixed;inset:0;display:none;z-index:15;background:linear-gradient(#8fd8ff 0%,#bfeaff 34%,#3d9bd6 34.5%,#1f6fb4 70%,#155a96 100%)}
+  #transfer.on{display:block}
+  .tfBoat{position:absolute;top:42%;text-align:center}
+  .tfBoat svg{width:100%;display:block}
+  #tfOld{left:4%}
+  #tfNew{right:-80%;transition:right 1s ease}
+  #tfNew.arrive{right:3%}
+  #tfOld{transition:left 1s ease,opacity 1s ease,transform 1s ease}
+  #tfOld.leave{left:-70%;opacity:.2;transform:translateY(14px)}
+  .tfMember{font-size:52px;line-height:1.1;animation:waveHand .45s ease-in-out infinite alternate;transform-origin:70% 80%}
+  @keyframes waveHand{from{transform:rotate(-9deg)}to{transform:rotate(11deg) translateY(-3px)}}
+  .tfName{font-size:14px;font-weight:bold;color:#fff;text-shadow:0 2px 0 rgba(0,40,80,.6)}
+  #tfMizu{position:absolute;width:46px;left:16%;top:31%;transition:left .9s ease}
+  #tfMizu.toNew{left:66%}
+  #tfMizu.hop{animation:hopAnim .9s ease}
+  @keyframes hopAnim{0%,100%{margin-top:0}45%{margin-top:-26px}}
+  #tfCap{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:88%;max-width:380px;background:#fffdf5;color:#23356e;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.55;text-align:center;box-shadow:0 6px 16px rgba(0,0,10,.35);box-sizing:border-box}
+  @keyframes shakeAnim{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-4px,-1px)}80%{transform:translate(4px,1px)}}
+
   /* ===== タイトル / ゴール ===== */
   .modal{position:fixed;inset:0;background:rgba(5,20,44,.78);display:none;align-items:center;justify-content:center;z-index:9;padding:16px;box-sizing:border-box}
   .modal.on{display:flex}
@@ -94,6 +132,10 @@
     <div id="remain">あと 40,000 km</div>
     <div id="sub">漕いだ距離：0 m ／ 漕いだ回数：0 回</div>
     <div id="goalBar"><div id="goalFill"></div></div>
+    <div id="critBox">
+      <div id="critText">🔥 会心！ いつもの2倍</div>
+      <div id="critBar"><div id="critFill"></div></div>
+    </div>
   </div>
 
   <button id="rowBtn">🚣 漕ぐ！</button>
@@ -102,6 +144,24 @@
     <div class="mate" id="mateBro"><span class="face">🧒</span>お兄ちゃん<br><span class="st">まだ来てない</span></div>
     <div class="mate" id="mateMama"><span class="face">👩</span>ママ<br><span class="st">まだ来てない</span></div>
     <div class="mate" id="matePapa"><span class="face">🧔</span>パパ<br><span class="st">まだ来てない</span></div>
+  </div>
+</div>
+
+<!-- 乗り換え合流演出 -->
+<div id="transfer">
+  <div class="tfBoat" id="tfOld"><div class="tfSvg"></div></div>
+  <img id="tfMizu" src="mizu.png" alt="ミズー">
+  <div class="tfBoat" id="tfNew"><div class="tfMember" id="tfFace">🧒</div><div class="tfName" id="tfName">お兄ちゃん</div><div class="tfSvg"></div></div>
+  <div id="tfCap"></div>
+</div>
+
+<!-- 会心カットイン -->
+<div id="cutin">
+  <div id="cutinInner">
+    <div id="cutinFace">🧒</div>
+    <div id="cutinName">お兄ちゃん</div>
+    <div id="cutinShout">はあああ！！</div>
+    <div id="cutinSub">会心の一撃！</div>
   </div>
 </div>
 
@@ -145,13 +205,15 @@ var GOAL = 40000000; // 40,000km を m で
 var SAVE_KEY = "dream-boat-v1";
 
 // ボートのサイズ段階（1周目：変わるのはサイズだけ。呼び名はずっと「ボート」）
-// ※at（距離しきい値）と per は初版から不変。サイズ表記だけを底上げしたので、既存セーブの段階対応は変わらない
+// ステージは保存せず常に距離から再計算するので、しきい値を変えても旧セーブと矛盾しない。
+// ステージ5（45m）のしきい値はユーザー決定で1,000km→5,000kmへ移し、パパ合流と一致させた。
+// 合流＝その大きさのボートに家族が乗ってきて乗り換える（ステージ2=にいに／ステージ4=ママ／ステージ5=パパ）。
 var STAGES = [
   {at:0,        size:"1.5m",  label:"ミズー専用ボート",   w:118, per:1,   next:1000},
   {at:1000,     size:"3m",    label:"ちょっと大きなボート", w:150, per:3,   next:10000},
   {at:10000,    size:"7m",    label:"だいぶ大きなボート",  w:182, per:9,   next:100000},
-  {at:100000,   size:"18m",   label:"かなり大きなボート",  w:214, per:27,  next:1000000},
-  {at:1000000,  size:"45m",   label:"すごく大きなボート",  w:248, per:81,  next:10000000},
+  {at:100000,   size:"18m",   label:"かなり大きなボート",  w:214, per:27,  next:5000000},
+  {at:5000000,  size:"45m",   label:"すごく大きなボート",  w:248, per:81,  next:10000000},
   {at:10000000, size:"110m",  label:"とてつもなく大きなボート", w:284, per:243, next:20000000},
   {at:20000000, size:"250m",  label:"巨大なボート",        w:322, per:729, next:null}
 ];
@@ -160,10 +222,22 @@ var STAGES = [
 // みんなで一緒に漕ぐから一漕ぎが遠くまで進む、という方式（ユーザー決定）
 // 合流順はユーザー指定で にいに→ママ→パパ。ボーナスの階段（弱い→強い）は旧・自動速度の階段と同じ配分
 var CREW = [
-  {id:"mateBro",  name:"お兄ちゃん", at:1000,    bonus:2,   join:"<b>お兄ちゃん</b>「おれも漕ぐ！ いっしょに漕ごうぜ」"},
-  {id:"mateMama", name:"ママ",       at:100000,  bonus:15,  join:"<b>ママ</b>「あら、もうこんなに来たのね。ママもいっしょに漕ぐわ」"},
-  {id:"matePapa", name:"パパ",       at:5000000, bonus:120, join:"<b>パパ</b>「お待たせ。父さんも本気で漕ぐぞ。いっしょに行くぞ」"}
+  {id:"mateBro",  name:"お兄ちゃん", face:"🧒", at:1000,    bonus:2,   crit:0.0015, critDur:5000,  join:"<b>お兄ちゃん</b>「おれのボートの方が大きいだろ。このボートに乗り換えようぜ！」"},
+  {id:"mateMama", name:"ママ",       face:"👩", at:100000,  bonus:15,  crit:0.0009, critDur:10000, join:"<b>ママ</b>「ママのボートの方が広いわよ。さ、乗り換えて。いっしょに漕ぎましょ」"},
+  {id:"matePapa", name:"パパ",       face:"🧔", at:5000000, bonus:120, crit:0.0004, critDur:30000, join:"<b>パパ</b>「お待たせ。父さんのボートに乗り換えるぞ。いっしょに行くぞ」"}
 ];
+
+// ===== 会心の一撃（ユーザー決定） =====
+// 漕いでいる最中、合流済みの家族がたまに会心を出す。その間だけ1漕ぎの距離が2倍。
+// 持続: にいに5秒／ママ10秒／パパ30秒。発動中は新たな会心なし。終了後は10秒クールダウン（抽選しない）。
+// 確率はミーナの計算値（1漕ぎごと）: にいに0.15%／ママ0.09%／パパ0.04%。
+// 長押し約7漕ぎ/秒では漕ぎ時間あたり合計 約1〜1.5分に1回程度出て、会心時間は漕ぎ時間の約17%、平均の進み約1.17倍。
+// 同じ漕ぎで複数当たったら持続時間の長い方を採用。
+// テストモード: URLに ?crittest=1 を付けると抽選確率が100%になる（本番の見た目には影響しない）
+var CRIT_TEST = /[?&]crittest=1/.test(location.search);
+var crit = {member:null, endsAt:0, cooldownUntil:0};
+var critTimer = null;
+function critChanceOf(c){ return CRIT_TEST ? 1 : c.crit; }
 function crewBonus(){
   var b = 0;
   CREW.forEach(function(c){ if(S.crew.indexOf(c.id) >= 0) b += c.bonus; });
@@ -179,7 +253,7 @@ var LINES = [
   {at:50000,   html:"<b>ママ</b>「50km。お弁当、持ってきて正解だったわね」"},
   {at:100000,  html:"<b>パパ</b>「100km！ 東京からなら、もう結構なところまで来てるぞ」"},
   {at:500000,  html:"<b>お兄ちゃん</b>「東京〜大阪くらい漕いだってこと？ マジで？」"},
-  {at:1000000, html:"<b>ミズー</b>「1,000km！ ボートも45メートルになった！」<br><b>パパ</b>「……それ、もう船じゃ」<br><b>ミズー</b>「ボートだもん！」"},
+  {at:1000000, html:"<b>ミズー</b>「1,000km漕いだ！」<br><b>ママ</b>「すごいじゃない。……でも地球一周は40,000kmよ」"},
   {at:5000000, html:"<b>ママ</b>「5,000km。地球の8分の1よ」"},
   {at:10000000,html:"<b>パパ</b>「10,000km、地球の4分の1！ マラソンなら237回分だ」"},
   {at:20000000,html:"<b>お兄ちゃん</b>「半分来た！ ボート250メートルだけど」<br><b>ミズー</b>「ボートはボート！」"},
@@ -237,8 +311,9 @@ function say(html){
 function render(){
   var st = stageOf(S.dist);
   remainEl.textContent = fmtRemain(S.dist);
+  var perNow = st.per + crewBonus();
   subEl.textContent = "漕いだ距離：" + fmtM(S.dist) + " ／ 漕いだ回数：" + S.taps.toLocaleString() + " 回" +
-    " ／ 1漕ぎ +" + (st.per + crewBonus()) + "m" +
+    " ／ 1漕ぎ +" + (crit.member ? perNow * 2 : perNow) + "m" + (crit.member ? "（会心2倍！）" : "") +
     (S.laps > 1 ? " ／ " + S.laps + "周目" : "");
   goalFill.style.width = Math.min(100, S.dist/GOAL*100) + "%";
   sizeTag.textContent = "ボート：" + st.size + "（" + st.label + "）";
@@ -254,30 +329,139 @@ function render(){
   });
 }
 
+// ===== 乗り換え合流演出 =====
+// 合流は「その大きさのボートに家族が乗ってやってきて、ミズーが乗り換える」演出（ユーザー決定）。
+// 合流タイミングはサイズアップと一致（ステージ2=にいに／4=ママ／5=パパ）。
+// それ以外のサイズアップ（ステージ3・6・7）は従来どおり到達で大きくなる。
+var inputLocked = false; // 乗り換え演出中は漕ぐ操作を受け付けない
+var BOAT_SVG = '<svg viewBox="0 0 200 74"><path d="M14 34 L186 34 L168 64 Q100 74 32 64 Z" fill="#c96f2e"/><path d="M14 34 L186 34 L180 46 L20 46 Z" fill="#a8551f"/><rect x="96" y="6" width="6" height="30" fill="#8a5a2b"/><path d="M102 8 L102 32 L128 32 Z" fill="#fffdf5"/><path d="M96 12 L96 32 L78 32 Z" fill="#ffd93b"/></svg>';
+var transferEl = document.getElementById("transfer");
+var tfOld = document.getElementById("tfOld");
+var tfNew = document.getElementById("tfNew");
+var tfMizu = document.getElementById("tfMizu");
+var tfCap = document.getElementById("tfCap");
+tfOld.querySelector(".tfSvg").innerHTML = BOAT_SVG;
+tfNew.querySelector(".tfSvg").innerHTML = BOAT_SVG;
+
+function playTransfer(c, ns, os){
+  inputLocked = true;
+  stopHold();
+  document.getElementById("tfFace").textContent = c.face;
+  document.getElementById("tfName").textContent = c.name;
+  tfOld.style.width = os.w + "px";
+  tfNew.style.width = ns.w + "px";
+  tfNew.classList.remove("arrive");
+  tfOld.classList.remove("leave");
+  tfMizu.classList.remove("toNew");
+  tfMizu.classList.remove("hop");
+  tfCap.innerHTML = "<b>" + c.name + "</b>が " + ns.size + "のボートでやってきた！";
+  transferEl.classList.add("on");
+  setTimeout(function(){ tfNew.classList.add("arrive"); }, 80);
+  setTimeout(function(){
+    tfMizu.classList.add("hop");
+    tfMizu.classList.add("toNew");
+    tfCap.innerHTML = "みんなで新しいボートに乗り換え！";
+  }, 1250);
+  setTimeout(function(){ tfOld.classList.add("leave"); }, 2300);
+  setTimeout(function(){
+    transferEl.classList.remove("on");
+    inputLocked = false;
+    say(c.join);
+    render();
+  }, 3100);
+}
+
 function checkMilestones(prev, now){
-  // ボートのサイズアップ
   var ps = stageOf(prev), ns = stageOf(now);
-  if(ns.at !== ps.at && ns.at > 0){
-    say("<b>ミズー</b>「ボートが大きくなった！ " + ns.size + "！」<br><b>パパ</b>「……それはもう船では」<br><b>ミズー</b>「ボートだもん！」");
-  }
-  // 助っ人の合流
+  var stageUp = ns.at !== ps.at && ns.at > 0;
+  // この漕ぎで合流する家族
+  var joining = [];
   CREW.forEach(function(c){
     if(prev < c.at && now >= c.at && S.crew.indexOf(c.id) < 0){
       S.crew.push(c.id);
-      setTimeout(function(){ say(c.join); }, 600);
+      joining.push(c);
     }
   });
-  // 区切りセリフ
+  // 合流とサイズアップが重なったら乗り換え演出（合流セリフは演出の最後に吹き出しで出す）
+  var transfer = null;
+  if(stageUp && joining.length){
+    for(var i=0;i<joining.length;i++){ if(joining[i].at === ns.at){ transfer = joining[i]; break; } }
+  }
+  if(transfer){
+    playTransfer(transfer, ns, ps);
+  } else {
+    if(stageUp){
+      say("<b>ミズー</b>「ボートが大きくなった！ " + ns.size + "！」<br><b>パパ</b>「……それはもう船では」<br><b>ミズー</b>「ボートだもん！」");
+    }
+    joining.forEach(function(c){ setTimeout(function(){ say(c.join); }, 600); });
+  }
+  // 区切りセリフ（乗り換え演出があるときは演出が終わってから）
+  var lineDelay = transfer ? 5800 : 1200;
   LINES.forEach(function(L){
-    if(prev < L.at && now >= L.at){ setTimeout(function(){ say(L.html); }, 1200); }
+    if(prev < L.at && now >= L.at){ setTimeout(function(){ say(L.html); }, lineDelay); }
   });
 }
 
-function splash(){
-  for(var i=0;i<7;i++){
+var critBox = document.getElementById("critBox");
+var critText = document.getElementById("critText");
+var critFill = document.getElementById("critFill");
+var cutin = document.getElementById("cutin");
+var cutinFace = document.getElementById("cutinFace");
+var cutinName = document.getElementById("cutinName");
+
+function startCrit(c){
+  crit.member = c;
+  crit.endsAt = Date.now() + c.critDur;
+  // カットイン
+  cutinFace.textContent = c.face;
+  cutinName.textContent = c.name;
+  cutin.classList.remove("out");
+  cutin.classList.add("on");
+  document.body.classList.remove("shake");
+  void document.body.offsetWidth;
+  document.body.classList.add("shake");
+  setTimeout(function(){ cutin.classList.add("out"); }, 950);
+  setTimeout(function(){ cutin.classList.remove("on"); cutin.classList.remove("out"); }, 1300);
+  setTimeout(function(){ document.body.classList.remove("shake"); }, 500);
+  // 会心バー表示
+  critText.innerHTML = "🔥 <span class='who'>" + c.name + "</span> の会心！ いつもの2倍";
+  critBox.classList.add("on");
+  critFill.style.width = "100%";
+  if(critTimer) clearInterval(critTimer);
+  critTimer = setInterval(tickCrit, 100);
+}
+function tickCrit(){
+  if(!crit.member){ endCrit(); return; }
+  var left = crit.endsAt - Date.now();
+  if(left <= 0){ endCrit(); return; }
+  critFill.style.width = Math.max(0, left / crit.member.critDur * 100) + "%";
+}
+function endCrit(){
+  if(critTimer){ clearInterval(critTimer); critTimer = null; }
+  crit.member = null;
+  crit.cooldownUntil = Date.now() + 10000; // 終了後10秒は抽選しない
+  critBox.classList.remove("on");
+  render();
+}
+function rollCrit(){
+  // 会心中・クールダウン中は抽選しない
+  if(crit.member || Date.now() < crit.cooldownUntil) return;
+  var hits = [];
+  CREW.forEach(function(c){
+    if(S.crew.indexOf(c.id) >= 0 && Math.random() < critChanceOf(c)) hits.push(c);
+  });
+  if(hits.length){
+    hits.sort(function(a,b){ return b.critDur - a.critDur; }); // 複数当たったら長い方
+    startCrit(hits[0]);
+  }
+}
+
+function splash(big){
+  var n = big ? 14 : 7; // 会心中は波しぶき大きめ・多め
+  for(var i=0;i<n;i++){
     var d = document.createElement("div");
     d.className = "splash";
-    var s = 4 + Math.random()*7;
+    var s = (big ? 6 : 4) + Math.random()*(big ? 11 : 7);
     d.style.width = s+"px"; d.style.height = s+"px";
     d.style.left = (38 + Math.random()*30) + "%";
     d.style.top = "72%";
@@ -292,14 +476,18 @@ function splash(){
 }
 
 function rowOnce(){
+  if(inputLocked) return; // 乗り換え演出中は受け付けない
   var st = stageOf(S.dist);
   var prev = S.dist;
-  S.dist += st.per + crewBonus();
+  rollCrit(); // この漕ぎで会心が出たら、この漕ぎから2倍
+  var gain = st.per + crewBonus();
+  if(crit.member) gain *= 2; // 会心中は（段階per＋合流ボーナス）を2倍
+  S.dist += gain;
   S.taps += 1;
   boatRock.classList.remove("surge");
   void boatRock.offsetWidth;
   boatRock.classList.add("surge");
-  splash();
+  splash(!!crit.member);
   checkMilestones(prev, S.dist);
   render();
   save();
@@ -320,7 +508,7 @@ rowBtn.addEventListener("click", function(){
 // 間隔140ms（約7回/秒）は速めの連打とほぼ同じ進み具合
 var holdTimer = null;
 function startHold(){
-  if(holdTimer) return;
+  if(holdTimer || inputLocked) return;
   rowOnce();
   holdTimer = setInterval(rowOnce, 140);
 }
@@ -350,6 +538,8 @@ function showGoal(){
 }
 document.getElementById("againBtn").addEventListener("click", function(){
   S.dist = 0; S.taps = 0; S.laps += 1; S.crew = []; S.goalSeen = false; lastStageAt = -1;
+  if(critTimer){ clearInterval(critTimer); critTimer = null; }
+  crit.member = null; crit.cooldownUntil = 0; critBox.classList.remove("on");
   document.getElementById("goalModal").classList.remove("on");
   say("<b>ミズー</b>「" + S.laps + "周目、いくぞー！」");
   render(); save();
