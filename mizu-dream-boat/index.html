@@ -156,13 +156,19 @@ var STAGES = [
   {at:20000000, size:"250m",  label:"巨大なボート",        w:322, per:729, next:null}
 ];
 
-// 助っ人（画面を開いている間だけ自動で漕ぐ。オフライン進行なし）
-// 合流順はユーザー指定で にいに→ママ→パパ。区切りと速さの階段（弱い→強い）は初版のまま割り当て直した
+// 助っ人（合流しても自動では進まない。合流すると「自分が漕いだときに進む距離」が増える）
+// みんなで一緒に漕ぐから一漕ぎが遠くまで進む、という方式（ユーザー決定）
+// 合流順はユーザー指定で にいに→ママ→パパ。ボーナスの階段（弱い→強い）は旧・自動速度の階段と同じ配分
 var CREW = [
-  {id:"mateBro",  name:"お兄ちゃん", at:1000,    speed:2,   join:"<b>お兄ちゃん</b>「おれも漕ぐ！ いっしょに行こうぜ」"},
-  {id:"mateMama", name:"ママ",       at:100000,  speed:15,  join:"<b>ママ</b>「あら、もうこんなに来たのね。ママも漕ぐわ」"},
-  {id:"matePapa", name:"パパ",       at:5000000, speed:120, join:"<b>パパ</b>「お待たせ。父さんも本気で漕ぐぞ」"}
+  {id:"mateBro",  name:"お兄ちゃん", at:1000,    bonus:2,   join:"<b>お兄ちゃん</b>「おれも漕ぐ！ いっしょに漕ごうぜ」"},
+  {id:"mateMama", name:"ママ",       at:100000,  bonus:15,  join:"<b>ママ</b>「あら、もうこんなに来たのね。ママもいっしょに漕ぐわ」"},
+  {id:"matePapa", name:"パパ",       at:5000000, bonus:120, join:"<b>パパ</b>「お待たせ。父さんも本気で漕ぐぞ。いっしょに行くぞ」"}
 ];
+function crewBonus(){
+  var b = 0;
+  CREW.forEach(function(c){ if(S.crew.indexOf(c.id) >= 0) b += c.bonus; });
+  return b;
+}
 
 // 距離の区切りごとの家族のツッコミ
 var LINES = [
@@ -232,6 +238,7 @@ function render(){
   var st = stageOf(S.dist);
   remainEl.textContent = fmtRemain(S.dist);
   subEl.textContent = "漕いだ距離：" + fmtM(S.dist) + " ／ 漕いだ回数：" + S.taps.toLocaleString() + " 回" +
+    " ／ 1漕ぎ +" + (st.per + crewBonus()) + "m" +
     (S.laps > 1 ? " ／ " + S.laps + "周目" : "");
   goalFill.style.width = Math.min(100, S.dist/GOAL*100) + "%";
   sizeTag.textContent = "ボート：" + st.size + "（" + st.label + "）";
@@ -243,7 +250,7 @@ function render(){
     var el = document.getElementById(c.id);
     var on = S.crew.indexOf(c.id) >= 0;
     el.classList.toggle("on", on);
-    el.querySelector(".st").innerHTML = on ? ("漕いでる <b>+" + c.speed + "m/秒</b>") : (fmtM(c.at) + "で合流");
+    el.querySelector(".st").innerHTML = on ? ("いっしょに漕いでる <b>1漕ぎ +" + c.bonus + "m</b>") : (fmtM(c.at) + "で合流");
   });
 }
 
@@ -287,7 +294,7 @@ function splash(){
 function rowOnce(){
   var st = stageOf(S.dist);
   var prev = S.dist;
-  S.dist += st.per;
+  S.dist += st.per + crewBonus();
   S.taps += 1;
   boatRock.classList.remove("surge");
   void boatRock.offsetWidth;
@@ -336,22 +343,7 @@ window.addEventListener("pointerup", stopHold);
 window.addEventListener("blur", stopHold);
 document.addEventListener("visibilitychange", function(){ if(document.hidden) stopHold(); });
 
-// 助っ人の自動進行：画面を開いている間だけ（100ms刻み、非表示タブでは止まる）
-setInterval(function(){
-  if(document.hidden || S.crew.length === 0) return;
-  var add = 0;
-  CREW.forEach(function(c){ if(S.crew.indexOf(c.id) >= 0) add += c.speed; });
-  if(add <= 0) return;
-  var prev = S.dist;
-  S.dist += add * 0.1;
-  checkMilestones(prev, S.dist);
-  render();
-  save();
-  if(S.dist >= GOAL && !S.goalSeen){
-    S.goalSeen = true; save();
-    setTimeout(showGoal, 900);
-  }
-}, 100);
+// 助っ人が合流しても自動進行はしない（ユーザー決定）。距離が増えるのは自分が漕いだときだけ
 
 function showGoal(){
   document.getElementById("goalModal").classList.add("on");
