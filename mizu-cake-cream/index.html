@@ -90,9 +90,12 @@ var pressing = false;
 var pointerX = 0, pointerY = 0, hasPointer = false;
 var nozzleX = 0, nozzleY = 0, nozzleVX = 0, nozzleVY = 0;
 var squeeze = 0;            // 0..1 bag squash amount
-var blobs = [];             // falling cream blobs
 var floaters = [];          // +g floating texts
-var emitAcc = 0;
+var pressure = 0;           // 0..1 piping pressure: builds up first, then cream pushes out
+var ropeLen = 0;            // current length of the extruded cream rope
+var ropeBaseX = 0, ropeBaseVX = 0; // where the rope meets the pile (lags behind the hand)
+var depAcc = 0, gramsAtFloater = 0;
+var bagTilt = 0;
 var lastGramsShown = -1;
 var time = 0;
 
@@ -136,7 +139,7 @@ function deposit(x, r){
     var fall = Math.cos((k/spread)*Math.PI*0.5);
     heights[j] += vol * fall * fall;
     if(heights[j] > MAXH) heights[j] = MAXH;
-    springV[j] -= vol * fall * 0.5; // squash impulse (surface dips then bounces)
+    springV[j] -= vol * fall * 0.85; // squash impulse (surface dips then bounces: purun)
   }
   grams += r * 0.55;
 }
@@ -163,32 +166,42 @@ function stepSprings(dt){
     spring[i] += springV[i]*dt;
   }
 }
-function spawnBlob(){
-  var r = 6.5 + Math.random()*4.5;
-  blobs.push({
-    x: nozzleX + (Math.random()-0.5)*3,
-    y: nozzleY + 16,
-    r: r,
-    vy: 60 + Math.random()*40,
-    wob: Math.random()*Math.PI*2
-  });
-}
-function stepBlobs(dt){
-  var next=[];
-  for(var i=0;i<blobs.length;i++){
-    var b = blobs[i];
-    b.vy += 900*dt;
-    b.y += b.vy*dt;
-    b.x += Math.sin(time*22 + b.wob)*14*dt;
-    var sy = surfaceYAt(b.x);
-    if(b.y + b.r*0.45 >= sy){
-      deposit(b.x, b.r);
-      if(Math.random()<0.12 && floaters.length<6){
-        floaters.push({x:b.x+(Math.random()-0.5)*20, y:sy-12, vy:-24-Math.random()*18, vx:(Math.random()-0.5)*10, life:1, txt:'+'+Math.max(1,Math.round(b.r*0.55))+'g'});
-      }
-    } else next.push(b);
+/* The cream comes out as ONE thick viscous rope ("muni---"):
+   pressure builds in the bag first, then the rope stretches down,
+   sticks to the pile, and keeps merging into it while you hold. */
+function stepRope(dt){
+  // pressure: squeezes up while pressing, vents when released
+  if(pressing) pressure = Math.min(1, pressure + dt*2.8);
+  else         pressure = Math.max(0, pressure - dt*5.5);
+  var extrude = Math.max(0, Math.min(1, (pressure - 0.30) / 0.70));
+
+  // the rope's foot sticks to the pile and lags behind the moving hand
+  ropeBaseVX += ((nozzleX - ropeBaseX) * 34 - ropeBaseVX * 9) * dt;
+  ropeBaseX  += ropeBaseVX * dt;
+
+  var tipY = nozzleY + 20;
+  var dist = Math.max(0, surfaceYAt(ropeBaseX) - tipY);
+  if(extrude > 0){
+    ropeLen = Math.min(dist + 26, ropeLen + (280 + 920*extrude) * dt);
+  } else {
+    // released: the strand necks and snaps back up into the nozzle
+    ropeLen = Math.max(0, ropeLen - 720*dt);
   }
-  blobs = next;
+
+  var inContact = extrude > 0 && ropeLen >= dist - 2;
+  if(inContact){
+    deposit(ropeBaseX, extrude * dt * 330);
+    depAcc += dt;
+    if(depAcc > 0.45){
+      depAcc = 0;
+      var gained = Math.round(grams - gramsAtFloater); gramsAtFloater = grams;
+      if(gained > 0 && floaters.length < 6){
+        floaters.push({x:ropeBaseX+(Math.random()-0.5)*16, y:surfaceYAt(ropeBaseX)-14,
+          vy:-24-Math.random()*16, vx:(Math.random()-0.5)*10, life:1, txt:'+'+gained+'g'});
+      }
+    }
+  } else depAcc = 0.2;
+  return extrude;
 }
 
 /* ---------- drawing helpers ---------- */
@@ -343,7 +356,7 @@ function creamHeightVisible(){
   return m;
 }
 function drawCream(){
-  if(creamHeightVisible() < 1.2 && blobs.length===0) return;
+  if(creamHeightVisible() < 1.2) return;
 
   // shadow cast by cream onto sponge top
   ctx.save();
@@ -405,12 +418,6 @@ function drawCream(){
   drawRosettes(0);
   drawRosettes(1);
   drawRosettes(2);
-
-  // falling blobs (glossy dollops)
-  for(var i=0;i<blobs.length;i++){
-    var b = blobs[i];
-    drawDollop(b.x, b.y, b.r, 1);
-  }
 }
 function drawDollop(x, y, r, alpha){
   var g = ctx.createRadialGradient(x-r*0.35, y-r*0.4, r*0.15, x, y, r*1.05);
@@ -476,29 +483,64 @@ function drawRosette(x, y, r){
   ctx.restore();
 }
 
-/* ---------- piping stream (the "nyuru" strand) ---------- */
-function drawStream(){
-  if(!pressing) return;
-  var tipX = nozzleX, tipY = nozzleY + 18;
-  var sy = surfaceYAt(tipX);
-  var len = sy - tipY;
-  if(len < 4) return;
-  var w = 5.2 + Math.sin(time*40)*1.1 + squeeze*1.6;
-  var sway = Math.sin(time*17)*2.2;
-  var grad = ctx.createLinearGradient(0, tipY, 0, sy);
-  grad.addColorStop(0,'#ffffff'); grad.addColorStop(1,'#f8ecd8');
-  ctx.strokeStyle = grad;
-  ctx.lineCap = 'round';
-  ctx.lineWidth = w;
+/* ---------- the cream rope ("muni---" extrusion) ---------- */
+function drawRope(extrude){
+  var tipX = nozzleX, tipY = nozzleY + 19;
+  if(ropeLen < 3){
+    // before it starts: a bulge swells at the tip as pressure builds
+    if(pressure > 0.05){
+      var br = 2.5 + pressure*5.5;
+      drawDollop(tipX, tipY + br*0.4, br, 1);
+    }
+    return;
+  }
+  var dist  = Math.max(1, surfaceYAt(ropeBaseX) - tipY);
+  var reach = Math.min(1, ropeLen / dist);
+  var baseX = tipX + (ropeBaseX - tipX) * reach;   // foot drags behind the hand
+  var botY  = tipY + Math.min(ropeLen, dist + 4);
+  var coil  = Math.max(0, Math.min(1, (ropeLen - dist) / 26)); // excess length piles up
+  var neck  = extrude > 0 ? (0.45 + 0.55*extrude)
+                          : Math.max(0.22, Math.min(1, ropeLen/34)); // pinch-off thinning
+
+  var N = 14, pts = [];
+  for(var i=0;i<=N;i++){
+    var t = i/N;
+    var bend = t*t*(3-2*t); // smoothstep: top follows the hand, foot stays stuck
+    var x = tipX + (baseX - tipX) * bend;
+    x += Math.sin(time*11 - t*7)  * 1.5 * t;   // slow viscous undulation
+    x += Math.sin(time*23 - t*13) * 0.7 * t;
+    var y = tipY + (botY - tipY) * t;
+    // half-width profile: swells out of the nozzle, stretches a little
+    // mid-way, bulges again where it merges into the pile
+    var w = 6.4 + 6.6*Math.min(1, t/0.16);
+    w *= 1 - 0.15*Math.sin(Math.min(1, Math.max(0,(t-0.15)/0.7))*Math.PI);
+    w += coil * 4.5 * t*t;
+    w += Math.sin(time*16 - t*9) * 0.9;        // traveling "muni-muni" bulge
+    pts.push({x:x, y:y, w:Math.max(2.4, w*neck)});
+  }
+  // perpendicular offsets so the rope stays thick even when it leans
+  var i, p, q, dx, dy, dl, nx, ny;
+  for(i=0;i<=N;i++){
+    p = pts[Math.max(0,i-1)]; q = pts[Math.min(N,i+1)];
+    dx = q.x-p.x; dy = q.y-p.y; dl = Math.sqrt(dx*dx+dy*dy) || 1;
+    pts[i].nx = -dy/dl; pts[i].ny = dx/dl;
+  }
+  var grad = ctx.createLinearGradient(0, tipY, 0, botY);
+  grad.addColorStop(0,'#ffffff'); grad.addColorStop(0.7,'#fffaf1'); grad.addColorStop(1,'#f6e7cd');
+  ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.moveTo(tipX, tipY);
-  ctx.bezierCurveTo(tipX+sway, tipY+len*0.35, tipX-sway, tipY+len*0.7, tipX+sway*0.4, sy-2);
+  for(i=0;i<=N;i++){ p=pts[i]; if(i===0) ctx.moveTo(p.x+p.nx*p.w, p.y+p.ny*p.w); else ctx.lineTo(p.x+p.nx*p.w, p.y+p.ny*p.w); }
+  for(i=N;i>=0;i--){ p=pts[i]; ctx.lineTo(p.x-p.nx*p.w, p.y-p.ny*p.w); }
+  ctx.closePath(); ctx.fill();
+  // soft shadow along the right edge
+  ctx.strokeStyle = 'rgba(206,164,110,0.35)'; ctx.lineWidth = 2.2; ctx.lineCap='round';
+  ctx.beginPath();
+  for(i=0;i<=N;i++){ p=pts[i]; var sx=p.x-p.nx*p.w*0.82, sy2=p.y-p.ny*p.w*0.82; if(i===0) ctx.moveTo(sx,sy2); else ctx.lineTo(sx,sy2); }
   ctx.stroke();
-  ctx.lineWidth = w*0.45;
-  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+  // glossy highlight along the left of the strand
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(tipX-w*0.18, tipY);
-  ctx.bezierCurveTo(tipX+sway-w*0.18, tipY+len*0.35, tipX-sway-w*0.18, tipY+len*0.7, tipX+sway*0.4-w*0.18, sy-3);
+  for(i=0;i<=N;i++){ p=pts[i]; var hx=p.x+p.nx*p.w*0.38, hy=p.y+p.ny*p.w*0.38; if(i===0) ctx.moveTo(hx,hy); else ctx.lineTo(hx,hy); }
   ctx.stroke();
 }
 
@@ -511,6 +553,7 @@ function drawBag(){
   var bh = 92 - sq*16;         // bag height
   ctx.save();
   ctx.translate(x, y);
+  ctx.rotate(bagTilt);         // bag leans a little toward the moving hand
   // nozzle (metal tip)
   var ng = ctx.createLinearGradient(-7,0,7,0);
   ng.addColorStop(0,'#9aa7ad'); ng.addColorStop(0.45,'#eef4f6'); ng.addColorStop(1,'#84929a');
@@ -582,17 +625,12 @@ function frame(ts){
   nozzleVX *= Math.pow(0.0001, dt); nozzleVY *= Math.pow(0.0001, dt);
   nozzleX += nozzleVX*dt*8; nozzleY += nozzleVY*dt*8;
 
-  // squeeze easing
-  squeeze += ((pressing?1:0) - squeeze) * Math.min(1, dt*14);
+  // piping: bag pressure -> thick rope extrusion -> merge into the pile
+  var extrude = stepRope(dt);
+  // bag squash follows the pressure: squeeze the bag and the cream pushes out
+  squeeze += ((pressing ? 0.35 + pressure*0.65 : 0) - squeeze) * Math.min(1, dt*16);
+  bagTilt = Math.max(-0.13, Math.min(0.13, (tx - nozzleX) * 0.0011));
 
-  // emit cream while pressing
-  if(pressing){
-    emitAcc += dt;
-    var interval = 0.026;
-    while(emitAcc >= interval){ emitAcc -= interval; spawnBlob(); }
-  } else emitAcc = 0;
-
-  stepBlobs(dt);
   smoothHeights();
   stepSprings(dt);
 
@@ -600,7 +638,7 @@ function frame(ts){
   drawBG();
   drawCake();
   drawCream();
-  drawStream();
+  drawRope(extrude);
   drawBag();
   drawFloaters(dt);
 
@@ -617,6 +655,7 @@ function frame(ts){
 window.addEventListener('resize', resize);
 resize();
 nozzleX = cx; nozzleY = H*0.34;
+ropeBaseX = cx;
 buildColumns();
 requestAnimationFrame(frame);
 
@@ -624,7 +663,9 @@ requestAnimationFrame(frame);
 window.__cake = {
   getGrams: function(){ return grams; },
   isPressing: function(){ return pressing; },
-  creamPeak: function(){ return creamHeightVisible(); }
+  creamPeak: function(){ return creamHeightVisible(); },
+  getRopeLen: function(){ return ropeLen; },
+  getPressure: function(){ return pressure; }
 };
 })();
 </script>
