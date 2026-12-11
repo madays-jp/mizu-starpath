@@ -20,6 +20,10 @@
   @keyframes surge{0%{transform:translateX(0) rotate(0)}35%{transform:translateX(14px) rotate(-2.5deg)}100%{transform:translateX(0) rotate(0)}}
   #crewRow{position:relative;z-index:3;display:flex;justify-content:center;align-items:flex-end}
   .crewFig{display:block}
+  /* 家族漕ぎ絵 r06/r07: 席（従来の身体表示サイズ）の箱を固定し、画像は足元アンカーで絶対配置（はみ出し可） */
+  .crewSeat{position:relative;flex:none}
+  .crewSeat .crewFig{position:absolute;display:block}
+  .crewSeat .farShaft{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   #hullImg{position:relative;z-index:2;display:block;width:100%}
   /* 座り見え方は基準画像（家族が船の中に座った全身が見える形）に合わせる:
      キャラは船体の上にそのまま描き、手前板で脚を隠すことはしない。
@@ -622,9 +626,56 @@ var lastCrewKey = "";
 var lastSeg = -1;
 var bgFront = "A";
 
-// 漕ぎ姿の差分（reach=伸ばす／pull=引く）。船の上の家族ぶんを用意する
-var crewFigs = {}; // key: "mizu" or crew id -> img element
-function crewPoseSrc(key, art, pull){ return "art/crew/" + art + (pull ? "-pull.webp" : "-reach.webp"); }
+// ===== 家族漕ぎ絵 r06/r07 組み込み（2026-12-12） =====
+// 手前（ミズー・ママ）= r06 長いオール一体絵（手から金具を通って水まで一本）。
+// 奥（にいに・パパ）= r07 ひねり上半身＋短い持ち手絵。長い柄は別レイヤー（SVG）で
+// 手元から奥の船べりの金具までだけ描き、金具の先の刃は出さない（船の陰に隠れる前提・最新視覚方針）。
+// 配置は placement.json 方式: 席（従来の身体表示サイズ crewFigW/seatSink）を固定し、
+// 身体表示高 bodyH から画像表示高＝bodyH ÷ outputBodyHeightRatio を逆算し、足元 outputFootRelative で位置を決める。
+// 従来の幅100%押し込みはしない。ソロ・乗り換え演出・顔アイコンは従来素材のまま（家族表示は専用ファイル名を使う）。
+var FAM_ART = {
+  mizu:   {base:"mizu-long",  reach:{foot:[0.219508,0.569253], ratio:0.575985, ar:680/525}, pull:{foot:[0.238226,0.595934], ratio:0.601049, ar:680/539}},
+  mama:   {base:"mama-long",  reach:{foot:[0.231550,0.585241], ratio:0.588458, ar:680/576}, pull:{foot:[0.248321,0.563649], ratio:0.567466, ar:680/564}},
+  niinii: {base:"niinii-far", reach:{foot:[0.430,0.982], grip:[0.972,0.475], ratio:0.966, ar:680/482}, pull:{foot:[0.660,0.982], grip:[0.943,0.510], ratio:0.966, ar:680/450}},
+  papa:   {base:"papa-far",   reach:{foot:[0.450,0.982], grip:[0.974,0.526], ratio:0.966, ar:680/509}, pull:{foot:[0.666,0.980], grip:[0.881,0.516], ratio:0.966, ar:680/473}}
+};
+var FAM_BODY_FRAC = 0.965; // 従来スプライトの身体高（頭頂→足裏）のスプライト高に対する比率
+var FAM_FOOT_X = 0.45;     // 従来スプライトの足元中心の横位置（スプライト幅に対する比率）
+var crewFigs = {}; // key: "mizu" or crew id -> {seat, img, shaft, art, figW, figH, sink, geom}
+function famPoseGeom(f, pull){
+  var p = FAM_ART[f.art][pull ? "pull" : "reach"];
+  var imgH = (FAM_BODY_FRAC * f.figH) / p.ratio;
+  var imgW = imgH / p.ar;
+  var left = FAM_FOOT_X * f.figW - p.foot[0] * imgW;
+  var bottom = (1 - CREW_FEET) * f.figH - (1 - p.foot[1]) * imgH;
+  var g = {imgH:imgH, imgW:imgW, left:left, bottom:bottom};
+  if(p.grip){
+    g.gripX = left + p.grip[0] * imgW;
+    g.gripY = f.figH - bottom - imgH + p.grip[1] * imgH; // 席上端からの距離
+  }
+  return g;
+}
+function famDrawShaft(f){
+  if(!f.shaft) return;
+  var g = f.geom;
+  // 奥の船べり（船体上端ライン）の席座標。柄はここで止め、先の刃は描かない。
+  var rimY = f.figH - f.sink + 2;
+  var ex = Math.min(g.gripX + f.figW * 0.9, (f.hullRight || 1e9) - 4), ey = rimY;
+  var w1 = Math.max(2.2, f.figH * 0.055), w2 = Math.max(1.4, f.figH * 0.034), wk = Math.max(1.6, f.figH * 0.04);
+  f.shaft.innerHTML =
+    '<path d="M' + g.gripX.toFixed(1) + ' ' + g.gripY.toFixed(1) + ' L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + '" stroke="#592e25" stroke-linecap="round" stroke-width="' + w1.toFixed(1) + '"/>' +
+    '<path d="M' + g.gripX.toFixed(1) + ' ' + g.gripY.toFixed(1) + ' L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + '" stroke="#bd8b67" stroke-linecap="round" stroke-width="' + w2.toFixed(1) + '"/>' +
+    '<path d="M' + (ex - w1).toFixed(1) + ' ' + (ey + 1).toFixed(1) + ' v-' + (w1 * 1.5).toFixed(1) + ' q0 -' + w1.toFixed(1) + ' ' + w1.toFixed(1) + ' -' + w1.toFixed(1) + ' q' + w1.toFixed(1) + ' 0 ' + w1.toFixed(1) + ' ' + w1.toFixed(1) + ' v' + (w1 * 1.5).toFixed(1) + '" fill="none" stroke="#483228" stroke-width="' + wk.toFixed(1) + '"/>';
+}
+function famApplyPose(f, pull){
+  f.geom = famPoseGeom(f, pull);
+  var src = "art/crew/" + FAM_ART[f.art].base + (pull ? "-pull.webp" : "-reach.webp");
+  if(f.img.getAttribute("src") !== src) f.img.src = src;
+  f.img.style.width = f.geom.imgW + "px";
+  f.img.style.left = f.geom.left + "px";
+  f.img.style.bottom = f.geom.bottom + "px";
+  famDrawShaft(f);
+}
 function buildCrewRow(st){
   var members = [{key:"mizu", art:"mizu"}];
   CREW.forEach(function(c){ if(S.crew.indexOf(c.id) >= 0) members.push({key:c.id, art:c.art}); });
@@ -639,27 +690,42 @@ function buildCrewRow(st){
   }
   crewRow.innerHTML = "";
   crewFigs = {};
+  var rowLeft = (dispW(st) - total) / 2 + seatShift(st); // 並び左端の船体座標（奥柄の船べりクランプ用）
   members.forEach(function(m, i){
+    var figW = widths[i];
+    var figH = Math.round(figW * CREW_ASPECT[m.art]);
+    var sink = seatSink(m.art, figW, st);
+    var seatLeft = rowLeft - 6 * i;
+    for(var j = 0; j < i; j++) seatLeft += widths[j];
+    var seat = document.createElement("div");
+    seat.className = "crewSeat";
+    seat.style.width = figW + "px";
+    seat.style.height = figH + "px";
+    seat.style.marginBottom = -sink + "px";
+    if(i > 0) seat.style.marginLeft = "-6px";
+    var f = {seat:seat, art:m.art, figW:figW, figH:figH, sink:sink, shaft:null, img:null, geom:null, hullRight:dispW(st) - seatLeft};
+    if(FAM_ART[m.art].reach.grip){
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "farShaft");
+      svg.setAttribute("viewBox", "0 0 " + figW + " " + figH);
+      seat.appendChild(svg);
+      f.shaft = svg;
+    }
     var img = document.createElement("img");
     img.className = "crewFig";
-    img.src = crewPoseSrc(m.key, m.art, false);
     img.alt = "";
-    img.style.width = widths[i] + "px";
-    img.style.marginBottom = -seatSink(m.art, widths[i], st) + "px";
-    if(i > 0) img.style.marginLeft = "-6px";
-    crewRow.appendChild(img);
-    crewFigs[m.key] = {img:img, art:m.art};
+    seat.appendChild(img);
+    f.img = img;
+    crewRow.appendChild(seat);
+    crewFigs[m.key] = f;
+    famApplyPose(f, false);
   });
   // 並び全体を船首側へ寄せて、お尻がベンチ板の真上に来るようにする（高さは seatSink のまま）
   crewRow.style.transform = "translateX(" + seatShift(st) + "px)";
 }
 var poseTimer = null;
 function setRowPose(pull){
-  for(var k in crewFigs){
-    var f = crewFigs[k];
-    var src = crewPoseSrc(k, f.art, pull);
-    if(f.img.getAttribute("src") !== src) f.img.src = src;
-  }
+  for(var k in crewFigs) famApplyPose(crewFigs[k], pull);
   if(pull){
     if(poseTimer) clearTimeout(poseTimer);
     poseTimer = setTimeout(function(){ setRowPose(false); }, 650);
@@ -1295,6 +1361,10 @@ document.getElementById("startBtn").addEventListener("click", function(){
     preload.push("art/crew/" + a + "-pull.webp");
   });
   ["niinii","mama","papa"].forEach(function(a){ preload.push("art/cutin/" + a + ".webp"); });
+  ["mizu-long","mama-long","niinii-far","papa-far"].forEach(function(a){
+    preload.push("art/crew/" + a + "-reach.webp");
+    preload.push("art/crew/" + a + "-pull.webp");
+  });
   preload.push("art/boats/hull-001p5m-slim.webp","art/boats/hull-001p5m-front.webp","art/crew/mizu-solo-reach.webp","art/crew/mizu-solo-pull.webp");
   preload.push("art/01-bedroom-puzzled-patch.webp","art/01-bedroom-dawn-patch.webp","art/01-bedtime.webp","art/02-launch.webp","art/03-wake.webp","art/05-family-clear.webp","art/06-transfer.webp");
   preload.forEach(function(src){ var im = new Image(); im.src = src; });
