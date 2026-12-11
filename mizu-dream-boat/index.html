@@ -21,7 +21,8 @@
   #crewRow{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end}
   .crewFig{display:block}
   #hullImg{position:relative;z-index:2;display:block;width:100%}
-  .splash{position:absolute;border-radius:50%;background:#eafcff;pointer-events:none;z-index:3}
+  .splash{position:absolute;border-radius:50%;background:rgba(240,252,255,.75);pointer-events:none;z-index:3}
+  .splash.ripple{background:radial-gradient(ellipse at center,rgba(255,255,255,.5) 0%,rgba(214,242,255,.26) 58%,rgba(214,242,255,0) 100%)}
   #sizeTag{position:absolute;left:8px;bottom:8px;background:rgba(6,40,74,.72);color:#cfeeff;font-size:12px;padding:4px 10px;border-radius:999px;z-index:4}
 
   /* ===== 吹き出し ===== */
@@ -69,7 +70,7 @@
   #tfSeaBg{position:absolute;inset:0;background:url("art/04-ocean.webp") center 32%/cover}
   #tfStill{position:absolute;inset:0;display:none;background:url("art/06-transfer.webp") center/contain no-repeat #8fd0f5}
   #transfer.still #tfStill{display:block}
-  #transfer.still .tfBoat,#transfer.still #tfMizu{display:none}
+  #transfer.still .tfBoat,#transfer.still #tfHop{display:none}
   .tfBoat{position:absolute;top:40%;height:215px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center}
   .tfHull{display:block;width:100%;position:relative;z-index:2}
   .tfCrew{display:block;margin:0 auto;position:relative;z-index:1}
@@ -79,10 +80,9 @@
   #tfOld{transition:left 1s ease,opacity 1s ease,transform 1s ease}
   #tfOld.leave{left:-70%;opacity:.2;transform:translateY(14px)}
   .tfName{font-size:14px;font-weight:bold;color:#fff;text-shadow:0 2px 0 rgba(0,40,80,.6);margin-bottom:2px}
-  #tfMizu{position:absolute;width:64px;left:12%;top:46%;transition:left .9s ease;z-index:3}
-  #tfMizu.toNew{left:66%}
-  #tfMizu.hop{animation:hopAnim .9s ease}
-  @keyframes hopAnim{0%,100%{margin-top:0}45%{margin-top:-26px}}
+  .tfCrewRow{display:flex;justify-content:center;align-items:flex-end;position:relative;z-index:1}
+  .tfSeat{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  #tfHop{position:absolute;display:none;z-index:3;pointer-events:none}
   #tfCap{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:88%;max-width:380px;background:#fffdf5;color:#23356e;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.55;text-align:center;box-shadow:0 6px 16px rgba(0,0,10,.35);box-sizing:border-box;z-index:5}
   @keyframes shakeAnim{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-4px,-1px)}80%{transform:translate(4px,1px)}}
 
@@ -148,9 +148,9 @@
 <div id="transfer">
   <div id="tfSeaBg"></div>
   <div id="tfStill"></div>
-  <div class="tfBoat" id="tfOld"><img class="tfHull" id="tfOldHull" src="art/boats/hull-001p5m.webp" alt=""></div>
-  <img id="tfMizu" src="art/crew/mizu-reach.webp" alt="ミズー">
-  <div class="tfBoat" id="tfNew"><div class="tfName" id="tfName">お兄ちゃん</div><img class="tfCrew" id="tfCrewImg" src="art/crew/niinii-reach.webp" alt=""><img class="tfHull" id="tfNewHull" src="art/boats/hull-003m.webp" alt=""></div>
+  <div class="tfBoat" id="tfOld"><img class="tfCrew" id="tfOldMizu" src="art/crew/mizu-reach.webp" alt=""><img class="tfHull" id="tfOldHull" src="art/boats/hull-001p5m.webp" alt=""></div>
+  <img id="tfHop" src="art/crew/mizu-reach.webp" alt="ミズー">
+  <div class="tfBoat" id="tfNew"><div class="tfCrewRow"><div class="tfSeat"><div class="tfName" id="tfName">お兄ちゃん</div><img class="tfCrew" id="tfCrewImg" src="art/crew/niinii-reach.webp" alt=""></div><img class="tfCrew" id="tfNewMizu" src="art/crew/mizu-reach.webp" alt=""></div><img class="tfHull" id="tfNewHull" src="art/boats/hull-003m.webp" alt=""></div>
   <div id="tfCap"></div>
 </div>
 
@@ -424,9 +424,39 @@ var inputLocked = false; // 乗り換え演出中は漕ぐ操作を受け付け�
 var transferEl = document.getElementById("transfer");
 var tfOld = document.getElementById("tfOld");
 var tfNew = document.getElementById("tfNew");
-var tfMizu = document.getElementById("tfMizu");
 var tfCap = document.getElementById("tfCap");
 var tfCrewImg = document.getElementById("tfCrewImg");
+var tfOldMizu = document.getElementById("tfOldMizu");
+var tfNewMizu = document.getElementById("tfNewMizu");
+var tfHop = document.getElementById("tfHop");
+
+// 跳ぶ瞬間だけ使う分身を、旧ボートの座席から新ボートの座席へ短い放物線で飛ばす
+function hopMizu(){
+  var from = tfOldMizu.getBoundingClientRect();
+  var to = tfNewMizu.getBoundingClientRect();
+  tfOldMizu.style.visibility = "hidden";
+  tfHop.style.width = from.width + "px";
+  tfHop.style.left = from.left + "px";
+  tfHop.style.top = from.top + "px";
+  tfHop.style.display = "block";
+  var dx = to.left - from.left;
+  var dy = to.top - from.top;
+  var arc = Math.max(46, Math.abs(dx) * 0.30);
+  var frames = [];
+  [0, 0.25, 0.5, 0.75, 1].forEach(function(t){
+    frames.push({
+      transform: "translate(" + (dx*t) + "px," + (dy*t - arc*(1 - Math.pow(2*t - 1, 2))) + "px)",
+      offset: t
+    });
+  });
+  var anim = tfHop.animate(frames, {duration:700, easing:"ease-in-out", fill:"forwards"});
+  var done = function(){
+    tfHop.style.display = "none";
+    anim.cancel();
+    tfNewMizu.style.visibility = "visible";
+  };
+  if(anim.finished && anim.finished.then) anim.finished.then(done); else setTimeout(done, 720);
+}
 
 function playTransfer(c, ns, os){
   inputLocked = true;
@@ -438,22 +468,30 @@ function playTransfer(c, ns, os){
     document.getElementById("tfNewHull").src = HULLS[stageIdxOf(ns)];
     document.getElementById("tfName").textContent = c.name;
     tfCrewImg.src = "art/crew/" + c.art + "-reach.webp";
-    tfCrewImg.style.width = Math.round(ns.w * 0.36) + "px";
-    tfCrewImg.style.marginBottom = Math.round(ns.w * 0.36 * -0.30) + "px";
+    var crewW = Math.round(ns.w * 0.36);
+    tfCrewImg.style.width = crewW + "px";
+    tfCrewImg.style.marginBottom = Math.round(crewW * -0.30) + "px";
+    // ミズーは跳ぶ瞬間まで旧ボートに座り、着地後は新ボートに座る（空中には置かない）
+    var newMizuW = crewW;
+    tfNewMizu.style.width = newMizuW + "px";
+    tfNewMizu.style.marginBottom = Math.round(newMizuW * -0.30) + "px";
+    tfNewMizu.style.visibility = "hidden"; // 座席の位置だけ確保し、着地で姿を見せる
+    var oldMizuW = Math.min(92, Math.round(os.w * 0.46));
+    tfOldMizu.style.width = oldMizuW + "px";
+    tfOldMizu.style.marginBottom = Math.round(oldMizuW * -0.30) + "px";
+    tfOldMizu.style.visibility = "visible";
+    tfHop.style.display = "none";
     tfOld.style.width = os.w + "px";
     tfNew.style.width = ns.w + "px";
     tfNew.classList.remove("arrive");
     tfOld.classList.remove("leave");
-    tfMizu.classList.remove("toNew");
-    tfMizu.classList.remove("hop");
   }
   tfCap.innerHTML = "<b>" + c.name + "</b>が " + ns.size + "のボートでやってきた！";
   transferEl.classList.add("on");
   if(!still){
     setTimeout(function(){ tfNew.classList.add("arrive"); }, 80);
     setTimeout(function(){
-      tfMizu.classList.add("hop");
-      tfMizu.classList.add("toNew");
+      hopMizu();
       tfCap.innerHTML = "みんなで新しいボートに乗り換え！";
     }, 1250);
     setTimeout(function(){ tfOld.classList.add("leave"); }, 2300);
@@ -555,21 +593,38 @@ function rollCrit(){
 }
 
 function splash(big){
-  var n = big ? 14 : 7; // 会心中は波しぶき大きめ・多め
-  for(var i=0;i<n;i++){
+  // 水面の波紋：半透明の楕円が広がって消える（白い丸の残像に見えないよう水になじませる）
+  var rn = big ? 5 : 3;
+  for(var i=0;i<rn;i++){
+    var r = document.createElement("div");
+    r.className = "splash ripple";
+    var w = (big ? 24 : 18) + Math.random()*(big ? 22 : 14);
+    r.style.width = w+"px"; r.style.height = Math.round(w*0.32)+"px";
+    r.style.left = (43 + Math.random()*14) + "%";
+    r.style.top = (70 + Math.random()*4) + "%";
+    sea.appendChild(r);
+    r.animate([
+      {transform:"translateX(-50%) scale(.55)", opacity:.8},
+      {transform:"translateX(-50%) scale(1.55)", opacity:0}
+    ], {duration:640+Math.random()*260, easing:"ease-out"});
+    (function(el){ setTimeout(function(){ el.remove(); }, 980); })(r);
+  }
+  // 小さな水しぶき：控えめな半透明の粒が少しだけ跳ねて消える
+  var dn = big ? 9 : 5; // 会心中は多め
+  for(var j=0;j<dn;j++){
     var d = document.createElement("div");
     d.className = "splash";
-    var s = (big ? 6 : 4) + Math.random()*(big ? 11 : 7);
+    var s = 3 + Math.random()*3.5;
     d.style.width = s+"px"; d.style.height = s+"px";
-    d.style.left = (38 + Math.random()*30) + "%";
-    d.style.top = "72%";
+    d.style.left = (42 + Math.random()*16) + "%";
+    d.style.top = "68%";
     sea.appendChild(d);
-    var dx = (Math.random()*70-35), dy = -(18+Math.random()*30);
+    var dx = (Math.random()*56-28), dy = -(10+Math.random()*20);
     d.animate([
-      {transform:"translate(0,0)", opacity:1},
+      {transform:"translate(0,0)", opacity:.75},
       {transform:"translate("+dx+"px,"+dy+"px)", opacity:0}
-    ], {duration:480+Math.random()*220, easing:"ease-out"});
-    (function(el){ setTimeout(function(){ el.remove(); }, 760); })(d);
+    ], {duration:420+Math.random()*180, easing:"ease-out"});
+    (function(el){ setTimeout(function(){ el.remove(); }, 680); })(d);
   }
 }
 
