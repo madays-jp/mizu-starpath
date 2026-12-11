@@ -236,11 +236,12 @@ addEventListener('resize',()=>{
  requestAnimationFrame(()=>{mapResizePending=false;if($('scr-map').classList.contains('on')&&Math.abs(($('mapGrid').clientWidth||0)-paintWidth)>1)renderMap(true);});
 });
 let walking=false;
-// Direction art for map walking: once DOT delivers art/mizu-back.webp /
-// art/mizu-front.webp, the walker (and the "here" marker) use them
-// automatically; until then everything falls back to the side-view step art.
+// Direction art for map walking: art/mizu-back.webp / art/mizu-front.webp
+// (delivered by DOT 2026-12-11) are used by the walker and the "here"
+// marker; if they ever fail to load, everything falls back to the
+// side-view step art. Side view alternates mizu-step / mizu-step2.
 const MIZU_DIR={back:false,front:false};
-['back','front'].forEach(k=>{const im=new Image();im.onload=()=>{MIZU_DIR[k]=true;};im.src='art/mizu-'+k+'.webp';});
+['back','front'].forEach(k=>{const im=new Image();im.onload=()=>{MIZU_DIR[k]=true;if($('scr-map').classList.contains('on')&&!walking)renderMap(true);};im.src='art/mizu-'+k+'.webp';});
 function locateStage(){
  if(walking)return;
  const sc=$('mapScroll'),active=Number(S.unlocked)||1;
@@ -301,7 +302,7 @@ function startWalkFlow(fromStage){
     g.appendChild(img);
     sc.style.pointerEvents='none';
     const mid=(a.y+b.y)/2,dur=1400;let t0=null;
-    let curMode='side',flip=(b.x<a.x?-1:1);
+    let curMode='side',flip=(b.x<a.x?-1:1),curSide='art/mizu-step.webp';
     function frame(ts){
       if(t0===null)t0=ts;
       const raw=Math.min(1,(ts-t0)/dur),t=raw<.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2,u=1-t;
@@ -314,7 +315,12 @@ function startWalkFlow(fromStage){
       let mode='side';
       if(Math.abs(vy)>Math.abs(vx)*1.15)mode=vy<0?'back':'front';
       if(mode!=='side'&&!MIZU_DIR[mode])mode='side';
-      if(mode!==curMode){curMode=mode;img.src=mode==='side'?'art/mizu-step.webp':'art/mizu-'+mode+'.webp';}
+      if(mode!==curMode){curMode=mode;img.src=mode==='side'?curSide:'art/mizu-'+mode+'.webp';}
+      // Alternate the two side-view step frames in time with the bounce.
+      if(mode==='side'){
+        const want=Math.floor(raw*5)%2===1?'art/mizu-step2.webp':'art/mizu-step.webp';
+        if(want!==curSide){curSide=want;img.src=want;}
+      }
       if(mode==='side'&&Math.abs(vx)>4)flip=vx<0?-1:1;
       img.style.transform='translate(-50%,-100%) scaleX('+(mode==='side'?flip:1)+')';
       img.style.translate='0 '+(-Math.abs(Math.sin(raw*Math.PI*5))*7)+'px';
@@ -494,7 +500,7 @@ function newArt(key){
  if(typeof Image!=='function')return null;
  const im=new Image();im.src='art/'+key+'.webp';return im;
 }
-const art=Object.fromEntries(['garden','mama-back','mama-front','mizu-step','mizu-freeze','papa-back','papa-front'].map(key=>[key,newArt(key)]));
+const art=Object.fromEntries(['garden','mama-back','mama-front','mizu-step','mizu-step2','mizu-freeze','papa-back','papa-front'].map(key=>[key,newArt(key)]));
 function ready(im){return im&&im.complete&&im.naturalWidth>0}
 function sprite(key,x,y,h,flip=false,turn=1){
  const im=art[key];if(!ready(im))return;
@@ -556,7 +562,11 @@ function draw(t){
  if(G.p.papa){shadow(papaX,ground-78,19);sprite(papaFront?'papa-front':'papa-back',papaX,ground-78,120,false,papaFront?Math.min(1,.58+G.papaT*4):1);}
  const moving=G.holding&&(G.phase==='chant'||G.phase==='laugh')&&!stop;
  shadow(mx,ground+3,24);
- sprite(stop?'mizu-freeze':'mizu-step',mx,ground+2+(moving?Math.sin(t*18)*2.2:0),118,true);
+ // Alternate the two step frames while moving so Mizu walks instead of hopping on one leg.
+ let mizuKey='mizu-step';
+ if(stop)mizuKey='mizu-freeze';
+ else if(moving&&Math.floor(t/.16)%2&&ready(art['mizu-step2']))mizuKey='mizu-step2';
+ sprite(mizuKey,mx,ground+2+(moving?Math.sin(t*18)*2.2:0),118,true);
  ctx.textAlign='center';ctx.font='900 15px sans-serif';
  if(mamaFront||papaFront){
    const bx=mamaFront?mamaX-6:papaX,by=mamaFront?ground-195:ground-208;
