@@ -26,6 +26,18 @@
      尻が船内のベンチ面に付き、足が船内の床に付く位置・大きさにする（計算は seatSink / crewFigW）。 */
   #hullWrap{position:relative}
   #hullFront{display:none;position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;pointer-events:none}
+  /* 1人乗り採用版コンポジット（ステージ0専用）: 細い船体・船内に座るミズー・両側のオールを層で重ねる。
+     枠は引き渡し再現コードの画布座標 (118,100)-(398,276) に対応し、船体が #boatBox 幅いっぱいになるよう拡げる。 */
+  #soloBox{position:relative;display:none;width:116.67%;left:50%;transform:translateX(-50%);aspect-ratio:280/176}
+  #soloBox.on{display:block}
+  #soloBox .soloSvg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+  #soloFarOuter{z-index:1}
+  #soloHull{position:absolute;left:4.29%;top:44.32%;width:85.71%;z-index:2;display:block}
+  #soloFarInner{z-index:3}
+  #soloFigClip{position:absolute;left:0;top:0;width:100%;height:59.72%;overflow:hidden;z-index:4;pointer-events:none}
+  #soloFig{position:absolute;display:block}
+  #soloFront{position:absolute;left:4.29%;top:44.32%;width:85.71%;z-index:5;display:block;pointer-events:none}
+  #soloNear{z-index:6}
   .splash{position:absolute;border-radius:50%;background:rgba(240,252,255,.75);pointer-events:none;z-index:3}
   .splash.ripple{background:radial-gradient(ellipse at center,rgba(255,255,255,.5) 0%,rgba(214,242,255,.26) 58%,rgba(214,242,255,0) 100%)}
   #sizeTag{position:absolute;left:8px;bottom:8px;background:rgba(6,40,74,.72);color:#cfeeff;font-size:12px;padding:4px 10px;border-radius:999px;z-index:4}
@@ -125,6 +137,14 @@
       <div id="boatRock">
         <div id="crewRow"></div>
         <div id="hullWrap"><img id="hullImg" src="art/boats/hull-001p5m.webp" alt="ボート"><img id="hullFront" src="art/boats/hull-001p5m.webp" alt=""></div>
+        <div id="soloBox">
+          <svg class="soloSvg" id="soloFarOuter" viewBox="118 100 280 176" preserveAspectRatio="none"><defs><linearGradient id="woodR" x2="0" y2="1"><stop stop-color="#dfb294"/><stop offset="1" stop-color="#b58059"/></linearGradient><linearGradient id="woodP" x2="0" y2="1"><stop stop-color="#dfb294"/><stop offset="1" stop-color="#b58059"/></linearGradient></defs><g id="soloFarOuterG"></g></svg>
+          <img id="soloHull" src="art/boats/hull-001p5m-slim.webp" alt="">
+          <svg class="soloSvg" id="soloFarInner" viewBox="118 100 280 176" preserveAspectRatio="none"><g id="soloFarInnerG"></g></svg>
+          <div id="soloFigClip"><img id="soloFig" src="art/crew/mizu-solo-reach.webp" alt=""></div>
+          <img id="soloFront" src="art/boats/hull-001p5m-front.webp" alt="">
+          <svg class="soloSvg" id="soloNear" viewBox="118 100 280 176" preserveAspectRatio="none"><g id="soloNearG"></g></svg>
+        </div>
       </div>
     </div>
     <div id="sizeTag">ボート：1.5m</div>
@@ -375,6 +395,7 @@ var subEl = document.getElementById("sub");
 var goalFill = document.getElementById("goalFill");
 var hullImg = document.getElementById("hullImg");
 var hullFront = document.getElementById("hullFront");
+var hullWrap = document.getElementById("hullWrap");
 var crewRow = document.getElementById("crewRow");
 var seaBgA = document.getElementById("seaBgA");
 var seaBgB = document.getElementById("seaBgB");
@@ -416,6 +437,7 @@ function buildCrewRow(st){
 }
 var poseTimer = null;
 function setRowPose(pull){
+  if(soloActive) setSoloPose(pull);
   for(var k in crewFigs){
     var f = crewFigs[k];
     var src = crewPoseSrc(k, f.art, pull);
@@ -425,6 +447,60 @@ function setRowPose(pull){
     if(poseTimer) clearTimeout(poseTimer);
     poseTimer = setTimeout(function(){ setRowPose(false); }, 650);
   }
+}
+
+
+// ===== 1人乗り（ステージ0）採用版コンポジット =====
+// DOT引き渡し oars-solo-final（2026-12-11ユーザー採用）の再現。
+// 細い1席船にミズーが船内に座り（腰とひざが見え、靴だけ手前の縁に隠れる）、オールは左右1本ずつ。
+// オールの座標・角度・フィギュア配置は引き渡しの再現コード seated-tip.cjs の計算どおり。
+// 座標は画布 (118,100)-(398,276) 基準で、left/top/width は #soloBox に対する %。
+// 見た目の切替は漕ぎポーズ（reach/pull）に連動させ、進行の140ms処理・距離・セーブには触れない。
+var SOLO_STATES = {
+ "reach": {
+  "left": 17.37,
+  "top": 11.66,
+  "width": 53.14,
+  "origin": "45.27% 54.84%",
+  "deg": 1.59,
+  "farOuter": "<path d=\"M298 190 L361.22 199.95\" stroke=\"#592e25\" stroke-linecap=\"round\" stroke-width=\"4.8\"/><path d=\"M298 190 L361.22 199.95\" stroke=\"#bd8b67\" stroke-linecap=\"round\" stroke-width=\"2.7\"/><path d=\"M298 189.55 L361.22 199.5\" stroke=\"#ebc4a8\" stroke-linecap=\"round\" stroke-width=\"0.65\"/><g transform=\"translate(361.22 199.95) rotate(8.94)\"><path d=\"M-17 -1.6 Q-13 -1.7 -9 -4.3 Q-4 -6.6 7 -5.7 Q12 -5.2 13 -1.5 Q15 3.3 9 5.4 Q0 7 -10 3.8 L-17 1.5Z\" fill=\"url(#woodR)\" stroke=\"#714b37\" stroke-width=\"1\"/><path d=\"M-11 -1q9-4 20-3 M-7 2q9 3 17 1\" stroke=\"#e9bda0\" opacity=\".65\" fill=\"none\" stroke-width=\".6\"/></g>",
+  "farInner": "<path d=\"M257.04 186.08 L298 190\" stroke=\"#592e25\" stroke-linecap=\"round\" stroke-width=\"4.8\"/><path d=\"M257.04 186.08 L298 190\" stroke=\"#bd8b67\" stroke-linecap=\"round\" stroke-width=\"2.7\"/><path d=\"M257.04 185.63 L298 189.55\" stroke=\"#ebc4a8\" stroke-linecap=\"round\" stroke-width=\"0.65\"/><g transform=\"translate(298 190)\"><path fill=\"#694435\" d=\"M-6 2h12v3H-6z\"/><path d=\"M-4 2v-4q0-6 4-6t4 6v4\" stroke=\"#483228\" stroke-width=\"3.5\" fill=\"none\"/><path d=\"M-4 1v-4q0-6 4-6t4 6v4\" stroke=\"#d3af94\" stroke-width=\"1.3\" fill=\"none\"/></g>",
+  "near": "<path d=\"M205 208 L173.49 249.37\" stroke=\"#592e25\" stroke-linecap=\"round\" stroke-width=\"4.8\"/><path d=\"M205 208 L173.49 249.37\" stroke=\"#bd8b67\" stroke-linecap=\"round\" stroke-width=\"2.7\"/><path d=\"M205 207.55 L173.49 248.92\" stroke=\"#ebc4a8\" stroke-linecap=\"round\" stroke-width=\"0.65\"/><g transform=\"translate(173.49 249.37) rotate(127.3)\"><path d=\"M-17 -1.6 Q-13 -1.7 -9 -4.3 Q-4 -6.6 7 -5.7 Q12 -5.2 13 -1.5 Q15 3.3 9 5.4 Q0 7 -10 3.8 L-17 1.5Z\" fill=\"url(#woodR)\" stroke=\"#714b37\" stroke-width=\"1\"/><path d=\"M-11 -1q9-4 20-3 M-7 2q9 3 17 1\" stroke=\"#e9bda0\" opacity=\".65\" fill=\"none\" stroke-width=\".6\"/></g><path d=\"M218.13 190.77 L205 208\" stroke=\"#592e25\" stroke-linecap=\"round\" stroke-width=\"4.8\"/><path d=\"M218.13 190.77 L205 208\" stroke=\"#bd8b67\" stroke-linecap=\"round\" stroke-width=\"2.7\"/><path d=\"M218.13 190.32 L205 207.55\" stroke=\"#ebc4a8\" stroke-linecap=\"round\" stroke-width=\"0.65\"/><g transform=\"translate(205 208)\"><path fill=\"#694435\" d=\"M-6 2h12v3H-6z\"/><path d=\"M-4 2v-4q0-6 4-6t4 6v4\" stroke=\"#483228\" stroke-width=\"3.5\" fill=\"none\"/><path d=\"M-4 1v-4q0-6 4-6t4 6v4\" stroke=\"#d3af94\" stroke-width=\"1.3\" fill=\"none\"/></g>"
+ },
+ "pull": {
+  "left": 16.64,
+  "top": 10.37,
+  "width": 51.71,
+  "origin": "47.93% 55.69%",
+  "deg": -2.7,
+  "farOuter": "<path d=\"M298 190 L360.6 203.3\" stroke=\"#592e25\" stroke-linecap=\"round\" stroke-width=\"4.8\"/><path d=\"M298 190 L360.6 203.3\" stroke=\"#bd8b67\" stroke-linecap=\"round\" stroke-width=\"2.7\"/><path d=\"M298 189.55 L360.6 202.85\" stroke=\"#ebc4a8\" stroke-linecap=\"round\" stroke-width=\"0.65\"/><g transform=\"translate(360.6 203.3) rotate(11.99)\"><path d=\"M-17 -1.6 Q-13 -1.7 -9 -4.3 Q-4 -6.6 7 -5.7 Q12 -5.2 13 -1.5 Q15 3.3 9 5.4 Q0 7 -10 3.8 L-17 1.5Z\" fill=\"url(#woodP)\" stroke=\"#714b37\" stroke-width=\"1\"/><path d=\"M-11 -1q9-4 20-3 M-7 2q9 3 17 1\" stroke=\"#e9bda0\" opacity=\".65\" fill=\"none\" stroke-width=\".6\"/></g>",
+  "farInner": "<path d=\"M241.98 178.1 L298 190\" stroke=\"#592e25\" stroke-linecap=\"round\" stroke-width=\"4.8\"/><path d=\"M241.98 178.1 L298 190\" stroke=\"#bd8b67\" stroke-linecap=\"round\" stroke-width=\"2.7\"/><path d=\"M241.98 177.65 L298 189.55\" stroke=\"#ebc4a8\" stroke-linecap=\"round\" stroke-width=\"0.65\"/><g transform=\"translate(298 190)\"><path fill=\"#694435\" d=\"M-6 2h12v3H-6z\"/><path d=\"M-4 2v-4q0-6 4-6t4 6v4\" stroke=\"#483228\" stroke-width=\"3.5\" fill=\"none\"/><path d=\"M-4 1v-4q0-6 4-6t4 6v4\" stroke=\"#d3af94\" stroke-width=\"1.3\" fill=\"none\"/></g>",
+  "near": "<path d=\"M205 208 L199.89 259.75\" stroke=\"#592e25\" stroke-linecap=\"round\" stroke-width=\"4.8\"/><path d=\"M205 208 L199.89 259.75\" stroke=\"#bd8b67\" stroke-linecap=\"round\" stroke-width=\"2.7\"/><path d=\"M205 207.55 L199.89 259.3\" stroke=\"#ebc4a8\" stroke-linecap=\"round\" stroke-width=\"0.65\"/><g transform=\"translate(199.89 259.75) rotate(95.64)\"><path d=\"M-17 -1.6 Q-13 -1.7 -9 -4.3 Q-4 -6.6 7 -5.7 Q12 -5.2 13 -1.5 Q15 3.3 9 5.4 Q0 7 -10 3.8 L-17 1.5Z\" fill=\"url(#woodP)\" stroke=\"#714b37\" stroke-width=\"1\"/><path d=\"M-11 -1q9-4 20-3 M-7 2q9 3 17 1\" stroke=\"#e9bda0\" opacity=\".65\" fill=\"none\" stroke-width=\".6\"/></g><path d=\"M207.09 186.88 L205 208\" stroke=\"#592e25\" stroke-linecap=\"round\" stroke-width=\"4.8\"/><path d=\"M207.09 186.88 L205 208\" stroke=\"#bd8b67\" stroke-linecap=\"round\" stroke-width=\"2.7\"/><path d=\"M207.09 186.43 L205 207.55\" stroke=\"#ebc4a8\" stroke-linecap=\"round\" stroke-width=\"0.65\"/><g transform=\"translate(205 208)\"><path fill=\"#694435\" d=\"M-6 2h12v3H-6z\"/><path d=\"M-4 2v-4q0-6 4-6t4 6v4\" stroke=\"#483228\" stroke-width=\"3.5\" fill=\"none\"/><path d=\"M-4 1v-4q0-6 4-6t4 6v4\" stroke=\"#d3af94\" stroke-width=\"1.3\" fill=\"none\"/></g>"
+ }
+};
+var soloBox = document.getElementById("soloBox");
+var soloFig = document.getElementById("soloFig");
+var soloG = {
+  farOuter: document.getElementById("soloFarOuterG"),
+  farInner: document.getElementById("soloFarInnerG"),
+  near: document.getElementById("soloNearG")
+};
+var soloActive = false;
+var soloPose = null;
+function setSoloPose(pull){
+  var key = pull ? "pull" : "reach";
+  if(soloPose === key) return;
+  soloPose = key;
+  var st = SOLO_STATES[key];
+  soloFig.src = "art/crew/mizu-solo-" + key + ".webp";
+  soloFig.style.left = st.left + "%";
+  soloFig.style.top = st.top + "%";
+  soloFig.style.width = st.width + "%";
+  soloFig.style.transformOrigin = st.origin;
+  soloFig.style.transform = "rotate(" + st.deg + "deg)";
+  soloG.farOuter.innerHTML = st.farOuter;
+  soloG.farInner.innerHTML = st.farInner;
+  soloG.near.innerHTML = st.near;
 }
 
 function say(html){
@@ -446,6 +522,15 @@ function render(){
     boatBox.style.width = dispW(st) + "px";
     hullImg.src = HULLS[stageIdxOf(st)];
     lastCrewKey = ""; // 船が変わったら座り直す
+  }
+  // ステージ0（1人乗り）だけ採用版コンポジットに切り替える。通常の座り描画は隠すだけで壊さない。
+  var isSolo = stageIdxOf(st) === 0;
+  if(isSolo !== soloActive){
+    soloActive = isSolo;
+    soloBox.classList.toggle("on", isSolo);
+    crewRow.style.display = isSolo ? "none" : "";
+    hullWrap.style.display = isSolo ? "none" : "";
+    if(isSolo){ soloPose = null; setSoloPose(false); }
   }
   var crewKey = st.at + "|" + S.crew.join(",");
   if(crewKey !== lastCrewKey){
@@ -843,6 +928,7 @@ document.getElementById("startBtn").addEventListener("click", function(){
     preload.push("art/crew/" + a + "-pull.webp");
   });
   ["niinii","mama","papa"].forEach(function(a){ preload.push("art/cutin/" + a + ".webp"); });
+  preload.push("art/boats/hull-001p5m-slim.webp","art/boats/hull-001p5m-front.webp","art/crew/mizu-solo-reach.webp","art/crew/mizu-solo-pull.webp");
   preload.push("art/01-bedtime.webp","art/02-launch.webp","art/03-wake.webp","art/05-family-clear.webp","art/06-transfer.webp");
   preload.forEach(function(src){ var im = new Image(); im.src = src; });
 })();
