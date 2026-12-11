@@ -21,6 +21,11 @@
   #crewRow{position:relative;z-index:3;display:flex;justify-content:center;align-items:flex-end}
   .crewFig{display:block}
   #hullImg{position:relative;z-index:2;display:block;width:100%}
+  /* 船は3層構造: 船体（奥）→ キャラ → 手前板だけを切り出した層（手前）。
+     手前板の帯だけを見せることで、キャラの脚の下部が船の手前板に隠れ、
+     腰から上が船の中から出ている「座っている」見え方になる */
+  #hullWrap{position:relative}
+  #hullFront{position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;pointer-events:none}
   .splash{position:absolute;border-radius:50%;background:rgba(240,252,255,.75);pointer-events:none;z-index:3}
   .splash.ripple{background:radial-gradient(ellipse at center,rgba(255,255,255,.5) 0%,rgba(214,242,255,.26) 58%,rgba(214,242,255,0) 100%)}
   #sizeTag{position:absolute;left:8px;bottom:8px;background:rgba(6,40,74,.72);color:#cfeeff;font-size:12px;padding:4px 10px;border-radius:999px;z-index:4}
@@ -73,6 +78,8 @@
   #transfer.still .tfBoat,#transfer.still #tfHop{display:none}
   .tfBoat{position:absolute;top:40%;height:215px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center}
   .tfHull{display:block;width:100%;position:relative;z-index:2}
+  .tfHullWrap{position:relative;width:100%}
+  .tfHullFront{position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;pointer-events:none}
   .tfCrew{display:block;margin:0 auto;position:relative;z-index:3}
   #tfOld{left:4%}
   #tfNew{right:-80%;transition:right 1s ease}
@@ -82,7 +89,7 @@
   .tfName{font-size:14px;font-weight:bold;color:#fff;text-shadow:0 2px 0 rgba(0,40,80,.6);margin-bottom:2px}
   .tfCrewRow{display:flex;justify-content:center;align-items:flex-end;position:relative;z-index:3}
   .tfSeat{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
-  #tfHop{position:absolute;display:none;z-index:4;pointer-events:none}
+  #tfHop{position:absolute;display:none;z-index:6;pointer-events:none}
   #tfCap{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:88%;max-width:380px;background:#fffdf5;color:#23356e;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.55;text-align:center;box-shadow:0 6px 16px rgba(0,0,10,.35);box-sizing:border-box;z-index:5}
   @keyframes shakeAnim{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-4px,-1px)}80%{transform:translate(4px,1px)}}
 
@@ -117,7 +124,7 @@
     <div id="boatBox">
       <div id="boatRock">
         <div id="crewRow"></div>
-        <img id="hullImg" src="art/boats/hull-001p5m.webp" alt="ボート">
+        <div id="hullWrap"><img id="hullImg" src="art/boats/hull-001p5m.webp" alt="ボート"><img id="hullFront" src="art/boats/hull-001p5m.webp" alt=""></div>
       </div>
     </div>
     <div id="sizeTag">ボート：1.5m</div>
@@ -148,9 +155,9 @@
 <div id="transfer">
   <div id="tfSeaBg"></div>
   <div id="tfStill"></div>
-  <div class="tfBoat" id="tfOld"><img class="tfCrew" id="tfOldMizu" src="art/crew/mizu-reach.webp" alt=""><img class="tfHull" id="tfOldHull" src="art/boats/hull-001p5m.webp" alt=""></div>
+  <div class="tfBoat" id="tfOld"><img class="tfCrew" id="tfOldMizu" src="art/crew/mizu-reach.webp" alt=""><div class="tfHullWrap"><img class="tfHull" id="tfOldHull" src="art/boats/hull-001p5m.webp" alt=""><img class="tfHullFront" id="tfOldFront" src="art/boats/hull-001p5m.webp" alt=""></div></div>
   <img id="tfHop" src="art/crew/mizu-reach.webp" alt="ミズー">
-  <div class="tfBoat" id="tfNew"><div class="tfCrewRow"><div class="tfSeat"><div class="tfName" id="tfName">お兄ちゃん</div><img class="tfCrew" id="tfCrewImg" src="art/crew/niinii-reach.webp" alt=""></div><img class="tfCrew" id="tfNewMizu" src="art/crew/mizu-reach.webp" alt=""></div><img class="tfHull" id="tfNewHull" src="art/boats/hull-003m.webp" alt=""></div>
+  <div class="tfBoat" id="tfNew"><div class="tfCrewRow"><div class="tfSeat"><div class="tfName" id="tfName">お兄ちゃん</div><img class="tfCrew" id="tfCrewImg" src="art/crew/niinii-reach.webp" alt=""></div><img class="tfCrew" id="tfNewMizu" src="art/crew/mizu-reach.webp" alt=""></div><div class="tfHullWrap"><img class="tfHull" id="tfNewHull" src="art/boats/hull-003m.webp" alt=""><img class="tfHullFront" id="tfNewFront" src="art/boats/hull-003m.webp" alt=""></div></div>
   <div id="tfCap"></div>
 </div>
 
@@ -233,6 +240,14 @@ var HULLS = [
 // ベンチ位置は船体絵ごとに実測した「船体表示高さに対する比率」（船体上端からの深さ）。
 var HULL_DIMS = [[274,127], [434,129], [521,132], [575,171], [679,177], [806,185], [882,161]];
 var BENCH_FRAC = [0.52, 0.50, 0.52, 0.52, 0.53, 0.53, 0.52];
+// 手前板レイヤーの切り出し位置: 船体スプライトの複製をキャラの上に重ね、
+// 「手前側の板の帯」だけを見せる（clip-path の上端）。帯の上端＝手前ガンネルの上縁で、
+// 船体絵ごとに実測した「船体表示高さに対する比率」（船体上端からの深さ）。
+// これより下のキャラ部分（脚の下部）が手前板に隠れる。
+var FRONT_FRAC = [0.43, 0.45, 0.45, 0.43, 0.43, 0.43, 0.43];
+function frontClip(st){
+  return "inset(" + (FRONT_FRAC[stageIdxOf(st)] * 100) + "% 0 0 0)";
+}
 // 座り位置の前後方向: 中央寄せの並びだと全員のお尻がベンチ板より少し船尾側に寄るため、
 // 船体絵ごとに実測したベンチ板の中心に合わせて並び全体を船首側へ寄せる量（船体表示幅に対する比率）。
 var SEAT_SHIFT_FRAC = [0.06, 0.10, 0.03, 0.055, 0.07, 0.05, 0.03];
@@ -342,6 +357,7 @@ var remainEl = document.getElementById("remain");
 var subEl = document.getElementById("sub");
 var goalFill = document.getElementById("goalFill");
 var hullImg = document.getElementById("hullImg");
+var hullFront = document.getElementById("hullFront");
 var crewRow = document.getElementById("crewRow");
 var seaBgA = document.getElementById("seaBgA");
 var seaBgB = document.getElementById("seaBgB");
@@ -407,6 +423,8 @@ function render(){
     lastStageAt = st.at;
     boatBox.style.width = st.w + "px";
     hullImg.src = HULLS[stageIdxOf(st)];
+    hullFront.src = HULLS[stageIdxOf(st)];
+    hullFront.style.clipPath = frontClip(st);
     lastCrewKey = ""; // 船が変わったら座り直す
   }
   var crewKey = st.at + "|" + S.crew.join(",");
@@ -485,6 +503,12 @@ function playTransfer(c, ns, os){
   if(!still){
     document.getElementById("tfOldHull").src = HULLS[stageIdxOf(os)];
     document.getElementById("tfNewHull").src = HULLS[stageIdxOf(ns)];
+    var tfOldFront = document.getElementById("tfOldFront");
+    var tfNewFront = document.getElementById("tfNewFront");
+    tfOldFront.src = HULLS[stageIdxOf(os)];
+    tfOldFront.style.clipPath = frontClip(os);
+    tfNewFront.src = HULLS[stageIdxOf(ns)];
+    tfNewFront.style.clipPath = frontClip(ns);
     document.getElementById("tfName").textContent = c.name;
     tfCrewImg.src = "art/crew/" + c.art + "-reach.webp";
     var crewW = Math.round(ns.w * 0.36);
