@@ -228,6 +228,10 @@ var HULLS = [
   "art/boats/hull-018m.webp", "art/boats/hull-045m.webp", "art/boats/hull-110m.webp",
   "art/boats/hull-250m.webp"
 ];
+// 座り位置（船体への沈み込み）: 漕ぎ姿の腰が船の縁の線より下に来て「船の中に座って漕いでいる」
+// 読み取りにするための沈み量（キャラ表示幅に対する比率）。船ごとに縁の高さが違うのでステージ別に実測調整した値。
+var SEAT_SINK = [0.37, 0.44, 0.46, 0.48, 0.50, 0.48, 0.44];
+function seatSink(figW, st){ return Math.round(figW * SEAT_SINK[stageIdxOf(st)]); }
 // 海の景色（目印の絵）。距離の区間ごとに遠景が変わるだけの見た目要素で、ゲームの数値には関係しない。
 var SCENES = [
   "art/04-ocean.webp", "art/landmarks/fuji.webp", "art/landmarks/lighthouse.webp",
@@ -352,7 +356,7 @@ function buildCrewRow(st){
     img.src = crewPoseSrc(m.key, m.art, false);
     img.alt = "";
     img.style.width = figW + "px";
-    img.style.marginBottom = Math.round(figW * -0.30) + "px";
+    img.style.marginBottom = -seatSink(figW, st) + "px";
     if(i > 0) img.style.marginLeft = "-6px";
     crewRow.appendChild(img);
     crewFigs[m.key] = {img:img, art:m.art};
@@ -470,15 +474,15 @@ function playTransfer(c, ns, os){
     tfCrewImg.src = "art/crew/" + c.art + "-reach.webp";
     var crewW = Math.round(ns.w * 0.36);
     tfCrewImg.style.width = crewW + "px";
-    tfCrewImg.style.marginBottom = Math.round(crewW * -0.30) + "px";
+    tfCrewImg.style.marginBottom = -seatSink(crewW, ns) + "px";
     // ミズーは跳ぶ瞬間まで旧ボートに座り、着地後は新ボートに座る（空中には置かない）
     var newMizuW = crewW;
     tfNewMizu.style.width = newMizuW + "px";
-    tfNewMizu.style.marginBottom = Math.round(newMizuW * -0.30) + "px";
+    tfNewMizu.style.marginBottom = -seatSink(newMizuW, ns) + "px";
     tfNewMizu.style.visibility = "hidden"; // 座席の位置だけ確保し、着地で姿を見せる
     var oldMizuW = Math.min(92, Math.round(os.w * 0.46));
     tfOldMizu.style.width = oldMizuW + "px";
-    tfOldMizu.style.marginBottom = Math.round(oldMizuW * -0.30) + "px";
+    tfOldMizu.style.marginBottom = -seatSink(oldMizuW, os) + "px";
     tfOldMizu.style.visibility = "visible";
     tfHop.style.display = "none";
     tfOld.style.width = os.w + "px";
