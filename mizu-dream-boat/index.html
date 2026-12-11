@@ -10,24 +10,19 @@
   #wrap{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:8px 10px;box-sizing:border-box}
 
   /* ===== 海のシーン ===== */
-  #sea{position:relative;flex:1 1 37%;border-radius:16px;overflow:hidden;background:linear-gradient(#8fd8ff 0%,#bfeaff 34%,#3d9bd6 34.5%,#1f6fb4 70%,#155a96 100%);box-shadow:0 8px 24px rgba(0,0,10,.45)}
-  #sun{position:absolute;top:10px;right:14px;width:44px;height:44px;border-radius:50%;background:#ffd93b;box-shadow:0 0 24px #ffd93b88}
-  .cloud{position:absolute;background:#fff;border-radius:999px;opacity:.92}
-  .cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
-  .c1{top:16px;left:18px;width:64px;height:20px}.c1:before{width:30px;height:30px;top:-14px;left:10px}.c1:after{width:22px;height:22px;top:-9px;left:36px}
-  .c2{top:44px;left:230px;width:48px;height:15px;opacity:.75}.c2:before{width:22px;height:22px;top:-10px;left:8px}.c2:after{width:16px;height:16px;top:-6px;left:27px}
-  #distLand{position:absolute;top:30%;left:0;width:100%;height:5%;background:#7ec850;border-radius:0 0 50% 50%/0 0 100% 100%;opacity:.85}
-  #boatBox{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);text-align:center;transition:width .8s ease;touch-action:none}
+  #sea{position:relative;flex:1 1 37%;border-radius:16px;overflow:hidden;background:#3d9bd6;box-shadow:0 8px 24px rgba(0,0,10,.45)}
+  .seaBg{position:absolute;inset:0;background-size:cover;background-position:center 32%;transition:opacity 1.2s ease}
+  #seaBgB{opacity:0}
+  #boatBox{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);text-align:center;transition:width .8s ease;touch-action:none;z-index:2}
   #boatRock{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 80%}
   @keyframes bob{0%,100%{transform:rotate(-1.6deg) translateY(0)}50%{transform:rotate(1.6deg) translateY(-5px)}}
   #boatRock.surge{animation:surge .38s ease-out}
   @keyframes surge{0%{transform:translateX(0) rotate(0)}35%{transform:translateX(14px) rotate(-2.5deg)}100%{transform:translateX(0) rotate(0)}}
-  #mizu{position:relative;z-index:2;display:block;margin:0 auto -6px;width:34%;max-width:74px}
-  #boatSvg{display:block;width:100%}
+  #crewRow{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end}
+  .crewFig{display:block}
+  #hullImg{position:relative;z-index:2;display:block;width:100%}
   .splash{position:absolute;border-radius:50%;background:#eafcff;pointer-events:none;z-index:3}
-  #wake{position:absolute;left:8%;top:82%;width:60%;height:10px;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(2px)}
-  #sizeTag{position:absolute;left:8px;bottom:8px;background:rgba(6,40,74,.72);color:#cfeeff;font-size:12px;padding:4px 10px;border-radius:999px}
-  #port{position:absolute;left:6px;top:36%;font-size:20px}
+  #sizeTag{position:absolute;left:8px;bottom:8px;background:rgba(6,40,74,.72);color:#cfeeff;font-size:12px;padding:4px 10px;border-radius:999px;z-index:4}
 
   /* ===== 吹き出し ===== */
   #bubble{position:relative;background:#fffdf5;color:#23356e;border-radius:14px;padding:9px 13px;margin-top:8px;font-size:14.5px;line-height:1.5;min-height:40px;box-shadow:0 4px 12px rgba(0,0,10,.3);transition:opacity .4s ease}
@@ -47,7 +42,7 @@
   #crew{display:flex;gap:6px;margin-top:9px}
   .mate{flex:1;background:#123c66;border-radius:12px;padding:6px 4px;text-align:center;font-size:11.5px;color:#7fa8cc;line-height:1.35}
   .mate.on{background:#1d5a8a;color:#eaf6ff}
-  .mate .face{font-size:19px;display:block}
+  .mate .faceImg{display:block;height:40px;margin:0 auto 2px}
   .mate b{color:#ffd93b}
 
   /* ===== 会心の一撃 ===== */
@@ -62,31 +57,44 @@
   #cutinInner{text-align:center;animation:cutinZoom .38s cubic-bezier(.2,1.6,.4,1)}
   @keyframes cutinZoom{0%{transform:scale(.3) rotate(-6deg);opacity:0}100%{transform:scale(1) rotate(-2deg);opacity:1}}
   #cutin.out #cutinInner{transition:opacity .3s,transform .3s;opacity:0;transform:scale(1.25) rotate(-2deg)}
-  #cutinFace{font-size:104px;line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+  #cutinFaceImg{width:190px;max-width:56vw;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
   #cutinName{font-size:27px;font-weight:bold;color:#fff;text-shadow:0 3px 0 #b33c00,0 0 18px rgba(255,160,0,.8);margin-top:2px}
   #cutinShout{font-size:52px;font-weight:bold;color:#ffd93b;-webkit-text-stroke:2px #b33c00;text-shadow:0 4px 0 #b33c00,0 0 26px rgba(255,180,0,.9);letter-spacing:2px}
   #cutinSub{font-size:16px;font-weight:bold;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5);margin-top:4px}
   body.shake #wrap{animation:shakeAnim .45s}
 
   /* ===== 乗り換え合流演出 ===== */
-  #transfer{position:fixed;inset:0;display:none;z-index:15;background:linear-gradient(#8fd8ff 0%,#bfeaff 34%,#3d9bd6 34.5%,#1f6fb4 70%,#155a96 100%)}
+  #transfer{position:fixed;inset:0;display:none;z-index:15;background:#3d9bd6}
   #transfer.on{display:block}
-  .tfBoat{position:absolute;top:42%;text-align:center}
-  .tfBoat svg{width:100%;display:block}
+  #tfSeaBg{position:absolute;inset:0;background:url("art/04-ocean.webp") center 32%/cover}
+  #tfStill{position:absolute;inset:0;display:none;background:url("art/06-transfer.webp") center/contain no-repeat #8fd0f5}
+  #transfer.still #tfStill{display:block}
+  #transfer.still .tfBoat,#transfer.still #tfMizu{display:none}
+  .tfBoat{position:absolute;top:40%;height:215px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center}
+  .tfHull{display:block;width:100%;position:relative;z-index:2}
+  .tfCrew{display:block;margin:0 auto;position:relative;z-index:1}
   #tfOld{left:4%}
   #tfNew{right:-80%;transition:right 1s ease}
   #tfNew.arrive{right:3%}
   #tfOld{transition:left 1s ease,opacity 1s ease,transform 1s ease}
   #tfOld.leave{left:-70%;opacity:.2;transform:translateY(14px)}
-  .tfMember{font-size:52px;line-height:1.1;animation:waveHand .45s ease-in-out infinite alternate;transform-origin:70% 80%}
-  @keyframes waveHand{from{transform:rotate(-9deg)}to{transform:rotate(11deg) translateY(-3px)}}
-  .tfName{font-size:14px;font-weight:bold;color:#fff;text-shadow:0 2px 0 rgba(0,40,80,.6)}
-  #tfMizu{position:absolute;width:46px;left:16%;top:31%;transition:left .9s ease}
+  .tfName{font-size:14px;font-weight:bold;color:#fff;text-shadow:0 2px 0 rgba(0,40,80,.6);margin-bottom:2px}
+  #tfMizu{position:absolute;width:64px;left:12%;top:46%;transition:left .9s ease;z-index:3}
   #tfMizu.toNew{left:66%}
   #tfMizu.hop{animation:hopAnim .9s ease}
   @keyframes hopAnim{0%,100%{margin-top:0}45%{margin-top:-26px}}
-  #tfCap{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:88%;max-width:380px;background:#fffdf5;color:#23356e;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.55;text-align:center;box-shadow:0 6px 16px rgba(0,0,10,.35);box-sizing:border-box}
+  #tfCap{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:88%;max-width:380px;background:#fffdf5;color:#23356e;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.55;text-align:center;box-shadow:0 6px 16px rgba(0,0,10,.35);box-sizing:border-box;z-index:5}
   @keyframes shakeAnim{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-4px,-1px)}80%{transform:translate(4px,1px)}}
+
+  /* ===== オープニング / 目覚め ===== */
+  .scene{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:18;background:#0b2a4a;padding:18px;box-sizing:border-box}
+  .scene.on{display:flex}
+  .scene img{max-width:94%;max-height:72dvh;object-fit:contain;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+  .scene .cap{margin-top:14px;background:#fffdf5;color:#23356e;border-radius:14px;padding:11px 16px;font-size:16px;line-height:1.55;text-align:center;max-width:380px;box-shadow:0 6px 16px rgba(0,0,10,.35)}
+  .scene .cap b{color:#d8402f}
+  #wakeScene{background:#bcd9f2}
+  #mist{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity 1s ease;z-index:17}
+  #mist.on{opacity:1}
 
   /* ===== タイトル / ゴール ===== */
   .modal{position:fixed;inset:0;background:rgba(5,20,44,.78);display:none;align-items:center;justify-content:center;z-index:9;padding:16px;box-sizing:border-box}
@@ -95,11 +103,8 @@
   .card h1{font-size:24px;margin:4px 0 2px;line-height:1.35}
   .card h2{font-size:23px;margin:2px 0 10px}
   .card p{font-size:14.5px;line-height:1.65;margin:8px 0}
-  .card .ttlBoat{width:62%;margin:6px auto 0}
-  .card img.mz{width:88px;margin-top:2px}
-  .ttlStage{position:relative;width:70%;margin:108px auto 0}
-  .ttlStage svg{width:100%;display:block}
-  .ttlStage img{position:absolute;left:50%;bottom:54%;width:30%;transform:translateX(-50%)}
+  .card .ttlArt{width:86%;border-radius:14px;margin:8px auto 2px;display:block}
+  .card .clearArt{width:100%;border-radius:12px;margin:12px auto 0;display:block}
   .btn{display:block;width:84%;margin:12px auto 2px;padding:14px 0;font-size:18px;font-weight:bold;color:#08305a;background:#ffd93b;border:none;border-radius:999px;box-shadow:0 4px 0 #d9a92b;cursor:pointer}
   .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #d9a92b}
   .small{font-size:12px;color:#7c89b8}
@@ -108,21 +113,13 @@
 <body>
 <div id="wrap">
   <div id="sea">
-    <div id="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
-    <div id="distLand"></div><div id="port">⚓</div>
+    <div class="seaBg" id="seaBgA"></div><div class="seaBg" id="seaBgB"></div>
     <div id="boatBox">
       <div id="boatRock">
-        <img id="mizu" src="mizu.png" alt="ミズー">
-        <svg id="boatSvg" viewBox="0 0 200 74">
-          <path d="M14 34 L186 34 L168 64 Q100 74 32 64 Z" fill="#c96f2e"/>
-          <path d="M14 34 L186 34 L180 46 L20 46 Z" fill="#a8551f"/>
-          <rect x="96" y="6" width="6" height="30" fill="#8a5a2b"/>
-          <path d="M102 8 L102 32 L128 32 Z" fill="#fffdf5"/>
-          <path d="M96 12 L96 32 L78 32 Z" fill="#ffd93b"/>
-        </svg>
+        <div id="crewRow"></div>
+        <img id="hullImg" src="art/boats/hull-001p5m.webp" alt="ボート">
       </div>
     </div>
-    <div id="wake"></div>
     <div id="sizeTag">ボート：1.5m</div>
   </div>
 
@@ -141,45 +138,52 @@
   <button id="rowBtn">🚣 漕ぐ！</button>
 
   <div id="crew">
-    <div class="mate" id="mateBro"><span class="face">🧒</span>お兄ちゃん<br><span class="st">まだ来てない</span></div>
-    <div class="mate" id="mateMama"><span class="face">👩</span>ママ<br><span class="st">まだ来てない</span></div>
-    <div class="mate" id="matePapa"><span class="face">🧔</span>パパ<br><span class="st">まだ来てない</span></div>
+    <div class="mate" id="mateBro"><img class="faceImg" src="art/crew/niinii-reach.webp" alt="お兄ちゃん">お兄ちゃん<br><span class="st">まだ来てない</span></div>
+    <div class="mate" id="mateMama"><img class="faceImg" src="art/crew/mama-reach.webp" alt="ママ">ママ<br><span class="st">まだ来てない</span></div>
+    <div class="mate" id="matePapa"><img class="faceImg" src="art/crew/papa-reach.webp" alt="パパ">パパ<br><span class="st">まだ来てない</span></div>
   </div>
 </div>
 
 <!-- 乗り換え合流演出 -->
 <div id="transfer">
-  <div class="tfBoat" id="tfOld"><div class="tfSvg"></div></div>
-  <img id="tfMizu" src="mizu.png" alt="ミズー">
-  <div class="tfBoat" id="tfNew"><div class="tfMember" id="tfFace">🧒</div><div class="tfName" id="tfName">お兄ちゃん</div><div class="tfSvg"></div></div>
+  <div id="tfSeaBg"></div>
+  <div id="tfStill"></div>
+  <div class="tfBoat" id="tfOld"><img class="tfHull" id="tfOldHull" src="art/boats/hull-001p5m.webp" alt=""></div>
+  <img id="tfMizu" src="art/crew/mizu-reach.webp" alt="ミズー">
+  <div class="tfBoat" id="tfNew"><div class="tfName" id="tfName">お兄ちゃん</div><img class="tfCrew" id="tfCrewImg" src="art/crew/niinii-reach.webp" alt=""><img class="tfHull" id="tfNewHull" src="art/boats/hull-003m.webp" alt=""></div>
   <div id="tfCap"></div>
 </div>
 
 <!-- 会心カットイン -->
 <div id="cutin">
   <div id="cutinInner">
-    <div id="cutinFace">🧒</div>
+    <img id="cutinFaceImg" src="art/cutin/niinii.webp" alt="">
     <div id="cutinName">お兄ちゃん</div>
     <div id="cutinShout">はあああ！！</div>
     <div id="cutinSub">会心の一撃！</div>
   </div>
 </div>
 
+<!-- オープニング（寝室→出航） -->
+<div class="scene" id="opening">
+  <img id="opImg" src="art/01-bedtime.webp" alt="">
+  <div class="cap" id="opCap"><b>ミズー</b>「ボートで世界一周するんだ！」</div>
+</div>
+
+<!-- 目覚め（夢オチ） -->
+<div class="scene" id="wakeScene">
+  <img src="art/03-wake.webp" alt="">
+  <div class="cap"><b>ママ</b>「ミズー、ごはんよー」<br>……目が覚めた。枕元には、おもちゃのボート（30cm）。</div>
+</div>
+
+<div id="mist"></div>
+
 <!-- タイトル -->
 <div class="modal on" id="titleModal">
   <div class="card">
     <p class="small">ミズーの夢物語</p>
     <h1>ボートで世界一周<br>しちゃえ〜</h1>
-    <div class="ttlStage">
-      <img src="mizu.png" alt="ミズー">
-      <svg viewBox="0 0 200 74">
-        <path d="M14 34 L186 34 L168 64 Q100 74 32 64 Z" fill="#c96f2e"/>
-        <path d="M14 34 L186 34 L180 46 L20 46 Z" fill="#a8551f"/>
-        <rect x="96" y="6" width="6" height="30" fill="#8a5a2b"/>
-        <path d="M102 8 L102 32 L128 32 Z" fill="#fffdf5"/>
-        <path d="M96 12 L96 32 L78 32 Z" fill="#ffd93b"/>
-      </svg>
-    </div>
+    <img class="ttlArt" src="art/02-launch.webp" alt="出航するミズー">
     <p>目標は地球一周 <b>40,000km</b>。<br>マラソン約948回分、東京〜大阪の約80回分。<br>……ボートで。</p>
     <button class="btn" id="startBtn">出発する！</button>
     <p class="small" id="saveNote"></p>
@@ -190,12 +194,13 @@
 <div class="modal" id="goalModal">
   <div class="card">
     <h2>🌏 世界一周できた！？</h2>
-    <img class="mz" src="mizu.png" alt="ミズー">
     <p id="goalText">40,000km、漕ぎきった……！</p>
     <p>――と、そのとき。<br>「ミズー、ごはんよー」の声で目が覚めた。<br>枕元には、おもちゃのボート（30cm）。<br>そうか、あのおもちゃを見て思いついた夢だったんだ。</p>
     <p><b>夢だったけど、漕いだ距離は本物だもん。</b></p>
+    <p id="goalTime"></p>
     <button class="btn" id="againBtn">もう一周する（2周目）</button>
     <p class="small">※2周目の仕様はこれから。まずは1周目をどうぞ。</p>
+    <img class="clearArt" src="art/05-family-clear.webp" alt="家族みんなでお祝い">
   </div>
 </div>
 
@@ -217,14 +222,25 @@ var STAGES = [
   {at:10000000, size:"110m",  label:"とてつもなく大きなボート", w:284, per:243, next:20000000},
   {at:20000000, size:"250m",  label:"巨大なボート",        w:322, per:729, next:null}
 ];
+// DOT作画の船体（ステージ順。全部マスト・帆・エンジンなしの漕ぎボート）
+var HULLS = [
+  "art/boats/hull-001p5m.webp", "art/boats/hull-003m.webp", "art/boats/hull-007m.webp",
+  "art/boats/hull-018m.webp", "art/boats/hull-045m.webp", "art/boats/hull-110m.webp",
+  "art/boats/hull-250m.webp"
+];
+// 海の景色（目印の絵）。距離の区間ごとに遠景が変わるだけの見た目要素で、ゲームの数値には関係しない。
+var SCENES = [
+  "art/04-ocean.webp", "art/landmarks/fuji.webp", "art/landmarks/lighthouse.webp",
+  "art/landmarks/tropical.webp", "art/landmarks/bridge.webp"
+];
 
 // 助っ人（合流しても自動では進まない。合流すると「自分が漕いだときに進む距離」が増える）
 // みんなで一緒に漕ぐから一漕ぎが遠くまで進む、という方式（ユーザー決定）
 // 合流順はユーザー指定で にいに→ママ→パパ。ボーナスの階段（弱い→強い）は旧・自動速度の階段と同じ配分
 var CREW = [
-  {id:"mateBro",  name:"お兄ちゃん", face:"🧒", at:1000,    bonus:2,   crit:0.0015, critDur:5000,  join:"<b>お兄ちゃん</b>「おれのボートの方が大きいだろ。このボートに乗り換えようぜ！」"},
-  {id:"mateMama", name:"ママ",       face:"👩", at:100000,  bonus:15,  crit:0.0009, critDur:10000, join:"<b>ママ</b>「ママのボートの方が広いわよ。さ、乗り換えて。いっしょに漕ぎましょ」"},
-  {id:"matePapa", name:"パパ",       face:"🧔", at:5000000, bonus:120, crit:0.0004, critDur:30000, join:"<b>パパ</b>「お待たせ。父さんのボートに乗り換えるぞ。いっしょに行くぞ」"}
+  {id:"mateBro",  name:"お兄ちゃん", art:"niinii", at:1000,    bonus:2,   crit:0.0015, critDur:5000,  join:"<b>お兄ちゃん</b>「おれのボートの方が大きいだろ。このボートに乗り換えようぜ！」"},
+  {id:"mateMama", name:"ママ",       art:"mama",   at:100000,  bonus:15,  crit:0.0009, critDur:10000, join:"<b>ママ</b>「ママのボートの方が広いわよ。さ、乗り換えて。いっしょに漕ぎましょ」"},
+  {id:"matePapa", name:"パパ",       art:"papa",   at:5000000, bonus:120, crit:0.0004, critDur:30000, join:"<b>パパ</b>「お待たせ。父さんのボートに乗り換えるぞ。いっしょに行くぞ」"}
 ];
 
 // ===== 会心の一撃（ユーザー決定） =====
@@ -261,7 +277,7 @@ var LINES = [
   {at:39999000,html:"<b>みんな</b>「あと1km！！」"}
 ];
 
-var S = {dist:0, taps:0, laps:1, lineIdx:0, crew:[], goalSeen:false};
+var S = {dist:0, taps:0, laps:1, lineIdx:0, crew:[], goalSeen:false, playSec:0};
 function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
 function load(){
   try{
@@ -272,6 +288,7 @@ function load(){
       S.laps = typeof d.laps === "number" ? d.laps : 1;
       S.crew = Object.prototype.toString.call(d.crew) === "[object Array]" ? d.crew : [];
       S.goalSeen = !!d.goalSeen;
+      S.playSec = typeof d.playSec === "number" ? d.playSec : 0;
     }
   }catch(e){}
 }
@@ -281,6 +298,7 @@ function stageOf(dist){
   for(var i=0;i<STAGES.length;i++){ if(dist >= STAGES[i].at) st = STAGES[i]; }
   return st;
 }
+function stageIdxOf(st){ return STAGES.indexOf(st); }
 function fmtM(m){
   if(m < 1000) return Math.floor(m) + " m";
   var km = m/1000;
@@ -292,6 +310,12 @@ function fmtRemain(m){
   if(left <= 0) return "ゴール！";
   return "あと " + fmtM(left);
 }
+function fmtPlayTime(sec){
+  var h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  if(h > 0) return "約" + h + "時間" + m + "分";
+  if(m > 0) return "約" + m + "分" + s + "秒";
+  return "約" + s + "秒";
+}
 
 var boatBox = document.getElementById("boatBox");
 var boatRock = document.getElementById("boatRock");
@@ -301,7 +325,51 @@ var sizeTag = document.getElementById("sizeTag");
 var remainEl = document.getElementById("remain");
 var subEl = document.getElementById("sub");
 var goalFill = document.getElementById("goalFill");
+var hullImg = document.getElementById("hullImg");
+var crewRow = document.getElementById("crewRow");
+var seaBgA = document.getElementById("seaBgA");
+var seaBgB = document.getElementById("seaBgB");
 var lastStageAt = -1;
+var lastCrewKey = "";
+var lastSeg = -1;
+var bgFront = "A";
+
+// 漕ぎ姿の差分（reach=伸ばす／pull=引く）。船の上の家族ぶんを用意する
+var crewFigs = {}; // key: "mizu" or crew id -> img element
+function crewPoseSrc(key, art, pull){ return "art/crew/" + art + (pull ? "-pull.webp" : "-reach.webp"); }
+function buildCrewRow(st){
+  var members = [{key:"mizu", art:"mizu"}];
+  CREW.forEach(function(c){ if(S.crew.indexOf(c.id) >= 0) members.push({key:c.id, art:c.art}); });
+  var n = members.length;
+  var figW = Math.round(st.w * (n===1 ? 0.46 : n===2 ? 0.36 : n===3 ? 0.315 : 0.28));
+  if(figW > 92) figW = 92;
+  if(figW < 34) figW = 34;
+  crewRow.innerHTML = "";
+  crewFigs = {};
+  members.forEach(function(m, i){
+    var img = document.createElement("img");
+    img.className = "crewFig";
+    img.src = crewPoseSrc(m.key, m.art, false);
+    img.alt = "";
+    img.style.width = figW + "px";
+    img.style.marginBottom = Math.round(figW * -0.30) + "px";
+    if(i > 0) img.style.marginLeft = "-6px";
+    crewRow.appendChild(img);
+    crewFigs[m.key] = {img:img, art:m.art};
+  });
+}
+var poseTimer = null;
+function setRowPose(pull){
+  for(var k in crewFigs){
+    var f = crewFigs[k];
+    var src = crewPoseSrc(k, f.art, pull);
+    if(f.img.getAttribute("src") !== src) f.img.src = src;
+  }
+  if(pull){
+    if(poseTimer) clearTimeout(poseTimer);
+    poseTimer = setTimeout(function(){ setRowPose(false); }, 650);
+  }
+}
 
 function say(html){
   bubble.classList.add("hide");
@@ -320,6 +388,24 @@ function render(){
   if(st.at !== lastStageAt){
     lastStageAt = st.at;
     boatBox.style.width = st.w + "px";
+    hullImg.src = HULLS[stageIdxOf(st)];
+    lastCrewKey = ""; // 船が変わったら座り直す
+  }
+  var crewKey = st.at + "|" + S.crew.join(",");
+  if(crewKey !== lastCrewKey){
+    lastCrewKey = crewKey;
+    buildCrewRow(st);
+  }
+  // 遠景（目印）の切り替え：距離の区間ごと
+  var seg = Math.min(SCENES.length - 1, Math.floor(S.dist / 8000000));
+  if(seg !== lastSeg){
+    lastSeg = seg;
+    var showEl = bgFront === "A" ? seaBgB : seaBgA;
+    var hideEl = bgFront === "A" ? seaBgA : seaBgB;
+    showEl.style.backgroundImage = "url(\"" + SCENES[seg] + "\")";
+    showEl.style.opacity = "1";
+    hideEl.style.opacity = "0";
+    bgFront = bgFront === "A" ? "B" : "A";
   }
   CREW.forEach(function(c){
     var el = document.getElementById(c.id);
@@ -333,38 +419,50 @@ function render(){
 // 合流は「その大きさのボートに家族が乗ってやってきて、ミズーが乗り換える」演出（ユーザー決定）。
 // 合流タイミングはサイズアップと一致（ステージ2=にいに／4=ママ／5=パパ）。
 // それ以外のサイズアップ（ステージ3・6・7）は従来どおり到達で大きくなる。
+// にいにの初回横付けはDOT作画の専用イラスト（06-transfer）で見せる。ママ・パパは船体＋漕ぎ姿を重ねる従来演出。
 var inputLocked = false; // 乗り換え演出中は漕ぐ操作を受け付けない
-var BOAT_SVG = '<svg viewBox="0 0 200 74"><path d="M14 34 L186 34 L168 64 Q100 74 32 64 Z" fill="#c96f2e"/><path d="M14 34 L186 34 L180 46 L20 46 Z" fill="#a8551f"/><rect x="96" y="6" width="6" height="30" fill="#8a5a2b"/><path d="M102 8 L102 32 L128 32 Z" fill="#fffdf5"/><path d="M96 12 L96 32 L78 32 Z" fill="#ffd93b"/></svg>';
 var transferEl = document.getElementById("transfer");
 var tfOld = document.getElementById("tfOld");
 var tfNew = document.getElementById("tfNew");
 var tfMizu = document.getElementById("tfMizu");
 var tfCap = document.getElementById("tfCap");
-tfOld.querySelector(".tfSvg").innerHTML = BOAT_SVG;
-tfNew.querySelector(".tfSvg").innerHTML = BOAT_SVG;
+var tfCrewImg = document.getElementById("tfCrewImg");
 
 function playTransfer(c, ns, os){
   inputLocked = true;
   stopHold();
-  document.getElementById("tfFace").textContent = c.face;
-  document.getElementById("tfName").textContent = c.name;
-  tfOld.style.width = os.w + "px";
-  tfNew.style.width = ns.w + "px";
-  tfNew.classList.remove("arrive");
-  tfOld.classList.remove("leave");
-  tfMizu.classList.remove("toNew");
-  tfMizu.classList.remove("hop");
+  var still = c.id === "mateBro";
+  transferEl.classList.toggle("still", still);
+  if(!still){
+    document.getElementById("tfOldHull").src = HULLS[stageIdxOf(os)];
+    document.getElementById("tfNewHull").src = HULLS[stageIdxOf(ns)];
+    document.getElementById("tfName").textContent = c.name;
+    tfCrewImg.src = "art/crew/" + c.art + "-reach.webp";
+    tfCrewImg.style.width = Math.round(ns.w * 0.36) + "px";
+    tfCrewImg.style.marginBottom = Math.round(ns.w * 0.36 * -0.30) + "px";
+    tfOld.style.width = os.w + "px";
+    tfNew.style.width = ns.w + "px";
+    tfNew.classList.remove("arrive");
+    tfOld.classList.remove("leave");
+    tfMizu.classList.remove("toNew");
+    tfMizu.classList.remove("hop");
+  }
   tfCap.innerHTML = "<b>" + c.name + "</b>が " + ns.size + "のボートでやってきた！";
   transferEl.classList.add("on");
-  setTimeout(function(){ tfNew.classList.add("arrive"); }, 80);
-  setTimeout(function(){
-    tfMizu.classList.add("hop");
-    tfMizu.classList.add("toNew");
-    tfCap.innerHTML = "みんなで新しいボートに乗り換え！";
-  }, 1250);
-  setTimeout(function(){ tfOld.classList.add("leave"); }, 2300);
+  if(!still){
+    setTimeout(function(){ tfNew.classList.add("arrive"); }, 80);
+    setTimeout(function(){
+      tfMizu.classList.add("hop");
+      tfMizu.classList.add("toNew");
+      tfCap.innerHTML = "みんなで新しいボートに乗り換え！";
+    }, 1250);
+    setTimeout(function(){ tfOld.classList.add("leave"); }, 2300);
+  } else {
+    setTimeout(function(){ tfCap.innerHTML = "みんなで新しいボートに乗り換え！"; }, 1500);
+  }
   setTimeout(function(){
     transferEl.classList.remove("on");
+    transferEl.classList.remove("still");
     inputLocked = false;
     say(c.join);
     render();
@@ -406,14 +504,14 @@ var critBox = document.getElementById("critBox");
 var critText = document.getElementById("critText");
 var critFill = document.getElementById("critFill");
 var cutin = document.getElementById("cutin");
-var cutinFace = document.getElementById("cutinFace");
+var cutinFaceImg = document.getElementById("cutinFaceImg");
 var cutinName = document.getElementById("cutinName");
 
 function startCrit(c){
   crit.member = c;
   crit.endsAt = Date.now() + c.critDur;
   // カットイン
-  cutinFace.textContent = c.face;
+  cutinFaceImg.src = "art/cutin/" + c.art + ".webp";
   cutinName.textContent = c.name;
   cutin.classList.remove("out");
   cutin.classList.add("on");
@@ -484,6 +582,7 @@ function rowOnce(){
   if(crit.member) gain *= 2; // 会心中は（段階per＋合流ボーナス）を2倍
   S.dist += gain;
   S.taps += 1;
+  setRowPose(S.taps % 2 === 1); // 漕ぐたびに 伸ばす→引く を切り替える
   boatRock.classList.remove("surge");
   void boatRock.offsetWidth;
   boatRock.classList.add("surge");
@@ -533,21 +632,104 @@ document.addEventListener("visibilitychange", function(){ if(document.hidden) st
 
 // 助っ人が合流しても自動進行はしない（ユーザー決定）。距離が増えるのは自分が漕いだときだけ
 
+// ===== 実プレイ時間（クリア結果に表示する。画面を開いて遊んでいた時間の合計） =====
+var started = false;
+var goalFlow = false;
+setInterval(function(){
+  if(started && !goalFlow && !document.hidden){
+    S.playSec += 1;
+    if(S.playSec % 30 === 0) save();
+  }
+}, 1000);
+document.addEventListener("visibilitychange", function(){ if(document.hidden) save(); });
+
+// ===== ゴール演出：実際のゴール → 白いモヤ → 目覚め → クリア結果 =====
+var mist = document.getElementById("mist");
+var wakeScene = document.getElementById("wakeScene");
 function showGoal(){
-  document.getElementById("goalModal").classList.add("on");
+  goalFlow = true;
+  document.getElementById("goalTime").textContent = "実プレイ時間：" + fmtPlayTime(S.playSec) + "（ぜんぶで " + S.taps.toLocaleString() + " 漕ぎ）";
+  mist.classList.add("on");
+  setTimeout(function(){
+    wakeScene.classList.add("on");
+    mist.classList.remove("on");
+    var done = false;
+    function finish(){
+      if(done) return;
+      done = true;
+      wakeScene.classList.remove("on");
+      document.getElementById("goalModal").classList.add("on");
+    }
+    wakeScene.addEventListener("click", finish);
+    setTimeout(finish, 3200);
+  }, 1100);
 }
 document.getElementById("againBtn").addEventListener("click", function(){
-  S.dist = 0; S.taps = 0; S.laps += 1; S.crew = []; S.goalSeen = false; lastStageAt = -1;
+  S.dist = 0; S.taps = 0; S.laps += 1; S.crew = []; S.goalSeen = false; S.playSec = 0; lastStageAt = -1; lastCrewKey = ""; lastSeg = -1;
   if(critTimer){ clearInterval(critTimer); critTimer = null; }
   crit.member = null; crit.cooldownUntil = 0; critBox.classList.remove("on");
   document.getElementById("goalModal").classList.remove("on");
+  goalFlow = false;
   say("<b>ミズー</b>「" + S.laps + "周目、いくぞー！」");
   render(); save();
 });
 
+// ===== オープニング：タイトル → 寝室（宣言）→ 出航 → 操作（ガイド指定の流れ。飛ばしても状態は変わらない） =====
+var opening = document.getElementById("opening");
+var opImg = document.getElementById("opImg");
+var opCap = document.getElementById("opCap");
+function playOpening(done){
+  var step = 0;
+  var finished = false;
+  var timer = null;
+  function finish(){
+    if(finished) return;
+    finished = true;
+    if(timer) clearTimeout(timer);
+    opening.classList.remove("on");
+    done();
+  }
+  function advance(){
+    if(finished) return;
+    if(timer) clearTimeout(timer);
+    step += 1;
+    if(step === 1){
+      opImg.src = "art/02-launch.webp";
+      opCap.innerHTML = "<b>ミズー</b>「出航！」";
+      timer = setTimeout(advance, 2000);
+    } else {
+      finish();
+    }
+  }
+  opImg.src = "art/01-bedtime.webp";
+  opCap.innerHTML = "<b>ミズー</b>「ボートで世界一周するんだ！」";
+  opening.classList.add("on");
+  opening.addEventListener("click", advance);
+  timer = setTimeout(advance, 2400);
+}
+
 document.getElementById("startBtn").addEventListener("click", function(){
   document.getElementById("titleModal").classList.remove("on");
+  started = true;
+  // 1周目の最初だけオープニングを見せる（つづきからはすぐ操作へ）
+  if(S.dist === 0 && S.laps === 1 && S.taps === 0){
+    playOpening(function(){});
+  }
 });
+
+// 画像の先読み（差分ポーズや船体の切り替えでちらつかせない）
+(function(){
+  var preload = [];
+  HULLS.forEach(function(h){ preload.push(h); });
+  SCENES.forEach(function(s){ preload.push(s); });
+  ["mizu","niinii","mama","papa"].forEach(function(a){
+    preload.push("art/crew/" + a + "-reach.webp");
+    preload.push("art/crew/" + a + "-pull.webp");
+  });
+  ["niinii","mama","papa"].forEach(function(a){ preload.push("art/cutin/" + a + ".webp"); });
+  preload.push("art/01-bedtime.webp","art/02-launch.webp","art/03-wake.webp","art/05-family-clear.webp","art/06-transfer.webp");
+  preload.forEach(function(src){ var im = new Image(); im.src = src; });
+})();
 
 load();
 if(S.dist > 0){
