@@ -233,6 +233,12 @@ var HULLS = [
 // ベンチ位置は船体絵ごとに実測した「船体表示高さに対する比率」（船体上端からの深さ）。
 var HULL_DIMS = [[274,127], [434,129], [521,132], [575,171], [679,177], [806,185], [882,161]];
 var BENCH_FRAC = [0.52, 0.50, 0.52, 0.52, 0.53, 0.53, 0.52];
+// 座り位置の前後方向: 中央寄せの並びだと全員のお尻がベンチ板より少し船尾側に寄るため、
+// 船体絵ごとに実測したベンチ板の中心に合わせて並び全体を船首側へ寄せる量（船体表示幅に対する比率）。
+var SEAT_SHIFT_FRAC = [0.06, 0.10, 0.03, 0.055, 0.07, 0.05, 0.03];
+function seatShift(st){
+  return Math.round(SEAT_SHIFT_FRAC[stageIdxOf(st)] * st.w);
+}
 function seatSink(figW, st){
   var i = stageIdxOf(st);
   var hullH = st.w * HULL_DIMS[i][1] / HULL_DIMS[i][0];
@@ -367,6 +373,8 @@ function buildCrewRow(st){
     crewRow.appendChild(img);
     crewFigs[m.key] = {img:img, art:m.art};
   });
+  // 並び全体を船首側へ寄せて、お尻がベンチ板の真上に来るようにする（高さは seatSink のまま）
+  crewRow.style.transform = "translateX(" + seatShift(st) + "px)";
 }
 var poseTimer = null;
 function setRowPose(pull){
@@ -436,6 +444,7 @@ var tfOld = document.getElementById("tfOld");
 var tfNew = document.getElementById("tfNew");
 var tfCap = document.getElementById("tfCap");
 var tfCrewImg = document.getElementById("tfCrewImg");
+var tfCrewRow = document.querySelector("#tfNew .tfCrewRow");
 var tfOldMizu = document.getElementById("tfOldMizu");
 var tfNewMizu = document.getElementById("tfNewMizu");
 var tfHop = document.getElementById("tfHop");
@@ -490,6 +499,10 @@ function playTransfer(c, ns, os){
     tfOldMizu.style.width = oldMizuW + "px";
     tfOldMizu.style.marginBottom = -seatSink(oldMizuW, os) + "px";
     tfOldMizu.style.visibility = "visible";
+    // 乗り換え画面でも通常画面と同じだけ船首側へ寄せる（旧ボートは旧ステージ分、新ボートは新ステージ分）。
+    // ホップの着地点は getBoundingClientRect で測るため、この寄せは自動で反映される。
+    tfOldMizu.style.transform = "translateX(" + seatShift(os) + "px)";
+    tfCrewRow.style.transform = "translateX(" + seatShift(ns) + "px)";
     tfHop.style.display = "none";
     tfOld.style.width = os.w + "px";
     tfNew.style.width = ns.w + "px";
