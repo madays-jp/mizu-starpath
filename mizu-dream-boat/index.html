@@ -18,7 +18,7 @@
   @keyframes bob{0%,100%{transform:rotate(-1.6deg) translateY(0)}50%{transform:rotate(1.6deg) translateY(-5px)}}
   #boatRock.surge{animation:surge .38s ease-out}
   @keyframes surge{0%{transform:translateX(0) rotate(0)}35%{transform:translateX(14px) rotate(-2.5deg)}100%{transform:translateX(0) rotate(0)}}
-  #crewRow{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end}
+  #crewRow{position:relative;z-index:3;display:flex;justify-content:center;align-items:flex-end}
   .crewFig{display:block}
   #hullImg{position:relative;z-index:2;display:block;width:100%}
   .splash{position:absolute;border-radius:50%;background:rgba(240,252,255,.75);pointer-events:none;z-index:3}
@@ -73,16 +73,16 @@
   #transfer.still .tfBoat,#transfer.still #tfHop{display:none}
   .tfBoat{position:absolute;top:40%;height:215px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center}
   .tfHull{display:block;width:100%;position:relative;z-index:2}
-  .tfCrew{display:block;margin:0 auto;position:relative;z-index:1}
+  .tfCrew{display:block;margin:0 auto;position:relative;z-index:3}
   #tfOld{left:4%}
   #tfNew{right:-80%;transition:right 1s ease}
   #tfNew.arrive{right:3%}
   #tfOld{transition:left 1s ease,opacity 1s ease,transform 1s ease}
   #tfOld.leave{left:-70%;opacity:.2;transform:translateY(14px)}
   .tfName{font-size:14px;font-weight:bold;color:#fff;text-shadow:0 2px 0 rgba(0,40,80,.6);margin-bottom:2px}
-  .tfCrewRow{display:flex;justify-content:center;align-items:flex-end;position:relative;z-index:1}
+  .tfCrewRow{display:flex;justify-content:center;align-items:flex-end;position:relative;z-index:3}
   .tfSeat{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
-  #tfHop{position:absolute;display:none;z-index:3;pointer-events:none}
+  #tfHop{position:absolute;display:none;z-index:4;pointer-events:none}
   #tfCap{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:88%;max-width:380px;background:#fffdf5;color:#23356e;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.55;text-align:center;box-shadow:0 6px 16px rgba(0,0,10,.35);box-sizing:border-box;z-index:5}
   @keyframes shakeAnim{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-4px,-1px)}80%{transform:translate(4px,1px)}}
 
@@ -228,10 +228,16 @@ var HULLS = [
   "art/boats/hull-018m.webp", "art/boats/hull-045m.webp", "art/boats/hull-110m.webp",
   "art/boats/hull-250m.webp"
 ];
-// 座り位置（船体への沈み込み）: 漕ぎ姿の腰が船の縁の線より下に来て「船の中に座って漕いでいる」
-// 読み取りにするための沈み量（キャラ表示幅に対する比率）。船ごとに縁の高さが違うのでステージ別に実測調整した値。
-var SEAT_SINK = [0.37, 0.44, 0.46, 0.48, 0.50, 0.48, 0.44];
-function seatSink(figW, st){ return Math.round(figW * SEAT_SINK[stageIdxOf(st)]); }
+// 座り位置: キャラは船体より手前のレイヤーに描き（crewRow/tfCrew の z-index が船体より上）、
+// スプライトの下端が船の中に見える座席板（ベンチ）の高さに来るように沈める。
+// ベンチ位置は船体絵ごとに実測した「船体表示高さに対する比率」（船体上端からの深さ）。
+var HULL_DIMS = [[274,127], [434,129], [521,132], [575,171], [679,177], [806,185], [882,161]];
+var BENCH_FRAC = [0.52, 0.50, 0.52, 0.52, 0.53, 0.53, 0.52];
+function seatSink(figW, st){
+  var i = stageIdxOf(st);
+  var hullH = st.w * HULL_DIMS[i][1] / HULL_DIMS[i][0];
+  return Math.round(hullH * BENCH_FRAC[i]);
+}
 // 海の景色（目印の絵）。距離の区間ごとに遠景が変わるだけの見た目要素で、ゲームの数値には関係しない。
 var SCENES = [
   "art/04-ocean.webp", "art/landmarks/fuji.webp", "art/landmarks/lighthouse.webp",
