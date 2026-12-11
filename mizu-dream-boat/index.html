@@ -241,10 +241,11 @@ var HULLS = [
 var HULL_DIMS = [[274,127], [434,129], [521,132], [575,171], [679,177], [806,185], [882,161]];
 var BENCH_FRAC = [0.52, 0.50, 0.52, 0.52, 0.53, 0.53, 0.52];
 // 手前板レイヤーの切り出し位置: 船体スプライトの複製をキャラの上に重ね、
-// 「手前側の板の帯」だけを見せる（clip-path の上端）。帯の上端＝手前ガンネルの上縁で、
-// 船体絵ごとに実測した「船体表示高さに対する比率」（船体上端からの深さ）。
+// 「手前側の板の帯」だけを見せる（clip-path の上端）。帯の上端は手前ガンネルの上縁の
+// 実測値から 0.03 だけ上（浅い側）にずらし、腰の収まりが少し深く見えるようにした
+// 「船体表示高さに対する比率」（船体上端からの深さ）。
 // これより下のキャラ部分（脚の下部）が手前板に隠れる。
-var FRONT_FRAC = [0.43, 0.45, 0.45, 0.43, 0.43, 0.43, 0.43];
+var FRONT_FRAC = [0.40, 0.42, 0.42, 0.40, 0.40, 0.40, 0.40];
 function frontClip(st){
   return "inset(" + (FRONT_FRAC[stageIdxOf(st)] * 100) + "% 0 0 0)";
 }
@@ -252,12 +253,19 @@ function frontClip(st){
 // 船体絵ごとに実測したベンチ板の中心に合わせて並び全体を船首側へ寄せる量（船体表示幅に対する比率）。
 var SEAT_SHIFT_FRAC = [0.06, 0.10, 0.03, 0.055, 0.07, 0.05, 0.03];
 function seatShift(st){
-  return Math.round(SEAT_SHIFT_FRAC[stageIdxOf(st)] * st.w);
+  return Math.round(SEAT_SHIFT_FRAC[stageIdxOf(st)] * dispW(st));
 }
 function seatSink(figW, st){
   var i = stageIdxOf(st);
-  var hullH = st.w * HULL_DIMS[i][1] / HULL_DIMS[i][0];
+  var hullH = dispW(st) * HULL_DIMS[i][1] / HULL_DIMS[i][0];
   return Math.round(hullH * BENCH_FRAC[i]);
+}
+// 4人乗りになるステージ5以降は、小さな手漕ぎボートの絵のままだと「このボートに4人は乗らない」
+// 違和感が出るため、船の表示だけを相対的に大きくする（キャラの大きさ・数字・仕様は変えない）。
+// キャラ幅の計算基準は従来どおり st.w のままなので、船だけが大きく見える。
+var BOAT_SCALE = [1, 1, 1, 1, 1.25, 1.22, 1.12];
+function dispW(st){
+  return Math.round(st.w * BOAT_SCALE[stageIdxOf(st)]);
 }
 // 海の景色（目印の絵）。距離の区間ごとに遠景が変わるだけの見た目要素で、ゲームの数値には関係しない。
 var SCENES = [
@@ -421,7 +429,7 @@ function render(){
   sizeTag.textContent = "ボート：" + st.size + "（" + st.label + "）";
   if(st.at !== lastStageAt){
     lastStageAt = st.at;
-    boatBox.style.width = st.w + "px";
+    boatBox.style.width = dispW(st) + "px";
     hullImg.src = HULLS[stageIdxOf(st)];
     hullFront.src = HULLS[stageIdxOf(st)];
     hullFront.style.clipPath = frontClip(st);
@@ -528,8 +536,8 @@ function playTransfer(c, ns, os){
     tfOldMizu.style.transform = "translateX(" + seatShift(os) + "px)";
     tfCrewRow.style.transform = "translateX(" + seatShift(ns) + "px)";
     tfHop.style.display = "none";
-    tfOld.style.width = os.w + "px";
-    tfNew.style.width = ns.w + "px";
+    tfOld.style.width = dispW(os) + "px";
+    tfNew.style.width = dispW(ns) + "px";
     tfNew.classList.remove("arrive");
     tfOld.classList.remove("leave");
   }
