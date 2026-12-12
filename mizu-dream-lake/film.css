@@ -1,0 +1,67 @@
+
+#lakeFilm[hidden]{display:none}#lakeFilm{position:fixed;inset:0;z-index:60;background:#090c1c;display:grid;place-items:center;color:#fff8e9;overflow:hidden;}
+body.film-playing{overflow:hidden}
+.filmFrame{position:relative;isolation:isolate;width:min(100vw,72dvh);height:100dvh;overflow:hidden;background:#0c162f;border-inline:1px solid #313758;box-sizing:border-box;}
+.filmSet,.filmShot,.filmVignette,.filmGlint{position:absolute;inset:0;pointer-events:none}
+.filmShot{opacity:0;z-index:0;background-size:cover;background-position:center 57%;transition:opacity .85s ease}
+.filmShot.active{opacity:1;z-index:1;animation:filmDrift 6s ease-out both}
+.filmShot.fading{z-index:0;opacity:1}
+.f-bed{background-image:url('art/film-bed.webp')}
+.f-sleep{background-image:url('art/film-sleep.webp');background-position:55% 75%}
+.f-dream{background-image:url('art/valley.webp');background-size:auto 100%;background-position:50% 53%}
+.f-lake{background-image:url('art/film-lake.webp');background-position:center 74%}
+.f-wake{background-image:url('art/film-wake.webp');background-position:center 69%}
+.filmVignette{z-index:4;background:linear-gradient(180deg,#0b132386 0%,transparent 20%,transparent 56%,#0b132340 70%,#0b1323ec 100%)}
+.filmGlint{z-index:3;opacity:0;background:radial-gradient(ellipse at 54% 38%,#fff0cbe5,transparent 56%)}
+.filmFrame[data-scene=dream] .filmGlint,.filmFrame[data-scene=wake] .filmGlint{animation:filmLight 1.8s ease-out}
+.filmTag{position:absolute;z-index:5;top:calc(18px + env(safe-area-inset-top));left:18px;padding:6px 10px;border:1px solid #fff8e45e;border-radius:999px;background:#14172a9c;letter-spacing:.17em;font-size:11px;font-weight:800}
+.filmCaption{pointer-events:none;position:absolute;z-index:5;left:5%;right:5%;bottom:calc(62px + env(safe-area-inset-bottom));min-height:68px;text-align:center;text-shadow:0 2px 8px #080c16,0 1px 3px #131321}
+.filmCaption small{font-size:12px;letter-spacing:.18em;color:#ffe6a8;font-weight:900}
+.filmCaption p{font-size:clamp(17px,5vw,27px);line-height:1.32;margin:6px 0;font-weight:850;white-space:pre-line}
+.filmControls{position:absolute;z-index:5;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px}
+#filmSkip{font:inherit;color:#fff8e9;background:#142343db;border:1px solid #fff3cf8a;border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
+#filmSkipAll{font:inherit;color:#fff8e9cc;background:transparent;border:1px solid #fff3cf55;border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer}
+#filmSkipAll[hidden]{display:none}
+.filmFrame.tap-mode{cursor:pointer}
+.filmProgress{position:absolute;z-index:5;height:2px;bottom:0;left:0;right:0;background:#ffffff25}
+.filmProgress span{display:block;width:100%;height:100%;background:#ffe7aa;transform:scaleX(0);transform-origin:left}
+.filmFrame.running .filmProgress span{animation:filmProgress var(--duration) linear forwards}
+@keyframes filmProgress{to{transform:scaleX(1)}}
+@keyframes filmDrift{from{transform:scale(1.005) translateY(0)}to{transform:scale(1.075) translateY(-.55%)}}
+@keyframes filmLight{0%{opacity:0}18%{opacity:.82}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.filmShot,.filmGlint{animation:none!important;transition:none!important}}
+
+.filmFrame[data-linger="true"] .filmProgress{opacity:0;transition:opacity 1s ease}
+.filmFrame[data-linger="true"] #filmSkip{background:#fff5db;color:#263653;border-color:#fff5db}
+
+#lakeFinishMist{display:none;position:fixed;inset:0;z-index:80;overflow:hidden;isolation:isolate;pointer-events:auto}
+#lakeFinishMist.veil{display:block;animation:mist-veil 1.42s ease-in-out both}
+#lakeFinishMist::before,#lakeFinishMist::after{content:'';position:absolute;inset:-16%;pointer-events:none;filter:blur(15px)}
+#lakeFinishMist::before{background:radial-gradient(ellipse at 28% 68%,#fffffb 4%,#fffef0ed 23%,#fffce6a8 38%,transparent 66%),
+ radial-gradient(ellipse at 70% 72%,#fff 2%,#fffcf3ec 27%,#fffde2aa 49%,transparent 75%);animation:mist-rise 1.42s ease-out both}
+#lakeFinishMist::after{background:#fffdf5;animation:mist-white 1.42s linear both}
+@keyframes mist-veil{0%{opacity:0}14%{opacity:1}62%{opacity:1}100%{opacity:0}}
+@keyframes mist-rise{0%{transform:translateY(20%) scale(.88)}63%,100%{transform:translateY(-8%) scale(1.18)}}
+@keyframes mist-white{0%,26%{opacity:0}47%,63%{opacity:1}100%{opacity:0}}
+#ending{padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom));box-sizing:border-box}
+#ending .card{width:min(94vw,460px);max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;padding:clamp(12px,3.5vw,23px);background:#fff6df}
+#ending h2{font-size:clamp(24px,7vw,34px);margin:0 0 8px;color:#24365a}
+.endTimeCard{margin:8px 0;padding:8px 6px;border-radius:14px;background:#f2dfab;color:#303952}
+.endTimeCard span{display:block;font-size:13px;font-weight:850;letter-spacing:.09em}
+.endTimeCard strong{display:block;font-size:clamp(23px,7.1vw,36px);font-variant-numeric:tabular-nums;line-height:1.2}
+#endMsg{font-size:clamp(12px,3.6vw,16px);line-height:1.45;color:#34415a}
+#endFamily{display:block;box-sizing:border-box;width:100%;height:auto;max-height:32dvh;object-fit:cover;object-position:center 48%;border-radius:14px;margin:10px 0}
+#ending .btn{font-size:clamp(14px,4.2vw,17px);width:100%;min-height:44px;margin:7px auto;padding:7px 5px}
+#ending .btn[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){
+ #lakeFinishMist.veil{animation:mist-veil .34s ease-in-out both}
+ #lakeFinishMist::before{animation:none}
+ #lakeFinishMist::after{animation:mist-white .34s linear both}
+}
+
+#lakeCover .coverActions{display:grid;gap:9px}
+#lakeCover .coverActions button{margin-block:0}
+#coverNG{display:grid;place-items:center;gap:2px;width:100%;min-height:62px;padding:8px 10px;background:linear-gradient(#fff1ae,#ffd364);border:1px solid #ffe19b;font-size:clamp(17px,5.6vw,23px);box-shadow:0 5px 0 #b98454,0 8px 20px #0c16297d}
+#coverNG[hidden]{display:none}
+#coverNG small{font-size:clamp(12px,3.7vw,15px);color:#684622;font-weight:850}
+#lakeCover[data-cleared="true"] #lakeBegin{min-height:44px;background:#eef2ffec;color:#314160;box-shadow:0 3px 0 #625e78;font-size:clamp(15px,4.3vw,18px);padding:8px 0}

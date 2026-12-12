@@ -1,0 +1,41 @@
+.lakeTop{max-width:750px;padding:7px 10px 8px 6px;gap:10px;border-radius:21px}
+#lakeHome{min-width:43px;flex-basis:43px;height:43px;font-size:29px}
+.lakeNumbers{flex:1;min-width:0}
+.lakeGoalLabel{display:flex;justify-content:space-between;align-items:center;gap:7px;font-size:clamp(15px,4.9vw,24px);font-weight:950;line-height:1.05;color:#e3edff}
+#lakeStatus{font-size:clamp(12px,3.5vw,17px);white-space:nowrap;color:#cddaf4}
+#remain{display:flex;align-items:baseline;gap:4px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#remainAmount{font-size:clamp(31px,10vw,71px);font-weight:1000;letter-spacing:-.076em;color:#ffe38e;text-shadow:0 2px 0 #603f39,0 3px 14px #352b5b99}
+#remain[data-long=true] #remainAmount{font-size:clamp(29px,9.2vw,65px)}
+#remainUnit{font-size:clamp(14px,3.8vw,23px);font-weight:1000;color:#fff0c3}
+.waterMeter{top:calc(82px + env(safe-area-inset-top))}
+#lakeDock{padding-top:14px}
+#lakeDock>*{width:min(100%,675px)}
+#lakeDock #bubble{display:flex;gap:8px;align-items:center;padding:7px 9px;min-height:56px;margin-bottom:5px}
+#lakeDock #bubble b{font-size:clamp(15px,4vw,20px);padding:4px 7px;flex:none}
+#lakeDock #bubble span{font-size:clamp(18px,4.8vw,25px);line-height:1.25;overflow-wrap:anywhere}
+#counter #sub{font-size:clamp(15px,4.15vw,22px);font-weight:780;line-height:1.2}
+#lakeDock #pourBtn{min-height:70px;font-size:clamp(24px,7.2vw,33px);padding:7px 0;margin-top:8px}
+#pourHint,#rainInfo{font-size:clamp(14px,3.6vw,17px)}
+#rainInfo:empty{display:none}
+#lakeDock #rainBtn,#lakeDock #shopOpen{min-height:63px!important;font-size:clamp(17px,5.1vw,23px)!important;padding:5px 7px!important}
+#lakeDock #reopenEnding{font-size:clamp(18px,5.5vw,26px);min-height:52px}
+@media(max-height:620px) and (orientation:portrait){
+ #lakeDock #bubble{min-height:42px}
+ #lakeDock #pourBtn,#lakeDock #rainBtn,#lakeDock #shopOpen{min-height:52px!important}
+ #pourHint,#rainInfo{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .lakeTop{max-width:620px}
+ #remainAmount{font-size:clamp(34px,9vh,58px)}
+ #lakeDock{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;align-items:center;padding-top:12px}
+ #lakeDock>*{max-width:none;margin:0}
+ #lakeDock #bubble{min-height:42px}
+ #lakeDock #pourBtn{min-height:46px;margin:0}
+ #lakeDock #rainBtn,#lakeDock #shopOpen{min-height:41px!important}
+}
+#remainAmount{font-size:clamp(33px,11.55vw,77px)}
+@media(max-width:350px){#remainAmount{font-size:clamp(29px,10.5vw,37px)}}
+@media(orientation:landscape) and (max-height:520px){#remainAmount{font-size:clamp(34px,9vh,58px)}}
+.sky-heading{margin:16px 4px 5px;padding:7px 10px;border-top:1px solid #c6b8e2;color:#64518a;font-size:clamp(15px,4.1vw,19px);font-weight:900;letter-spacing:.03em}
+.sky-item .ic{background:#e9e4f7}
+.sky-lock{color:#655783;font-size:clamp(12px,3.45vw,15px);text-align:center;line-height:1.25;font-weight:800;flex:none;background:#eee8f8;border-radius:10px;padding:6px 8px}

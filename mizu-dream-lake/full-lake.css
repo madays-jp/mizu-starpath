@@ -1,0 +1,25 @@
+#wrap{width:100%;max-width:none;padding:0}
+.lakeView{height:100dvh;min-height:0;isolation:isolate;overflow:hidden;background:#213352}
+#cv{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:fill;background:transparent}
+.lakeTop{max-width:690px;margin:0 auto;z-index:2;left:max(9px,env(safe-area-inset-left));right:max(9px,env(safe-area-inset-right))}
+.waterMeter{top:calc(65px + env(safe-area-inset-top));bottom:auto;left:0;right:0;z-index:1;background:#243d6b33;height:4px}
+#lakeDock.lakeControls{box-sizing:border-box;position:absolute;z-index:3;inset:auto 0 0;width:100%;max-width:none;padding:19px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(transparent,#102144bb 23%,#102144f2 100%);}
+#lakeDock>*{width:min(100%,590px);box-sizing:border-box;margin-left:auto;margin-right:auto}
+#bubble{margin-top:0;margin-bottom:5px;padding:6px 9px;min-height:0}
+#counter #sub{margin-top:0;line-height:1.25}
+#pourBtn{min-height:50px;margin-top:6px;margin-bottom:7px;padding:9px 0}
+#pourHint{margin-top:0;margin-bottom:5px;font-size:11px}
+.lakeActionRow{display:flex;gap:8px}
+#rainBtn,#shopOpen{min-height:42px!important;border-radius:14px!important;font-size:clamp(12px,4vw,15px)!important;font-weight:900;margin:0!important;padding:6px 8px!important}
+#rainBtn{flex:1;width:auto!important;color:#204874;background:#b8ddf4;box-shadow:0 2px 0 #7eadd5}
+#shopOpen{flex:0 0 clamp(100px,33%,154px);border:1px solid #f8e3a7;background:#fff0bd;color:#4f4635;box-shadow:0 2px 0 #a4865f}
+#shopOpen span{padding-left:3px}
+#rainInfo{text-align:center;color:#d5e1f1;font-size:11px;line-height:1.1;min-height:12px;padding:4px 0 0}
+#reopenEnding{min-height:42px;margin:6px auto 0;padding:7px}
+#reopenEnding[hidden],#lakeShop[hidden]{display:none!important}
+.lakeShop{box-sizing:border-box;width:min(100%,640px);margin:0 auto;padding:10px max(12px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));scroll-margin-block-start:1px;overscroll-behavior:auto}
+.shopBar{display:flex;position:sticky;top:0;z-index:5;align-items:center;justify-content:space-between;gap:6px;padding:10px 0;background:#142348}
+.shopBar small{font-size:11px;font-weight:900;color:#b6cbea}
+.shopBar h2{font-size:clamp(17px,5vw,23px);margin:1px 0 0;color:#fff0c3;white-space:nowrap}
+#shopClose{min-height:42px;border:0;border-radius:14px;padding:6px 9px;background:#e3edfa;color:#2e4872;font-size:13px;font-weight:900;white-space:nowrap}
+.lakeShop .shopSection{margin-top:2px}

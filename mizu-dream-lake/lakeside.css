@@ -1,0 +1,45 @@
+html,body{background:#142348;color:#f0f1ff}
+#lakeCover{display:none}
+body.on-cover #lakeCover{display:flex}
+body.on-cover #wrap{display:none}
+#lakeCover{box-sizing:border-box;position:relative;isolation:isolate;min-height:100dvh;overflow:hidden;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 15px calc(20px + env(safe-area-inset-bottom));}
+.coverArt{position:absolute;inset:0;z-index:-2;background:#142341 url('art/cover.webp') center 52% / cover no-repeat}
+.coverArt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0e1b41d7,transparent 42%,transparent 72%,#0c1839dd 100%)}
+.coverWords{text-align:center;color:#fff4c8;text-shadow:0 3px 12px #1b2a57}
+.coverWords p{letter-spacing:.16em;font-weight:900;font-size:clamp(17px,4.8vw,27px);margin:9px 0}
+.coverWords h1{font-size:clamp(37px,11vw,76px);letter-spacing:-.09em;line-height:1.05;margin:0;font-weight:1000;paint-order:stroke fill;-webkit-text-stroke:.07em #304876}
+.coverWords span{display:inline-block;margin:12px 0 0;color:#ebf1ff;font-size:clamp(14px,4vw,20px);font-weight:900;background:#253661b7;padding:6px 13px;border-radius:999px}
+.coverActions{width:min(90%,420px)}
+#lakeBegin{width:100%;min-height:56px;font-size:22px;background:#ffe095;color:#4f3527;box-shadow:0 5px 0 #b98454}
+#wrap{max-width:620px;padding:0 0 calc(15px + env(safe-area-inset-bottom))}
+.lakeView{position:relative;isolation:isolate}
+#cv{width:100%;max-height:60dvh;border-radius:0;box-shadow:none;object-fit:fill}
+.lakeTop{position:absolute;top:calc(8px + env(safe-area-inset-top));left:9px;right:9px;display:flex;align-items:center;gap:9px;padding:5px 11px 5px 5px;background:#182953e3;border:1px solid #b3d0ed63;border-radius:16px;pointer-events:none}
+#lakeHome{pointer-events:auto;flex:0 0 40px;height:40px;border-radius:14px;border:0;background:#f8e9bd;color:#253a5e;font-size:24px;font-weight:900}
+#lakeStatus{font-size:11px;font-weight:900;color:#bbcce5}
+#remain{font-size:clamp(16px,5vw,26px);color:#ffe7a1;line-height:1.1;font-variant-numeric:tabular-nums}
+.waterMeter{position:absolute;bottom:0;left:0;right:0;height:6px;background:#223553a1}
+.waterMeter span{display:block;min-width:0;max-width:100%;height:100%;background:#7ad8ff;transition:width .3s}
+.lakeControls{padding:0 11px;box-sizing:border-box;max-width:620px;margin:auto}
+#bubble{min-height:0;margin:10px 0 7px;background:#fbf3db;padding:8px 11px;line-height:1.3;display:flex;gap:7px;align-items:baseline}
+#bubble b{white-space:nowrap;font-size:12px;padding:3px 7px;background:#e3e8f0;color:#426081;border-radius:9px}
+#bubble[data-speaker="fish"] b{background:#ffe3ac;color:#8c4e24}
+#bubble[data-speaker="papa"] b{background:#e1dae9;color:#684c70}
+#bubble span{font-size:clamp(13px,3.7vw,17px);color:#364356;font-weight:850}
+#counter{margin:0}
+#sub{font-size:clamp(12px,3.7vw,15px);color:#d8e3fb}
+#pourBtn{width:100%;min-height:56px;margin:8px 0 12px;padding:11px 0;background:linear-gradient(#fff1ab,#ffcf67);color:#513918;box-shadow:0 5px 0 #b2804b}
+#pourBtn:disabled,#rainBtn:disabled{opacity:.65;cursor:default}
+#rainBtn{width:100%!important;min-height:44px;padding:8px!important}
+#rainInfo{padding-top:3px}
+.shopSection{margin-top:20px;padding-top:3px;border-top:1px solid #91afd961}
+.shopSection h3{font-size:20px;color:#fff3ce;margin:18px 1px 7px}
+.shopSection h3 span{font-size:12px;font-weight:700;color:#bfcde8;margin-left:10px}
+.shopSection .item{background:#213459;border:1px solid #426090}
+.shopSection .buy{min-height:42px;white-space:nowrap;padding:7px 9px;font-size:12px}
+.shopSection .nm{font-size:15px}
+#ending .card{box-sizing:border-box;background:#fff4d8;color:#334167}
+@media(orientation:landscape){.coverArt{background-size:auto 126%;background-position:78% center}.coverArt::after{background:linear-gradient(90deg,#12284d 21%,#12284da6 42%,transparent 60%,transparent 88%,#12284d 100%)}#lakeCover{align-items:flex-start;justify-content:center;padding-left:6vw;gap:19px}.coverWords,.coverActions{width:min(45vw,520px)}.coverWords h1{font-size:clamp(33px,10vh,71px)}}
+#pourBtn,#cv{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+#pourBtn.is-held{transform:translateY(2px);box-shadow:0 2px 0 #b2804b;background:linear-gradient(#ffe9a0,#ffca63)}
+#pourHint{margin:-6px 0 7px;color:#b9cce6;text-align:center;font-size:12px;font-weight:800}

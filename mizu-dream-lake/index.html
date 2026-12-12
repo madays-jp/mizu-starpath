@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ミズーの夢物語 〜じょうろで湖作っちゃお〜</title>
 <style>
   html,body{margin:0;padding:0;background:#10142e;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;color:#eaf0ff;-webkit-user-select:none;user-select:none}
@@ -18,291 +18,2263 @@
   .item .ic{font-size:26px;width:38px;text-align:center}
   .item .inf{flex:1}
   .item .nm{font-weight:bold;font-size:15.5px}
-  .item .ds{font-size:12.5px;color:#9fb0dd}
+  .item .ds{font-size:12.5px;color:#9fb0dd;text-wrap:balance}
   .buy{border:none;border-radius:999px;padding:9px 15px;font-weight:bold;font-size:14px;background:#6ec1ff;color:#0d2b52;cursor:pointer}
   .buy:disabled{background:#39406e;color:#7c89b8;cursor:default}
   .owned{font-size:13px;color:#8be09a;font-weight:bold}
-  #bubble{position:relative;background:#fffdf5;color:#23356e;border-radius:16px;padding:12px 15px;margin:10px 0;font-size:15.5px;line-height:1.55;min-height:44px;box-shadow:0 4px 12px rgba(0,0,10,.35)}
+  #bubble{position:relative;background:#fffdf5;color:#23356e;border-radius:16px;padding:12px 15px;margin:10px 0;font-size:15.5px;line-height:1.55;min-height:44px;box-shadow:0 4px 12px rgba(0,0,10,.35);transition:opacity .45s ease}
   #bubble b{color:#d8402f}
+  #bubble.bubble-hide{opacity:0}
   .modal{position:fixed;inset:0;background:rgba(8,12,40,.72);display:none;align-items:center;justify-content:center;z-index:9}
   .modal.on{display:flex}
   .card{background:#fffdf5;border-radius:20px;width:min(88vw,370px);padding:26px;text-align:center;color:#23356e;box-shadow:0 12px 30px rgba(0,0,0,.4)}
   .card h2{margin:2px 0 10px;font-size:25px}
   .btn{display:block;width:82%;margin:10px auto;padding:14px 0;font-size:18px;font-weight:bold;color:#5d4037;background:#ffd93b;border:none;border-radius:999px;box-shadow:0 4px 0 #d9a92b;cursor:pointer}
+  #reopenEnding[hidden]{display:none}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="lakeside.css">
+<link rel="stylesheet" href="full-lake.css">
+<link rel="stylesheet" href="big-lake.css">
+<link rel="stylesheet" href="film.css">
+<style>
+#startFresh[hidden]{display:none!important}
+#startFresh{min-height:44px;background:#edf2ffed;color:#293c61;box-shadow:0 3px 0 #596984;font-size:clamp(15px,4.2vw,18px);padding:7px 12px}
+.toolGlyph{display:block;width:100%;height:100%}
+</style><style>
+#lakeDock #rainBtn[hidden]{display:none!important}
+#rainBtn[hidden]+#shopOpen{flex:1}
+</style><style>
+#tools .ic[data-tool]{flex:0 0 clamp(43px,15vw,65px);width:clamp(43px,15vw,65px);aspect-ratio:1;display:grid;place-items:center;box-sizing:border-box;border-radius:13px;border:1px solid #9db6d03b;background:radial-gradient(ellipse at 38% 28%,#526d88 0%,#344b66 59%,#2b405b 100%);box-shadow:inset 0 1px #bad1df26}
+#tools .sky-item .ic[data-tool]{background:radial-gradient(ellipse at 36% 30%,#6a6f96,#465375 64%,#354568);border-color:#bdaed44f}
+#tools .ic[data-tool] .toolGlyph{display:block;width:100%;height:auto;overflow:visible}
+#tools .item .inf{min-width:0}
+@media(max-width:360px){#tools .item{column-gap:7px;padding-inline:8px}}
+</style><style>
+#helpers .ic[data-helper]{flex:0 0 clamp(43px,15vw,65px);width:clamp(43px,15vw,65px);aspect-ratio:1;display:grid;place-items:center;box-sizing:border-box;overflow:hidden;border-radius:13px;border:1px solid #c6b88a66;background:radial-gradient(ellipse at 42% 35%,#7d8593 0%,#5a697f 65%,#45526c 100%);box-shadow:inset 0 1px #eee0a935}
+#helpers .ic[data-helper="mina"]{background:radial-gradient(ellipse at 42% 35%,#76939f,#414f6d)}
+#helpers .ic[data-helper="mama"]{background:radial-gradient(ellipse at 42% 35%,#9e8a9d,#53526f)}
+#helpers .helperPortrait{display:block;width:100%;height:auto;overflow:hidden}
+#helpers .item .inf{min-width:0}
+@media(max-width:360px){#helpers .item{column-gap:7px;padding-inline:8px}}
+</style><style>
+#helpers .ic[data-helper="fish"]{background:radial-gradient(ellipse at 40% 37%,#4f7a90,#2c4565);border-color:#8cc1cc65}
+#helpers .ic[data-helper="moon2"]{background:radial-gradient(ellipse at 42% 37%,#72718e,#384260);border-color:#d7bf8d66}
+#helpers .ic .toolGlyph{display:block;width:100%;height:auto}
+#tools .sky-item .ic[data-tool]{background:radial-gradient(ellipse at 40% 34%,#60688c,#333d66 73%,#2f3b5b);border-color:#cfbfe286}
+</style><style>
+/* ===== アプリ版の差分（家族ブースト＋バナー予約枠） =====
+   家族ブーストボタンは雨ボタンと同じ見た目・大きさにそろえる。
+   バナー予約枠: ネイティブバナーが表示されている間だけ
+   --mizu-banner-h（バナー高さ＋「広告」ラベル帯16px）が入り、
+   湖ビュー全体がその分縮んでドックがバナーに被らなくなる。
+   Webでは変数が常時0で、従来レイアウトと完全に同じ。 */
+#familyBtn[hidden]{display:none!important}
+#rainBtn[hidden]+#familyBtn[hidden]+#shopOpen{flex:1}
+#lakeDock #familyBtn{flex:1;min-height:63px!important;border:0;border-radius:14px!important;font-size:clamp(17px,5.1vw,23px)!important;font-weight:900;margin:0!important;padding:5px 7px!important;color:#5b3a1e;background:#ffd9a8;box-shadow:0 2px 0 #d29a52;cursor:pointer}
+#lakeDock #familyBtn:disabled{opacity:.65;cursor:default}
+#lakeDock #familyBtn.boost-ready{animation:familyGlow 1.6s ease-in-out infinite}
+@keyframes familyGlow{0%,100%{box-shadow:0 2px 0 #d29a52,0 0 4px 1px rgba(255,190,80,.35)}50%{box-shadow:0 2px 0 #d29a52,0 0 20px 8px rgba(255,190,80,.95)}}
+#familyInfo{text-align:center;color:#ffe3b3;font-size:clamp(14px,3.6vw,17px);line-height:1.1;min-height:12px;padding:4px 0 0}
+#familyInfo:empty{display:none}
+@media(max-height:620px) and (orientation:portrait){
+ #lakeDock #familyBtn{min-height:52px!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #lakeDock #familyBtn{min-height:41px!important}
+}
+.lakeView{height:calc(100dvh - var(--mizu-banner-h,0px))}
+</style></head>
+<body class="on-cover">
+<section id="lakeCover" aria-label="タイトル">
+  <div class="coverArt" aria-hidden="true"></div>
+  <header class="coverWords"><p>ミズーの夢物語</p><h1>じょうろで<br>湖作っちゃお</h1><span>まずは、2リットル。</span></header>
+  <div class="coverActions"><button class="btn" id="lakeBegin">夢をみる</button><button class="btn" id="startFresh" type="button" hidden>はじめから</button><button class="btn" id="coverNG" type="button" hidden><span id="coverNGLabel">強くてニューゲーム</span><small id="coverNGBonus"></small></button></div>
+</section>
 <div id="wrap">
-  <canvas id="cv" width="420" height="430"></canvas>
-  <div id="bubble"><b>ミズー</b>「湖を作るんだ！ じょうろで！」</div>
-  <div id="counter">
-    <div id="remain">あと 100,000,000 リットル</div>
-    <div id="sub">注いだ水：0 リットル ／ 注いだ回数：0 回</div>
+  <section class="lakeView" aria-label="注ぐと水がたまる湖">
+    <canvas id="cv" width="420" height="350"></canvas>
+    <header class="lakeTop"><button id="lakeHome" type="button" aria-label="タイトルへ">‹</button><div class="lakeNumbers"><div class="lakeGoalLabel"><span id="remainLead">あと</span><small id="lakeStatus">ゆめの湖</small></div><div id="remain"><strong id="remainAmount">100,000,000</strong><span id="remainUnit">リットル</span></div></div></header>
+    <div class="waterMeter" aria-hidden="true"><span id="lakeFill"></span></div>
+  <div class="lakeControls" id="lakeDock">
+  <div id="bubble" aria-live="polite"><b>ミズー</b>「湖を作るんだ！ じょうろで！」</div>
+  <div id="counter"><div id="sub">注いだ水：0 リットル ／ 注いだ回数：0 回</div></div>
+  <button id="pourBtn" aria-describedby="pourHint">💧 水を注ぐ</button>
+  <p id="pourHint">連打も、長押しもできるよ</p>
+  <div class="lakeActionRow">
+    <button id="rainBtn" type="button" hidden>☔ 雨をお願い</button>
+    <button id="familyBtn" type="button" hidden>👨‍👩‍👧 みんな力を貸して〜</button>
+    <button id="shopOpen" type="button" aria-expanded="false" aria-controls="lakeShop">どうぐ <span aria-hidden="true">⌄</span></button>
   </div>
-  <button id="pourBtn">💧 水を注ぐ</button>
-  <button id="rainBtn" style="display:block;width:92%;margin:2px auto;padding:13px 0;font-size:16.5px;font-weight:bold;color:#0d2b52;background:#9fd0ff;border:none;border-radius:999px;box-shadow:0 4px 0 #6aa8dd;cursor:pointer">☔ 広告を見て、雨を降らせる</button>
-  <div id="rainInfo" style="text-align:center;font-size:13px;color:#9fb0dd;min-height:18px"></div>
-  <h3>どうぐ（注いだ回数で買える）</h3>
+  <div id="rainInfo" aria-live="off"></div>
+  <div id="familyInfo" aria-live="off"></div>
+  <button class="btn" id="reopenEnding" type="button" hidden>エンディングをもう一度</button>
+  </div>
+  </section>
+  <section id="lakeShop" class="lakeShop" aria-label="どうぐとおてつだい" hidden>
+    <header class="shopBar"><div><small>湖を作るおとも</small><h2>どうぐと おてつだい</h2></div><button id="shopClose" type="button">湖にもどる ↑</button></header>
+  <div class="shopSection"><h3>どうぐ<span>注いだ回数で手に入る</span></h3>
   <div id="tools"></div>
-  <h3>てつだい（自動で注いでくれる）</h3>
+  <h3>てつだい<span>自動で注いでくれる</span></h3>
   <div id="helpers"></div>
+  </div>
   <div style="text-align:center;margin-top:18px">
     <button class="buy" id="resetBtn" style="background:#39406e;color:#aebadd">最初から（夢をリセット）</button>
   </div>
+  </section>
 </div>
-<div class="modal" id="ending"><div class="card">
+<section id="lakeFilm" hidden role="dialog" aria-modal="true" aria-label="ゆめのおはなし">
+  <div class="filmFrame">
+    <div class="filmSet" aria-hidden="true">
+      <div class="filmShot f-bed"></div><div class="filmShot f-sleep"></div>
+      <div class="filmShot f-dream"></div><div class="filmShot f-lake"></div><div class="filmShot f-wake"></div>
+      <div class="filmGlint"></div><div class="filmVignette"></div>
+    </div>
+    <div class="filmTag" id="filmTag"></div>
+    <div class="filmCaption" aria-live="polite"><small id="filmWho"></small><p id="filmWords"></p></div>
+    <div class="filmControls"><button type="button" id="filmSkipAll" hidden>スキップ »</button><button type="button" id="filmSkip">スキップ ›</button></div>
+    <div class="filmProgress" aria-hidden="true"><span></span></div>
+  </div>
+</section>
+<div id="lakeFinishMist" aria-hidden="true"></div>
+<div class="modal" id="ending" role="dialog" aria-modal="true" aria-label="湖ができた"><div class="card">
   <h2>湖ができた！！</h2>
-  <div id="endMsg" style="font-size:15.5px;line-height:1.75"></div>
-  <button class="btn" id="endNG">強くてニューゲーム（注ぐ量 ぜんぶ2倍）</button>
-  <button class="btn" id="endClose">目を覚ます</button>
+  <div class="endTimeCard"><span id="endTimeLabel">プレイ時間</span><strong id="endTime"></strong></div>
+  <div id="endMsg"></div>
+  <img id="endFamily" alt="両手を上げて喜ぶミズーと、お祝いする家族" width="900" height="600" decoding="async" src="art/clear-family.webp">
+  <button class="btn" id="endClose">タイトルへ</button>
 </div></div>
 <script>
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
+
+const film=$('lakeFilm'),filmFrame=film.querySelector?.('.filmFrame');
+const filmStory={
+  open:[
+    {at:0, scene:'bed',who:'ミズー',words:'「おやすみ。\nあしたは なにして あそぼうかな」'},
+    {at:3350,scene:'sleep',who:'',words:''},
+    {at:4950,scene:'sleep',who:'',words:'まぶたを とじると、\n月のひかりが ゆれて……'},
+    {at:7700,scene:'dream',who:'',words:''},
+    {at:9500,scene:'dream',who:'ミズー',words:'「そうだ！ じょうろで\nみずうみを つくっちゃお！」'}
+  ],
+  end:[
+    // hold = how long the beat lingers before the slow auto-advance.
+    // The last beat has no hold: it waits for the player's tap forever.
+    {at:0,scene:'lake',who:'ミズー',words:'「やった！ みずうみに なった！」',hold:5000},
+    {at:2900,scene:'lake',who:'',words:'',hold:4200},
+    {at:4300,scene:'lake',who:'にいに',words:'「……100年も\nかかんなかったな」',hold:6200},
+    {at:8050,scene:'lake',who:'',words:'',hold:4600},
+    {at:9250,scene:'wake',who:'',words:'',hold:4800},
+    {at:10800,scene:'wake',who:'',words:'朝。じょうろを だいた ミズーの そばに、\nちいさな みずたまりが ひとつ。',hold:7800},
+    {at:14500,scene:'wake',who:'ミズー',words:'「……あれ？」',hold:5400},
+    {at:16900,scene:'wake',who:'',words:''}
+  ]
+};
+let filmTimers=[],filmAfter=null,filmReturn=null;
+let filmTapParts=null,filmTapIdx=0,filmKindNow=null,filmShots=null,filmAutoTimer=null;
+function filmBeat(part){
+  if(!filmShots||!filmFrame)return;
+  if(filmFrame.dataset.scene!==part.scene){
+    for(const shot of filmShots){
+      shot.classList.toggle('fading',shot.classList.contains('active'));
+      shot.classList.toggle('active',shot.classList.contains('f-'+part.scene));
+    }
+    filmFrame.dataset.scene=part.scene;
+  }
+  $('filmWho').textContent=part.who;
+  $('filmWords').textContent=part.words;
+  if(part.at===(filmKindNow==='open'?9500:14500)&&!filmTapParts)$('filmSkip').textContent=filmKindNow==='open'?'ゆめへ ›':'つづける ›';
+  if(filmKindNow==='end'&&part.at===16900)filmFrame.dataset.linger='true';
+}
+function finishFilm(){
+  if(!filmAfter)return;
+  const after=filmAfter, focus=filmReturn; filmAfter=null;filmReturn=null;
+  if(filmAutoTimer){clearTimeout(filmAutoTimer);filmAutoTimer=null;}
+  filmTapParts=null;filmTapIdx=0;
+  $('filmSkipAll').hidden=true;
+  $('filmSkip').textContent='スキップ ›';
+  filmFrame?.classList.remove('tap-mode');
+  const span=film.querySelector('.filmProgress span');
+  if(span){span.style.animation='';span.style.transform='';}
+  filmTimers.forEach(x=>clearTimeout(x));filmTimers=[];
+  film.hidden=true;filmFrame.classList.remove('running');document.body?.classList.remove('film-playing');
+  for(const id of ['lakeCover','wrap'])$(id).inert=false;
+  after();
+  if(!document.activeElement||document.activeElement===$('filmSkip')||document.activeElement===document.body)focus?.focus?.({preventScroll:true});
+}
+function playFilm(kind,after){
+  if(!filmFrame){after();return;}
+  if(filmAfter)return;
+  filmAfter=after;filmReturn=document.activeElement;
+  const duration=kind==='open'?13500:16900, shots=film.querySelectorAll('.filmShot');
+  filmFrame.classList.remove('running');
+  for(const shot of shots)shot.classList.remove('active','fading');
+  filmFrame.dataset.scene='';filmFrame.dataset.linger='false';
+  $('filmTag').textContent=kind==='open'?'ゆめの はじまり':'1おくリットル たっせい';
+  $('filmSkip').textContent='スキップ ›';
+  film.hidden=false;document.body?.classList.add('film-playing');
+  // The finish mist may still be fading over the film; never let it eat taps.
+  const mistEl=$('lakeFinishMist');
+  if(mistEl)mistEl.style.pointerEvents='none';
+  for(const id of ['lakeCover','wrap'])$(id).inert=true;
+  filmFrame.style.setProperty('--duration',duration+'ms');
+  void filmFrame.offsetWidth; // Restart the progress animation on each screening.
+  filmKindNow=kind;filmShots=shots;
+  if(kind==='end'){
+    // Ending: beats 1-7 drift forward slowly on their own (each beat's
+    // `hold`, well above the old 1.4-3.8s cuts) so the afterglow can
+    // settle hands-free; a tap still advances at any time. Only the
+    // final beat waits for the player's tap, lingering indefinitely.
+    filmTapParts=filmStory.end;filmTapIdx=0;
+    filmFrame.classList.add('tap-mode');
+    const span=film.querySelector('.filmProgress span');
+    if(span){span.style.animation='none';span.style.transform='scaleX(0)';}
+    $('filmSkipAll').hidden=false;
+    filmBeat(filmTapParts[0]);
+    syncTapUI();
+    scheduleFilmAuto();
+  }else{
+    filmFrame.classList.add('running');
+    for(const part of filmStory[kind]){
+      if(part.at===0)filmBeat(part);else filmTimers.push(setTimeout(()=>filmBeat(part),part.at));
+    }
+    filmTimers.push(setTimeout(finishFilm,duration));
+  }
+  $('filmSkip').focus({preventScroll:true});
+}
+function syncTapUI(){
+  if(!filmTapParts)return;
+  const last=filmTapIdx>=filmTapParts.length-1;
+  $('filmSkip').textContent=last?'つづける ›':'つぎへ ›';
+  const span=film.querySelector('.filmProgress span');
+  if(span)span.style.transform='scaleX('+((filmTapIdx+1)/filmTapParts.length)+')';
+}
+function scheduleFilmAuto(){
+  if(filmAutoTimer){clearTimeout(filmAutoTimer);filmAutoTimer=null;}
+  if(!filmTapParts)return;
+  if(filmTapIdx>=filmTapParts.length-1)return; // Last beat: tap-only, lingers.
+  const hold=filmTapParts[filmTapIdx].hold||5000;
+  filmAutoTimer=setTimeout(()=>{filmAutoTimer=null;advanceFilm();},hold);
+}
+function advanceFilm(){
+  if(!filmTapParts)return;
+  if(filmAutoTimer){clearTimeout(filmAutoTimer);filmAutoTimer=null;}
+  if(filmTapIdx>=filmTapParts.length-1){finishFilm();return;}
+  filmTapIdx++;
+  filmBeat(filmTapParts[filmTapIdx]);
+  syncTapUI();
+  scheduleFilmAuto();
+}
+if(filmFrame){
+  // Warm the background illustrations while the title is on screen, including in offline builds.
+  const warmFilm=()=>{
+    for(const shot of film.querySelectorAll('.filmShot')){
+      const bg=window.getComputedStyle(shot).backgroundImage;
+      if(bg.startsWith('url(')){
+        const img=new Image();img.decoding='async';img.src=bg.slice(4,-1).replace(/^["']|["']$/g,'');
+      }
+    }
+  };
+  if(typeof window.getComputedStyle==='function'&&typeof Image==='function'){
+    if(window.requestIdleCallback)window.requestIdleCallback(warmFilm,{timeout:800});
+    else window.setTimeout(warmFilm,100);
+  }
+  $('filmSkip').onclick=()=>{if(filmTapParts)advanceFilm();else finishFilm();};
+  $('filmSkipAll').onclick=()=>finishFilm();
+  filmFrame.addEventListener('click',e=>{
+    if(!filmTapParts)return;
+    if(e.target.closest('button'))return;
+    advanceFilm();
+  });
+  film.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();finishFilm();}
+    if(e.key==='Tab'){e.preventDefault();$('filmSkip').focus();}
+  });
+}
+let openingSeen=false;
+function enterLake(){lakeTimingLive=true;resumePlayClock();document.body?.classList.remove('on-cover');bgmSync();window.scrollTo?.(0,0);$('pourBtn').focus?.({preventScroll:true});}
+
+const hasActiveRun=()=>!S.ended&&(S.poured>0||S.taps>0||(S.clears||0)>0);
+function openFirstDream(){
+  openingSeen=false;
+  resetDream(0,null);render();
+  playFilm('open',()=>{openingSeen=true;enterLake();say('ミズー','「湖を作るんだ！ じょうろで！」');});
+}
+$('lakeBegin').onclick=()=>{
+  if(S.ended){openFirstDream();return;}
+  if(hasActiveRun()||openingSeen){enterLake();return;}
+  openFirstDream();
+};
+$('startFresh').onclick=()=>{
+  if(hasActiveRun()&&!confirm('いまの水の量と どうぐをリセットして、はじめから遊ぶ？ クリアの記録は残ります。'))return;
+  openFirstDream();
+};
+
+$('lakeHome').onclick=()=>{lakeTimingLive=false;pausePlayClock();stopPourHold();closeLakeShop(false);document.body?.classList.add('on-cover');bgmSync();window.scrollTo?.(0,0);};
+function closeLakeShop(restoreFocus=true){
+  $('lakeShop').hidden=true;
+  $('shopOpen').setAttribute?.('aria-expanded','false');
+  window.scrollTo?.({top:0,left:0,behavior:'instant'});
+  if(restoreFocus)$('shopOpen').focus?.({preventScroll:true});
+}
+$('shopOpen').onclick=()=>{
+  const shop=$('lakeShop');
+  if(shop.hidden===false){shop.scrollIntoView?.({block:'start',behavior:'instant'});return;}
+  stopPourHold();shop.hidden=false;
+  $('shopOpen').setAttribute?.('aria-expanded','true');
+  shop.scrollIntoView?.({block:'start',behavior:'instant'});
+  $('shopClose').focus?.({preventScroll:true});
+};
+$('shopClose').onclick=()=>closeLakeShop();
 // ---------- data ----------
 const TOOLS=[
- {id:'joro',  nm:'じょうろ',         ic:'🚿', per:2,      cost:0,     ds:'2リットルずつ。想いは大きい。'},
- {id:'joro2', nm:'大きいじょうろ',   ic:'🪣', per:5,      cost:30,    ds:'5リットルずつ。少し重い。'},
- {id:'bucket',nm:'バケツ',           ic:'🧺', per:20,     cost:80,    ds:'20リットルずつ。往復が大変。'},
- {id:'hose',  nm:'ホース',           ic:'〰️', per:80,     cost:200,   ds:'80リットルずつ。蛇口は遠い。'},
- {id:'dance', nm:'雨乞いの踊り',     ic:'💃', per:300,    cost:500,   ds:'300リットルずつ。雲が見ている。'},
- {id:'cloud', nm:'雲にお願い',       ic:'☁️', per:1500,   cost:1200,  ds:'1,500リットルずつ。雲は気まぐれ。', ng:1},
- {id:'moon',  nm:'月に頼む',         ic:'🌙', per:10000,  cost:3000,  ds:'10,000リットルずつ。月は優しい。', ng:1},
- {id:'dream', nm:'夢のじょうろ',     ic:'✨', per:100000, cost:8000,  ds:'100,000リットルずつ。夢だから無限に出る。', ng:1},
+ {id:'joro',  nm:'じょうろ',         per:2,      cost:0,     ds:'2リットルずつ。想いは大きい。'},
+ {id:'joro2', nm:'大きいじょうろ',   per:5,      cost:30,    ds:'5リットルずつ。少し重い。'},
+ {id:'bucket',nm:'たっぷりじょうろ', per:20,     cost:80,    ds:'20リットルずつ。横広タンクで たっぷり入る。'},
+ {id:'hose',  nm:'ロングじょうろ',   per:80,     cost:200,   ds:'80リットルずつ。長い注ぎ口で 遠くまで届く。'},
+ {id:'dance', sky:true, nm:'雨乞いの踊り',     ic:'💃', per:300,    cost:500,   ds:'300リットルずつ。雲が見ている。'},
+ {id:'cloud', sky:true, nm:'雲にお願い',       ic:'☁️', per:1500,   cost:1200,  ds:'1,500リットルずつ。雲は気まぐれ。'},
+ {id:'moon', sky:true,  nm:'月に頼む',         ic:'🌙', per:10000,  cost:3000,  ds:'10,000リットルずつ。月は優しい。'},
+ {id:'dream', sky:true, nm:'夢のじょうろ',     ic:'✨', per:100000, cost:8000,  ds:'100,000リットルずつ。夢だから無限に出る。'},
 ];
 const HELPERS=[
- {id:'mina', nm:'お兄ちゃん', ic:'🧒', rate:2,    cost:40,   ds:'毎秒2リットル。文句を言いながら手伝う。'},
- {id:'mama', nm:'ママ',       ic:'👩', rate:15,   cost:150,  ds:'毎秒15リットル。洗濯のついでに。'},
- {id:'papa', nm:'パパ',       ic:'👨', rate:60,   cost:450,  ds:'毎秒60リットル。ホースの番人。'},
+ {id:'mina', nm:'お兄ちゃん', rate:2,    cost:40,   ds:'毎秒2リットル。文句を言いながら手伝う。'},
+ {id:'mama', nm:'ママ',       rate:15,   cost:150,  ds:'毎秒15リットル。洗濯のついでに。'},
+ {id:'papa', nm:'パパ',       rate:60,   cost:450,  ds:'毎秒60リットル。じょうろの番人。'},
  {id:'fish', nm:'魚（応援）', ic:'🐟', rate:250,  cost:1500, ds:'毎秒250リットル。…魚が？ 夢だから。'},
- {id:'moon2',nm:'月（本気）', ic:'🌕', rate:2000, cost:5000, ds:'毎秒2,000リットル。引力で潮が満ちる。', ng:1},
+ {id:'moon2',nm:'月（本気）', ic:'🌕', rate:2000, cost:5000, ds:'毎秒2,000リットル。引力で潮が満ちる。'},
 ];
 const LINES=[
  {at:2,      who:'魚',     tx:'（水たまりに魚が来た）「…まだ？」'},
- {at:30,     who:'ママ',   tx:'「ミズー、それ何してるの？ 湖？ じょうろで？」'},
- {at:120,    who:'お兄ちゃん',tx:'「計算したけど、あと100年くらいかかるよ」'},
- {at:400,    who:'パパ',   tx:'「…バケツ、持ってこようか」'},
+ {at:30,     who:'ママ',   tx:'「えっ、ミズー？ これ、じょうろで作るの？？」'},
+ {at:120,    who:'お兄ちゃん',tx:'「え、じょうろで？ ミズー、それじゃ100年かかるよ」'},
+ {at:400,    who:'パパ',   tx:'「…もっと大きいじょうろ、持ってこようか」'},
  {at:1500,   who:'ママ',   tx:'「あら、水たまりが池くらいにはなったわね」'},
  {at:5000,   who:'魚',     tx:'「少し泳げるようになった。まだ浅い」'},
  {at:20000,  who:'お兄ちゃん',tx:'「ねえ、思ったんだけど。雨の日って、空から勝手に降るよね」'},
- {at:60000,  who:'パパ',   tx:'「ホースの蛇口、近所の公園まで伸ばしたからな」'},
+ {at:60000,  who:'パパ',   tx:'「このロングじょうろ、公園の池からでも届きそうだろ」'},
  {at:200000, who:'ママ',   tx:'「ご近所さんが『湖まだ？』って聞いてきたわよ」'},
  {at:800000, who:'魚',     tx:'「友達を呼んでもいい？ 増えたんだけど」'},
  {at:3000000,who:'お兄ちゃん',tx:'「あと少しじゃん！ …って100万リットル単位で言うの、やめよう」'},
  {at:12000000,who:'月',    tx:'「よく頑張ったね。少し、手伝うよ」'},
 ];
-let S=JSON.parse(localStorage.getItem('dream-lake-v1')||'null')||{poured:0,taps:0,tool:'joro',helpers:[],doubled:false,magic:false,ended:false,seenLines:0};
-let needed=()=>100000000;
-function magicOpen(){return !!S.magic||(S.clears||0)>0;}
-function persist(){localStorage.setItem('dream-lake-v1',JSON.stringify(S));}
-function mult(){return Math.pow(2,S.clears||0);}
+function readLakeSave(){try{return JSON.parse(localStorage.getItem('dream-lake-v1')||'null');}catch{return null;}}
+let S=readLakeSave()||{poured:0,taps:0,tool:'joro',helpers:[],doubled:false,ended:false,seenLines:0};
+
+let lakeTimingLive=false,lakeClockSince=null,waitingClearFilm=false;
+const oldLakeClock=!Number.isFinite(S.playMs);
+S.playMs=oldLakeClock?0:Math.max(0,S.playMs);
+S.partialClock=Boolean(S.partialClock||(oldLakeClock&&(S.poured>0||S.taps>0)));
+function playedMs(){
+  return Math.floor(S.playMs+(lakeClockSince===null?0:Math.max(0,performance.now()-lakeClockSince)));
+}
+function pausePlayClock(){
+  if(lakeClockSince===null)return;
+  S.playMs=playedMs();lakeClockSince=null;persist();
+}
+function resumePlayClock(){
+  if(lakeTimingLive&&!document.hidden&&!S.ended&&lakeClockSince===null)lakeClockSince=performance.now();
+}
+function prettyLakeTime(ms){
+  const n=Math.floor(ms/1000);
+  if(!n)return '1秒未満';
+  if(n>=3600)return Math.floor(n/3600)+'時間'+Math.floor(n%3600/60)+'分'+n%60+'秒';
+  return (n>=60?Math.floor(n/60)+'分':'')+n%60+'秒';
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){pausePlayClock();return;}
+  resumePlayClock();
+  if(waitingClearFilm){waitingClearFilm=false;launchClearFilm();}
+});
+window.addEventListener?.('pagehide',pausePlayClock);
+window.addEventListener?.('pageshow',resumePlayClock);
+setInterval(()=>{if(lakeClockSince!==null)persist();},5000);
+
+const MAGIC_START=TOOLS.findIndex(t=>t.sky), LAST_PHYSICAL=MAGIC_START-1;
+const GOAL=100000000, MAGIC_AT=50000000;
+const isSkyRound=()=>(S.clears||0)>=1;
+const canCallSky=()=>isSkyRound()&&S.poured>=MAGIC_AT;
+const toolIndex=id=>TOOLS.findIndex(t=>t.id===id);
+const physicalIndex=id=>{const i=toolIndex(id);return i>=0&&i<=LAST_PHYSICAL?i:0;};
+const knownHelpers=ids=>HELPERS.filter(h=>Array.isArray(ids)&&ids.includes(h.id)).map(h=>h.id);
+function captureClearKit(depth){
+ const best=highestTool();
+ return {depth,tool:TOOLS[Math.min(best,toolIndex(S.tool)>=MAGIC_START?best:physicalIndex(S.tool))].id,bestTool:TOOLS[best].id,helpers:knownHelpers(S.helpers)};
+}
+function clearKit(){
+ const k=S.clearKit;
+ if(k&&Number.isSafeInteger(k.depth)&&k.depth>=1){
+   const best=Math.max(physicalIndex(k.tool),physicalIndex(k.bestTool));
+   return {depth:k.depth,tool:TOOLS[physicalIndex(k.tool)].id,bestTool:TOOLS[best].id,helpers:knownHelpers(k.helpers)};
+ }
+ if(S.ended||(S.clears||0)>0)return captureClearKit((S.clears||0)+(S.ended?1:0));
+ return null;
+}
+function strongLabel(kit){return kit&&kit.depth>=2?'さらに強くてニューゲーム':'強くてニューゲーム';}
+function normalizeTools(){
+ const i=toolIndex(S.tool);
+ if(i<0||(i>=MAGIC_START&&!canCallSky()))S.tool=TOOLS[highestTool()].id;
+ if(!canCallSky())S.magic=false;
+ S.helpers=knownHelpers(S.helpers);
+}
+normalizeTools();
+const needed=()=>GOAL;
+function persist(){try{localStorage.setItem('dream-lake-v1',JSON.stringify({...S,playMs:playedMs()}));}catch{}}
+function mult(){return (S.clears||0)>=2?2:1;}
 function tool(){return TOOLS.find(t=>t.id===S.tool);}
-function autoRate(){return S.helpers.reduce((a,id)=>a+HELPERS.find(h=>h.id===id).rate,0)*mult();}
+const helperActive=id=>S.helpers.includes(id)&&(id!=='moon2'||canCallSky());
+function helperRateBase(){return HELPERS.reduce((a,h)=>a+(helperActive(h.id)?h.rate:0),0)*mult();}
+// ---------- 家族ブースト（アプリ版のリワード広告ブースト／2026-12-11ユーザー決定） ----------
+// 家族（お兄ちゃん・ママ・パパ）の合流そのものは無条件のまま変えない。
+// 合流したあとに使える任意ブースト: 発動すると家族全員の注ぎが1分間2倍速。
+// Webではボタンから直接発動し、アプリ版では広告ブロック（</html>直前）が
+// window.requestFamilyBoost を差し替えて、リワード視聴の完了後に発動させる。
+const FAMILY_IDS=['mina','mama','papa'];
+let familyBoostUntil=0;
+const hasFamily=()=>FAMILY_IDS.some(id=>S.helpers.includes(id));
+const familyBoostActive=()=>Date.now()<familyBoostUntil;
+function familyRate(){return HELPERS.reduce((a,h)=>a+(FAMILY_IDS.includes(h.id)&&helperActive(h.id)?h.rate:0),0)*mult();}
+function autoRate(){return helperRateBase()+(familyBoostActive()?familyRate():0);}
+function activateFamilyBoost(){
+  if(!hasFamily()||S.ended||familyBoostActive())return false;
+  familyBoostUntil=Date.now()+60000;
+  say('ミズー','「みんな、ありがとう！ 注ぐのが はやくなった！」');
+  return true;
+}
 function fmt(n){return Math.floor(n).toLocaleString('ja-JP');}
-function say(who,tx){$('bubble').innerHTML='<b>'+who+'</b>「'+tx+'」';}
+let reactionUntil=0,reactionWho='ミズー',shockUntil=0,magicUntil=0;
+let bubbleHideTimer=null;
+function armBubbleHide(){const b=$('bubble');if(bubbleHideTimer)clearTimeout(bubbleHideTimer);bubbleHideTimer=setTimeout(()=>{b.classList.add('bubble-hide');},3500);}
+function say(who,tx){
+ reactionWho=who;reactionUntil=performance.now()+3600;
+ const words=tx.startsWith('「')||tx.startsWith('（')?tx:'「'+tx+'」';
+ const b=$('bubble');
+ b.dataset&&(b.dataset.speaker=who==='パパ'?'papa':who==='魚'?'fish':'family');
+ b.innerHTML='<b>'+who+'</b><span>'+words+'</span>';
+ b.classList.remove('bubble-hide');armBubbleHide();
+}
 function checkLines(){
   while(S.seenLines<LINES.length&&S.poured>=LINES[S.seenLines].at){
-    const L=LINES[S.seenLines];S.seenLines++;say(L.who,L.tx);seChime();
+    const L=LINES[S.seenLines];S.seenLines++;if(L.who==='月'&&!isSkyRound())continue;say(L.who,L.tx);seChime();
   }
-  if(!S.doubled&&S.poured>=20000000){
-    S.doubled=true;say('パパ','「ごめん、深さ測り直したら、倍あったわ」');persist();
-    setTimeout(()=>{if(!S.ended)say('ママ','「最初から1億リットルって言ってたでしょ」');},2800);
+  if(!S.papaJoke&&!S.doubled&&S.poured>=20000000){
+    S.papaJoke=true;shockUntil=performance.now()+4200;
+    say('パパ','「測りなおしたら、倍あったわ」');
+    const run=S;
+    setTimeout(()=>{if(S===run&&!S.ended&&!S.magic)say('ママ','「最初から1億リットルって言ってたでしょ」');},1800);
+    persist();
   }
-  if(!S.magic&&S.poured>=50000000){
-    S.magic=true;say('ミズー','「5,000万リットル！ まほうが つかえるようになった！」');seChime();persist();
+  if(!S.magic&&canCallSky()){
+    S.magic=true;magicUntil=performance.now()+4800;
+    say('ミズー','「5,000万リットル！ 空のまほうが つかえるよ！」');seChime();persist();
   }
 }
 
 // ---------- tiny SE ----------
 let AC2=null;function ac2(){if(!AC2)AC2=new (window.AudioContext||window.webkitAudioContext)();return AC2;}
 function tone2(f,t0,d,g){try{const a=ac2(),o=a.createOscillator(),gn=a.createGain();o.type='sine';o.frequency.value=f;gn.gain.setValueAtTime(g||.07,a.currentTime+t0);gn.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(gn).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d);}catch(e){}}
-function sePour(){tone2(620+Math.random()*80,0,.08,.05);tone2(930,.03,.07,.04);}
-function seChime(){[660,880,990].forEach((f,i)=>tone2(f,i*.07,.16,.06));}
+// アプリ版のSEはファイル＋NativeAudioで鳴らす（WebAudioワンショットはNativeAudioのBGM再生中にiOSの音声セッションで止まるため。ドリブルの教訓Defect B）。Webでは従来のWebAudioトーンがフォールバック。
+const SE_TRACKS={
+  pour:{id:'se-pour',path:'audio/se-pour.mp3'},
+  chime:{id:'se-chime',path:'audio/se-chime.mp3'},
+};
+const seLoaded={};
+function sePlay(id){
+  if(!seLoaded[id])return false;
+  const p=bgm.plugin||bgmPlugin();
+  if(!p)return false;
+  try{const pr=p.play({assetId:id});if(pr&&pr.catch)pr.catch(()=>{});return true;}catch(e){return false;}
+}
+function sePour(){if(sePlay(SE_TRACKS.pour.id))return;tone2(620+Math.random()*80,0,.08,.05);tone2(930,.03,.07,.04);}
+function seChime(){if(sePlay(SE_TRACKS.chime.id))return;[660,880,990].forEach((f,i)=>tone2(f,i*.07,.16,.06));}
+// ---------- BGM（2曲切替：タイトル/OP＝ゆめ曲、湖のプレイ中＝プレイ曲。アプリ版は NativeAudio のループ再生＝消音モードでも鳴る。Webでは同じMP3を<audio>ループ。ゴルフ/ドリブルの実証パターン） ----------
+const BGM_TRACKS={
+  title:{id:'bgm-dream-lake',path:'audio/bgm-dream-lake.mp3'},
+  play:{id:'bgm-dream-lake-play',path:'audio/bgm-dream-lake-play.mp3'},
+};
+const bgm={plugin:null,ready:false,failed:false,initing:false,attempts:0,loaded:{},cur:null,web:{},webOn:false};
+const BGM_MAX_ATTEMPTS=3;
+function bgmPlugin(){try{const C=window.Capacitor;if(C&&C.Plugins&&C.Plugins.NativeAudio)return C.Plugins.NativeAudio;}catch(e){}return null;}
+function bgmNative(){return !!bgm.plugin&&!bgm.failed;}
+function bgmWanted(){return document.body?.classList.contains('on-cover')?'title':'play';}
+async function bgmInit(){
+  if(bgm.ready){bgmSync();return;}
+  if(bgm.initing)return;
+  if(bgm.failed){bgmWebStart();return;}
+  const p=bgmPlugin();
+  if(!p){bgmWebStart();return;}
+  bgm.plugin=p;bgm.initing=true;
+  const tryPreload=async(id,path)=>{
+    try{await p.preload({assetId:id,assetPath:'public/'+path,audioChannelNum:1,isUrl:false});return true;}
+    catch(e){
+      try{await p.preload({assetId:id,assetPath:path,audioChannelNum:1,isUrl:false});return true;}
+      catch(e2){return false;}
+    }
+  };
+  // SEはベストエフォート（失敗してもBGMは止めない。SEだけWebAudioへフォールバック）
+  for(const key of ['pour','chime']){
+    const t=SE_TRACKS[key];
+    if(!seLoaded[t.id]&&await tryPreload(t.id,t.path))seLoaded[t.id]=true;
+  }
+  let ok=true;
+  for(const key of ['title','play']){
+    const t=BGM_TRACKS[key];
+    if(bgm.loaded[key])continue;
+    if(await tryPreload(t.id,t.path))bgm.loaded[key]=true;else ok=false;
+  }
+  bgm.initing=false;
+  if(!ok){
+    // 失敗を恒久化しない。次のpointerdownで再試行する（上限までは）。当面はWeb再生でつなぐ。
+    bgm.attempts++;
+    bgm.plugin=null;
+    if(bgm.attempts>=BGM_MAX_ATTEMPTS)bgm.failed=true;
+    bgmWebStart();return;
+  }
+  bgm.ready=true;
+  for(const key of ['title','play']){const a=bgm.web[key];if(a){try{a.pause();}catch(e){}}}
+  bgm.cur=null;bgmSync();
+}
+function bgmStopOne(id){
+  if(!bgmNative())return;
+  try{const pr=bgm.plugin.stop({assetId:id});if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}
+}
+function bgmStop(){
+  bgm.cur=null;
+  bgmStopOne(BGM_TRACKS.title.id);bgmStopOne(BGM_TRACKS.play.id);
+  for(const key of ['title','play']){const a=bgm.web[key];if(a){try{a.pause();}catch(e){}}}
+}
+function bgmSync(){
+  if(document.hidden){bgmStop();return;}
+  const want=bgmWanted(), t=BGM_TRACKS[want], other=BGM_TRACKS[want==='title'?'play':'title'];
+  if(bgmNative()){
+    if(!bgm.ready||bgm.cur===want)return;
+    bgmStopOne(other.id);
+    bgm.cur=want;
+    try{const st=bgm.plugin.stop({assetId:t.id});
+      const go=()=>{if(bgm.cur!==want)return;try{const pr=bgm.plugin.loop({assetId:t.id});if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}};
+      if(st&&st.then)st.then(go).catch(go);else go();
+    }catch(e){}
+  }else{
+    bgmWebEnsure();
+    for(const key of ['title','play']){
+      const a=bgm.web[key];if(!a)continue;
+      if(key===want){try{const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}}
+      else{try{a.pause();}catch(e){}}
+    }
+    bgm.cur=want;
+  }
+}
+function bgmWebEnsure(){
+  for(const key of ['title','play']){
+    if(bgm.web[key])continue;
+    try{
+      const a=new Audio(BGM_TRACKS[key].path);
+      a.loop=true;a.volume=.9;a.preload='auto';
+      bgm.web[key]=a;
+    }catch(e){}
+  }
+  bgm.webOn=true;
+}
+function bgmWebStart(){bgmWebEnsure();bgmSync();}
+document.addEventListener('visibilitychange',()=>{bgmSync();});
+window.addEventListener?.('pagehide',()=>{bgmStop();});
+window.addEventListener?.('pageshow',()=>{bgmSync();});
+document.addEventListener('pointerdown',()=>{bgmInit();});
 // ---------- actions ----------
-let splash=0,lastTapAt=0;
+let splash=0,lastTapAt=-1e4,lastAmount=0;
 function pour(){
   if(S.ended)return;
   const per=tool().per*mult();
-  S.poured+=per;S.taps++;splash=1;lastTapAt=performance.now();sePour();
+  S.poured+=per;S.taps++;splash=1;lastAmount=per;lastTapAt=performance.now();sePour();
   checkLines();persist();render();
 }
-// 連打と長押しの両対応: 押している間は一定リズムで注ぎ続ける
-let holdTimer=null,holdPoured=false;
-function holdStart(e){ if(e&&e.preventDefault)e.preventDefault(); if(holdTimer)return; holdPoured=true; pour();
-  holdTimer=setInterval(()=>{pour();},130); }
-function holdEnd(){ if(holdTimer){clearInterval(holdTimer);holdTimer=null;} }
-function holdClick(){ if(holdPoured){holdPoured=false;return;} pour(); }
-[$('pourBtn'),cv].forEach(el=>{ el.style.touchAction='none'; el.style.userSelect='none'; el.style.webkitUserSelect='none';
-  el.addEventListener('pointerdown',holdStart);
-  el.addEventListener('pointerup',holdEnd); el.addEventListener('pointercancel',holdEnd); el.addEventListener('pointerleave',holdEnd);
-  el.addEventListener('click',holdClick);
-});
-// ---------- ad rain boost (rewarded-ad slot; prototype triggers instantly) ----------
+const pourButton=$('pourBtn');
+const HOLD_DELAY=240,HOLD_EVERY=105;
+let heldPourPointer=null,pourTimer=0;
+function stopPourHold(e){
+  if(e&&e.pointerId!==heldPourPointer)return;
+  heldPourPointer=null;
+  if(pourTimer)clearTimeout(pourTimer);
+  pourTimer=0;pourButton.classList.remove('is-held');
+}
+function repeatPour(){
+  pourTimer=0;
+  if(heldPourPointer===null||S.ended||document.hidden){stopPourHold();return;}
+  pour();
+  if(heldPourPointer!==null&&!S.ended)pourTimer=setTimeout(repeatPour,HOLD_EVERY);
+}
+function startPourHold(e){
+  if(S.ended||heldPourPointer!==null||e.button>0)return;
+  e.preventDefault();
+  heldPourPointer=e.pointerId;
+  const surface=e.currentTarget;
+  try{surface.setPointerCapture?.(e.pointerId);}catch(_){}
+  pourButton.classList.add('is-held');
+  pour();
+  if(heldPourPointer!==null&&!S.ended)pourTimer=setTimeout(repeatPour,HOLD_DELAY);
+}
+for(const surface of [pourButton,cv]){
+  surface.addEventListener('pointerdown',startPourHold,{passive:false});
+  surface.addEventListener('pointerup',stopPourHold);
+  surface.addEventListener('pointercancel',stopPourHold);
+  surface.addEventListener('lostpointercapture',stopPourHold);
+  surface.addEventListener('contextmenu',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
+  surface.onclick=e=>{if(e.detail===0||typeof PointerEvent==='undefined')pour();};
+}
+window.addEventListener?.('pointerup',stopPourHold);
+window.addEventListener?.('pointercancel',stopPourHold);
+window.addEventListener?.('blur',()=>stopPourHold());
+window.addEventListener?.('pagehide',()=>stopPourHold());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPourHold();});
+// ---------- 雨のまほう（2周目以降／アプリ版はリワード広告で発動） ----------
 let rainUntil=0,rainCoolUntil=0;
-function rainRate(){return Math.max(tool().per*mult()*25,autoRate()*4);}
-$('rainBtn').onclick=()=>{
+function rainRate(){return Math.max(tool().per*mult()*25,helperRateBase()*4);}
+function activateRain(){
   const now=Date.now();
-  if(now<rainUntil||now<rainCoolUntil)return;
+  if(!canCallSky()||S.ended||now<rainUntil||now<rainCoolUntil)return false;
   rainUntil=now+20000;rainCoolUntil=now+80000;
   say('雲','「まかせて！ 20秒、本気出す！」');
+  return true;
+}
+// Webではボタンから直接発動する。アプリ版では広告ブロックが
+// requestRainBoost / requestFamilyBoost を差し替え、リワード広告を
+// 見終わったときだけ activate 関数を呼ぶ（見なければ何も起きない）。
+window.requestRainBoost=function(){activateRain();};
+window.requestFamilyBoost=function(){activateFamilyBoost();};
+$('rainBtn').onclick=()=>{window.requestRainBoost();};
+$('familyBtn').onclick=()=>{window.requestFamilyBoost();};
+// 広告ブロック（アプリ版のみ）からの照会・発動用ハンドル。
+window.MizuBoosts={
+  rainAvailable:()=>{const b=$('rainBtn');return !!b&&!b.hidden&&!b.disabled;},
+  activateRain,
+  familyAvailable:()=>{const b=$('familyBtn');return !!b&&!b.hidden&&!b.disabled;},
+  activateFamily:activateFamilyBoost,
+  familyBoostActive,
+  hasFamily,
 };
 setInterval(()=>{
   const now=Date.now();
-  const raining=now<rainUntil;
+  const raining=canCallSky()&&now<rainUntil;
   let add=autoRate()/10;
   if(raining&&!S.ended)add+=rainRate()/10;
   if(add>0&&!S.ended){S.poured+=add;checkLines();persist();render();}
   const rb=$('rainBtn'),ri=$('rainInfo');
-  if(raining){rb.disabled=true;rb.textContent='☔ 雨が降ってる！';ri.textContent='雲さんが本気出してます（毎秒 +'+fmt(rainRate())+' リットル）';}
+  if(S.ended||!canCallSky()){rb.disabled=true;ri.textContent='';}
+  else if(raining){rb.disabled=true;rb.textContent='☔ 雨が降ってる！';ri.textContent='雲さんが本気出してます（毎秒 +'+fmt(rainRate())+' リットル）';}
   else if(now<rainCoolUntil){rb.disabled=true;rb.textContent='☔ 雲さんが休憩中…';ri.textContent='あと '+Math.ceil((rainCoolUntil-now)/1000)+' 秒で また頼めます';}
-  else{rb.disabled=false;rb.textContent='☔ 広告を見て、雨を降らせる';ri.textContent='20秒間、雲さんが雨を降らしてくれます';}
+  else{rb.disabled=false;rb.textContent='☔ 雨をお願い';ri.textContent='';}
+  const fb=$('familyBtn'),fi=$('familyInfo');
+  if(S.ended||!hasFamily()){fb.hidden=true;fb.classList.remove('boost-ready');fi.textContent='';}
+  else if(familyBoostActive()){fb.hidden=false;fb.disabled=true;fb.classList.remove('boost-ready');fb.textContent='👨‍👩‍👧 家族が本気出し中！';fi.textContent='家族の注ぎが2倍速（あと '+Math.ceil((familyBoostUntil-now)/1000)+' 秒）';}
+  else{fb.hidden=false;fb.disabled=false;fb.classList.add('boost-ready');fb.textContent='👨‍👩‍👧 みんな力を貸して〜';fi.textContent='';}
 },100);
 // ---------- shop ----------
+function highestTool(){
+ const inferred=toolIndex(S.bestTool)>=MAGIC_START?TOOLS.slice(0,MAGIC_START).reduce((best,t,i)=>S.taps>=t.cost?i:best,0):0;
+ return Math.max(physicalIndex(S.tool),physicalIndex(S.bestTool),inferred);
+}
+function selectTool(id){
+ const i=TOOLS.findIndex(t=>t.id===id);
+ if(i<0||S.ended||S.tool===id||(TOOLS[i].sky&&!canCallSky()))return false;
+ const owned=highestTool(),t=TOOLS[i];
+ if(!t.sky&&i>owned&&S.taps<t.cost)return false;
+ if(!t.sky)S.bestTool=TOOLS[Math.max(owned,i)].id;
+ S.tool=id;
+ lastTapAt=-1e4;
+ say('ミズー',t.sky?'「みんなで空におねがいしよう！」':'「みんなで '+t.nm+'！」');
+ persist();
+ render();
+ return true;
+}
+const TOOL_ART={"joro":"<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"toolGlyph\" data-icon=\"joro\" viewBox=\"0 0 160 160\" aria-hidden=\"true\" focusable=\"false\"><defs><linearGradient id=\"wcM-joro\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#abdfda\"/><stop stop-color=\"#509e9f\" offset=\".4\"/><stop stop-color=\"#2d5c65\" offset=\"1\"/></linearGradient><linearGradient id=\"wcR-joro\" x1=\"0\" y1=\".1\" x2=\"0\" y2=\"1\"><stop stop-color=\"#f9fae8\"/><stop stop-color=\"#c0d6cb\" offset=\".55\"/><stop stop-color=\"#798f96\" offset=\"1\"/></linearGradient><clipPath id=\"wcB-joro\"><path d=\"M43 75 Q65 65 99 73 L96 120 Q70 132 44 119Z\"/></clipPath></defs>\n<g stroke=\"#3f3540\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n<path d=\"M46 80 C8 66 5 118 45 111\" fill=\"none\" stroke-width=\"10\"/><path d=\"M46 80 C8 66 5 118 45 111\" fill=\"none\" stroke=\"#509e9f\" stroke-width=\"5\"/><path d=\"M46 80 C8 66 5 118 45 111\" fill=\"none\" stroke=\"#abdfda\" stroke-width=\"1.6\" opacity=\".7\"/>\n<path d=\"M94 107 Q110 100 124 66 L133 71 Q122 106 96 119Z\" stroke-width=\"2.8\" fill=\"url(#wcM-joro)\"/><path d=\"M43 75 Q65 65 99 73 L96 120 Q70 132 44 119Z\" stroke-width=\"3.4\" fill=\"url(#wcM-joro)\"/>\n<g clip-path=\"url(#wcB-joro)\" stroke=\"none\"><circle cx=\"79\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"62\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"45\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"28\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"95\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"78\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"61\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"44\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"111\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"94\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"77\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"60\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"43\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"110\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"93\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"76\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"59\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"42\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"109\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"92\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"75\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"58\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"41\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"108\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"91\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"74\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"57\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"40\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"107\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"90\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"73\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"56\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"39\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"106\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"89\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"72\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"55\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"38\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"105\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"88\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"71\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"54\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"37\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"104\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"87\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"70\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"53\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"36\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"103\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"86\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"69\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"52\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"35\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"102\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"85\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"68\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"51\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"34\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"101\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"84\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"67\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"50\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"33\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"100\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"83\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"66\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"49\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"32\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"99\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"82\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"65\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"48\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"31\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"98\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"81\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"64\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"47\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"30\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"97\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"80\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"63\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"46\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"29\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"96\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"79\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><path d=\"M45 83Q55 84 58 80Q70 96 57 119L48 117Z\" fill=\"#ffffdf\" opacity=\".16\"/><path d=\"M88 82Q100 97 98 126L108 119L112 78Z\" fill=\"#2d5c65\" opacity=\".32\"/></g>\n<path d=\"M49 112Q67 120 93 111\" fill=\"none\" stroke=\"#abdfda\" stroke-width=\"1.7\" opacity=\".66\"/>\n<path d=\"M43 75 C48 61 93 62 99 73 C100 85 51 88 43 75Z\" fill=\"#abdfda\" stroke-width=\"2.6\"/><path d=\"M49 74 Q66 63 93 72 Q77 82 52 77Z\" fill=\"#2d5c65\" stroke-width=\"1.7\"/>\n<path d=\"M51 70C42 26 82 24 92 70\" fill=\"none\" stroke-width=\"10\"/><path d=\"M51 70C42 26 82 24 92 70\" fill=\"none\" stroke=\"#509e9f\" stroke-width=\"5.4\"/><path d=\"M51 70C42 26 82 24 92 70\" fill=\"none\" stroke=\"#abdfda\" stroke-width=\"1.5\" opacity=\".7\" transform=\"translate(-.9,-1.2)\"/>\n<g transform=\"translate(131 67) rotate(-33)\"><ellipse cx=\"0\" cy=\"0\" rx=\"7\" ry=\"11\" fill=\"url(#wcR-joro)\" stroke-width=\"2.4\"/>\n<path d=\"M-2 -7Q-6 -1 -3 5\" stroke=\"#fffdee\" stroke-width=\"1.3\" fill=\"none\" opacity=\".9\"/>\n<g stroke=\"none\" fill=\"#596f73\"><ellipse cx=\"2\" cy=\"-5\" rx=\"1.05\" ry=\"1.5\"/><ellipse cx=\"4\" cy=\"0\" rx=\"1.05\" ry=\"1.5\"/><ellipse cx=\"1.6\" cy=\"4.9\" rx=\"1.05\" ry=\"1.5\"/><ellipse cx=\"-.4\" cy=\"-.3\" rx=\".9\" ry=\"1.35\"/></g></g>\n</g></svg>","joro2":"<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"toolGlyph\" data-icon=\"joro2\" viewBox=\"0 0 160 160\" aria-hidden=\"true\" focusable=\"false\"><defs><linearGradient id=\"wcM-joro2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#bed4f0\"/><stop stop-color=\"#688dc0\" offset=\".4\"/><stop stop-color=\"#385579\" offset=\"1\"/></linearGradient><linearGradient id=\"wcR-joro2\" x1=\"0\" y1=\".1\" x2=\"0\" y2=\"1\"><stop stop-color=\"#f9fae8\"/><stop stop-color=\"#c0d6cb\" offset=\".55\"/><stop stop-color=\"#798f96\" offset=\"1\"/></linearGradient><clipPath id=\"wcB-joro2\"><path d=\"M39 73 Q69 60 104 73 L103 122 Q72 138 40 121Z\"/></clipPath></defs>\n<g stroke=\"#3f3540\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n<path d=\"M43 77 C6 59 1 122 40 114\" fill=\"none\" stroke-width=\"10\"/><path d=\"M43 77 C6 59 1 122 40 114\" fill=\"none\" stroke=\"#688dc0\" stroke-width=\"5\"/><path d=\"M43 77 C6 59 1 122 40 114\" fill=\"none\" stroke=\"#bed4f0\" stroke-width=\"1.6\" opacity=\".7\"/>\n<path d=\"M100 108 Q118 99 132 62 L141 68 Q126 105 101 121Z\" stroke-width=\"2.8\" fill=\"url(#wcM-joro2)\"/><path d=\"M39 73 Q69 60 104 73 L103 122 Q72 138 40 121Z\" stroke-width=\"3.4\" fill=\"url(#wcM-joro2)\"/>\n<g clip-path=\"url(#wcB-joro2)\" stroke=\"none\"><circle cx=\"79\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"62\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"45\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"28\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"95\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"78\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"61\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"44\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"111\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"94\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"77\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"60\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"43\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"110\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"93\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"76\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"59\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"42\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"109\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"92\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"75\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"58\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"41\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"108\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"91\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"74\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"57\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"40\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"107\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"90\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"73\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"56\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"39\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"106\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"89\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"72\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"55\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"38\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"105\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"88\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"71\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"54\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"37\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"104\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"87\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"70\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"53\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"36\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"103\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"86\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"69\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"52\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"35\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"102\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"85\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"68\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"51\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"34\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"101\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"84\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"67\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"50\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"33\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"100\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"83\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"66\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"49\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"32\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"99\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"82\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"65\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"48\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"31\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"98\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"81\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"64\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"47\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"30\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"97\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"80\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"63\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"46\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"29\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"96\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"79\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><path d=\"M45 83Q55 84 58 80Q70 96 57 119L48 117Z\" fill=\"#ffffdf\" opacity=\".16\"/><path d=\"M88 82Q100 97 98 126L108 119L112 78Z\" fill=\"#385579\" opacity=\".32\"/></g>\n<path d=\"M45 112Q70 123 100 110\" fill=\"none\" stroke=\"#bed4f0\" stroke-width=\"1.7\" opacity=\".66\"/>\n<path d=\"M39 73 C46 59 99 60 104 73 C103 86 47 87 39 73Z\" fill=\"#bed4f0\" stroke-width=\"2.6\"/><path d=\"M46 72Q69 61 98 71Q81 81 52 77Z\" fill=\"#385579\" stroke-width=\"1.7\"/>\n<path d=\"M52 69C48 18 86 20 96 69\" fill=\"none\" stroke-width=\"10\"/><path d=\"M52 69C48 18 86 20 96 69\" fill=\"none\" stroke=\"#688dc0\" stroke-width=\"5.4\"/><path d=\"M52 69C48 18 86 20 96 69\" fill=\"none\" stroke=\"#bed4f0\" stroke-width=\"1.5\" opacity=\".7\" transform=\"translate(-.9,-1.2)\"/>\n<g transform=\"translate(140 65) rotate(-32)\"><ellipse cx=\"0\" cy=\"0\" rx=\"8\" ry=\"12\" fill=\"url(#wcR-joro2)\" stroke-width=\"2.4\"/>\n<path d=\"M-2 -7Q-6 -1 -3 5\" stroke=\"#fffdee\" stroke-width=\"1.3\" fill=\"none\" opacity=\".9\"/>\n<g stroke=\"none\" fill=\"#596f73\"><ellipse cx=\"2\" cy=\"-5\" rx=\"1.05\" ry=\"1.5\"/><ellipse cx=\"4\" cy=\"0\" rx=\"1.05\" ry=\"1.5\"/><ellipse cx=\"1.6\" cy=\"4.9\" rx=\"1.05\" ry=\"1.5\"/><ellipse cx=\"-.4\" cy=\"-.3\" rx=\".9\" ry=\"1.35\"/></g></g>\n</g></svg>","dream":"<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"toolGlyph\" viewBox=\"0 0 72 72\" data-icon=\"dream\" aria-hidden=\"true\" focusable=\"false\"><defs><linearGradient id=\"dreamBody\" x2=\".66\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#eedbfe\"/><stop offset=\"0.50\" stop-color=\"#b28cd0\"/><stop offset=\"1.00\" stop-color=\"#6862a3\"/></linearGradient><linearGradient id=\"dreamMetal\" x2=\".66\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#fff0bb\"/><stop offset=\"0.50\" stop-color=\"#dbab73\"/><stop offset=\"1.00\" stop-color=\"#987350\"/></linearGradient><radialGradient id=\"dreamAura\"><stop stop-color=\"#caaeff\" stop-opacity=\".70\"/><stop offset=\"1\" stop-color=\"#caaeff\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"36\" cy=\"37\" r=\"34\" fill=\"url(#dreamAura)\"/>\n<path d=\"M11 53c10 11 34 12 48 1m-50-3-3-4m51-21q5-6 7-12\" stroke=\"#b5d7f2\" stroke-width=\"1.5\" stroke-linecap=\"round\" fill=\"none\"/>\n<path d=\"M19 43C1 45 4 24 16 23q8-1 13 6l-5 3q-6-6-10-3-5 2-5 6 1 4 10 2Z\" fill=\"url(#dreamMetal)\" stroke=\"#6b5670\" stroke-width=\"1.7\"/>\n<path d=\"M25 31q-3-11 5-15 11-4 19 8l-5 3q-5-9-11-8-4 2-2 9Z\" fill=\"url(#dreamMetal)\" stroke=\"#6b5670\" stroke-width=\"1.6\"/>\n<path d=\"M42 37l16-15 5 5-17 21Z\" fill=\"url(#dreamBody)\" stroke=\"#5a527d\" stroke-width=\"1.65\"/>\n<path d=\"M17 32q15-8 30-1l2 19q-3 8-15 9-12 1-15-6Z\" fill=\"url(#dreamBody)\" stroke=\"#5a527d\" stroke-width=\"1.75\"/>\n<ellipse cx=\"32\" cy=\"32\" rx=\"15.3\" ry=\"4.2\" fill=\"url(#dreamMetal)\" stroke=\"#6b5670\" stroke-width=\"1.45\"/>\n<ellipse cx=\"32\" cy=\"32\" rx=\"11.5\" ry=\"2.25\" fill=\"#605a8a\"/>\n<path d=\"M20 46q12 5 25-2m-23 9q11 6 23 0\" stroke=\"#edd1ac\" stroke-width=\"1.5\" fill=\"none\"/>\n<path d=\"M34 39q-4 3-4 6 0 3 3 3 4 0 4-3l-3-6Z\" fill=\"#fff0bb\" stroke=\"#c08e83\"/>\n<ellipse cx=\"61\" cy=\"24\" rx=\"4.8\" ry=\"7.9\" transform=\"rotate(32 61 24)\" fill=\"url(#dreamMetal)\" stroke=\"#6b5670\" stroke-width=\"1.5\"/>\n<path d=\"M61 21h.1m2 2h.1m-3 1h.1m2 1.4h.1\" fill=\"none\" stroke=\"#755d68\" stroke-width=\"1.25\" stroke-linecap=\"round\"/>\n<path d=\"M61 8.3q.4 4.3 4.7 4.7q-4.3 .4 -4.7 4.7q-.4 -4.3 -4.7 -4.7q4.3 -.4 4.7 -4.7Z\" fill=\"#fff4d3\"/><path d=\"M53 7.4q.4 3.2 3.6 3.6q-3.2 .4 -3.6 3.6q-.4 -3.2 -3.6 -3.6q3.2 -.4 3.6 -3.6Z\" fill=\"#fdecff\"/><path d=\"M66 30.6q.4 3.0 3.4 3.4q-3.0 .4 -3.4 3.4q-.4 -3.0 -3.4 -3.4q3.0 -.4 3.4 -3.4Z\" fill=\"#f8e9bd\"/><path d=\"M13 13.5q.4 2.1 2.5 2.5q-2.1 .4 -2.5 2.5q-.4 -2.1 -2.5 -2.5q2.1 -.4 2.5 -2.5Z\" fill=\"#fae9ff\"/></svg>","bucket":"<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"toolGlyph\" data-icon=\"bucket\" viewBox=\"0 0 160 160\" aria-hidden=\"true\" focusable=\"false\"><defs><linearGradient id=\"wcM-bucket\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#e1cddc\"/><stop stop-color=\"#a3779f\" offset=\".4\"/><stop stop-color=\"#60425e\" offset=\"1\"/></linearGradient><linearGradient id=\"wcR-bucket\" x1=\"0\" y1=\".1\" x2=\"0\" y2=\"1\"><stop stop-color=\"#f9fae8\"/><stop stop-color=\"#c0d6cb\" offset=\".55\"/><stop stop-color=\"#798f96\" offset=\"1\"/></linearGradient><clipPath id=\"wcB-bucket\"><path d=\"M39 68 Q63 60 104 70 L110 111 Q104 127 68 130 Q31 127 30 111Z\"/></clipPath></defs>\n<g stroke=\"#3f3540\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n<path d=\"M44 72 C9 53 0 106 32 108\" fill=\"none\" stroke-width=\"10\"/><path d=\"M44 72 C9 53 0 106 32 108\" fill=\"none\" stroke=\"#a3779f\" stroke-width=\"5\"/><path d=\"M44 72 C9 53 0 106 32 108\" fill=\"none\" stroke=\"#e1cddc\" stroke-width=\"1.6\" opacity=\".7\"/>\n<path d=\"M104 100 Q122 97 137 75 L145 81 Q130 106 109 116Z\" stroke-width=\"2.8\" fill=\"url(#wcM-bucket)\"/><path d=\"M39 68 Q63 60 104 70 L110 111 Q104 127 68 130 Q31 127 30 111Z\" stroke-width=\"3.4\" fill=\"url(#wcM-bucket)\"/>\n<g clip-path=\"url(#wcB-bucket)\" stroke=\"none\"><circle cx=\"79\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"62\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"45\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"28\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"95\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"78\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"61\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"44\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"111\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"94\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"77\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"60\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"43\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"110\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"93\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"76\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"59\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"42\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"109\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"92\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"75\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"58\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"41\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"108\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"91\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"74\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"57\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"40\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"107\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"90\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"73\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"56\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"39\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"106\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"89\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"72\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"55\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"38\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"105\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"88\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"71\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"54\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"37\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"104\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"87\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"70\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"53\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"36\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"103\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"86\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"69\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"52\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"35\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"102\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"85\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"68\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"51\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"34\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"101\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"84\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"67\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"50\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"33\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"100\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"83\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"66\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"49\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"32\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"99\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"82\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"65\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"48\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"31\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"98\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"81\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"64\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"47\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"30\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"97\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"80\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"63\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"46\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"29\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"96\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"79\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><path d=\"M45 83Q55 84 58 80Q70 96 57 119L48 117Z\" fill=\"#ffffdf\" opacity=\".16\"/><path d=\"M88 82Q100 97 98 126L108 119L112 78Z\" fill=\"#60425e\" opacity=\".32\"/></g>\n<path d=\"M35 109Q67 124 105 109\" fill=\"none\" stroke=\"#e1cddc\" stroke-width=\"1.7\" opacity=\".66\"/>\n<path d=\"M43 68 C49 58 96 58 103 70 C99 83 48 85 43 68Z\" fill=\"#e1cddc\" stroke-width=\"2.6\"/><path d=\"M50 67Q70 57 97 68Q79 77 53 73Z\" fill=\"#60425e\" stroke-width=\"1.7\"/>\n<path d=\"M50 65 C42 32 76 23 96 68\" fill=\"none\" stroke-width=\"10\"/><path d=\"M50 65 C42 32 76 23 96 68\" fill=\"none\" stroke=\"#a3779f\" stroke-width=\"5.4\"/><path d=\"M50 65 C42 32 76 23 96 68\" fill=\"none\" stroke=\"#e1cddc\" stroke-width=\"1.5\" opacity=\".7\" transform=\"translate(-.9,-1.2)\"/>\n<g transform=\"translate(143 76) rotate(-39)\"><ellipse cx=\"0\" cy=\"0\" rx=\"7\" ry=\"13\" fill=\"url(#wcR-bucket)\" stroke-width=\"2.4\"/>\n<path d=\"M-2 -7Q-6 -1 -3 5\" stroke=\"#fffdee\" stroke-width=\"1.3\" fill=\"none\" opacity=\".9\"/>\n<g stroke=\"none\" fill=\"#596f73\"><ellipse cx=\"2\" cy=\"-5\" rx=\"1.05\" ry=\"1.5\"/><ellipse cx=\"4\" cy=\"0\" rx=\"1.05\" ry=\"1.5\"/><ellipse cx=\"1.6\" cy=\"4.9\" rx=\"1.05\" ry=\"1.5\"/><ellipse cx=\"-.4\" cy=\"-.3\" rx=\".9\" ry=\"1.35\"/></g></g>\n</g></svg>","hose":"<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"toolGlyph\" data-icon=\"hose\" viewBox=\"0 0 160 160\" aria-hidden=\"true\" focusable=\"false\"><defs><linearGradient id=\"wcM-hose\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#cbddab\"/><stop stop-color=\"#8bada1\" offset=\".4\"/><stop stop-color=\"#44686b\" offset=\"1\"/></linearGradient><linearGradient id=\"wcR-hose\" x1=\"0\" y1=\".1\" x2=\"0\" y2=\"1\"><stop stop-color=\"#f9fae8\"/><stop stop-color=\"#c0d6cb\" offset=\".55\"/><stop stop-color=\"#798f96\" offset=\"1\"/></linearGradient><clipPath id=\"wcB-hose\"><path d=\"M38 78 Q63 64 98 75 L104 118 Q75 135 37 121Z\"/></clipPath></defs>\n<g stroke=\"#3f3540\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n<path d=\"M42 79 C2 54 2 117 37 112\" fill=\"none\" stroke-width=\"10\"/><path d=\"M42 79 C2 54 2 117 37 112\" fill=\"none\" stroke=\"#8bada1\" stroke-width=\"5\"/><path d=\"M42 79 C2 54 2 117 37 112\" fill=\"none\" stroke=\"#cbddab\" stroke-width=\"1.6\" opacity=\".7\"/>\n<path d=\"M98 108 C110 102 123 79 139 53 L145 54 C132 86 126 109 102 121Z\" stroke-width=\"2.8\" fill=\"url(#wcM-hose)\"/><path d=\"M38 78 Q63 64 98 75 L104 118 Q75 135 37 121Z\" stroke-width=\"3.4\" fill=\"url(#wcM-hose)\"/>\n<g clip-path=\"url(#wcB-hose)\" stroke=\"none\"><circle cx=\"79\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"62\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"45\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"28\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"95\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"78\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"61\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"44\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"111\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"94\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"77\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"60\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"43\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"110\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"93\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"76\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"59\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"42\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"109\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"92\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"75\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"58\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"41\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"108\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"91\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"74\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"57\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"40\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"107\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"90\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"73\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"56\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"39\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"106\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"89\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"72\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"55\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"38\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"105\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"88\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"71\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"54\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"37\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"104\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"87\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"70\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"53\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"36\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"103\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"86\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"69\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"52\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"35\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"102\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"85\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"68\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"51\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"34\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"101\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"84\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"67\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"50\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"33\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"100\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"83\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"66\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"49\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"32\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"99\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"82\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"65\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"48\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"31\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"98\" cy=\"102\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"81\" cy=\"91\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"64\" cy=\"80\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"47\" cy=\"69\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"30\" cy=\"124\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"97\" cy=\"113\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"80\" cy=\"102\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"63\" cy=\"91\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><circle cx=\"46\" cy=\"80\" r=\"0.45\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"29\" cy=\"69\" r=\"0.63\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"96\" cy=\"124\" r=\"0.81\" fill=\"#fffbe5\" opacity=\".24\"/><circle cx=\"79\" cy=\"113\" r=\"0.27\" fill=\"#342837\" opacity=\".16\"/><path d=\"M45 83Q55 84 58 80Q70 96 57 119L48 117Z\" fill=\"#ffffdf\" opacity=\".16\"/><path d=\"M88 82Q100 97 98 126L108 119L112 78Z\" fill=\"#44686b\" opacity=\".32\"/></g>\n<path d=\"M42 111Q71 122 99 111\" fill=\"none\" stroke=\"#cbddab\" stroke-width=\"1.7\" opacity=\".66\"/>\n<path d=\"M38 78 C44 64 92 61 98 75 C98 89 47 90 38 78Z\" fill=\"#cbddab\" stroke-width=\"2.6\"/><path d=\"M44 77Q64 65 92 74Q79 82 49 82Z\" fill=\"#44686b\" stroke-width=\"1.7\"/>\n<path d=\"M48 72C47 24 85 21 90 69\" fill=\"none\" stroke-width=\"10\"/><path d=\"M48 72C47 24 85 21 90 69\" fill=\"none\" stroke=\"#8bada1\" stroke-width=\"5.4\"/><path d=\"M48 72C47 24 85 21 90 69\" fill=\"none\" stroke=\"#cbddab\" stroke-width=\"1.5\" opacity=\".7\" transform=\"translate(-.9,-1.2)\"/>\n<g transform=\"translate(145 52) rotate(-36)\"><ellipse cx=\"0\" cy=\"0\" rx=\"6\" ry=\"11\" fill=\"url(#wcR-hose)\" stroke-width=\"2.4\"/>\n<path d=\"M-2 -7Q-6 -1 -3 5\" stroke=\"#fffdee\" stroke-width=\"1.3\" fill=\"none\" opacity=\".9\"/>\n<g stroke=\"none\" fill=\"#596f73\"><ellipse cx=\"2\" cy=\"-5\" rx=\"1.05\" ry=\"1.5\"/><ellipse cx=\"4\" cy=\"0\" rx=\"1.05\" ry=\"1.5\"/><ellipse cx=\"1.6\" cy=\"4.9\" rx=\"1.05\" ry=\"1.5\"/><ellipse cx=\"-.4\" cy=\"-.3\" rx=\".9\" ry=\"1.35\"/></g></g>\n</g></svg>","cloud":"<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"toolGlyph\" viewBox=\"0 0 72 72\" data-icon=\"cloud\" aria-hidden=\"true\" focusable=\"false\"><defs><linearGradient id=\"cloudSky\" x2=\".66\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#fff4df\"/><stop offset=\"0.50\" stop-color=\"#b7d7eb\"/><stop offset=\"1.00\" stop-color=\"#6277ae\"/></linearGradient><linearGradient id=\"cloudWet\" x2=\".66\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#e2fbff\"/><stop offset=\"0.50\" stop-color=\"#60c7f8\"/><stop offset=\"1.00\" stop-color=\"#6874c9\"/></linearGradient><radialGradient id=\"cloudHalo\"><stop stop-color=\"#abccff\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#abccff\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"35\" cy=\"35\" r=\"32\" fill=\"url(#cloudHalo)\"/>\n<path d=\"M14 41C3 38 6 26 16 23c1-9 11-14 21-10 10-6 22-2 25 8 8 4 7 17-3 20q-5 3-11 1c-4 4-14 5-20 1q-8 2-14-2Z\" fill=\"url(#cloudSky)\" stroke=\"#47638e\" stroke-width=\"1.7\"/>\n<path d=\"M11 32q4-5 10-4m1-7q6-6 13-3m6-3q12-2 16 6m-8 8q9-5 15-1M20 38q5 2 10-1\" stroke=\"#f5f8f6\" stroke-width=\"1.6\" stroke-linecap=\"round\" fill=\"none\"/>\n<path d=\"m24 44-5 9c-2 4 5 6 7 2q1-2-2-11Zm14 5-6 10c-1 5 6 6 8 1q1-2-2-11Zm14-5-5 10c-1 4 5 5 7 1q1-3-2-11Z\" fill=\"url(#cloudWet)\" stroke=\"#69a0ce\" stroke-width=\"1.1\"/>\n<path d=\"M8 52q3-4 6-6m45 7 4-6m-8 14 3-4\" stroke=\"#addcfa\" fill=\"none\" stroke-linecap=\"round\" stroke-width=\"1.6\"/>\n<path d=\"M11 14.4q.4 3.2 3.6 3.6q-3.2 .4 -3.6 3.6q-.4 -3.2 -3.6 -3.6q3.2 -.4 3.6 -3.6Z\" fill=\"#d9dcff\"/><path d=\"M62 9.5q.4 3.1 3.5 3.5q-3.1 .4 -3.5 3.5q-.4 -3.1 -3.5 -3.5q3.1 -.4 3.5 -3.5Z\" fill=\"#fff1c9\"/></svg>","moon":"<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"toolGlyph\" viewBox=\"0 0 72 72\" data-icon=\"moon\" aria-hidden=\"true\" focusable=\"false\"><defs><linearGradient id=\"moonGold\" x2=\".66\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#fff4c7\"/><stop offset=\"0.50\" stop-color=\"#efd47b\"/><stop offset=\"1.00\" stop-color=\"#b17e53\"/></linearGradient><radialGradient id=\"moonGlow\"><stop stop-color=\"#ffdd94\" stop-opacity=\".67\"/><stop offset=\"1\" stop-color=\"#ffdd94\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"35\" cy=\"35\" r=\"33\" fill=\"url(#moonGlow)\"/><path d=\"M48 13c-17 0-28 18-18 32 6 9 18 10 28 4-9 15-28 17-40 6C6 44 8 25 19 16q12-11 29-3Z\" fill=\"url(#moonGold)\" stroke=\"#9a7657\" stroke-width=\"1.55\"/><path d=\"M14 39q0-15 13-22m-5 35 2 2m4 2 6 2\" stroke=\"#fff3b5\" stroke-width=\"1.65\" stroke-linecap=\"round\" fill=\"none\"/>\n  <path d=\"M7 45q5 17 23 20m25-9q7-5 10-13\" stroke=\"#9ac5d2\" fill=\"none\" stroke-width=\"1.15\" stroke-linecap=\"round\"/><path d=\"M52 18q.4 4.6 5 5q-4.6 .4 -5 5q-.4 -4.6 -5 -5q4.6 -.4 5 -5Z\" fill=\"#fff3ca\"/><path d=\"M61 29.1q.4 3.5 3.9 3.9q-3.5 .4 -3.9 3.9q-.4 -3.5 -3.9 -3.9q3.5 -.4 3.9 -3.9Z\" fill=\"#ffecae\"/><path d=\"M12 11q.4 2.6 3 3q-2.6 .4 -3 3q-.4 -2.6 -3 -3q2.6 -.4 3 -3Z\" fill=\"#d4e1f6\"/><path d=\"M48 6q.4 1.6 2 2q-1.6 .4 -2 2q-.4 -1.6 -2 -2q1.6 -.4 2 -2Z\" fill=\"#fff6d7\"/></svg>","dance":"<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"toolGlyph\" viewBox=\"0 0 72 72\" data-icon=\"dance\" aria-hidden=\"true\" focusable=\"false\"><defs><linearGradient id=\"dCoat\" x2=\".66\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#fff2ed\"/><stop offset=\"0.50\" stop-color=\"#c4a2ed\"/><stop offset=\"1.00\" stop-color=\"#6555a0\"/></linearGradient><radialGradient id=\"dAura\"><stop stop-color=\"#c99df9\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#c99df9\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"36\" cy=\"34\" r=\"33\" fill=\"url(#dAura)\"/>\n<path d=\"M8 50c9 12 35 13 49 2 11-8 6-14 1-16M12 47q4-7 11-9m33-16 5 3\" fill=\"none\" stroke=\"#a7d5ee\" stroke-width=\"1.7\" stroke-linecap=\"round\"/>\n<circle cx=\"40\" cy=\"18\" r=\"6.1\" fill=\"#ffdfb9\" stroke=\"#4d456c\" stroke-width=\"1.4\"/><path d=\"M34 19q-2-10 6-9 6 0 7 6l-6-2-3 3Z\" fill=\"#624f7c\"/>\n<path d=\"M28 20q5 7 8 6l7-1q7-3 11-10l4 2q-3 10-12 14l-1 7q4 4 7 9c-7 3-13 1-17-4l-4 7-11-1 1-3 7-3 5-14c-5-2-7-6-9-9Z\" fill=\"url(#dCoat)\" stroke=\"#4d456c\" stroke-width=\"1.55\" stroke-linejoin=\"round\"/>\n<path d=\"m37 44 5 11 8 1 1 3-11 1-7-12\" fill=\"#e1acea\" stroke=\"#4d456c\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/>\n<path d=\"M34 32q6 3 10 0m-14 9q8 4 15 1\" fill=\"none\" stroke=\"#fff0db\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>\n<path d=\"m14 25-4 7m9-3-3 6m43 11-4 7m7-1-3 6\" fill=\"none\" stroke=\"#bce9f4\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<path d=\"M14 13.2q.4 3.4 3.8 3.8q-3.4 .4 -3.8 3.8q-.4 -3.4 -3.8 -3.8q3.4 -.4 3.8 -3.8Z\" fill=\"#ffdfbc\"/><path d=\"M61 5.9q.4 3.6999999999999997 4.1 4.1q-3.6999999999999997 .4 -4.1 4.1q-.4 -3.6999999999999997 -4.1 -4.1q3.6999999999999997 -.4 4.1 -4.1Z\" fill=\"#f9ddfe\"/><path d=\"M18 54.7q.4 1.9 2.3 2.3q-1.9 .4 -2.3 2.3q-.4 -1.9 -2.3 -2.3q1.9 -.4 2.3 -2.3Z\" fill=\"#e7daff\"/></svg>"};
+function toolGlyph(t){return TOOL_ART[t.id]||'';}
+const HELPER_FACE_FRAMES={
+ mina:{frame:'19 -6 207 207',width:240,height:470},
+ mama:{frame:'12 -7 229 229',width:267,height:499},
+ papa:{frame:'22 -6 210 210',width:272,height:501}
+};
+const HELPER_BADGE_ART={"fish":"<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"toolGlyph\" viewBox=\"0 0 72 72\" data-icon=\"fish\" aria-hidden=\"true\" focusable=\"false\"><defs><linearGradient id=\"fBody\" x2=\".66\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#ffdc90\"/><stop offset=\"0.50\" stop-color=\"#ed994d\"/><stop offset=\"1.00\" stop-color=\"#b8573f\"/></linearGradient><linearGradient id=\"fFin\" x2=\".66\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#ffd187\"/><stop offset=\"0.50\" stop-color=\"#c35e46\"/><stop offset=\"1.00\" stop-color=\"#773b49\"/></linearGradient><radialGradient id=\"fPool\"><stop stop-color=\"#7fd7de\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#7fd7de\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"37\" cy=\"36\" r=\"33\" fill=\"url(#fPool)\"/>\n<path d=\"M7 51Q20 64 43 55c9-3 15-7 19-13M6 56q12 9 27 6m23-13 7-7M8 27q7-9 17-12\" fill=\"none\" stroke=\"#8bcad6\" stroke-linecap=\"round\" stroke-width=\"1.6\" opacity=\".74\"/>\n<path d=\"M26 40Q15 43 8 33c1 9 2 12 7 13l-4 9q11-2 19-11Z\" fill=\"url(#fFin)\" stroke=\"#633945\" stroke-width=\"1.6\"/>\n<path d=\"M30 29q3-10 14-10l-3 7m-6 20q-1 8 6 9l7-9\" fill=\"url(#fFin)\" stroke=\"#754146\" stroke-width=\"1.55\" stroke-linejoin=\"round\"/>\n<path d=\"M21 41C28 29 40 24 50 26c8 1 13 7 13 12S54 50 45 51c-11 1-20-3-24-10Z\" fill=\"url(#fBody)\" stroke=\"#603443\" stroke-width=\"1.9\"/>\n<path d=\"M25 43q16 8 31-4 5-2 6-2c1 4-6 12-17 13q-13 1-20-7Z\" fill=\"#ffe5b7\"/>\n<path d=\"M25 38q9-9 20-9m-31 10 7 4m-3 4-3 4\" fill=\"none\" stroke=\"#ffdf94\" stroke-width=\"1.7\" stroke-linecap=\"round\" opacity=\".83\"/>\n<path d=\"M35 37q4 1 3 5m5-8q3 1 3 4m-8 6q4 0 4 3\" fill=\"none\" stroke=\"#ab5749\" stroke-width=\"1.1\" stroke-linecap=\"round\" opacity=\".78\"/>\n<path d=\"M36 42q-6 3-8 9 10 1 15-6Z\" fill=\"url(#fFin)\" stroke=\"#994b49\" stroke-width=\"1.3\"/>\n<ellipse cx=\"53\" cy=\"34.3\" rx=\"3.5\" ry=\"4\" fill=\"#fff2c8\" stroke=\"#a36046\" stroke-width=\"1\"/>\n<ellipse cx=\"54\" cy=\"34.4\" rx=\"1.8\" ry=\"2.6\" fill=\"#3b3147\"/><circle cx=\"54.65\" cy=\"33.25\" r=\".7\" fill=\"#fff\"/>\n<path d=\"M57 40q2 1 3-1\" fill=\"none\" stroke=\"#804747\" stroke-width=\"1.2\" stroke-linecap=\"round\"/>\n<circle cx=\"62\" cy=\"22\" r=\"2.6\" fill=\"none\" stroke=\"#c9eef1\"/><circle cx=\"65\" cy=\"15\" r=\"1.5\" fill=\"#aee1e8\"/>\n</svg>","moon2":"<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"toolGlyph\" viewBox=\"0 0 72 72\" data-icon=\"moon2\" aria-hidden=\"true\" focusable=\"false\"><defs><linearGradient id=\"moon2Gold\" x2=\".66\" y2=\"1\"><stop offset=\"0.00\" stop-color=\"#fff4c7\"/><stop offset=\"0.50\" stop-color=\"#efd47b\"/><stop offset=\"1.00\" stop-color=\"#b17e53\"/></linearGradient><radialGradient id=\"moon2Glow\"><stop stop-color=\"#ffdd94\" stop-opacity=\".67\"/><stop offset=\"1\" stop-color=\"#ffdd94\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"35\" cy=\"35\" r=\"33\" fill=\"url(#moon2Glow)\"/><circle cx=\"35\" cy=\"32\" r=\"19\" fill=\"url(#moon2Gold)\" stroke=\"#987751\" stroke-width=\"1.55\"/>\n  <path d=\"M24 26q8 4 7 8-7 1-10-4m14 11q5-4 11-3l2 5-9 4m1-22q3-1 7 1l1 4-6 1\" fill=\"#ad7e58\" opacity=\".45\"/>\n  <path d=\"M23 24q7-9 17-8\" stroke=\"#fff2b3\" stroke-width=\"1.6\" stroke-linecap=\"round\" fill=\"none\"/>\n  <path d=\"M19 55q18-7 36 0m-30 5q10-3 20-1m-15 5h9\" stroke=\"#a3cad6\" stroke-width=\"1.45\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M52 18q.4 4.6 5 5q-4.6 .4 -5 5q-.4 -4.6 -5 -5q4.6 -.4 5 -5Z\" fill=\"#fff3ca\"/><path d=\"M61 29.1q.4 3.5 3.9 3.9q-3.5 .4 -3.9 3.9q-.4 -3.5 -3.9 -3.9q3.5 -.4 3.9 -3.9Z\" fill=\"#ffecae\"/><path d=\"M12 11q.4 2.6 3 3q-2.6 .4 -3 3q-.4 -2.6 -3 -3q2.6 -.4 3 -3Z\" fill=\"#d4e1f6\"/><path d=\"M48 6q.4 1.6 2 2q-1.6 .4 -2 2q-.4 -1.6 -2 -2q1.6 -.4 2 -2Z\" fill=\"#fff6d7\"/></svg>"};
+function helperPortrait(h){
+  const badge=HELPER_BADGE_ART[h.id];
+  if(badge)return '<div class="ic" data-helper="'+h.id+'">'+badge+'</div>';
+  const crop=HELPER_FACE_FRAMES[h.id], src=crop&&FAMILY_BASE[h.id].im?.src;
+  if(!src)return '<div class="ic" aria-hidden="true">'+(crop?'':h.ic)+'</div>';
+  return '<div class="ic" data-helper="'+h.id+'"><svg class="helperPortrait" aria-hidden="true" focusable="false" viewBox="'+crop.frame+'"><image width="'+crop.width+'" height="'+crop.height+'" href="'+src+'"/></svg></div>';
+}
 function renderShop(){
   const tEl=$('tools');tEl.innerHTML='';
+  const ownedThrough=highestTool();
   TOOLS.forEach((t,i)=>{
-    const owned=S.tool===t.id||TOOLS.findIndex(x=>x.id===S.tool)>i;
-    const div=document.createElement('div');div.className='item';
-    div.innerHTML='<div class="ic">'+t.ic+'</div><div class="inf"><div class="nm">'+t.nm+'</div><div class="ds">'+t.ds+'</div></div>';
-    if(S.tool===t.id)div.innerHTML+='<span class="owned">使用中</span>';
-    else if(owned)div.innerHTML+='<span class="owned">持ってる</span>';
-    else if(t.ng&&!magicOpen())div.innerHTML+='<span class="owned">5,000万リットルで 魔法解放</span>';
+    if(t.sky&&!isSkyRound())return;
+    if(i===MAGIC_START){
+      const heading=document.createElement('div');heading.className='sky-heading';
+      heading.textContent=canCallSky()?'空のまほう · 解放ずみ':'空のまほう · 5,000万リットルで解放';
+      tEl.appendChild(heading);
+    }
+    const div=document.createElement('div');div.className='item'+(t.sky?' sky-item':'');
+    div.innerHTML='<div class="ic" data-tool="'+t.id+'">'+toolGlyph(t)+'</div><div class="inf"><div class="nm">'+t.nm+'</div><div class="ds">'+t.ds+'</div></div>';
+    if(t.sky&&!canCallSky())div.innerHTML+='<span class="sky-lock">5,000万 Lで<br>まほう解放</span>';
+    else if(S.tool===t.id)div.innerHTML+='<span class="owned">'+(t.sky?'空におねがい中':'みんな使用中')+'</span>';
     else{
-      const b=document.createElement('button');b.className='buy';b.textContent='買う（'+fmt(t.cost)+'回）';
-      b.disabled=S.taps<t.cost;
-      b.onclick=()=>{if(S.taps>=t.cost){S.tool=t.id;say('ミズー','「'+t.nm+'だ！ これで速くなる！」');persist();render();}};
+      const owned=i<=ownedThrough;
+      const b=document.createElement('button');b.className='buy';b.textContent=t.sky?'空におねがい':owned?'使う':'手に入れる（'+fmt(t.cost)+'回）';
+      b.disabled=S.ended||(!t.sky&&!owned&&S.taps<t.cost);
+      b.onclick=()=>selectTool(t.id);
       div.appendChild(b);
     }
     tEl.appendChild(div);
   });
   const hEl=$('helpers');hEl.innerHTML='';
   HELPERS.forEach(h=>{
+    if(h.id==='moon2'&&!isSkyRound())return;
     const owned=S.helpers.includes(h.id);
     const div=document.createElement('div');div.className='item';
-    div.innerHTML='<div class="ic">'+h.ic+'</div><div class="inf"><div class="nm">'+h.nm+'</div><div class="ds">'+h.ds+'</div></div>';
-    if(owned)div.innerHTML+='<span class="owned">手伝い中</span>';
-    else if(h.ng&&!magicOpen())div.innerHTML+='<span class="owned">5,000万リットルで 魔法解放</span>';
+    div.innerHTML=helperPortrait(h)+'<div class="inf"><div class="nm">'+h.nm+'</div><div class="ds">'+h.ds+'</div></div>';
+    const sky=h.id==='moon2';
+    if(sky&&!canCallSky())div.innerHTML+='<span class="sky-lock">5,000万 Lで<br>まほう解放</span>';
+    else if(owned)div.innerHTML+='<span class="owned">手伝い中</span>';
     else{
-      const b=document.createElement('button');b.className='buy';b.textContent='頼む（'+fmt(h.cost)+'回）';
-      b.disabled=S.taps<h.cost;
-      b.onclick=()=>{if(S.taps>=h.cost){S.helpers.push(h.id);say(h.nm,'（手伝ってくれることになった）');persist();render();}};
+      const b=document.createElement('button');b.className='buy';b.textContent=sky?'月にたのむ':'頼む（'+fmt(h.cost)+'回）';
+      b.disabled=S.ended||(!sky&&S.taps<h.cost);
+      b.onclick=()=>{if(!S.ended&&!S.helpers.includes(h.id)&&(sky?canCallSky():S.taps>=h.cost)){S.helpers.push(h.id);say(h.nm,'（手伝ってくれることになった）');persist();render();}};
       div.appendChild(b);
     }
     hEl.appendChild(div);
   });
 }
-$('resetBtn').onclick=()=>{if(confirm('夢をリセットして最初からにしますか？')){localStorage.removeItem('dream-lake-v1');location.reload();}};
+$('resetBtn').onclick=()=>{if(confirm('夢をリセットして最初からにしますか？')){try{localStorage.removeItem('dream-lake-v1');}catch{}location.reload();}};
 // ---------- ending ----------
+
+function dissolveToEnding(after){
+  const mist=$('lakeFinishMist');
+  if(!filmFrame){playFilm('end',after);return;}
+  const reduce=Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  mist.style.pointerEvents='';
+  mist.classList.add('veil');
+  for(const id of ['lakeCover','wrap'])$(id).inert=true;
+  setTimeout(()=>playFilm('end',after),reduce?165:735);
+  setTimeout(()=>mist.classList.remove('veil'),reduce?360:1450);
+}
+function launchClearFilm(){
+  if(document.hidden){waitingClearFilm=true;return;}
+  if(document.body?.classList.contains('on-cover'))enterLake();
+  closeLakeShop(false);
+  dissolveToEnding(showEnding);
+}
+function showEnding(){
+  if(!S.ended)return;
+  $('endTimeLabel').textContent=S.partialClock?'更新後のプレイ時間':'プレイ時間';
+  $('endTime').textContent=S.partialClock&&S.playMs===0?'未計測':prettyLakeTime(S.playMs);
+  $('endMsg').textContent='そそいだ回数 '+fmt(S.taps)+' 回 ／ '+fmt(S.poured)+' リットル';
+  $('ending').classList.add('on');
+  $('endClose').focus?.({preventScroll:true});
+}
 function checkEnd(){
   if(!S.ended&&S.poured>=needed()){
-    S.ended=true;persist();
-    $('endMsg').innerHTML='注いだ回数 '+fmt(S.taps)+' 回、水 '+fmt(S.poured)+' リットル。<br>夜明け、湖は満ちて、みんなで泳いだ。<br><br>目が覚めたら、ミズーはじょうろを抱えて寝ていた。<br>枕元には、小さな水たまりができていた。';
-    $('ending').classList.add('on');
+    const depth=(S.clears||0)+1;
+    if(!S.clearKit||depth>=S.clearKit.depth)S.clearKit=captureClearKit(depth);
+    S.ended=true;
+    pausePlayClock();
+    stopPourHold();
+    rainUntil=rainCoolUntil=0;
+    persist();
+    launchClearFilm();
   }
+  $('reopenEnding').hidden=!S.ended;
+  $('pourBtn').disabled=S.ended;
+  $('rainBtn').hidden=!canCallSky();
+  $('rainBtn').disabled=!canCallSky()||S.ended||Date.now()<rainUntil||Date.now()<rainCoolUntil;
+  if(!canCallSky())$('rainInfo').textContent='';
 }
-$('endClose').onclick=()=>$('ending').classList.remove('on');
-$('endNG').onclick=()=>{
-  const c=(S.clears||0)+1, mg=!!S.magic;
-  S={poured:0,taps:0,tool:'joro',helpers:[],doubled:false,magic:mg,ended:false,seenLines:0,clears:c};
-  persist();$('ending').classList.remove('on');
-  say('ミズー','また夢を見た。今度は注ぐ量が2倍だ！');
-  render();
+$('reopenEnding').onclick=()=>{if(S.ended)launchClearFilm();};
+$('endClose').onclick=()=>{
+  $('ending').classList.remove('on');
+  $('lakeHome').onclick();render();
+  $('lakeBegin').focus?.({preventScroll:true});
 };
+function resetDream(depth,kit){
+  const archive=S.clearKit||clearKit();
+  pausePlayClock();
+  rainUntil=rainCoolUntil=0;splash=0;lastTapAt=-1e4;shockUntil=magicUntil=0;
+  S={poured:0,taps:0,tool:kit?.tool||'joro',bestTool:kit?.bestTool||'joro',helpers:[...(kit?.helpers||[])],
+     doubled:false,ended:false,seenLines:0,clears:depth,magic:false,playMs:0,partialClock:false,clearKit:archive};
+  if(!kit)say('ミズー','「湖を作るんだ！ じょうろで！」');
+  persist();$('ending').classList.remove('on');
+}
+function startNewDream(){
+  const kit=clearKit();
+  if(!kit)return;
+  if(!S.ended&&S.poured>0&&!confirm('今の夢をおわって、新しい夢をはじめる？'))return;
+  resetDream(kit.depth,kit);
+  say('ミズー',kit.depth>=2?'「みんなと また湖をつくろう！ こんどは 注ぐ量が2倍だ！」':'「こんどは どうぐも 助っ人も いっしょにスタート！」');
+  render();enterLake();
+}
+$('coverNG').onclick=startNewDream;
 // ---------- scene ----------
-const starsBg=[];for(let i=0;i<70;i++)starsBg.push({x:Math.random()*420,y:Math.random()*250,r:Math.random()*1.3+.4,tw:Math.random()*7});
+
+let lastShopState='';
 function render(){
-  $('remain').textContent=S.ended?'湖ができた！！':'あと '+fmt(Math.max(0,needed()-S.poured))+' リットル';
-  $('sub').textContent='注いだ水：'+fmt(S.poured)+' リットル ／ 注いだ回数：'+fmt(S.taps)+' 回 ／ 1回 '+fmt(tool().per*mult())+' リットル'+(autoRate()>0?' ／ 自動 +'+fmt(autoRate())+'/秒':'')+((S.clears||0)>0?' ／ '+(S.clears+1)+'回目の夢（注ぐ量 ×'+mult()+'）':'');
-  renderShop();checkEnd();
+  checkEnd();
+  const amount= S.ended?'湖ができた！':fmt(Math.max(0,needed()-S.poured));
+  if($('remainAmount').textContent!==amount)$('remainAmount').textContent=amount;
+  $('remainLead').hidden=S.ended;$('remainUnit').hidden=S.ended;
+  $('remain').dataset&&( $('remain').dataset.long=amount.length>=11?'true':'false');
+  const pourLabel=tool().sky?'💧 空におねがい':'💧 水を注ぐ';
+  if($('pourBtn').textContent!==pourLabel)$('pourBtn').textContent=pourLabel;
+  $('sub').textContent='注いだ水：'+fmt(S.poured)+' リットル ／ 注いだ回数：'+fmt(S.taps)+' 回 ／ 1回 '+fmt(tool().per*mult())+' リットル'+(autoRate()>0?' ／ 自動 +'+fmt(autoRate())+'/秒':'')+((S.clears||0)>0?' ／ '+(S.clears+1)+'周目'+(mult()>1?'（注ぐ量 ×2）':''):'');
+  $('lakeFill').style.width=(100*Math.min(1,S.poured/needed()))+'%';
+  $('lakeStatus').textContent=S.ended?'できあがった湖':S.poured>=80000000?'湖が満ちてきた':S.poured>=20000000?'湖になってきた':S.poured>=1500?'池ができた':S.poured>0?'小さな水たまり':'まだ水はゼロ';
+  const kit=clearKit();
+  $('lakeBegin').textContent=hasActiveRun()?'つづきから':S.ended||kit?'ふつうに遊ぶ':'夢をみる';
+  $('startFresh').hidden=!hasActiveRun();
+  $('coverNG').hidden=!kit;
+  $('coverNGLabel').textContent=strongLabel(kit);
+  $('coverNGBonus').textContent=kit?'どうぐ・助っ人を持ち越し'+(kit.depth>=2?' ＋ 注ぐ量2倍':''):'';
+  if($('lakeCover').dataset)$('lakeCover').dataset.cleared=String(Boolean(kit));
+  const shopState=isSkyRound()+':'+canCallSky()+':'+S.tool+':'+highestTool()+':'+S.helpers.join(',')+':'+TOOLS.filter(t=>S.taps>=t.cost).length+':'+HELPERS.filter(h=>S.taps>=h.cost).length;
+  if(lastShopState!==shopState){lastShopState=shopState;renderShop();}
+}
+function lakeAsset(name){
+ if(typeof Image!=='function')return null;
+ const im=new Image();im.lakeName=name;im.src='art/'+name+'.webp';return im;
+}
+const dawnArt=lakeAsset('valley'),mizuArt=lakeAsset('mizu-joro'),papaArt=lakeAsset('papa-surprised'),mamaArt=lakeAsset('mama'),mamaSpeakArt=lakeAsset('mama-surprise-talk'),brotherArt=lakeAsset('niinii'),brotherTeaseArt=lakeAsset('nii-tease');
+const helperArt={mama:lakeAsset('mama-pour'),mina:lakeAsset('nii-pour'),papa:lakeAsset('papa-pour')};
+function isReady(im){return im&&im.complete&&im.naturalWidth>0;}
+const FAMILY_SOLES={
+ "mina-lake-pour":[[0.175, 0.33, 0.995], [0.777, 0.42, 0.992]],
+ "mama-lake-pour":[[0.245, 0.37, 0.993], [0.715, 0.32, 0.995]],
+ "mina-side-pour":[[0.380, 0.381, 0.983], [0.619, 0.359, 0.989]],
+ "mama-side-pour":[[0.331, 0.176, 0.987], [0.528, 0.363, 0.995]],
+ 'papa-back-pour':[[.29,.29,.995],[.71,.29,.993]],
+ 'nii-tease':[[.17,.31,.993],[.71,.36,.988]],
+ 'mizu-lake-turn':[[.203,.38,.989],[.755,.39,.993]],'mama-surprise-talk':[[.293,.35,.982],[.725,.32,.993]],
+ 'rig-mizu':[[.17,.33,.994],[.76,.39,.991]],'rig-mina':[[.17,.32,.994],[.77,.42,.989]],
+ 'rig-papa':[[.26,.33,.994],[.83,.32,.994]],'rig-mama':[[.34,.35,.988],[.79,.28,.994]],
+ 'papa-surprised':[[.22,.22,.994],[.71,.22,.995]],'mama':[[.27,.33,.990],[.69,.35,.992]],
+ 'niinii':[[.24,.38,.991],[.79,.38,.991]],'mizu-joro':[[.12,.24,.994],[.55,.28,.995]],
+ 'papa-pour':[[.30,.20,.992],[.76,.46,.994]],'mama-pour':[[.56,.25,.988],[.85,.19,.995]],
+ 'nii-pour':[[.12,.22,.995],[.55,.29,.989]],
+ 'papa-pour-joro':[[.640,.36,.994],[.870,.28,.994]],'papa-pour-joro2':[[.643,.36,.994],[.870,.28,.994]],
+ 'papa-pour-bucket':[[.642,.36,.994],[.870,.28,.994]],'papa-pour-hose':[[.642,.36,.994],[.870,.28,.994]]
+};
+const familyLighting=new WeakMap();
+function lightFamily(im){
+ if(familyLighting.has(im))return familyLighting.get(im);
+ const lit=document.createElement('canvas'),mask=document.createElement('canvas');
+ const h=300,w=Math.round(h*im.naturalWidth/im.naturalHeight);
+ lit.width=mask.width=w;lit.height=mask.height=h;
+ const l=lit.getContext('2d'),s=mask.getContext('2d');
+ if(!l||!s)return {lit:im,mask:null};
+ l.drawImage(im,0,0,w,h);
+ // Cool shade on the side facing away from the open sky, warm edge light
+ // and soft grass bounce. The original colored-pencil linework stays intact.
+ l.globalCompositeOperation='source-atop';
+ const shade=l.createLinearGradient(0,h*.65,w,h*.2);
+ shade.addColorStop(0,'#282b575c');shade.addColorStop(.45,'#3944671e');
+ shade.addColorStop(.72,'#fcdaae12');shade.addColorStop(1,'#ffe7bd37');
+ l.fillStyle=shade;l.fillRect(0,0,w,h);
+ const bounce=l.createLinearGradient(0,h*.55,0,h);
+ bounce.addColorStop(0,'#555a1f00');bounce.addColorStop(.7,'#43482d22');bounce.addColorStop(1,'#50553662');
+ l.fillStyle=bounce;l.fillRect(0,0,w,h);
+ s.drawImage(im,0,0,w,h);s.globalCompositeOperation='source-in';s.fillStyle='#292735';s.fillRect(0,0,w,h);
+ const result={lit,mask};familyLighting.set(im,result);return result;
+}
+function footContact(x,y,r,hue){
+ const grad=ctx.createRadialGradient(x,y,0,x,y,r);
+ grad.addColorStop(0,hue);grad.addColorStop(.56,'#30282b54');grad.addColorStop(1,'#30282b00');
+ ctx.save();ctx.translate(x,y);ctx.scale(1,.30);ctx.translate(-x,-y);
+ ctx.fillStyle=grad;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore();
+}
+function lakeSprite(im,footX,footY,height,bob=0,lean=0){
+ if(!isReady(im))return;
+ const w=height*im.naturalWidth/im.naturalHeight,h=height+bob,l=footX-w/2,top=footY-h;
+ const key=im.lakeName||String(im.src||'').split('/').at(-1).replace('.webp','');
+ const soles=FAMILY_SOLES[key]||[[.28,.30,.992],[.73,.30,.992]];
+ const {lit,mask}=lightFamily(im);
+ if(mask){
+  ctx.save();ctx.globalAlpha=.33;ctx.filter='blur(2.8px)';
+  ctx.translate(footX,footY);ctx.transform(1,0,.32,-.17,0,0);
+  ctx.drawImage(mask,-w/2,-h,w,h);ctx.restore();
+ }
+ for(const [xp,span,yp] of soles)footContact(l+xp*w,top+h*yp+.7,w*(span*.68+.03),'#28251d9a');
+ ctx.save();ctx.translate(footX,footY);ctx.transform(1,0,-lean,1,0,0);
+ ctx.drawImage(lit,-w/2,-h,w,h);ctx.restore();
+ return {left:l,top,w,h,lean};
+}
+function helperWater(t,kind,fromX,fromY,toX,toY,offset){
+ const slope=kind==='papa'?-17:kind==='mama'?-4:-1;
+ const palette=kind==='papa'?'#bceaff':kind==='mama'?'#d9f6ff':'#c5faff';
+ const speed=kind==='papa'?2.8:kind==='mama'?2.15:1.95;
+ ctx.save();
+ if(kind==='papa'){
+  ctx.strokeStyle='#a8e7ffbb';ctx.lineWidth=2.1;ctx.beginPath();
+  ctx.moveTo(fromX,fromY);ctx.quadraticCurveTo((fromX+toX)/2,fromY-22,toX,toY);ctx.stroke();
+ }
+ for(let i=0;i<14;i++){
+   const a=(t*speed+i*.071+offset)%1;
+   const x=fromX+(toX-fromX)*a+Math.sin(i*4.8)*(kind==='mama'?3.8:1.5)*a;
+   const y=fromY+(toY-fromY)*a*a+Math.sin(a*Math.PI)*slope;
+   ctx.globalAlpha=(.84-.3*a);ctx.fillStyle=palette;
+   ctx.beginPath();ctx.ellipse(x,y,kind==='mama'?1.4:1.0,1.7,0,0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalAlpha=.45;ctx.strokeStyle='#d7f6ff';ctx.lineWidth=.8;ctx.beginPath();
+ ctx.ellipse(toX,toY,2+(t*9+offset)%7,2,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+}
+// Family scale is shared by the pouring and reaction poses.
+const FAMILY_HEIGHT={mizu:89,mina:120,mama:133,papa:148};
+const FAMILY_GROUND=278;
+// Mizu and Papa stand one step closer to the viewer than the pair on the
+// far banks (user 2026-12-10), so the layers separate and the side pair's
+// streams are less hidden behind the two in front. The far pair also steps
+// toward the viewer (user 2026-12-10, later the same morning): Mina/Mama
+// come forward by their own offsets, close enough that a slight overlap
+// with the front pair is acceptable as long as no face is hidden — the
+// sideways separation in drawFamilyMember still keeps them clear.
+const FAMILY_FRONT={mizu:10,papa:12,mina:20,mama:22};
+const HELP_VISUAL={
+ mina:{x:58,y:FAMILY_GROUND-19,sx:.96,sy:.58,where:.25,offset:.1,feet:.34},
+ mama:{x:368,y:FAMILY_GROUND,sx:.035,sy:.675,where:.76,offset:.4,feet:.73},
+ papa:{x:288,y:FAMILY_GROUND,sx:.018,sy:.49,where:.54,offset:.75,feet:.52}
+};
+// Gear lives on its own canvas layer: one shared, saved choice for all four people.
+const FAMILY_GEAR={
+ joro:{shape:'can',size:.84,flow:'spray',color:'#3b8d8f'},
+ joro2:{shape:'can',size:1.18,flow:'spray',color:'#527aaf'},
+ bucket:{shape:'bucket',size:1.13,flow:'spill',color:'#a3779f'},
+ hose:{shape:'hose',size:1.04,flow:'jet',color:'#8bada1'},
+ dance:{sky:'dance',shape:'sky',flow:'rain',color:'#b6d8f5'},
+ cloud:{sky:'cloud',shape:'sky',flow:'rain',color:'#c3effb'},
+ moon:{sky:'moon',shape:'sky',flow:'magic',color:'#ffe39e'},
+ dream:{sky:'dream',shape:'sky',flow:'magic',color:'#dab2f4'}
+};
+const FAMILY_BASE={
+ mizu:{im:lakeAsset('rig-mizu'),turn:lakeAsset('mizu-lake-turn'),turnX:.937,turnY:.552,x:102,gx:.79,gy:.61,direction:1,where:.14},
+ mina:{im:lakeAsset('rig-mina'),pourTurn:lakeAsset('mina-side-pour'),turn:lakeAsset('mina-side-pour'),turnX:0.880,turnY:0.544,pourX:0.880,pourY:0.544,x:50,gx:.79,gy:.61,direction:1,where:.34},
+ papa:{im:lakeAsset('rig-papa'),turn:lakeAsset('papa-back-pour'),turnX:.147,turnY:.474,x:283,gx:.14,gy:.48,direction:-1,where:.52},
+ mama:{im:lakeAsset('rig-mama'),pourTurn:lakeAsset('mama-side-pour'),turn:lakeAsset('mama-side-pour'),turnX:0.108,turnY:0.509,pourX:0.108,pourY:0.509,x:378,gx:.14,gy:.48,direction:-1,where:.78}
+};
+// Papa's pour art is baked per tool: he already holds the selected watering
+// can in each image, so no procedural gear layer is drawn for him and the
+// water leaves from the image's spout outlet anchor (fractions of the
+// 440x483 canvas). Current art: Mina-generated rear view (2026-12-09),
+// outlets and soles re-measured on the final canvas.
+const PAPA_POUR={
+ joro:{im:lakeAsset('papa-pour-joro'),outlet:[.364,.683]},
+ joro2:{im:lakeAsset('papa-pour-joro2'),outlet:[.336,.672]},
+ bucket:{im:lakeAsset('papa-pour-bucket'),outlet:[.345,.667]},
+ hose:{im:lakeAsset('papa-pour-hose'),outlet:[.322,.708]}
+};
+function gearLine(draw,color,width){
+ ctx.beginPath();draw();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+}
+function gearFill(draw,col,edge='#382d39',width=1){
+ ctx.beginPath();draw();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=width;ctx.lineJoin='round';ctx.stroke();
+}
+function shinyGear(x,y,col){const g=ctx.createLinearGradient(-x,-y,x,y);g.addColorStop(0,'#fff0c7');g.addColorStop(.25,col);g.addColorStop(.72,col);g.addColorStop(1,'#34455b');return g;}
+function gleam(x,y,r,col){
+ gearLine(()=>{ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);},col,.9);
+}
+function drawGear(g,x,y,feet,dir,scale,t,active,grip=false){
+ const canTilt=g.skyTilt??(active?.46:0);
+ // Match the top of the can's handle to the sprite's closed hands.
+ if(grip&&g.shape==='can'){
+  const hx=-3,hy=-1,c=Math.cos(canTilt),s=Math.sin(canTilt);
+  x-=dir*scale*(hx*c-hy*s); y-=scale*(hx*s+hy*c);
+ }
+ ctx.save();ctx.translate(x,y);ctx.scale(dir*scale,scale);
+ let px=22,py=10;
+ const edge='#3b3039', metal=shinyGear(13,17,g.color);
+ if(g.shape==='can'){
+   const tilt=canTilt;
+   ctx.rotate(tilt);
+   gearLine(()=>{ctx.moveTo(-10,9);ctx.bezierCurveTo(-14,-6,2,-10,7,8);},edge,5);
+   gearLine(()=>{ctx.moveTo(-10,9);ctx.bezierCurveTo(-14,-6,2,-10,7,8);},g.color,2.4);
+   gearFill(()=>{ctx.moveTo(6,17);ctx.lineTo(24,4);ctx.lineTo(26,10);ctx.lineTo(7,24);ctx.closePath();},metal);
+   gearFill(()=>{ctx.moveTo(-13,9);ctx.quadraticCurveTo(-3,5,9,9);ctx.lineTo(9,24);ctx.quadraticCurveTo(-1,29,-12,24);ctx.closePath();},metal);
+   gearFill(()=>ctx.ellipse(-2,9,10.7,3.1,0,0,Math.PI*2),'#396273');
+   gearFill(()=>ctx.ellipse(25,7,4,6,-.52,0,Math.PI*2),'#d2dcc4');
+   gearLine(()=>{ctx.moveTo(-10,22);ctx.quadraticCurveTo(-3,25,7,23);},'#e0e3b180',1);
+   for(const [dx,dy] of [[-1,0],[1,-2],[0,3],[2,1]]){ctx.beginPath();ctx.arc(25+dx,7+dy,.6,0,Math.PI*2);ctx.fillStyle='#556874';ctx.fill();}
+   px=27*Math.cos(tilt)-7.7*Math.sin(tilt);py=27*Math.sin(tilt)+7.7*Math.cos(tilt);
+ }else if(g.shape==='bucket'){
+   // たっぷりじょうろ: wide horizontal tank, top handle, side spout with a rose.
+   ctx.rotate(active?.33:.11); const a=active?.33:.11;
+   gearLine(()=>{ctx.moveTo(-9,8);ctx.bezierCurveTo(-11,-6,8,-8,13,4);},edge,4.6);
+   gearLine(()=>{ctx.moveTo(-9,8);ctx.bezierCurveTo(-11,-6,8,-8,13,4);},g.color,2.2);
+   gearFill(()=>{ctx.moveTo(10,12);ctx.lineTo(25,3);ctx.lineTo(28,9);ctx.lineTo(12,20);ctx.closePath();},metal);
+   gearFill(()=>{ctx.moveTo(-16,10);ctx.quadraticCurveTo(-2,5,13,10);ctx.lineTo(13,25);ctx.quadraticCurveTo(-2,31,-15,25);ctx.closePath();},metal);
+   gearFill(()=>ctx.ellipse(-1.5,10,14.5,3.4,0,0,Math.PI*2),'#60425e');
+   gearFill(()=>ctx.ellipse(26,6,4.2,6.2,-.5,0,Math.PI*2),'#d8c8d4');
+   gearLine(()=>{ctx.moveTo(-12,22);ctx.quadraticCurveTo(-2,26,10,23);},'#f3e4ee80',1);
+   for(const [dx,dy] of [[-1,0],[1,-2],[0,3],[2,1]]){ctx.beginPath();ctx.arc(26+dx,6+dy,.6,0,Math.PI*2);ctx.fillStyle='#6d5570';ctx.fill();}
+   px=27*Math.cos(a)-12*Math.sin(a);py=27*Math.sin(a)+12*Math.cos(a);
+ }else if(g.shape==='hose'){
+   // ロングじょうろ: compact tank with a very long thin spout; the jet
+   // leaves from the rose at the spout tip.
+   const tilt=active?.30:.06;ctx.rotate(tilt);
+   gearLine(()=>{ctx.moveTo(-10,9);ctx.bezierCurveTo(-14,-6,2,-10,7,8);},edge,5);
+   gearLine(()=>{ctx.moveTo(-10,9);ctx.bezierCurveTo(-14,-6,2,-10,7,8);},g.color,2.4);
+   gearFill(()=>{ctx.moveTo(4,13);ctx.lineTo(38,1);ctx.lineTo(40,6);ctx.lineTo(6,19);ctx.closePath();},metal);
+   gearFill(()=>{ctx.moveTo(-13,9);ctx.quadraticCurveTo(-3,5,9,9);ctx.lineTo(9,24);ctx.quadraticCurveTo(-1,29,-12,24);ctx.closePath();},metal);
+   gearFill(()=>ctx.ellipse(-2,9,10.7,3.1,0,0,Math.PI*2),'#44686b');
+   gearFill(()=>ctx.ellipse(40,3.5,3.4,5.4,-1.15,0,Math.PI*2),'#dfe9d2');
+   for(const [dx,dy] of [[-1,0],[1,-1],[0,2]]){ctx.beginPath();ctx.arc(40+dx,3.5+dy,.55,0,Math.PI*2);ctx.fillStyle='#5d7263';ctx.fill();}
+   px=40*Math.cos(tilt)-3.5*Math.sin(tilt);py=40*Math.sin(tilt)+3.5*Math.cos(tilt);
+ }
+ ctx.restore();return [x+dir*px*scale,y+py*scale];
+}
+function gearWater(t,g,fromX,fromY,toX,toY,phase,strength){
+ const flow=g.flow,fan=flow==='spill'?5:flow==='spray'?3.8:flow==='rain'?7:2;
+ const arch=flow==='jet'?24:flow==='magic'?20:flow==='spray'?9:6;
+ const controlX=flow==='jet'?fromX+(toX-fromX)*.44:(fromX+toX)*.5;
+ // Match the nozzle's slightly upward axis; gravity turns the jet toward the water.
+ const controlY=flow==='jet'?fromY-Math.abs(controlX-fromX)*.24:Math.min(fromY,toY)-arch;
+ ctx.save();ctx.globalAlpha=strength;
+ if(flow==='jet'||flow==='spill'||flow==='magic'){
+  const stream=()=>{ctx.moveTo(fromX,fromY);ctx.quadraticCurveTo(controlX,controlY,toX,toY);};
+  gearLine(stream,'#6dbfe6b0',flow==='spill'?4:2.9);
+  gearLine(stream,flow==='magic'?'#fff1c5df':'#d5f8ffe3',flow==='spill'?1.4:1.0);
+ }
+ for(let i=0;i<(flow==='rain'?22:18);i++){
+   const a=(t*(flow==='jet'?3.5:flow==='spill'?2.7:2.25)+i*.059+phase)%1,b=1-a;
+   const x=b*b*fromX+2*b*a*controlX+a*a*toX+Math.sin(i*4.8)*fan*Math.sin(Math.PI*a);
+   const y=b*b*fromY+2*b*a*controlY+a*a*toY+(flow==='rain'?Math.cos(i*7)*5:0)*Math.sin(Math.PI*a);
+   ctx.fillStyle=flow==='magic'&&i%4===0?'#ffedbc':i%3===0?'#e9fbff':'#a6e7fd';
+   ctx.beginPath();ctx.ellipse(x,y,flow==='spill'?1.65:1.05,flow==='rain'?2.5:1.65,.2,0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalAlpha=strength*.65;ctx.strokeStyle='#d7f6ff';ctx.lineWidth=.85;ctx.beginPath();
+ ctx.ellipse(toX,toY,2+(t*9+phase)%7,2,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+}
+function wateringFall(sx,sy,dir,footY,scale,water,aim=null){
+ const reach=Math.min(31,13+scale*8);
+ const ground=Math.max(sy+12,footY-5);
+ const [x,y]=aim||[sx+dir*reach,ground];
+ const point=(t)=>[sx+(x-sx)*t,sy+(y-sy)*(.31*t+.69*t*t)];
+ return {point,end:1,hit:aim,landing:[x,y],scale};
+}
+function canSpout(x,y,dir,scale,grip,active){
+ const tilt=active?.46:0,c=Math.cos(tilt),s=Math.sin(tilt);
+ if(grip){x-=dir*scale*(-3*c+s);y-=scale*(-3*s-c);}
+ return [x+dir*scale*(27*c-7.7*s),y+scale*(27*s+7.7*c)];
+}
+// Spout tip of each hand tool, matching the geometry drawGear paints.
+// Used to place the pourer by the water's current size for every tool,
+// not just the basic can.
+function gearSpout(shape,x,y,dir,scale,grip,active){
+ if(shape==='bucket'){
+  const a=active?.33:.11,c=Math.cos(a),s=Math.sin(a);
+  return [x+dir*scale*(27*c-12*s),y+scale*(27*s+12*c)];
+ }
+ if(shape==='hose'){
+  const tilt=active?.30:.06,c=Math.cos(tilt),s=Math.sin(tilt);
+  return [x+dir*scale*(40*c-3.5*s),y+scale*(40*s+3.5*c)];
+ }
+ return canSpout(x,y,dir,scale,grip,active);
+}
+function targetPour(id,water){
+ // Each person uses a different bend of the same waterline.
+ const room=clamp((water.span-55)/260);
+ const u={mina:.38-.10*room,mizu:.19,papa:.73,mama:.60+.10*room}[id];
+ const [a,b]=sectionAt(water,u);
+ const place={mina:.45,mizu:.83,papa:.83,mama:.43}[id];
+ return [water.left+water.span*u,a+(b-a)*place];
+}
+function drawWateringFall(t,fall,phase,strength){
+ const {point,end,hit,landing,scale}=fall;
+ ctx.save();ctx.lineCap='round';
+ // Individual threads spread away from a small multi-hole rose, with
+ // longer droplets near the bottom as the water accelerates.
+ for(let k=-2;k<=2;k++){
+  const track=(u)=>{
+   const [x,y]=point(end*u);
+   const spread=k*(.64+2.15*u)*Math.min(1.3,scale);
+   return [x+spread,y+spread*.23];
+  };
+  for(let j=0;j<8;j++){
+   const u=((t*2.55+phase+j/8+(k+2)*.027)%1+1)%1;
+   const v=Math.max(0,u-(.037+.020*u)),p=track(v),q=track(u);
+   ctx.globalAlpha=strength*(.74-.26*u+(1-Math.abs(k)/2)*.08);
+   ctx.strokeStyle=k%2?'#bbdef0':'#e5f4f1';
+   ctx.lineWidth=(.54+.28*Math.min(1.35,scale))*(1-.16*u);
+   ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();
+  }
+ }
+ const [x,y]=landing;
+ if(hit){
+  const ripple=((t*3+phase)%1+1)%1;
+  ctx.globalAlpha=strength*.37*(1-ripple);
+  ctx.strokeStyle='#d7f6ff';ctx.lineWidth=.62;ctx.beginPath();
+  ctx.ellipse(x,y,1.1+ripple*4,0.5+ripple*1.5,0,0,Math.PI*2);ctx.stroke();
+ }else{
+  ctx.globalAlpha=strength*.22;
+  ctx.fillStyle='#4e3e35';ctx.beginPath();ctx.ellipse(x,y,2.8,1.05,0,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
+// The shoreline is registered to valley.webp, in image coordinates, rather
+// than a screen-space oval. Each column is a cross-section of the same bowl:
+// first flooded level, valley floor, far rim and near rim.
+const BASIN_ART_H=360, BASIN_ART_TOP=282-BASIN_ART_H*.93;
+const BASIN_SECTIONS=[
+ //    x    level    floor   far    near
+ [ .064,  1.04,     .609, .588, .658],
+ [ .100,   .97,     .644, .567, .688],
+ [ .143,   .82,     .680, .541, .723],
+ [ .188,   .63,     .704, .524, .751],
+ [ .237,   .49,     .718, .518, .776],
+ [ .290,   .34,     .729, .508, .807],
+ [ .354,   .23,     .738, .509, .841],
+ [ .410,   .14,     .746, .508, .861],
+ [ .463,   .06,     .749, .513, .873],
+ [ .524,   0,       .746, .513, .878],
+ [ .584,   .045,    .745, .518, .882],
+ [ .645,   .13,     .738, .509, .881],
+ [ .694,   .24,     .732, .508, .874],
+ [ .758,   .38,     .723, .503, .861],
+ [ .818,   .51,     .708, .508, .839],
+ [ .873,   .67,     .692, .520, .809],
+ [ .921,   .81,     .672, .534, .769],
+ [ .959,   .92,     .649, .559, .724],
+ [ .989,  1.04,     .625, .585, .683]
+];
+const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
+const artY=y=>BASIN_ART_TOP+BASIN_ART_H*y;
+function mixAnchors(a,k,k0,k1=0,start=1,end=a.length-1){
+ for(let i=start;i<=end;i++){
+  const p=a[i-1],q=a[i],f=(k-p[k0])/(q[k0]-p[k0]);
+  if(f>=0&&f<=1)return p[k1]+(q[k1]-p[k1])*f;
+ }
+ return k<=a[start-1][k0]?a[start-1][k1]:a[end][k1];
+}
+const VOLUME_TO_LEVEL=[[0,0],[2,.019],[1500,.055],[20000,.13],[1000000,.25],[5000000,.38],[20000000,.59],[50000000,.77],[80000000,.91],[100000000,1]];
+function smoothProfile(k){
+ const s=BASIN_SECTIONS;
+ const sec=(i,j)=>(s[j][k]-s[i][k])/(s[j][0]-s[i][0]);
+ return s.map((p,i)=>{
+  if(!i)return sec(0,1);
+  if(i===s.length-1)return sec(i-1,i);
+  const a=sec(i-1,i),b=sec(i,i+1);
+  return a*b>0?2*a*b/(a+b):0;
+ });
+}
+const BASIN_TANGENTS=[null,...[1,2,3,4].map(smoothProfile)];
+function basinSegment(x){
+ let i=1;
+ while(i<BASIN_SECTIONS.length-1&&x>BASIN_SECTIONS[i][0])i++;
+ const a=BASIN_SECTIONS[i-1],b=BASIN_SECTIONS[i],dx=b[0]-a[0],t=clamp((x-a[0])/dx);
+ return [i,a,b,dx,t*t*(3-2*t),t*(1-t)*(1-t),-t*t*(1-t)];
+}
+function profile(q,k){
+ const [i,a,b,dx,t,v,w]=q,m=BASIN_TANGENTS[k];
+ return a[k]+(b[k]-a[k])*t+dx*(v*m[i-1]+w*m[i]);
+}
+function floodedTip(h,isLeft){
+ let inside=.524,outside=isLeft?BASIN_SECTIONS[0][0]:BASIN_SECTIONS.at(-1)[0];
+ for(let i=0;i<24;i++){
+  const m=(inside+outside)/2;
+  if(profile(basinSegment(m),1)<=h)inside=m;else outside=m;
+ }
+ return 420*inside;
+}
+function waterGeometry(litres){
+ const l=clamp(litres,0,1e8),h=mixAnchors(VOLUME_TO_LEVEL,l,0,1);
+ const left=floodedTip(h,true),right=floodedTip(h,false);
+ return {h,left,right,span:right-left,wy:artY(.746),far:artY(.47),near:artY(.9)};
+}
+
+const WATER_STEP=1000000;
+const levelLitres=l=>l<WATER_STEP?l:Math.floor(l/WATER_STEP)*WATER_STEP;
+let paintedLitres=null,lastWaterFrame=0;
+function animatedWater(l,now){
+ const goal=levelLitres(l);
+ if(paintedLitres===null||goal<paintedLitres)paintedLitres=goal;
+ if(goal>paintedLitres){
+  paintedLitres+=(goal-paintedLitres)*(1-Math.exp(-Math.max(0,now-lastWaterFrame)/175));
+  if(goal-paintedLitres<15)paintedLitres=goal;
+ }
+ lastWaterFrame=now;
+ return waterGeometry(paintedLitres);
+}
+function sectionAt(g,u){
+ const x=(g.left+g.span*clamp(u))/420,q=basinSegment(x);
+ const min=profile(q,1),floor=profile(q,2);
+ const depth=Math.pow(clamp((g.h-min)/Math.max(.21,1-min)),.55);
+ const far=profile(q,3),near=profile(q,4);
+ // Low-amplitude curves are fixed to the terrain, not to the water's width.
+ const notch=(Math.sin(x*49+1)+.36*Math.sin(x*103-1.3))*.0017;
+ return [artY(floor+(far-floor+notch)*depth),artY(floor+(near-floor+notch*.60)*depth),depth];
+}
+
+const shoreAt=(g,u)=>sectionAt(g,u)[0];
+const frontAt=(g,u)=>sectionAt(g,u)[1];
+function waterPath(g){
+ const steps=96;
+ ctx.beginPath();ctx.moveTo(g.left,shoreAt(g,0));
+ for(let i=1;i<=steps;i++)ctx.lineTo(g.left+g.span*i/steps,shoreAt(g,i/steps));
+ for(let i=steps;i>=0;i--)ctx.lineTo(g.left+g.span*i/steps,frontAt(g,i/steps));
+ ctx.closePath();
+}
+function familyShore(id,g){
+ const papa=id==='papa',p0=FAMILY_BASE[id].x;
+ const k=clamp((g.h-(papa?.19:.33))/.66),step=k*k*(3-2*k);
+ const x=Math.min(papa?374:390,p0+(papa?91:12)*step);
+ const u=(x-g.left)/g.span;
+ // Follow the near bank around its right bend. Never snap the character
+ // across the lake to the opposite shore when their spot gets wet.
+ const y=FAMILY_GROUND+(papa?FAMILY_FRONT.papa:0)-step*(papa?32:18);
+ const bank=u>=0&&u<=1?frontAt(g,u)+10:-Infinity;
+ const boots=Math.max(y,bank);
+ const near={x,y:boots,size:1-clamp((FAMILY_GROUND-boots)/94)*.45};
+ if(papa)return near;
+ // At high water the near right bend is too narrow for both adults and
+ // Mama ends up hidden behind Papa. She retreats along the shore to the
+ // far bank (top right of the lake), pouring over the water from there.
+ const fb0=clamp((step-.25)/.35),fb=fb0*fb0*(3-2*fb0);
+ if(fb<=0)return near;
+ const farX=300,fu=(farX-g.left)/g.span;
+ const farY=sectionAt(g,fu)[0]-6;
+ return {x:near.x+(farX-near.x)*fb,y:near.y+(farY-near.y)*fb,size:near.size+(.82-near.size)*fb};
+}
+function footOnLeft(id,g){
+ const child=id==='mizu',x=FAMILY_BASE[id].x;
+ // Both stand on the foreground grass lip, rather than walking off frame.
+ return {x,y:child?FAMILY_GROUND:artY(.90),size:1};
+}
+let lakeGrain=null;
+function paintedGrain(){
+ if(lakeGrain)return lakeGrain;
+ const c=document.createElement('canvas');c.width=540;c.height=340;
+ const ink=c.getContext?.('2d');if(!ink)return null;
+ let seed=17291;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+ const inks=['#fff5db24','#d3eaf432','#152d512c','#e8c5a222','#244d692a','#bbcbe821'];
+ for(let i=0;i<10600;i++){
+  const x=rand()*540,y=rand()*340,w=(.5+rand()*2.5)*(1+y/420);
+  ink.fillStyle=inks[i%inks.length];ink.fillRect(x,y,w,.5+rand()*.85);
+ }
+ lakeGrain=c;return c;
+}
+let depthInk=null,depthKey=-1;
+function depthPaint(g){
+ const quality=g.h<.1?.00013:.0012;
+ const key=Math.floor(g.h/quality)*quality;
+ if(depthInk&&depthKey===key)return depthInk;
+ const w=256,h=120;
+ if(!depthInk){depthInk=document.createElement('canvas');depthInk.width=w;depthInk.height=h;}
+ const brush=depthInk.getContext('2d');if(!brush?.createImageData)return null;
+ const ink=brush.createImageData(w,h);if(!ink?.data)return null;const d=ink.data;
+ for(let x=0;x<w;x++){
+  const u=((x+.5)*420/w-g.left)/g.span;
+  const [a,b,volume]=sectionAt(g,u),chord=Math.max(1,b-a);
+  for(let y=0;y<h;y++){
+   const yy=g.far-9+(y+.5)*(g.near-g.far+18)/h;
+   const f=clamp((yy-a)/chord),edge=Math.min(yy-a,b-yy);
+   const d0=clamp(edge/(4+14*f));
+   const shelf=d0*d0*(3-2*d0);
+   const deep=shelf*clamp(.20+volume*.94);
+   const warm=clamp((1-Math.abs((x/w-.65)*4))*(1-f)*.44);
+   const bank=clamp(1-(yy-a)/6)*(1-f)*.58;
+   const i=(x+w*y)*4;
+   d[i]=89-67*deep+22*warm-13*bank;
+   d[i+1]=124-60*deep+16*warm-19*bank;
+   d[i+2]=122-22*deep+8*warm-15*bank;
+   d[i+3]=87+164*deep+32*bank;
+  }
+ }
+ brush.putImageData(ink,0,0);depthKey=key;return depthInk;
+}
+let slopeInk=null;
+function slopeLighting(){
+ if(slopeInk)return slopeInk;
+ const c=document.createElement('canvas');c.width=420;c.height=BASIN_ART_H;
+ const light=c.getContext('2d');if(!light?.createImageData)return null;
+ const ink=light.createImageData(c.width,c.height);if(!ink?.data)return null;
+ for(let x=0;x<420;x++){
+  const u=x/420,q=basinSegment(u),floor=profile(q,2);
+  const rimFar=profile(q,3)-.045, rimNear=profile(q,4)+.009;
+  const cross=profile(q,1);
+  for(let y=0;y<c.height;y++){
+   const v=(y+.5)/c.height;if(v<rimFar||v>rimNear||cross>1.02)continue;
+   const back=v<floor, span=Math.max(.032,back?floor-rimFar:rimNear-floor);
+   const d=clamp(Math.abs(v-floor)/span), edge=clamp((1-d)*9);
+   const side=clamp((1.02-cross)*17);
+   const wall=d*d*(3-2*d);
+   const coolBank=clamp((u-.51)*3.8);
+   const shade=(back?.23:.14)*wall + .31*coolBank*Math.exp(-((d-.66)**2)/.10)
+        + .13*Math.exp(-((v-floor)**2)/.011);
+   const glow=clamp((.62-u)*2.2)*wall*(back?.30:.16);
+   const pigment=.94+.06*Math.sin(x*.73+y*.95);
+   const i=(y*420+x)*4;
+   ink.data[i]=37+193*glow;ink.data[i+1]=36+144*glow;ink.data[i+2]=91+13*glow;
+   ink.data[i+3]=255*clamp(shade+glow*.28)*edge*side*pigment;
+  }
+ }
+ light.putImageData(ink,0,0);slopeInk=c;return c;
+}
+function paintBasinLight(){
+ const layer=slopeLighting();if(layer)ctx.drawImage(layer,0,BASIN_ART_TOP,420,BASIN_ART_H);
+}
+function moonOnWater(g,t){
+ if(g.span<80)return;
+ const moonX=354,u=(moonX-g.left)/g.span;if(u<=0||u>=1)return;
+ const [back,front]=sectionAt(g,u),len=front-back;if(len<6)return;
+ ctx.save();ctx.lineCap='round';
+ for(let i=0;i<24;i++){
+  const d=(i+1)/25,y=back+len*d,drift=Math.sin(i*2.19+t*.93),x=moonX+(d*2+1)*drift;
+  const w=(2+9*d)*(.5+.5*Math.sin(i*1.71)**2);
+  ctx.globalAlpha=(.25+.38*Math.sin(d*Math.PI))*(.68+.32*Math.sin(i*.7+t)**2);
+  ctx.strokeStyle=i%3===0?'#fff3cda8':'#ebc39776';ctx.lineWidth=.33+.57*d;
+  ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x,y+drift*.38,x+w,y);ctx.stroke();
+ }
+ ctx.restore();
+}
+let reflectedValley=null;
+function reflectionImage(){
+ if(reflectedValley)return reflectedValley;
+ const layer=document.createElement('canvas');layer.width=630;layer.height=220;
+ const c=layer.getContext('2d');if(!c)return null;
+ const w=dawnArt.naturalWidth,h=dawnArt.naturalHeight;
+ c.translate(0,220);c.scale(1,-1);
+ c.filter='blur(.75px)';c.drawImage(dawnArt,0,h*.146,w,h*.36,0,0,630,220);
+ reflectedValley=layer;return layer;
+}
+function paintWater(g,t,stage){
+ const {left,span,far,near}=g,deep=near-far;
+ waterPath(g);ctx.save();ctx.clip();
+ const ink=depthPaint(g);
+ if(ink){ctx.drawImage(ink,0,far-9,420,deep+18);}
+ else{ctx.fillStyle='#315e75bb';ctx.fillRect(0,far-9,420,deep+18);}
+ if(isReady(dawnArt)&&span>28){
+  const ref=reflectionImage();
+  if(ref){
+   const mirror=shoreAt(g,.5),band=BASIN_ART_H*.36*(.69+.37*g.h);
+   // Wave refraction is subtle, and increases as the surface comes nearer.
+   const reflectionStrength=.28+.27*g.h;
+   const n=36,bh=band/n,src=ref.height/n;
+   for(let j=0;j<n;j++){
+    const m=j/n,shift=Math.sin(t*1.2+j*.96)*(.18+.96*m)+Math.sin(j*.55+t*.66)*(.2+.58*m);
+    ctx.globalAlpha=reflectionStrength*(1-.77*m*m);
+    ctx.drawImage(ref,0,j*src,ref.width,Math.min(src+.12,ref.height-j*src),shift,mirror+j*bh,420,bh+.10);
+   }
+   ctx.globalAlpha=1;
+  }
+ }
+ moonOnWater(g,t);
+ const glint=ctx.createRadialGradient(352,artY(.60),1,352,artY(.60),102);
+ glint.addColorStop(0,'#f5c7ad34');glint.addColorStop(.7,'#edd8be08');glint.addColorStop(1,'#00000000');
+ ctx.fillStyle=glint;ctx.fillRect(0,far-10,420,deep+20);
+ const grain=paintedGrain();
+ if(grain){ctx.globalAlpha=.38;ctx.drawImage(grain,0,far-10,420,deep+20);ctx.globalAlpha=1;}
+ for(let i=0;i<Math.min(118,Math.ceil(span*.30));i++){
+  const u=(i*.618033+t*(.0015+i%4*.0012))%1,x=left+u*span;
+  const a=(i*.39119)%1,[top,bottom]=sectionAt(g,u),y=top+(bottom-top)*a;
+  const len=(2+(i%13)*1.9)*(.24+a*1.34),bend=Math.sin(t*.9+i)*.78;
+  const flash=.55+.45*Math.sin(t*1.2+i*2.4)**2;
+  ctx.globalAlpha=flash;ctx.lineCap='round';ctx.lineWidth=.25+(i%5)*.095+a*.22;
+  ctx.strokeStyle=i%11===0?'#e8ccb494':i%3===0?'#bad7d869':i%3===1?'#14294f5f':'#aec4ce49';
+  ctx.beginPath();ctx.moveTo(x-len*.5,y);ctx.bezierCurveTo(x-len*.2,y+bend-.56,x+len*.15,y-.28,x+len*.53,y+bend);ctx.stroke();
+ }
+ ctx.globalAlpha=1;
+ // Thin, discontinuous wind ripples lap onto the existing shallows.
+ for(let i=0;i<43&&span>43;i++){
+  const u=(i*.618033)%1,u2=Math.min(.997,u+.024+(i%4)*.007);
+  const farSide=i%4!==0,edge=farSide?shoreAt:frontAt;
+  const off=(farSide?1:-1)*(1+(i%4)*.80);
+  ctx.strokeStyle=i%5===0?'#f3d6ae76':i%3===0?'#c7d4c36b':'#36464979';
+  ctx.lineWidth=.39+(i%4)*.15;ctx.beginPath();
+  ctx.moveTo(left+span*u,edge(g,u)+off);ctx.quadraticCurveTo(left+span*(u+u2)*.5,edge(g,(u+u2)*.5)+off+Math.sin(t+i)*.38,left+span*u2,edge(g,u2)+off);ctx.stroke();
+ }
+ ctx.restore();
+}
+
+function jetAim(id,sx,dir,left,right,where){
+ const target=left+(right-left)*(id==='papa'?.29:where);
+ return dir<0?Math.min(target,sx-19):Math.max(target,sx+19);
+}
+function pourFoot(id,water,art,gx,gy,lean,scale,grip,h,bob,active,aimOverride=null,baked=false,shape='can'){
+ const r=FAMILY_BASE[id],aim=aimOverride||targetPour(id,water);
+ const far=id==='mina'||id==='mama';
+ const hh=far?h*.80:h;
+ const paintH=hh+bob,w=hh*art.naturalWidth/art.naturalHeight;
+ // Baked pour art: gx/gy already mark the spout outlet in the image, so the
+ // outlet offset from the feet is the point itself (no procedural can tip).
+ const handX=(gx-.5)*w+paintH*(1-gy)*lean,handY=-paintH*(1-gy);
+ const [ox,oy]=baked?[handX,handY]:gearSpout(shape,handX,handY,r.direction,scale,grip,active);
+ const close=1-clamp(water.span/190);
+ const run={mina:34+22*close,mizu:15,papa:15,mama:35+30*close}[id];
+ const descent={mina:45+19*close-FAMILY_FRONT.mina,mizu:32-FAMILY_FRONT.mizu,papa:40-FAMILY_FRONT.papa,mama:54+24*close-FAMILY_FRONT.mama}[id];
+ let footX=aim[0]-r.direction*run-ox;
+ let footY=aim[1]-descent-oy;
+ const shoreU=(footX-water.left)/water.span;
+ if(shoreU>=0&&shoreU<=1){
+  const [back,front]=sectionAt(water,shoreU);
+  if(far)footY=Math.min(footY,back-9);
+  else if(footY<front+7&&front+7+oy<=aim[1]-9)footY=front+7;
+ }
+ return {aim,footX,footY,h:hh};
+}
+function drawFamilyMember(id,p,footY,h,bob,t,g,active,strength,left,right,wy,water=null){
+ const r=FAMILY_BASE[id];
+ const bakedArt=(id==='papa'&&active)?PAPA_POUR[S.tool]:null;
+ const baked=!!(bakedArt&&isReady(bakedArt.im));
+ const canPose=!baked&&active&&g.shape==='can'&&isReady(r.pourTurn),turn=!baked&&isReady(r.turn);
+ const art=baked?bakedArt.im:canPose?r.pourTurn:turn?r.turn:r.im;
+ if(!isReady(art))return null;
+ const gx=baked?bakedArt.outlet[0]:canPose?r.pourX:turn?r.turnX:r.gx,gy=baked?bakedArt.outlet[1]:canPose?r.pourY:turn?r.turnY:r.gy;
+ const lean=(active&&!g.sky?.048:0)*r.direction+(g.sky?.008:.014)*Math.sin(t*2.7+(p?.offset||0)*7);
+ const scale=g.size*(id==='papa'||id==='mama'?.96:id==='mina'?.84:.78);
+ const grip=baked?false:canPose||(id==='papa'&&turn);
+ let footX=p?.bankX??r.x,aim=null;
+ if(!g.sky&&water?.span>1){
+  let pose=pourFoot(id,water,art,gx,gy,lean,scale,grip,h,bob,active,null,baked,g.shape);
+  // A far-bank pourer can land right behind the near partner when their
+  // aim points converge (Mama behind Papa, Mina behind Mizu), leaving
+  // only a sliver of them visible. If the two sprite boxes overlap,
+  // slide the far member sideways along the bank until they clear the
+  // partner. The aim stays put, so the fall still lands on the same
+  // water point; only the stance moves.
+  const partner=id==='mina'?'mizu':id==='mama'?'papa':null;
+  if(partner&&(partner==='mizu'||S.helpers.includes('papa'))){
+   const pr=FAMILY_BASE[partner],pBakedArt=partner==='papa'?PAPA_POUR[S.tool]:null;
+   const pBaked=!!(pBakedArt&&isReady(pBakedArt.im));
+   const pArt=pBaked?pBakedArt.im:isReady(pr.turn)?pr.turn:pr.im;
+   if(isReady(pArt)){
+    const pH=partner==='mizu'?FAMILY_HEIGHT.mizu:FAMILY_HEIGHT.papa*familyShore('papa',water).size;
+    const pScale=g.size*(partner==='papa'?.96:.78);
+    const pPose=pourFoot(partner,water,pArt,pBaked?pBakedArt.outlet[0]:(pr.turnX??pr.gx),pBaked?pBakedArt.outlet[1]:(pr.turnY??pr.gy),0,pScale,partner==='papa'&&!pBaked,pH,0,true,null,pBaked,g.shape);
+    const pW=pPose.h*pArt.naturalWidth/pArt.naturalHeight;
+    const myW=pose.h*art.naturalWidth/art.naturalHeight;
+    const xOverlap=Math.min(pose.footX+myW/2,pPose.footX+pW/2)-Math.max(pose.footX-myW/2,pPose.footX-pW/2);
+    const yOverlap=Math.min(pose.footY,pPose.footY)-Math.max(pose.footY-pose.h,pPose.footY-pPose.h);
+    if(xOverlap>2&&yOverlap>6){
+     const dirn=id==='mama'?1:-1;
+     const clear=pPose.footX+dirn*(pW/2+myW/2+4);
+     pose={...pose,footX:clamp(clear,myW/2+2,420-myW/2-2)};
+    }
+   }
+  }
+  aim=pose.aim;footX=pose.footX;footY=pose.footY;h=pose.h;
+ }
+ const fig=lakeSprite(art,footX,footY,h,bob,lean);
+ if(!fig||g.sky)return fig;
+ const x=fig.left+fig.w*gx+fig.h*(1-gy)*fig.lean,y=fig.top+fig.h*gy;
+ const [sx,sy]=baked?[x,y]:drawGear(g,x,y,footY,r.direction,scale,t,active,grip);
+ if(strength>0){
+   if(g.shape==='can')drawWateringFall(t,wateringFall(sx,sy,r.direction,footY,scale,water,aim),p?.offset||0,strength);
+   else if(aim){
+    // Placed by the water's size: the fall lands on this pourer's own
+    // aim point on the current water, like the basic can.
+    let tx=aim[0];
+    // A jet must leave along the spout first: if the aim is almost under
+    // the tip, push the target out in the facing direction so the stream
+    // shoots out instead of dribbling straight down (user check 2026-12-10).
+    if(g.flow==='jet'&&Math.abs(tx-sx)<30)tx=sx+r.direction*30;
+    gearWater(t,g,sx,sy,tx,aim[1],p?.offset||0,strength);
+   }
+   else{
+    const target=g.flow==='jet'?jetAim(id,sx,r.direction,left,right,r.where):left+(right-left)*r.where;
+    gearWater(t,g,sx,sy,target,wy+(id==='mizu'?10:id==='papa'&&g.flow==='jet'?6:8),p?.offset||0,strength);
+   }
+ }
+ return fig;
+}
+function drawHelpers(t,left,right,wy,gear,papaPos,mamaPos,minaPos,mamaSpeaking,niiSpeaking,water=null){
+ const positions={papa:papaPos,mama:mamaPos,mina:minaPos};
+ for(const [id,p] of Object.entries(HELP_VISUAL).sort(([a],[b])=>positions[a].y-positions[b].y)){
+   if(S.ended||!S.helpers.includes(id)||(id==='mama'&&mamaSpeaking)||(id==='mina'&&niiSpeaking))continue;
+   const wobble=Math.sin(t*(id==='papa'?5:4.1)+p.offset*9)*(id==='papa'?.8:1.15);
+   const rig=FAMILY_BASE[id],pos=id==='papa'?papaPos:id==='mama'?mamaPos:minaPos;
+   const h=FAMILY_HEIGHT[id]*pos.size;
+   if(isReady(rig.im)){
+    drawFamilyMember(id,{...p,bankX:pos.x},pos.y,h,wobble,t,gear,true,1,left,right,wy,water);
+    continue;
+   }
+   if(gear.sky)continue;
+   const fallback={...p,...pos};
+   const fig=lakeSprite(helperArt[id],fallback.x,fallback.y,h,wobble);
+   if(!fig)continue;
+   const x=fig.left+fig.w*p.sx,y=fig.top+fig.h*p.sy;
+   helperWater(t,id,x,y,left+(right-left)*p.where,wy+8,p.offset);
+ }
+ if(!S.ended&&S.helpers.includes('fish')){
+   const fx=left+(right-left)*.56+Math.sin(t*2)*11,fy=wy+3-Math.pow(Math.max(0,Math.sin(t*1.7)),2)*16;
+   fish(fx,fy,.94,Math.cos(t*2)<0);
+   helperWater(t,'fish',fx+5,fy,left+(right-left)*.60,wy+8,.25);
+ }
+ if(!S.ended&&helperActive('moon2')){
+   helperWater(t,'moon',310,72,left+(right-left)*.7,wy+7,.63);
+ }
+}
+function fish(x,y,scale,flip){
+ ctx.save();ctx.translate(x,y);ctx.scale(flip?-scale:scale,scale);
+ const col=ctx.createLinearGradient(0,-7,0,7);col.addColorStop(0,'#ffc47a');col.addColorStop(1,'#de6851');
+ ctx.fillStyle=col;ctx.strokeStyle='#784b43';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-8,0);ctx.quadraticCurveTo(-14,-7,-17,-3);ctx.lineTo(-16,5);ctx.quadraticCurveTo(-12,7,-8,1);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.ellipse(0,0,10,6.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#fff7d5';ctx.beginPath();ctx.ellipse(4,-2,3,3,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#3a3546';ctx.beginPath();ctx.arc(5,-2,1.25,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+function drawSkyMagic(t,g,left,right,wy,elapsed,hudEnd){
+ const fresh=elapsed>=0&&elapsed<1.05;
+ const active=fresh||S.helpers.some(id=>id==='mina'||id==='mama'||id==='papa');
+ const power=fresh?.72+.28*Math.max(0,1-elapsed):active?.40:0;
+ const moon=g.sky==='moon',dream=g.sky==='dream',dance=g.sky==='dance';
+ const span=right-left,cx=left+span*.56;
+ const cy=Math.min(wy-66,Math.max(70,hudEnd+(dream?59:35)))+Math.sin(t*1.55)*2;
+ const width=moon?55:dream?88:dance?110:126;
+ ctx.save();
+ const soft=ctx.createRadialGradient(cx,cy,6,cx,cy,width*.77);
+ soft.addColorStop(0,g.color+(active?'a9':'60'));soft.addColorStop(1,g.color+'00');ctx.fillStyle=soft;
+ ctx.fillRect(cx-width,cy-width,width*2,width*2);
+ function cloud(x,y,scale){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  const grad=ctx.createLinearGradient(0,-22,0,18);grad.addColorStop(0,'#f7f1fd');grad.addColorStop(.55,g.color);grad.addColorStop(1,'#616b9c');
+  gearFill(()=>{ctx.moveTo(-42,11);ctx.bezierCurveTo(-60,6,-51,-15,-32,-12);ctx.bezierCurveTo(-26,-31,-4,-33,7,-18);ctx.bezierCurveTo(18,-30,41,-19,42,-7);ctx.bezierCurveTo(61,-12,67,13,43,16);ctx.bezierCurveTo(16,23,-18,18,-42,11);ctx.closePath();},grad,'#b9d4ecaa',1.1);
+  gearLine(()=>{ctx.moveTo(-34,6);ctx.quadraticCurveTo(-23,13,-13,9);ctx.moveTo(11,10);ctx.quadraticCurveTo(26,16,37,8);},'#f3effc99',1.1);
+  ctx.restore();
+ }
+ let spout;
+ if(dance){cloud(cx-29,cy+1,.63);cloud(cx+30,cy-5,.56);}
+ else if(moon){
+  const grad=ctx.createLinearGradient(cx-20,cy-25,cx+25,cy+18);grad.addColorStop(0,'#fff8d2');grad.addColorStop(1,'#efad59');
+  gearFill(()=>{ctx.moveTo(cx+7,cy-28);ctx.bezierCurveTo(cx-16,cy-13,cx-2,cy+23,cx+26,cy+15);ctx.bezierCurveTo(cx+4,cy+44,cx-32,cy+21,cx-29,cy-3);ctx.quadraticCurveTo(cx-26,cy-25,cx+7,cy-28);ctx.closePath();},grad,'#ffecac',1.3);
+ }else if(dream){
+   cloud(cx-20,cy+24,.73);
+   spout=drawGear({shape:'can',color:'#9671b5',skyTilt:active?.51:.18},cx-39,cy-47,cy,1,2.4,t,active);
+ }else cloud(cx,cy,1.12);
+ for(let i=0;i<(dance?13:8);i++){
+   const a=t*.68+i*2.39,r=width*(.38+(i%4)*.13);
+   gleam(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.29,1.3+(i%3)*.75,g.color);
+ }
+ if(power){
+   const ax=spout?.[0]??cx,ay=spout?.[1]??(cy+14);
+   for(let i=0;i<(moon?32:dream?56:dance?43:65);i++){
+      const p=((t*(dream?1.72:1.18)+i*.0727)%1),lane=(Math.sin(i*10.21)+1)*.5;
+      const endX=left+span*(.13+lane*.76), fromX=ax+(lane-.5)*width*(dream?.23:moon?.40:.86);
+      const x=fromX+(endX-fromX)*p+(moon?Math.sin(p*9+i*.4)*5:0);
+      const endY=wy+5+Math.sin(i*4.5)*3,y=ay+(endY-ay)*p;
+      const col=i%7===0&&(moon||dream)?'#fff2be':i%3===0?'#edfbff':g.color;
+      ctx.globalAlpha=power*(.32+.62*Math.sin(Math.PI*p));
+      gearLine(()=>{ctx.moveTo(x+(fromX-endX)*.035,y-(dream?10:7));ctx.lineTo(x,y);},col,dream?2.4:1.35);
+      if(p>.92){ctx.globalAlpha=power*.55;ctx.beginPath();ctx.ellipse(endX,endY,2+(p-.92)*50,1.45,0,0,Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=.75;ctx.stroke();}
+   }
+ }
+ ctx.restore();
 }
 function draw(){
-  requestAnimationFrame(draw);
-  const t=performance.now()/1000;
-  const frac=Math.min(1,S.poured/needed());
-  const dawn=S.ended?1:frac*.25;
-  // sky
-  const g=ctx.createLinearGradient(0,0,0,430);
-  g.addColorStop(0,'rgb('+Math.round(27+dawn*120)+','+Math.round(38+dawn*80)+','+Math.round(83+dawn*30)+')');
-  g.addColorStop(1,'rgb('+Math.round(58+dawn*140)+','+Math.round(74+dawn*90)+','+Math.round(138)+')');
-  ctx.fillStyle=g;ctx.fillRect(0,0,420,430);
-  for(const s of starsBg){ctx.globalAlpha=(1-dawn)*(.5+.5*Math.sin(t*1.4+s.tw));ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();}
-  ctx.globalAlpha=1;
-  // moon / sun
-  ctx.fillStyle=S.ended?'#ffd93b':'#fdf6d8';ctx.beginPath();ctx.arc(356,64,S.ended?30:24,0,7);ctx.fill();
-  if(!S.ended){ctx.fillStyle='#2c3a75';ctx.beginPath();ctx.arc(368,56,20,0,7);ctx.fill();}
-  // rain boost visuals
-  if(Date.now()<rainUntil){
-    ctx.fillStyle='rgba(230,238,250,.92)';
-    ctx.beginPath();ctx.ellipse(150,52,52,17,0,0,7);ctx.ellipse(196,44,40,14,0,0,7);ctx.ellipse(108,45,34,12,0,0,7);ctx.fill();
-    ctx.strokeStyle='rgba(160,215,255,.75)';ctx.lineWidth=2;
-    for(let i=0;i<44;i++){const rx=(i*53+t*290)%430,ry=(i*97+t*520)%380;ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-3,ry+13);ctx.stroke();}
+ requestAnimationFrame(draw);
+ if(document.body?.classList.contains('on-cover'))return;
+ const now=performance.now(),t=now/1000;
+ const cw=cv.clientWidth||420,ch=cv.clientHeight||350,dpr=typeof devicePixelRatio==='number'?Math.min(2,devicePixelRatio):1;
+ const pixelsW=Math.round(cw*dpr),pixelsH=Math.round(ch*dpr);
+ if(cv.width!==pixelsW||cv.height!==pixelsH){cv.width=pixelsW;cv.height=pixelsH;}
+ const z=Math.min(cw/420,ch/410), W=cw/z,H=ch/z;
+ const dock=($('lakeDock').offsetHeight||140)/z;
+ const bank=cw===420&&ch===350?282:Math.max(156,Math.min(H*.76,H-dock-7/z));
+ ctx.setTransform(z*dpr,0,0,z*dpr,0,0);
+ const f=Math.min(1,S.poured/needed()),elapsed=(now-lastTapAt)/1000;
+ const water=animatedWater(S.poured,now);
+ // Keep the lip just above the controls. The art and every shoreline
+ // share a transform, so the wet/dry boundary stays put on any screen.
+ const sceneWidth=W,sceneX=0;
+ const sx=sceneWidth/420,sy=bank/(282-BASIN_ART_TOP);
+ const sceneTop=-BASIN_ART_TOP*sy;
+ const backdrop=ctx.createLinearGradient(0,0,0,H);
+ backdrop.addColorStop(0,'#263f79');backdrop.addColorStop(.55,'#69734b');backdrop.addColorStop(1,'#1c302d');
+ ctx.fillStyle=backdrop;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(sceneX,sceneTop);ctx.scale(sx,sy);
+ if(isReady(dawnArt)){
+  ctx.drawImage(dawnArt,0,BASIN_ART_TOP,420,BASIN_ART_H);
+  paintBasinLight();
+  const from=artY(.956),end=artY(1);
+  const fade=ctx.createLinearGradient(0,from,0,end);
+  fade.addColorStop(0,'#18283100');fade.addColorStop(1,'#24352c');
+  ctx.fillStyle=fade;ctx.fillRect(0,from,420,end-from);
+ }
+ const {left,right,wy}=water,papaPos=familyShore('papa',water),mamaPos=familyShore('mama',water),mizuPos=footOnLeft('mizu',water),minaPos=footOnLeft('mina',water);
+ if(S.poured>0){
+  paintWater(water,t,f);
+  ctx.save();waterPath(water);ctx.clip();
+  if(S.poured>=2){
+   const schools=S.poured>=800000?3:1;
+   for(let i=0;i<schools;i++){
+     const wave=t*.95+i*2,x=left+19+(right-left-32)*(.48+.36*Math.sin(wave));
+     ctx.globalAlpha=1-.47*f;
+     fish(x,wy+3+i*4+Math.sin(t*2+i)*1.7,.69-.34*f,Math.cos(wave)<0);
+     ctx.globalAlpha=1;
+   }
   }
-  // hills + basin
-  ctx.beginPath();ctx.moveTo(0,430);ctx.lineTo(0,300);
-  ctx.quadraticCurveTo(90,268,150,330);
-  ctx.quadraticCurveTo(215,378,285,330);
-  ctx.quadraticCurveTo(350,272,420,306);ctx.lineTo(420,430);ctx.closePath();
-  const tg=ctx.createLinearGradient(0,260,0,430);tg.addColorStop(0,'#7d6ba8');tg.addColorStop(1,'#453a75');
-  ctx.fillStyle=tg;ctx.fill();
-  // water: level by log progress
-  const lvl=Math.pow(frac,0.42); // early puddle, then grows
-  const wy=368-lvl*58, wx0=150+(1-lvl)*46, wx1=285-(1-lvl)*40;
-  if(S.poured>0){
-    ctx.beginPath();
-    ctx.moveTo(wx0,wy+8);
-    ctx.quadraticCurveTo(215,wy+26+(splash*3),wx1,wy+8);
-    ctx.quadraticCurveTo(215,wy+34,wx0,wy+8);
-    ctx.closePath();
-    const wg=ctx.createLinearGradient(0,wy,0,wy+40);wg.addColorStop(0,'#8fd0ff');wg.addColorStop(1,'#2f7fe0');
-    ctx.fillStyle=wg;ctx.fill();
-    // fish
-    const fx=215+Math.sin(t*.8)*Math.max(0,(wx1-wx0)/2-16), fy=wy+16+Math.sin(t*1.7)*2;
-    if(frac>.02||S.poured>=2){
-      ctx.fillStyle='#ff9f43';ctx.beginPath();ctx.ellipse(fx,fy,8,4.6,0,0,7);ctx.fill();
-      ctx.beginPath();ctx.moveTo(fx-8,fy);ctx.lineTo(fx-13,fy-4);ctx.lineTo(fx-13,fy+4);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#233';ctx.beginPath();ctx.arc(fx+4,fy-1,1.3,0,7);ctx.fill();
-    }
-    // splash stream from can
-    if(splash>0){
-      ctx.strokeStyle='rgba(160,215,255,.9)';ctx.lineWidth=3;ctx.beginPath();
-      ctx.moveTo(96,206);ctx.quadraticCurveTo(130,250,170,wy+4);ctx.stroke();
-      splash-=.04;
-    }
+  if(elapsed>=0&&elapsed<.75){
+   ctx.globalAlpha=1-elapsed/.75;
+   ctx.strokeStyle='#e8ffff';ctx.lineWidth=1;
+   for(let i=0;i<3;i++){const rr=3+elapsed*22+i*4;ctx.beginPath();ctx.ellipse(left+Math.min(13,water.span*.5),wy+Math.min(10,water.span*.13),rr,rr*.29,0,0,Math.PI*2);ctx.stroke();}
   }
-  // Mizu with tool (left bank)
-  const mx=52,my=196;
-  ctx.fillStyle='#6ec1ff';ctx.strokeStyle='rgba(20,20,60,.4)';ctx.lineWidth=2;
-  ctx.beginPath();ctx.roundRect(mx,my,44,44,13);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#333';ctx.beginPath();ctx.arc(mx+15,my+19,3,0,7);ctx.fill();ctx.beginPath();ctx.arc(mx+29,my+19,3,0,7);ctx.fill();
-  ctx.strokeStyle='#333';ctx.lineWidth=2;ctx.beginPath();ctx.arc(mx+22,my+26,7,.15*Math.PI,.85*Math.PI);ctx.stroke();
-  ctx.fillStyle='#ff7043';ctx.fillRect(mx,my-3,44,8);
-  // can (tilts right after a tap)
-  const tilt=performance.now()-lastTapAt<350?.55:.15;
-  ctx.save();ctx.translate(mx+44,my+26);ctx.rotate(tilt);
-  ctx.fillStyle='#b0bec5';ctx.strokeStyle='rgba(20,20,60,.35)';
-  const cs=1+TOOLS.findIndex(x=>x.id===S.tool)*.16;
-  ctx.scale(cs,cs);
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(24,4);ctx.lineTo(22,18);ctx.lineTo(2,16);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.restore();
-  // helpers standing on the right bank
-  const hpos=[300,332,362,388,404];
-  S.helpers.forEach((id,i)=>{
-    const h=HELPERS.find(x=>x.id===id);const x=hpos[i]||300;
-    ctx.font='21px sans-serif';ctx.textAlign='center';ctx.fillText(h.ic,x,292+Math.sin(t*2+i)*1.5);
-  });
-  // progress bar
-  ctx.fillStyle='rgba(10,16,50,.55)';ctx.beginPath();ctx.roundRect(12,404,396,16,8);ctx.fill();
-  ctx.fillStyle='#54b2ff';ctx.beginPath();ctx.roundRect(14,406,392*frac,12,6);ctx.fill();
-  ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
-  ctx.fillText('湖の完成度 '+(frac*100).toFixed(frac<.01?3:1)+'%',210,416);
+ }
+ const bob=elapsed>=0&&elapsed<.54?-Math.sin(elapsed/.54*Math.PI)*3.3:Math.sin(t*2.3)*.68;
+ const gear=FAMILY_GEAR[S.tool]||FAMILY_GEAR.joro;
+ const mamaSpeaking=!S.ended&&reactionWho==='ママ'&&now<reactionUntil;
+ const papaOn=(reactionWho==='パパ'&&now<reactionUntil)||now<shockUntil;
+ const niiSpeaking=!S.ended&&reactionWho==='お兄ちゃん'&&now<reactionUntil;
+ drawHelpers(t,left,right,wy,gear,papaPos,mamaPos,minaPos,mamaSpeaking,niiSpeaking,water);
+ if(niiSpeaking){
+   const sec=Math.max(0,3.6-(reactionUntil-now)/1000);
+   const tease=Math.exp(-3.8*sec)*Math.sin(8*sec);
+   lakeSprite(isReady(brotherTeaseArt)?brotherTeaseArt:brotherArt,minaPos.x,minaPos.y,FAMILY_HEIGHT.mina,
+    1.8*tease+.30*Math.sin(sec*5),.025+.034*tease);
+ }
+ const pouring=elapsed>=0&&elapsed<.68;
+ const rigDrawn=drawFamilyMember('mizu',{bankX:mizuPos.x},FAMILY_GROUND+FAMILY_FRONT.mizu,FAMILY_HEIGHT.mizu,bob,t,gear,pouring,pouring?Math.min(1,(.68-elapsed)*6):0,left,right,wy,water);
+ const mz=(rigDrawn||gear.sky)?null:lakeSprite(mizuArt,mizuPos.x,FAMILY_GROUND+FAMILY_FRONT.mizu,FAMILY_HEIGHT.mizu,bob);
+ if(mamaSpeaking){
+   const speakingFor=Math.max(0,3.6-(reactionUntil-now)/1000);
+   const emphasis=Math.exp(-4*speakingFor)*Math.sin(9*speakingFor);
+   // At high water the two adults retreat to the same shore bend.
+   // Leave room for her face and raised hand while Papa is visible.
+   const crowded=(papaOn||S.helpers.includes('papa'))&&Math.abs(mamaPos.x-papaPos.x)<60;
+   const x=crowded?Math.max(228,papaPos.x-70):mamaPos.x;
+   const u=(x-left)/water.span;
+   const y=crowded&&u>=0&&u<=1?Math.max(mamaPos.y,frontAt(water,u)+10):mamaPos.y;
+   lakeSprite(isReady(mamaSpeakArt)?mamaSpeakArt:mamaArt,x,y,FAMILY_HEIGHT.mama*mamaPos.size,
+    emphasis*2.3+.36*Math.sin(speakingFor*6),-.018-emphasis*.041);
+ }
+ if(papaOn&&!S.helpers.includes('papa'))lakeSprite(papaArt,papaPos.x,papaPos.y,FAMILY_HEIGHT.papa*papaPos.size,now<shockUntil?Math.sin(t*11)*1.9:0);
+ if(mz&&elapsed>=0&&elapsed<.64){
+   const sx=mz.left+mz.w*.94,sy=mz.top+mz.h*.72;
+   const tx=left+Math.min(13,water.span*.5),ty=wy+Math.min(10,water.span*.13);
+   ctx.save();
+   for(let i=0;i<21;i++){
+     const a=(elapsed*2.4-i*.067);
+     if(a<0||a>1)continue;
+     const x=sx+(tx-sx)*a+Math.sin(i*4.2)*a*3,y=sy+(ty-sy)*a*a;
+     ctx.fillStyle=i%3===0?'#efffff':'#96e0ff';ctx.beginPath();ctx.ellipse(x,y,1.15,2.1,0,0,Math.PI*2);ctx.fill();
+   }
+   ctx.restore();
+ }
+ if(!S.ended&&gear.sky){
+   const hudEnd=(($('remain').getBoundingClientRect?.()?.bottom||0)-(cv.getBoundingClientRect?.()?.top||0))/z/sy-sceneTop/sy;
+   drawSkyMagic(t,gear,left,right,wy,elapsed,hudEnd);
+ }
+ if(elapsed>=0&&elapsed<.95){
+   ctx.save();ctx.globalAlpha=Math.min(1,(.95-elapsed)*2);ctx.textAlign='left';
+   ctx.font='900 21px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#253763';
+   const a='+'+fmt(lastAmount)+' L';ctx.strokeText(a,135,193-elapsed*26);ctx.fillStyle='#fff0b5';ctx.fillText(a,135,193-elapsed*26);ctx.restore();
+ }
+ if(Date.now()<rainUntil){
+   ctx.strokeStyle='#bce8ffaa';ctx.lineWidth=1.2;
+   for(let i=0;i<47;i++){const x=(i*57+t*330)%430,y=(i*103+t*480)%350;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+16);ctx.stroke();}
+ }
+ if(now<magicUntil&&!S.ended){
+   const top=(($('remain').getBoundingClientRect?.()?.bottom||0)-(cv.getBoundingClientRect?.()?.top||0))/z/sy-sceneTop/sy;
+   const y=Math.max(55,top+15);
+   ctx.save();ctx.globalAlpha=Math.min(1,(magicUntil-now)/450);
+   ctx.fillStyle='#2c2354ec';ctx.strokeStyle='#f8ddad';ctx.lineWidth=1.5;
+   ctx.beginPath();ctx.roundRect(95,y,230,48,16);ctx.fill();ctx.stroke();
+   ctx.textAlign='center';ctx.font='900 18px sans-serif';ctx.fillStyle='#fff0ba';ctx.fillText('✦ 空のまほう 解放！ ✦',210,y+21);
+   ctx.font='bold 10px sans-serif';ctx.fillStyle='#f4e9ff';ctx.fillText('どうぐから えらべるよ',210,y+37);
+   ctx.restore();
+ }
+ ctx.restore();
 }
-render();
+
 checkLines();
+armBubbleHide();
+render();
 draw();
-window.__game={get S(){return S;},pour,needed};
 })();
 </script>
 </body>
+<!-- ================================================================
+  STORE DIFF (app builds only): AdMob ads for ミズーの夢物語.
+  - Rewarded: the game's two boost routes. The game itself defines
+    window.requestRainBoost / window.requestFamilyBoost, which on
+    Web activate the boost directly. On native this block REPLACES
+    both: the boost activates only after a rewarded ad is watched
+    to completion. Nothing is granted when the ad is skipped,
+    fails, or is not ready. （雨ブースト = 雲さんが20秒雨／
+    家族ブースト = 家族全員の注ぎが1分間2倍速・2026-12-11追加）
+  - Interstitial: title-return breaks only （タイトルへ戻る操作）,
+    every 3rd exit, at least 3 minutes apart, never the first.
+  - Banner: bottom of the lake screen in a reserved slot — while
+    the banner is up, --mizu-banner-h shrinks .lakeView so the
+    control dock never sits under the banner. Hidden on the cover
+    (title), during the story film, and over the ending modal.
+  This block exists ONLY in the app builds' www copy; the Web
+  master must NOT contain it. It is inserted right before </html>.
+  ================================================================ -->
+<script>
+(function () {
+  'use strict';
+
+  /* ===== AdMob config: the ONLY place to swap ad IDs =====
+     Production IDs (recorded in
+     store-pipeline/titles/mizu-dream-lake/admob-ids.md; the iOS
+     App ID lives in Info.plist -> GADApplicationIdentifier, the
+     Android App ID in AndroidManifest.xml -> ads APPLICATION_ID).
+     Created 2026-12-11, so ADS_ENABLED is true and AD_IS_TESTING
+     is false. */
+  var ADS_ENABLED = true;
+  var AD_PLATFORM = (window.Capacitor && window.Capacitor.getPlatform)
+    ? window.Capacitor.getPlatform() : 'web';
+  var AD_UNIT_IDS = {
+    ios: {
+      interstitial: 'ca-app-pub-4685750159581820/4283825824',
+      rewarded:     'ca-app-pub-4685750159581820/3863868477',
+      banner:       'ca-app-pub-4685750159581820/9310415087'
+    },
+    android: {
+      interstitial: 'ca-app-pub-4685750159581820/5726393296',
+      rewarded:     'ca-app-pub-4685750159581820/8457719601',
+      banner:       'ca-app-pub-4685750159581820/5584144257'
+    }
+  };
+  var AD_UNITS = AD_UNIT_IDS[AD_PLATFORM] || AD_UNIT_IDS.ios;
+  var AD_UNIT_ID_INTERSTITIAL = AD_UNITS.interstitial; // production interstitial
+  var AD_UNIT_ID_REWARDED     = AD_UNITS.rewarded;     // production rewarded
+  var AD_UNIT_ID_BANNER       = AD_UNITS.banner;       // production banner
+  var AD_IS_TESTING = false; // production IDs in use
+  // The banner is requested with a bottom margin of AD_LABEL_H so
+  // the 「広告」 label strip sits directly under it: banner + label
+  // read as one framed ad unit, never as game content (Play
+  // Families ad-format fix, proven in pig-escape 2026-12-09). The
+  // lake layout reserves banner height + AD_LABEL_H via
+  // --mizu-banner-h.
+  var AD_LABEL_H = 16;
+
+  var EVERY_N_EXITS = 3;        // interstitial at most once per 3 title-return exits
+  var MIN_INTERVAL_MS = 180000; // and at most once per 3 minutes
+
+  // Native guard: on Web there is no Capacitor AdMob plugin,
+  // so this whole block stays inert there (the game's own direct
+  // boost activation keeps working for the web build).
+  var Cap = window.Capacitor;
+  if (!ADS_ENABLED) return;
+  if (!Cap || !Cap.Plugins || !Cap.Plugins.AdMob) return;
+  if (Cap.getPlatform && Cap.getPlatform() !== 'ios' && Cap.getPlatform() !== 'android') return;
+  var AdMob = Cap.Plugins.AdMob;
+
+  // Shared ad-SDK state (same contract as the other titles):
+  // window.MizuAds.ready resolves true once UMP -> ATT -> initialize
+  // has finished and ads may be requested.
+  window.MizuAds = window.MizuAds || {};
+  var adsReadyResolve = null;
+  if (!window.MizuAds.ready) {
+    window.MizuAds.ready = new Promise(function (res) { adsReadyResolve = res; });
+  }
+  function markAdsReady(ok) {
+    window.MizuAds.canRequestAds = !!ok;
+    if (adsReadyResolve) { var r = adsReadyResolve; adsReadyResolve = null; r(!!ok); }
+  }
+
+  var canRequestAds = false;
+
+  /* ================= Rewarded (rain boost / family boost) ========
+     Replace the game's two boost request functions: play the real
+     rewarded ad; run the game's activate function ONLY when the
+     reward was earned. Any failure path grants nothing — the
+     player simply stays on the lake with no state change. */
+  var rewardLoaded = false;
+  var rewardBusy = false;
+  var rewardEarned = false;
+  var rewardWatchdog = null;
+  var pendingDone = null;
+
+  function preloadReward() {
+    if (!canRequestAds) return;
+    AdMob.prepareRewardVideoAd(withNpa({ adId: AD_UNIT_ID_REWARDED, isTesting: AD_IS_TESTING }))
+      .then(function () { rewardLoaded = true; })
+      .catch(function () { rewardLoaded = false; });
+  }
+
+  function settleReward(earned) {
+    if (rewardWatchdog) { clearTimeout(rewardWatchdog); rewardWatchdog = null; }
+    var done = pendingDone;
+    pendingDone = null;
+    rewardBusy = false;
+    rewardEarned = false;
+    if (earned && done) { try { done(); } catch (e) {} }
+    preloadReward();
+  }
+
+  AdMob.addListener('onRewardedVideoAdLoaded', function () { rewardLoaded = true; });
+  AdMob.addListener('onRewardedVideoAdFailedToLoad', function () { rewardLoaded = false; });
+  AdMob.addListener('onRewardedVideoAdReward', function () { rewardEarned = true; });
+  AdMob.addListener('onRewardedVideoAdDismissed', function () {
+    if (pendingDone) settleReward(rewardEarned);
+  });
+  AdMob.addListener('onRewardedVideoAdFailedToShow', function () {
+    if (pendingDone) settleReward(false);
+  });
+
+  function runRewarded(done) {
+    if (rewardBusy || typeof done !== 'function') return;
+    rewardBusy = true;
+    pendingDone = done;
+    rewardEarned = false;
+    var waited = 0;
+    (function waitLoad() {
+      if (!pendingDone) return; // settled meanwhile
+      if (canRequestAds && rewardLoaded) {
+        rewardWatchdog = setTimeout(function () {
+          rewardWatchdog = null;
+          if (pendingDone) settleReward(false);
+        }, 120000);
+        AdMob.showRewardVideoAd()
+          .then(function () { rewardEarned = true; }) // resolves when the reward is earned
+          .catch(function () {
+            if (!rewardEarned && pendingDone) settleReward(false);
+          });
+        return;
+      }
+      if (!canRequestAds || waited === 0) preloadReward();
+      waited += 150;
+      if (waited > 2500) { settleReward(false); return; } // never trap the player
+      setTimeout(waitLoad, 150);
+    })();
+  }
+
+  function nativeRequestBoost(kind) {
+    var B = window.MizuBoosts;
+    if (!B) return;
+    var available = kind === 'rain' ? B.rainAvailable() : B.familyAvailable();
+    if (!available) return; // cooling down / not unlocked: no ad, no-op
+    runRewarded(function () {
+      if (kind === 'rain') B.activateRain(); else B.activateFamily();
+    });
+  }
+  window.requestRainBoost = function () { nativeRequestBoost('rain'); };
+  window.requestFamilyBoost = function () { nativeRequestBoost('family'); };
+
+  /* ================= Interstitial (title-return breaks) ==========
+     Shown when the player returns to the title （タイトルへ） from
+     the lake (#lakeHome) or from the ending modal (#endClose),
+     intercepted in the capture phase so the game's own navigation
+     runs only after the ad closes — the same shape as the other
+     titles. Conditions: every 3rd exit, at least 3 minutes apart,
+     and never for the session's first exit (the counter starts at
+     0, so the first possible show is the 3rd exit). */
+  var interLoaded = false;
+  var exitCount = 0;
+  var lastShownAt = 0;
+  var pendingBtn = null;
+  var interWatchdog = null;
+  var bypassClick = false;
+
+  // Google Play Families ad-format rule (proven in pig-escape,
+  // 2026-12-09): a confirmed child never gets an interstitial at
+  // all — it is not even preloaded. A full-screen ad is the format
+  // least distinguishable from the game itself. Adults and iOS
+  // keep the standard behavior.
+  // (confirmedAgeMode / IS_ANDROID are declared in the age-gate
+  // section below; both are set before any ad call can happen.)
+  function interstitialBlocked() {
+    return IS_ANDROID && confirmedAgeMode === 'child';
+  }
+
+  function preloadInterstitial() {
+    if (interstitialBlocked()) return;
+    if (!canRequestAds) return;
+    AdMob.prepareInterstitial(withNpa({ adId: AD_UNIT_ID_INTERSTITIAL, isTesting: AD_IS_TESTING }))
+      .then(function () { interLoaded = true; })
+      .catch(function () { interLoaded = false; });
+  }
+
+  function proceedOnce() {
+    if (interWatchdog) { clearTimeout(interWatchdog); interWatchdog = null; }
+    var btn = pendingBtn;
+    pendingBtn = null;
+    if (btn) {
+      bypassClick = true;
+      try { btn.click(); } catch (e) {}
+      bypassClick = false;
+    }
+  }
+
+  AdMob.addListener('interstitialAdLoaded', function () { interLoaded = true; });
+  AdMob.addListener('interstitialAdFailedToLoad', function () { interLoaded = false; });
+  AdMob.addListener('interstitialAdShowed', function () {
+    if (interWatchdog) { clearTimeout(interWatchdog); interWatchdog = null; }
+  });
+  AdMob.addListener('interstitialAdDismissed', function () {
+    interLoaded = false;
+    proceedOnce();
+    preloadInterstitial();
+  });
+  AdMob.addListener('interstitialAdFailedToShow', function () {
+    interLoaded = false;
+    proceedOnce();
+    preloadInterstitial();
+  });
+
+  function isTitleExitButton(el) {
+    if (!el || el.nodeType !== 1) return false;
+    return el.id === 'lakeHome' || el.id === 'endClose';
+  }
+
+  document.addEventListener('click', function (ev) {
+    if (bypassClick) return;
+    var btn = ev.target && ev.target.closest ? ev.target.closest('button') : ev.target;
+    if (!isTitleExitButton(btn)) return;
+    if (interstitialBlocked()) return; // child: exits are never intercepted
+    exitCount++;
+    if (!canRequestAds || !interLoaded) return;
+    if (exitCount % EVERY_N_EXITS !== 0) return;
+    if (Date.now() - lastShownAt < MIN_INTERVAL_MS) return;
+    // Eligible: hold the game's navigation until the ad resolves.
+    ev.stopPropagation();
+    ev.preventDefault();
+    lastShownAt = Date.now();
+    pendingBtn = btn;
+    interWatchdog = setTimeout(function () {
+      interWatchdog = null;
+      interLoaded = false;
+      proceedOnce();
+      preloadInterstitial();
+    }, 3000);
+    AdMob.showInterstitial().catch(function () { proceedOnce(); });
+  }, true);
+
+  /* ================= Banner (lake screen, reserved slot) =========
+     While the banner is up, the native banner floats at the very
+     bottom with margin = AD_LABEL_H, the 「広告」 label strip fills
+     the margin, and --mizu-banner-h shrinks .lakeView by banner
+     height + label height, so the control dock (absolute bottom of
+     .lakeView) always sits ABOVE the banner: the slot is truly
+     reserved and the banner never covers the game. */
+  var bannerCreated = false;
+  var bannerCreating = false;
+  var bannerDesired = false;
+  var bannerHeight = 0;
+
+  /* 「広告」 label strip (Play Families ad-format fix, proven in
+     pig-escape 2026-12-09): visible ONLY while a banner is actually
+     up (bannerDesired && bannerCreated), so it never floats on its
+     own when no ad could be loaded. pointer-events:none. */
+  var adLabel = document.createElement('div');
+  adLabel.id = 'mizu-ad-label';
+  adLabel.textContent = '広告';
+  adLabel.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:' + AD_LABEL_H + 'px;' +
+    'display:none;align-items:center;justify-content:center;z-index:60;pointer-events:none;' +
+    'background:rgba(16,20,46,.94);color:rgba(255,255,255,.88);' +
+    'font-size:10px;font-weight:700;letter-spacing:.4em;text-indent:.4em;line-height:1;';
+  if (document.body) document.body.appendChild(adLabel);
+  else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(adLabel); });
+
+  function syncAdLabel() {
+    adLabel.style.display = (bannerDesired && bannerCreated) ? 'flex' : 'none';
+  }
+
+  function syncBannerSlot() {
+    var h = (bannerDesired && bannerCreated && bannerHeight > 0) ? (bannerHeight + AD_LABEL_H) : 0;
+    try { document.documentElement.style.setProperty('--mizu-banner-h', h + 'px'); } catch (e) {}
+  }
+
+  function hideNativeBanner() {
+    syncAdLabel();
+    syncBannerSlot();
+    if (!bannerCreated) return;
+    AdMob.hideBanner().catch(function () {});
+  }
+
+  function applyBanner() {
+    if (!bannerDesired) { hideNativeBanner(); return; }
+    window.MizuAds.ready.then(function (ok) {
+      if (!ok || !bannerDesired) { hideNativeBanner(); return; }
+      if (!bannerCreated) {
+        if (bannerCreating) return;
+        bannerCreating = true;
+        AdMob.showBanner(withNpa({
+          adId: AD_UNIT_ID_BANNER,
+          adSize: 'ADAPTIVE_BANNER',
+          position: 'BOTTOM_CENTER',
+          margin: AD_LABEL_H,
+          isTesting: AD_IS_TESTING
+        })).then(function () {
+          bannerCreating = false;
+          bannerCreated = true;
+          syncAdLabel();
+          syncBannerSlot();
+          if (!bannerDesired) hideNativeBanner();
+        }).catch(function () {
+          bannerCreating = false;
+          bannerCreated = false;
+          syncAdLabel();
+          syncBannerSlot();
+        });
+      } else {
+        AdMob.resumeBanner().catch(function () {});
+        syncAdLabel();
+        syncBannerSlot();
+      }
+    });
+  }
+
+  AdMob.addListener('bannerAdFailedToLoad', function () {
+    bannerCreated = false;
+    bannerCreating = false;
+    syncAdLabel();
+    syncBannerSlot();
+  });
+  AdMob.addListener('bannerAdSizeChanged', function (size) {
+    try {
+      bannerHeight = size && typeof size.height === 'number' ? size.height : 0;
+      document.dispatchEvent(new CustomEvent('mizuBannerSize', { detail: { height: bannerHeight } }));
+      syncBannerSlot();
+    } catch (e) {}
+  });
+
+  var api = {
+    height: 0,
+    show: function () { bannerDesired = true; applyBanner(); },
+    hide: function () { bannerDesired = false; hideNativeBanner(); },
+    refresh: function () { applyBanner(); }
+  };
+  window.MizuBanner = api;
+  document.addEventListener('mizuBannerSize', function (ev) {
+    api.height = (ev.detail && ev.detail.height) || 0;
+  });
+
+  /* ================= Screen watcher =================
+     The banner belongs to the lake screen (play + shop). It hides
+     on the cover (title, body.on-cover), while the story film is
+     playing (#lakeFilm visible), and while the ending modal is
+     open (#ending.on). Polled, because the game toggles these
+     states through body class, the hidden attribute, and a modal
+     class in three different places. */
+  function bannerWantedNow() {
+    try {
+      if (document.body && document.body.classList.contains('on-cover')) return false;
+      var film = document.getElementById('lakeFilm');
+      if (film && !film.hidden) return false;
+      var ending = document.getElementById('ending');
+      if (ending && ending.classList.contains('on')) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  var lastBannerWanted = null;
+  function syncBannerToScreen() {
+    var want = bannerWantedNow();
+    if (want === lastBannerWanted) return;
+    lastBannerWanted = want;
+    if (want) api.show(); else api.hide();
+  }
+  setInterval(syncBannerToScreen, 400);
+  syncBannerToScreen();
+
+  /* ================= Android age gate (Google Play only) =========
+     Google Play Families policy: the Play build confirms the
+     player's age on first launch with a NEUTRAL date-of-birth
+     entry. (A yes/no "13歳以上ですか？" gate was rejected by Play
+     review on 2026-12-09 in pig-escape as too easy to misstate.)
+     The form asks only "生年月日を入力してください": no wording
+     steers any age group, the year field starts empty, and an
+     invalid or future date simply asks for the date again
+     (unlimited re-entry). Only the RESULT is kept on-device: the
+     age group ('adult' = 13+, 'child' = under 13) plus the birth
+     YEAR — the full date of birth itself is never stored.
+     Adults get the normal ad setup; children get child-directed
+     requests (tagForChildDirectedTreatment + TFUA +
+     maxAdContentRating 'General', i.e. rating cap G) AND
+     non-personalized ads (npa:true on every ad request). While
+     the form is on screen the ad SDK is NOT initialized at all,
+     so no ad request, ad-ID fetch, consent call, or external
+     link can happen before the age is known.
+     iOS never shows the gate and its init path is unchanged. */
+  var AGE_GATE_KEY = 'mizuDreamLakeAgeGateV1'; // 'adult' (13+) | 'child' (<13)
+  var AGE_BIRTH_YEAR_KEY = 'mizuDreamLakeAgeBirthYearV1'; // birth year only, e.g. '1990'
+  var IS_ANDROID = (AD_PLATFORM === 'android');
+  // Age group confirmed for THIS session (set by initAds). Used to
+  // attach npa to ad requests in child mode; null until init runs.
+  var confirmedAgeMode = null;
+
+  function readAgeAnswer() {
+    try {
+      var v = localStorage.getItem(AGE_GATE_KEY);
+      return (v === 'adult' || v === 'child') ? v : null;
+    } catch (e) { return null; }
+  }
+  function saveAgeAnswer(v) {
+    try { localStorage.setItem(AGE_GATE_KEY, v); } catch (e) {}
+  }
+  function readBirthYear() {
+    try {
+      var v = parseInt(localStorage.getItem(AGE_BIRTH_YEAR_KEY), 10);
+      return (isFinite(v) && v > 0) ? v : null;
+    } catch (e) { return null; }
+  }
+  function saveBirthYear(y) {
+    try { localStorage.setItem(AGE_BIRTH_YEAR_KEY, String(y)); } catch (e) {}
+  }
+
+  // AdMob.initialize() options for the confirmed age group. The
+  // plugin applies these to ALL future ad requests via the SDK's
+  // RequestConfiguration (verified in the plugin's Android source).
+  // Android only — iOS keeps the historical no-options call.
+  function initializeOptionsFor(ageMode) {
+    if (!IS_ANDROID) return undefined;
+    if (ageMode === 'child') {
+      return {
+        tagForChildDirectedTreatment: true,
+        tagForUnderAgeOfConsent: true,
+        maxAdContentRating: 'General'
+      };
+    }
+    return {
+      tagForChildDirectedTreatment: false,
+      tagForUnderAgeOfConsent: false
+    };
+  }
+  // UMP consent request options: the same under-age-of-consent split.
+  function consentOptionsFor(ageMode) {
+    if (!IS_ANDROID) return undefined;
+    return { tagForUnderAgeOfConsent: ageMode === 'child' };
+  }
+
+  // Non-personalized ads for confirmed children: the plugin's
+  // AdOptions accepts npa on banner / interstitial / rewarded
+  // requests. Only Android + child gets the extra property, so
+  // iOS and adult requests keep their exact historical shape.
+  function withNpa(opts) {
+    if (IS_ANDROID && confirmedAgeMode === 'child') opts.npa = true;
+    return opts;
+  }
+
+  function isRealDate(y, m, d) {
+    if (!(y >= 1900) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return false;
+    var dt = new Date(y, m - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+  }
+  // Exact age (in years) that a person born y-m-d has on `now`.
+  function ageOn(y, m, d, now) {
+    var age = now.getFullYear() - y;
+    if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age--;
+    return age;
+  }
+
+  function showAgeGate(onAnswer) {
+    var style = document.createElement('style');
+    style.textContent =
+      '#agegate{position:fixed;inset:0;z-index:9999;background:rgba(10,14,38,.62);' +
+      'display:flex;align-items:center;justify-content:center;padding:24px;}' +
+      '#agegate .agegate-card{background:#fffdf6;border-radius:18px;max-width:340px;width:100%;' +
+      'padding:26px 22px 22px;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center;}' +
+      '#agegate .agegate-q{font-size:20px;font-weight:700;color:#333;margin:0 0 10px;}' +
+      '#agegate .agegate-note{font-size:13px;line-height:1.6;color:#777;margin:0 0 18px;}' +
+      '#agegate .agegate-fields{display:flex;gap:8px;}' +
+      '#agegate .agegate-field{flex:1;min-width:0;}' +
+      '#agegate .agegate-field-year{flex:1.5;}' +
+      '#agegate .agegate-label{display:block;font-size:13px;color:#555;margin:0 0 4px;text-align:left;}' +
+      '#agegate input,#agegate select{width:100%;box-sizing:border-box;padding:12px 4px;font-size:17px;' +
+      'color:#333;background:#fff;border:2px solid #7d94c4;border-radius:10px;text-align:center;}' +
+      '#agegate .agegate-error{display:none;font-size:14px;color:#b03a2e;margin:10px 0 0;}' +
+      '#agegate .agegate-btn{width:100%;margin-top:16px;padding:14px 0;font-size:17px;font-weight:700;' +
+      'color:#23356e;background:#eef3ff;border:2px solid #7d94c4;border-radius:12px;cursor:pointer;}';
+    document.head.appendChild(style);
+    var monthOpts = '<option value="">月</option>';
+    for (var mi = 1; mi <= 12; mi++) monthOpts += '<option value="' + mi + '">' + mi + '</option>';
+    var dayOpts = '<option value="">日</option>';
+    for (var di = 1; di <= 31; di++) dayOpts += '<option value="' + di + '">' + di + '</option>';
+    var wrap = document.createElement('div');
+    wrap.id = 'agegate';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.innerHTML =
+      '<div class="agegate-card">' +
+        '<p class="agegate-q">生年月日を入力してください</p>' +
+        '<p class="agegate-note">広告の表示方法を決めるための確認です。生年月日そのものは保存されず、生まれた年と判定結果だけがこの端末に保存されます。</p>' +
+        '<div class="agegate-fields">' +
+          '<div class="agegate-field agegate-field-year">' +
+            '<label class="agegate-label" for="agegate-year">年（西暦）</label>' +
+            '<input type="number" id="agegate-year" inputmode="numeric" min="1900" max="2100">' +
+          '</div>' +
+          '<div class="agegate-field">' +
+            '<label class="agegate-label" for="agegate-month">月</label>' +
+            '<select id="agegate-month">' + monthOpts + '</select>' +
+          '</div>' +
+          '<div class="agegate-field">' +
+            '<label class="agegate-label" for="agegate-day">日</label>' +
+            '<select id="agegate-day">' + dayOpts + '</select>' +
+          '</div>' +
+        '</div>' +
+        '<p class="agegate-error" id="agegate-error">日付を確認してください</p>' +
+        '<button type="button" class="agegate-btn" id="agegate-confirm">決定</button>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    var yearEl = document.getElementById('agegate-year');
+    var monthEl = document.getElementById('agegate-month');
+    var dayEl = document.getElementById('agegate-day');
+    var errorEl = document.getElementById('agegate-error');
+    document.getElementById('agegate-confirm').addEventListener('click', function () {
+      var y = parseInt(yearEl.value, 10);
+      var m = parseInt(monthEl.value, 10);
+      var d = parseInt(dayEl.value, 10);
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var birth = isRealDate(y, m, d) ? new Date(y, m - 1, d) : null;
+      if (!birth || birth > today) {
+        // Invalid or future date: neutral message, form stays up
+        // so the date can be entered again (no limit on retries).
+        errorEl.style.display = 'block';
+        return;
+      }
+      errorEl.style.display = 'none';
+      var verdict = ageOn(y, m, d, now) >= 13 ? 'adult' : 'child';
+      saveAgeAnswer(verdict);
+      saveBirthYear(y);
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      onAnswer(verdict);
+    });
+  }
+
+  // Small read-only handle for verification (same spirit as
+  // window.__review in the review-prompt layer).
+  window.MizuAgeGate = {
+    required: IS_ANDROID,
+    answer: function () { return IS_ANDROID ? readAgeAnswer() : null; },
+    birthYear: function () { return IS_ANDROID ? readBirthYear() : null; }
+  };
+
+  /* ================= SDK init (UMP -> ATT -> initialize, once) ==== */
+  function initAds(ageMode) {
+    confirmedAgeMode = ageMode;
+    AdMob.requestConsentInfo(consentOptionsFor(ageMode))
+      .catch(function () { return null; })
+      .then(function (info) {
+        if (info && info.status === 'REQUIRED' && info.isConsentFormAvailable) {
+          return AdMob.showConsentForm().catch(function () { return info; });
+        }
+        return info;
+      })
+      .then(function (info) {
+        if (info && info.canRequestAds === false) { markAdsReady(false); return null; }
+        canRequestAds = true;
+        return AdMob.requestTrackingAuthorization().catch(function () {});
+      })
+      .then(function () {
+        if (!canRequestAds) { markAdsReady(false); return null; }
+        return AdMob.initialize(initializeOptionsFor(ageMode))
+          .then(function () { markAdsReady(true); preloadInterstitial(); preloadReward(); })
+          .catch(function () { markAdsReady(true); });
+      })
+      .catch(function () { markAdsReady(false); });
+  }
+
+  /* ================= Boot ==========================================
+     iOS: initialize immediately, exactly as in the other titles.
+     Android: a saved answer initializes with that age group's
+     settings; no saved answer shows the neutral age check first and
+     the SDK stays uninitialized until it is answered. */
+  if (!IS_ANDROID) {
+    initAds(null);
+  } else {
+    var savedAgeAnswer = readAgeAnswer();
+    if (savedAgeAnswer) {
+      initAds(savedAgeAnswer);
+    } else {
+      showAgeGate(function (answerValue) { initAds(answerValue); });
+    }
+  }
+})();
+</script>
 </html>
