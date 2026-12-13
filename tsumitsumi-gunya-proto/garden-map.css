@@ -1,0 +1,58 @@
+#scrMap{box-sizing:border-box;height:100dvh;display:none;isolation:isolate;align-items:stretch;overflow:hidden;background:#b9d7b1 radial-gradient(ellipse at 50% 45%,#dcecec 0%,#bcd9b6 64%,#8fb99d 100%);color:#264e46}
+#scrMap.on{display:flex}
+.trailBar{z-index:4;position:relative;flex:none;box-sizing:border-box;width:100%;padding:max(8px,env(safe-area-inset-top)) 13px 9px;background:linear-gradient(180deg,#fbf5dc 0%,#eef4db 100%);border-bottom:1px solid #fff8e4;box-shadow:0 6px 20px #51684b38}
+.trailBarInner{margin:auto;width:min(100%,475px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px}
+.trailBack,.trailLocate{background:#fff8e6;border:1px solid #fffdf2;color:#305b50;box-shadow:0 3px 0 #9eb898;cursor:pointer;font-weight:900}
+.trailBack{box-sizing:border-box;font-size:23px;line-height:1;border-radius:17px;width:43px;height:43px}
+.trailHeading small{display:block;font-weight:850;letter-spacing:.15em;font-size:9px;color:#547867}
+.trailHeading h2{color:#244c43;font-size:clamp(16px,5vw,24px);font-weight:1000;letter-spacing:.01em;line-height:1.04;margin:2px 0 0}
+.trailStats{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:118px}
+.trailStats .pill{font-size:14px;padding:4px 7px;background:#fff9e9;box-shadow:0 1px 5px #4b684528}
+.trailStats .trailStars{color:#845b25}
+.trailDaily{position:relative;display:flex;align-items:center;gap:9px;margin:8px auto 0;width:min(100%,475px);padding:5px 8px;min-height:48px;box-sizing:border-box;text-align:left;border:1px solid #f7ffdf;border-radius:15px;box-shadow:0 3px 0 #a0b98b;background:#fff9e5;color:#355b4a;cursor:pointer}
+.trailDaily:disabled{opacity:.66;cursor:default}
+.trailDaily .gift{width:30px;height:30px;flex:none;border-radius:11px;background:#ffda88;color:#815523;display:grid;place-items:center;font-size:17px}
+.trailDaily strong,.trailDaily small{display:block}
+.trailDaily strong{font-size:13px;line-height:1.2}
+.trailDaily small{margin-top:2px;color:#55725c;font-size:10px;line-height:1.15}
+.trailDaily .reward{margin-left:auto;padding-right:3px;font-size:12px;color:#8b5e25;white-space:nowrap;font-weight:900}
+#mapScroll{position:relative;display:block;width:100%;min-height:0;flex:1;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:0;scroll-snap-type:none;scrollbar-color:#7da692 #cde4c3}
+#mapTrack{position:relative;margin:auto;width:min(100%,500px);height:var(--trail-h);isolation:isolate;background:linear-gradient(180deg,#ece9bd 0%,#e4eecb 13%,#d1e5b3 30%,#d6eabe 53%,#d4e9bb 71%,#c2ddb2 100%);box-shadow:0 0 70px #5179583b}
+.trailVector{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.trailStage{display:grid;justify-items:center;align-content:start;place-self:center;gap:4px;position:absolute;transform:translate(-50%,-31px);background:none;border:0;color:#315c50;padding:0;min-width:94px;cursor:pointer;touch-action:manipulation;pointer-events:auto;text-align:center}
+.trailStage:focus-visible{outline:3px solid #196b64;outline-offset:3px;border-radius:21px}
+.trailRound{position:relative;width:58px;height:58px;border-radius:100%;box-sizing:border-box;border:3px solid #fffae5;display:grid;place-items:center;background:radial-gradient(ellipse at 36% 27%,#83c49d,#4f9378 72%);box-shadow:0 4px 0 #487b63,0 8px 11px #5c794f67;color:#fffaff;font-size:24px;font-weight:1000;line-height:1;text-shadow:0 2px 3px #2c7454;transition:transform .12s}
+.trailCaption{max-width:128px;font-weight:900;font-size:clamp(12px,3.6vw,15px);line-height:1.1;color:#264e46;background:#fff8dcf0;padding:4px 8px;border-radius:14px;box-shadow:0 2px 6px #54755230}
+.trailStage:active:not(:disabled) .trailRound{transform:translateY(3px)}
+.trailStage.locked{cursor:default}
+.trailStage.locked .trailRound{width:48px;height:48px;margin:5px auto;background:radial-gradient(ellipse at 30% 23%,#d5d7b8,#a6b29a);color:#5a7060;box-shadow:0 3px 0 #8ea48b,0 5px 10px #5e7f5045;border-color:#f1efcf;text-shadow:none;font-size:19px}
+.trailStage.locked .trailCaption{color:#567464;background:#ecf1d6dd}
+.trailStage .starRow{min-height:13px;font-size:11px;line-height:1;letter-spacing:.09em;color:#6d8259}
+.trailStage .filled{color:#a66b26;text-shadow:0 1px #fff2ad}
+.trailStage .trait{position:absolute;right:-8px;top:-7px;background:#fff4cd;border:1px solid #a9b992;color:#6b795a;font-size:11px;padding:3px 4px;border-radius:50%;text-shadow:none}
+.trailStage.hard:not(.locked) .trailRound{background:radial-gradient(ellipse at 30% 20%,#ffd689,#e09449 80%);box-shadow:0 4px 0 #a87346,0 7px 14px #91744265;text-shadow:0 2px #8d573d}
+.trailStage.here .trailRound{background:radial-gradient(ellipse at 34% 20%,#ffe6a2,#f1b959 80%);color:#4e452b;text-shadow:0 1px #fff0bf;border-color:#fff4c6;box-shadow:0 0 0 5px #f6e0a1ad,0 5px 0 #a67448,0 9px 15px #626c37a0}
+.trailStage.here .trailCaption{background:#fff3bf;color:#674b25}
+.trailStage .currentAvatar{position:absolute;right:-29px;bottom:3px;width:34px;height:39px;object-fit:contain;filter:drop-shadow(0 3px 2px #3c553c50);pointer-events:none}
+.trailStage .currentTag{font-size:10px;letter-spacing:.08em;font-weight:900;color:#735626;border-radius:12px;padding:2px 7px;background:#fff0b9}
+.trailSign{position:absolute;left:50%;transform:translateX(-50%);min-width:122px;max-width:47%;padding:4px 8px;box-sizing:border-box;text-align:center;background:#fff8dbbf;color:#648270;font-size:11px;font-weight:900;border:1px solid #fff7dc;border-radius:20px;pointer-events:none;white-space:nowrap}
+.trailFooter{box-sizing:border-box;display:flex;flex:none;align-items:center;justify-content:center;gap:12px;position:relative;margin:0;padding:7px 12px max(7px,env(safe-area-inset-bottom));z-index:3;background:#f1f1d9;border-top:1px solid #fffbee;box-shadow:0 -4px 14px #325d4021}
+.trailFooter span{color:#4f6f60;font-size:11px;font-weight:800}
+.trailLocate{min-height:38px;border-radius:16px;padding:5px 11px;font-size:14px}
+@media(max-width:340px){.trailHeading small{display:none}.trailBar{padding-left:8px;padding-right:8px}.trailStats{gap:2px}.trailCaption{max-width:107px}.trailStage .currentAvatar{right:-21px;width:29px}.trailRound{width:53px;height:53px}}
+@media(orientation:landscape) and (max-height:500px){.trailBar{padding-top:5px}.trailDaily{margin-top:4px;min-height:37px}.trailDaily .gift{width:25px;height:25px} .trailFooter{padding:4px 10px}.trailLocate{min-height:30px}}
+
+#scrMap.on ~ #muteBtn, body:has(#scrMap.on) #muteBtn{display:none}
+
+/* Illustrated finish: advanceable route and today's stage stay above scenery. */
+#mapTrack{background:radial-gradient(ellipse at 20% 8%,#f6ead059,transparent 26%),linear-gradient(180deg,#b8d8cf 0%,#d4e6cc 19%,#f5e5b7 32%,#dcebbf 48%,#e9eac0 71%,#c4e2b6 100%)}
+.trailDaily{background:linear-gradient(125deg,#fffaf0,#fff0cc);border-color:#fff9de}
+.trailDaily .gift{border:1px solid #ffd994;box-shadow:inset 0 -2px #c48b5633;background:radial-gradient(ellipse at 35% 20%,#fff6ba,#f2c273 85%)}
+.trailStage.here{z-index:2}
+.trailStage.here .trailRound{border-color:#fff8d8;box-shadow:0 0 0 5px #f9e4a8bd,0 6px 0 #946338,0 11px 17px #5c6a4560}
+.trailStage .currentAvatar{width:59px;height:78px;right:-48px;bottom:1px;filter:drop-shadow(0 2px 1px #3c553c6a) drop-shadow(0 0 2px #fff7df)}
+.trailStage.avatarLeft .currentAvatar{left:-48px;right:auto}
+.trailStage.here .trailRound::after{content:"";position:absolute;height:80px;width:57px;bottom:-2px;right:-48px}
+.trailStage.avatarLeft .trailRound::after{left:-48px;right:auto}
+.trailStage .currentTag{background:#fff1c1;border:1px solid #fffae1;box-shadow:0 2px 5px #64734734}
+@media(max-width:340px){.trailStage .currentAvatar{width:48px;height:66px;right:-37px}.trailStage.avatarLeft .currentAvatar{left:-37px;right:auto}.trailStage.here .trailRound::after{height:68px;width:47px;right:-37px}.trailStage.avatarLeft .trailRound::after{left:-37px;right:auto}}

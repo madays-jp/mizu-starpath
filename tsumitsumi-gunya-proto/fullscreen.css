@@ -1,0 +1,53 @@
+/* Sky to grass artwork, continuous from edge to edge. */
+#scrTitle{display:none;isolation:isolate;width:100%;height:100dvh;min-height:100svh;padding:max(env(safe-area-inset-top),12px) max(env(safe-area-inset-right),14px) max(env(safe-area-inset-bottom),10px) max(env(safe-area-inset-left),14px);overflow:hidden;justify-content:space-between;align-items:center;background:#d4ebcd}
+#scrTitle.on{display:flex}
+#scrTitle::before,#scrTitle::after{content:none}
+.titleArt{position:absolute;z-index:-3;inset:0;background:url("assets/title-garden.webp") center 51% / cover no-repeat,#d4ebcc}
+.titleArt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#fff6d7b8 0%,#fff8dd36 25%,transparent 42%,transparent 68%,#e2efba74 80%,#e4edc3e6 100%);pointer-events:none}
+.titleWords{position:relative;width:100%;max-width:585px;margin:clamp(12px,4.25dvh,62px) auto 0;text-align:center}
+.titleWords .eyebrow{display:inline-block;background:#fff9dfd9;color:#36685a;font-size:clamp(9px,2.7vw,12px);font-weight:900;letter-spacing:.25em;box-shadow:0 2px 8px #6079581e}
+h1.logo{margin:9px auto 0;line-height:1.06;white-space:nowrap;font-size:clamp(30px,8.6vw,68px);color:#214e46;text-shadow:0 2px 0 #fff6ce,0 4px 0 #f1dc9e,0 6px 15px #68815753;paint-order:stroke fill;-webkit-text-stroke:clamp(3px,1vw,7px) #fff5d7;letter-spacing:-.046em}
+h1.logo span{font-size:.51em;letter-spacing:.13em;margin-bottom:4px;-webkit-text-stroke:clamp(2px,.8vw,4px) #fff5d7;}
+.titleWords .sub{color:#335449;text-shadow:0 1.5px 0 #fff4cb;margin:9px 0 0;font-size:clamp(11px,3.8vw,17px);font-weight:900}
+.titleMenu{width:min(86vw,360px);position:relative;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:7px}
+.titleMenu .pill{align-self:center;box-shadow:none}
+.titleMenu .btn{width:100%;margin:0;min-height:48px;border-radius:17px}
+.titleMenu #btnPlay{position:relative;min-height:52px;background:linear-gradient(180deg,#ffe9a1,#ffd06c);border:1px solid #fff5cf;box-shadow:0 4px 0 #ba8545,0 9px 20px #5c778147}
+.titleMenu #btnPlay span{position:absolute;right:17px;font-size:25px;top:9px;color:#805825}
+.titleMenu #btnBattle{background:linear-gradient(180deg,#48896b,#28674f);box-shadow:0 4px 0 #194c3d;margin-top:2px;font-size:16px}
+.titleMenu .titleLinks{width:100%;margin-top:4px;gap:8px}
+.titleMenu .titleLinks .btn{min-height:37px;font-size:14px;background:#f9f6dfef}
+#screenMode{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:2;width:40px;height:40px;padding:0;border:1px solid #fff4d5;border-radius:14px;background:#fff8e3e0;color:#315c50;font-size:22px;cursor:pointer;box-shadow:0 4px 13px #23463e24}
+#screenMode[hidden]{display:none}
+#gameCv{border-radius:0!important;box-shadow:none!important}
+#playHud{width:min(95vw,530px)}
+#dropDock{width:min(93vw,420px)}
+@media (orientation:landscape){
+ .titleArt{background-image:url("assets/title-garden.webp"),radial-gradient(ellipse at 70% 42%,#d7edd3,#e8efc7 70%,#c2dba6);background-size:auto 114%,cover;background-position:77% 48%,center;background-repeat:no-repeat}
+ .titleArt::after{background:linear-gradient(90deg,#eaf4c9f2 0%,#eef6d7c7 20%,#e5f1c759 39%,transparent 59%)}
+ #scrTitle.on{align-items:flex-start}
+ .titleWords,.titleMenu{margin-left:clamp(8px,5vw,100px);margin-right:0}
+ .titleWords{width:min(42vw,430px);margin-top:clamp(8px,7vh,75px)}
+ h1.logo{font-size:clamp(28px,5.35vw,61px)}
+ .titleMenu{width:min(39vw,346px)}
+}
+@media(max-height:560px){
+ .titleWords{margin-top:4px}
+ .titleWords .eyebrow{display:none}
+ h1.logo{font-size:clamp(25px,6vw,45px)}
+ .titleMenu{gap:5px}
+ .titleMenu #btnPlay,.titleMenu .btn{min-height:37px}
+ .titleMenu .titleLinks .btn{min-height:29px}
+ #streakInfo{display:none}
+}
+@media (orientation:portrait){
+ .titleArt{background-size:min(150vw,64dvh) auto;background-position:51% 52%;background-repeat:no-repeat;background-color:#dcecc7;mask-image:linear-gradient(transparent,black 9%,black 89%,transparent)}
+}
+@media (orientation:landscape){
+ .titleArt::after{background:linear-gradient(90deg,#e6f1c8 0%,#e6f1c8 30%,#e6f1c85c 43%,transparent 53%,transparent 85%,#d4eac4ad 100%)}
+}
+@media (orientation:landscape) {
+ #scrTitle.on{justify-content:center;gap:clamp(13px,4vh,42px)}
+ .titleWords{margin-top:0}
+ .titleArt::after{background:linear-gradient(90deg,#e6f1c8 0%,#e6f1c8 34%,#e6f1c85c 43%,transparent 53%,transparent 83%,#d4eac4 90%,#d4eac4 100%)}
+}
