@@ -36,6 +36,11 @@
   .mapMizuWalk{position:absolute;width:71px;height:96px;object-fit:contain;z-index:6;pointer-events:none;filter:drop-shadow(0 2px 1px #2a553969)}
   .trailStep.gateOpen .stepNum{animation:gateOpenAnim 1s ease}
   @keyframes gateOpenAnim{0%{transform:scale(1)}30%{transform:scale(1.3) rotate(-5deg)}60%{transform:scale(1.14) rotate(3deg)}100%{transform:scale(1)}}
+  #tutFinger{position:absolute;z-index:5;width:64px;height:64px;font-size:52px;line-height:64px;text-align:center;pointer-events:none;display:none;filter:drop-shadow(0 3px 3px rgba(20,30,20,.35))}
+  #tutFinger.on{display:block}
+  #holdBtn.tutPulse{animation:tutPulse .9s ease-in-out infinite}
+  @keyframes tutPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  #heartCoinBtn[disabled]{opacity:.45;box-shadow:none}
 </style>
 <link rel="stylesheet" href="garden.css">
 <link rel="stylesheet" href="full-game.css">
@@ -82,6 +87,7 @@
       <div class="playWords"><div id="chant" aria-live="off">　</div><div id="info">ママが背中を向けている間だけ、長押しで進めます</div></div>
       <button id="holdBtn">長押しで進む</button>
     </div>
+    <div id="tutFinger" aria-hidden="true">👇</div>
   </section>
 </div>
 <div class="modal" id="clearM" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
@@ -112,6 +118,13 @@
   <div id="streakMsg" style="font-size:16px;line-height:1.7"></div>
   <button class="btn" id="streakOk">もらう</button>
 </div></div>
+<div class="modal" id="heartM"><div class="card">
+  <h2>ハートがありません</h2>
+  <div id="heartMsg" style="font-size:15px;line-height:1.7"></div>
+  <button class="btn" id="heartAdBtn">🎬 動画を見て ❤️ +1</button>
+  <button class="btn" id="heartCoinBtn">🪙 50コインで 全回復</button>
+  <button class="btn sub" id="heartCloseBtn">とじる</button>
+</div></div>
 <div class="modal" id="howM"><div class="card" style="text-align:left">
   <h2 style="text-align:center">あそびかた</h2>
   <div style="font-size:15px;line-height:1.8">
@@ -139,10 +152,11 @@ const cv=$('cv'),ctx=cv.getContext('2d');
 let AC2=null;function ac2(){if(!AC2)AC2=new (window.AudioContext||window.webkitAudioContext)();return AC2;}
 function tone2(f,t0,d,g,type){try{const a=ac2(),o=a.createOscillator(),gn=a.createGain();o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime(g||.05,a.currentTime+t0);gn.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(gn).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d);}catch(e){}}
 let bgmNodes=null;
-function bgmStart(){try{if(bgmNodes)return;const a=ac2();bgmNodes={t:0};const notes=[523,587,659,784,659,587];let i=0;bgmNodes.iv=setInterval(()=>{if(document.hidden)return;tone2(notes[i%notes.length],0,.34,.028);tone2(notes[i%notes.length]/2,0,.4,.02);i++;},380);}catch(e){}}
-function seStep(){tone2(300+Math.random()*60,0,.05,.03,'triangle');}
-function seCaught(){[392,330,262].forEach((f,i)=>tone2(f,i*.09,.14,.06,'square'));}
-function seClear(){[523,659,784,1046].forEach((f,i)=>tone2(f,i*.09,.2,.06));}
+function bgmStart(){try{if(bgmNodes)return;if(window.MizuNAudio&&MizuNAudio.playBgm()){bgmNodes={native:true};return;}const a=ac2();bgmNodes={t:0};const notes=[523,587,659,784,659,587];let i=0;bgmNodes.iv=setInterval(()=>{if(document.hidden)return;tone2(notes[i%notes.length],0,.34,.028);tone2(notes[i%notes.length]/2,0,.4,.02);i++;},380);}catch(e){}}
+function seStep(){if(window.MizuNAudio&&MizuNAudio.play('se-step'))return;tone2(300+Math.random()*60,0,.05,.03,'triangle');}
+function seCaught(){if(window.MizuNAudio&&MizuNAudio.play('se-caught'))return;[392,330,262].forEach((f,i)=>tone2(f,i*.09,.14,.06,'square'));}
+function seClear(){if(window.MizuNAudio&&MizuNAudio.play('se-clear'))return;[523,659,784,1046].forEach((f,i)=>tone2(f,i*.09,.2,.06));}
+function seFanfare(){if(window.MizuNAudio&&MizuNAudio.play('se-fanfare'))return;tone2(880,0,.12,.05);tone2(1174,.09,.18,.05);}
 // ---------- stages ----------
 function stageParams(n){ // n: 1..30
   const hard=n%5===0;
@@ -199,6 +213,66 @@ function checkStreak(){
   $('streakM').classList.add('on');
 }
 $('streakOk').onclick=()=>{$('streakM').classList.remove('on');renderHud();};
+// ---------- no-hearts recovery (standard flow) ----------
+// Stage entry is gated in startStage(): with 0 hearts the stage does
+// not start and this panel opens instead. Paths: rewarded ad (+1,
+// only when the store build's MizuRewarded is available — the button
+// hides otherwise, exactly like memory-match's panel), 50 coins for
+// a full refill, or close and wait for the 10-minute regen. A
+// successful recovery resumes the pending stage entry.
+const HEART_REFILL_COINS=50;
+let heartSyncIv=null;
+function heartWaitText(){
+  if(!S.heartAt)return'';
+  const ms=S.heartAt+600000-Date.now();
+  if(ms<=0)return'';
+  return'<br>あと '+Math.ceil(ms/60000)+' 分で 1つ かいふくします';
+}
+function renderHeartModal(){
+  const canAd=!!(window.MizuRewarded&&window.MizuRewarded.available&&MizuRewarded.available());
+  $('heartAdBtn').style.display=canAd?'':'none';
+  const canCoin=S.coins>=HEART_REFILL_COINS;
+  $('heartCoinBtn').disabled=!canCoin;
+  $('heartCoinBtn').textContent='🪙 '+HEART_REFILL_COINS+'コインで 全回復'+(canCoin?'':'（たりません）');
+  $('heartMsg').innerHTML='ステージに入るには ハートが 1つ いります。'+heartWaitText();
+}
+function openHeartModal(){
+  renderHeartModal();
+  $('heartM').classList.add('on');
+  if(heartSyncIv)clearInterval(heartSyncIv);
+  heartSyncIv=setInterval(()=>{
+    if(!$('heartM').classList.contains('on')){clearInterval(heartSyncIv);heartSyncIv=null;return;}
+    regenHearts();
+    if(S.hearts>0){closeHeartModal(false);return;}
+    renderHeartModal();
+  },500);
+}
+function closeHeartModal(resume){
+  $('heartM').classList.remove('on');
+  if(heartSyncIv){clearInterval(heartSyncIv);heartSyncIv=null;}
+  const p=pendingStart;pendingStart=null;
+  if(resume&&p)beginStage(p.n,p.isDaily,p.seedParams);
+}
+$('heartAdBtn').onclick=()=>{if(window.MizuRewarded)MizuRewarded.show();};
+$('heartCoinBtn').onclick=()=>{
+  regenHearts();
+  if(S.coins<HEART_REFILL_COINS||S.hearts>=5)return;
+  S.coins-=HEART_REFILL_COINS;S.hearts=5;S.heartAt=0;persist();renderHud();
+  closeHeartModal(true);
+};
+$('heartCloseBtn').onclick=()=>closeHeartModal(false);
+// Hooks for the store build's STORE DIFF blocks (rewarded ads /
+// native audio). On Web these are simply never called.
+window.MizuDaruma={
+  grantFromAd(){
+    regenHearts();
+    if(S.hearts<5){S.hearts++;if(S.hearts>=5)S.heartAt=0;}
+    persist();renderHud();
+    if($('heartM').classList.contains('on'))closeHeartModal(true);
+  },
+  refresh(){if($('heartM').classList.contains('on'))renderHeartModal();},
+  audioFallback(){if(bgmNodes&&bgmNodes.native)bgmNodes=null;}
+};
 // ---------- screens ----------
 function show(id){
   document.body.classList.toggle('on-title',id==='scr-title');
@@ -331,7 +405,7 @@ function startWalkFlow(fromStage){
       renderMap(true);
       const btn=$('mapGrid').querySelector('button[data-stage="'+toStage+'"]');
       if(btn)btn.classList.add('gateOpen');
-      tone2(880,0,.12,.05);tone2(1174,.09,.18,.05);
+      seFanfare();
       setTimeout(()=>{
         $('nextTitle').textContent=toStage+'面の扉が開いた！';
         $('nextMsg').innerHTML='ミズーは '+toStage+'面 へ進んだよ。<br>すぐ始める？';
@@ -345,10 +419,14 @@ $('nextStart').onclick=()=>{$('nextM').classList.remove('on');startStage(pending
 $('nextMap').onclick=()=>{$('nextM').classList.remove('on');locateStage();};
 // ---------- game ----------
 let G=null,pressT=0;
+let pendingStart=null;
 function startStage(n,isDaily,seedParams){
   stopHold();
   regenHearts();
-  if(S.hearts<=0){alert('ハートがありません（10分で1つ回復します）');return;}
+  if(S.hearts<=0){pendingStart={n:n,isDaily:!!isDaily,seedParams:seedParams};openHeartModal();return;}
+  beginStage(n,isDaily,seedParams);
+}
+function beginStage(n,isDaily,seedParams){
   S.hearts--;if(S.hearts<5&&!S.heartAt)S.heartAt=Date.now();persist();
   const p=seedParams||stageParams(n);
   G={stage:n,isDaily:!!isDaily,p,pos:0,phase:'ready',phaseT:0,chantDur:0,ending:'ころんだ',
@@ -529,6 +607,7 @@ function layoutGame(width,height){
  return {zoom,W,H,side,ground:Math.min(H*.835,H-109/zoom)};
 }
 function draw(t){
+ updateTutFinger();
  const w=cv.clientWidth||420,h=cv.clientHeight||380;
  const density=typeof devicePixelRatio==='number'?Math.min(2,devicePixelRatio):1;
  const px=Math.round(w*density),py=Math.round(h*density);
@@ -572,6 +651,41 @@ function draw(t){
    const bx=mamaFront?mamaX-6:papaX,by=mamaFront?ground-195:ground-208;
    ctx.fillStyle='#aa3443';ctx.beginPath();ctx.arc(bx,by,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.fillText('！',bx,by+5);
  }else if(G.phase==='chant'){ctx.fillStyle='#fff8db';ctx.fillText('♪',mamaX+28,ground-181+Math.sin(t*3)*3);}
+}
+// ---------- stage-1 tutorial finger ----------
+// Points at the real control (the hold button) while the stage-1
+// text guide runs: "press" bobs with the fingertip on the button's
+// center; at the release step (tutStep 2, while holding) it lifts
+// above the button to cue letting go. TUT_TIP_X / TUT_TIP_Y are the
+// fingertip's offset inside the 64px box, measured from the rendered
+// glyph (headless calibration, work/render-audio.js: at font-size
+// 52px the pointing-down hand's fingertip sits at (+36.5, +56)).
+const TUT_TIP_X=36.5,TUT_TIP_Y=56;
+const tutFingerEl=$('tutFinger');
+function updateTutFinger(){
+  if(!tutFingerEl)return;
+  const btn=$('holdBtn');
+  let mode='';
+  if(G&&G.tutStep<=2&&$('scr-play').classList.contains('on')){
+    if(G.phase==='ready')mode='press';
+    else if(G.phase==='chant'&&!G.holding)mode='press';
+    else if(G.phase==='chant'&&G.holding&&G.tutStep===2)mode='release';
+  }
+  if(!mode){tutFingerEl.classList.remove('on');btn.classList.remove('tutPulse');return;}
+  const r=btn.getBoundingClientRect(),cx=r.left+r.width/2;
+  const bob=Math.sin(performance.now()/300)*4;
+  tutFingerEl.classList.add('on');
+  btn.classList.toggle('tutPulse',mode==='press');
+  tutFingerEl.style.left=(cx-TUT_TIP_X)+'px';
+  if(mode==='press'){
+    tutFingerEl.style.top=(r.top+r.height/2-TUT_TIP_Y+bob)+'px';
+    tutFingerEl.style.opacity='1';
+    tutFingerEl.dataset.tipX=cx;tutFingerEl.dataset.tipY=r.top+r.height/2;
+  }else{
+    tutFingerEl.style.top=(r.top-TUT_TIP_Y-10+bob)+'px';
+    tutFingerEl.style.opacity='.7';
+    tutFingerEl.dataset.tipX=cx;tutFingerEl.dataset.tipY=r.top-10;
+  }
 }
 // ---------- boot ----------
 checkStreak();
