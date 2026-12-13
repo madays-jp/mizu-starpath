@@ -1,6 +1,6 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#c9eafa"><title>ミズー50だん！</title><style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{font-family:"Hiragino Sans","Yu Gothic",system-ui,sans-serif;background:#162e4b;color:#133f5b;-webkit-tap-highlight-color:transparent}main{margin:auto;max-width:600px;height:100dvh;position:relative;overflow:hidden;background:#a6ddf1}canvas{width:100%;height:100%;display:block;touch-action:none}header{position:absolute;z-index:1;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;pointer-events:none;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}.glass{background:#edfaffeb;border:1px solid #fff;border-radius:17px;box-shadow:0 4px 12px #124f6922}.score{padding:10px 14px;min-width:0}.tag{font-size:11px;letter-spacing:.12em;font-weight:800;color:#226181}h1{margin:1px 0 3px;font-size:clamp(18px,5vw,25px);line-height:1.25;white-space:nowrap}strong{font-size:31px;font-variant-numeric:tabular-nums}small{font-weight:800;font-size:13px}.best{padding:9px 11px;text-align:center;font-size:11px;min-width:62px;font-weight:750}.best b{display:block;font-size:18px;margin-top:1px}.track{height:4px;border-radius:10px;background:#c3e0ee;margin-top:7px;overflow:hidden}#bar{width:0;height:100%;background:#247fba;transition:width .18s}footer{position:absolute;left:14px;right:14px;bottom:max(12px,env(safe-area-inset-bottom));z-index:1;display:grid;grid-template-columns:54px 1fr;gap:9px;align-items:center;pointer-events:none}button{border:0;min-height:52px;border-radius:16px;font:inherit;font-weight:850;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #924669;outline-offset:2px}#drop{background:#185b8a;color:white;box-shadow:0 4px 0 #103c60;font-size:19px}#drop:disabled{opacity:.63}#reset{background:#ebfaff;color:#1c5678;font-size:22px}.hint{grid-column:2;text-align:center;background:#e8f9ffed;color:#153e58;border-radius:16px;margin:0;padding:15px 9px;font-size:14px;font-weight:850}#reset{grid-row:1;grid-column:1;pointer-events:auto}.shade{position:absolute;inset:0;z-index:2;background:#18364f82;display:grid;place-items:center;padding:25px}.shade[hidden]{display:none}.dialog{background:#e9f8ff;max-width:370px;width:100%;padding:24px;text-align:center;border:2px solid white;border-radius:24px;box-shadow:0 14px 50px #16385255}.dialog h2{margin:0 0 9px;font-size:25px}.dialog p{margin:0 0 19px;line-height:1.55}.dialog button{width:100%;background:#185b8a;color:white}@media(max-height:570px){header{top:6px}.score{padding:5px 10px}h1{font-size:17px}strong{font-size:22px}footer{bottom:7px}button{min-height:46px}}
-</style></head><body><main><canvas id="view" tabindex="0" aria-describedby="hint" aria-label="タップしてミズーをつむ遊び場"></canvas><header><div class="score glass"><div class="tag">つみつみタワー｜いろんなポーズ</div><h1>ミズー50だん！</h1><strong id="count">0</strong> <small>／ 50 だん</small><div class="track"><div id="bar"></div></div></div><div class="best glass">さいこう<b id="best">0</b></div></header><footer><p class="hint" id="hint">つみたい場所を タップ！</p><button id="reset" aria-label="はじめから" title="はじめから">↺</button></footer><div class="shade" id="shade" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="result"><h2 id="result"></h2><p id="detail"></p><button id="again">もういちど</button></div></div></main><script>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#c9eafa"><title>つみつみタワー｜ミズー100めん</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{font-family:"Hiragino Sans","Yu Gothic",system-ui,sans-serif;background:#162e4b;color:#133f5b;-webkit-tap-highlight-color:transparent}main{margin:auto;max-width:600px;height:100dvh;position:relative;overflow:hidden;background:#a6ddf1}canvas{width:100%;height:100%;display:block;touch-action:none}header{position:absolute;z-index:1;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;pointer-events:none;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}.glass{background:#edfaffeb;border:1px solid #fff;border-radius:17px;box-shadow:0 4px 12px #124f6922}.score{padding:10px 14px;min-width:0}.tag{font-size:11px;letter-spacing:.12em;font-weight:800;color:#226181}h1{margin:1px 0 3px;font-size:clamp(18px,5vw,25px);line-height:1.25;white-space:nowrap}strong{font-size:31px;font-variant-numeric:tabular-nums}small{font-weight:800;font-size:13px}.best{padding:9px 11px;text-align:center;font-size:11px;min-width:62px;font-weight:750}.best b{display:block;font-size:18px;margin-top:1px}.track{height:4px;border-radius:10px;background:#c3e0ee;margin-top:7px;overflow:hidden}#bar{width:0;height:100%;background:#247fba;transition:width .18s}footer{position:absolute;left:14px;right:14px;bottom:max(12px,env(safe-area-inset-bottom));z-index:1;display:grid;grid-template-columns:54px 54px 1fr;gap:9px;align-items:center;pointer-events:none}button{border:0;min-height:52px;border-radius:16px;font:inherit;font-weight:850;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #924669;outline-offset:2px}#drop{background:#185b8a;color:white;box-shadow:0 4px 0 #103c60;font-size:19px}#drop:disabled{opacity:.63}#reset{background:#ebfaff;color:#1c5678;font-size:22px}.hint{grid-column:3;text-align:center;background:#e8f9ffed;color:#153e58;border-radius:16px;margin:0;padding:15px 9px;font-size:14px;font-weight:850}#reset{grid-row:1;grid-column:1;pointer-events:auto}#stages{grid-row:1;grid-column:2;pointer-events:auto;background:#ebfaff;color:#1c5678;font-size:19px}.dialog button.sub{background:#d9f1fc;color:#175a80;margin-top:9px}.dialog.wide{max-width:520px}.dialog.wide h2{font-size:21px}#stageGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-height:50dvh;overflow:auto;margin:0 0 6px;padding:2px}#stageGrid button{min-height:44px;font-size:14px;background:#d9f1fc;color:#175a80;border-radius:12px;width:auto}#stageGrid button.done{background:#ffe9a8;color:#6b5310}#stageGrid button.now{background:#185b8a;color:#fff}#stageGrid button:disabled{opacity:.32}#cont{margin-bottom:12px}.shade{position:absolute;inset:0;z-index:2;background:#18364f82;display:grid;place-items:center;padding:25px}.shade[hidden]{display:none}.dialog{background:#e9f8ff;max-width:370px;width:100%;padding:24px;text-align:center;border:2px solid white;border-radius:24px;box-shadow:0 14px 50px #16385255}.dialog h2{margin:0 0 9px;font-size:25px}.dialog p{margin:0 0 19px;line-height:1.55}.dialog button{width:100%;background:#185b8a;color:white}@media(max-height:570px){header{top:6px}.score{padding:5px 10px}h1{font-size:17px}strong{font-size:22px}footer{bottom:7px}button{min-height:46px}}
+</style></head><body><main><canvas id="view" tabindex="0" aria-describedby="hint" aria-label="タップしてミズーをつむ遊び場"></canvas><header><div class="score glass"><div class="tag" id="tag">つみつみタワー｜ステージ 1／100</div><h1 id="ttl">ステージ 1</h1><strong id="count">0</strong> <small>／ <span id="goal">3</span> だん</small><div class="track"><div id="bar"></div></div></div><div class="best glass">クリア<b id="best">0</b></div></header><footer><p class="hint" id="hint">つみたい場所を タップ！</p><button id="reset" aria-label="はじめから" title="はじめから">↺</button><button id="stages" aria-label="ステージをえらぶ" title="ステージをえらぶ">▦</button></footer><div class="shade" id="shade" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="result"><h2 id="result"></h2><p id="detail"></p><button id="again">もういちど</button><button id="pick" class="sub">ステージを えらぶ</button></div></div><div class="shade" id="stageShade" hidden><div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="stageTitle"><h2 id="stageTitle">ステージを えらぶ（全100めん）</h2><button id="cont">▶ つづきから</button><div id="stageGrid"></div><button id="closeStages" class="sub">とじる</button></div></div></main><script>
 'use strict';
 const $=id=>document.getElementById(id),cv=$('view'),ctx=cv.getContext('2d'),W=420,MAX=50,KEY='mizu-only-fifty-preview-v1';
 const pdef=[{w:60,h:89,b:19,t:18},{w:104,h:67,b:29,t:28},{w:74,h:96,b:24,t:19},{w:68,h:91,b:17,t:20},{w:60,h:94,b:18,t:16},{w:55,h:79,b:21,t:19},{w:124,h:56,b:31,t:28},{w:64,h:94,b:16,t:23}];
@@ -14,18 +14,44 @@ let cw=420,ch=800,d=1,S=1,g=0,aim=210,cam=0,pieces=[],phase='aim',drop=null,anch
 let bend=0,vel=0,ripple=0,rippleV=0,beat=-1e6,clock=0,lastClock=0,lastTilt=0,gesture=null;
 let stress=0,risk=0,stressDir=1,enduring=false,stressClock=0,toppleFade=0,cling=null,falloff=null,strainScale=1,cryAt=-1e9;
 try{best=Number(localStorage.getItem(KEY))||0}catch{}
+// ---- Stage progression (100 stages) -------------------------------------
+// Target grows slowly from 3 so the early game flows; gimmicks stay thin and
+// only season the stacking. Early stages are forgiving (low stress gain, wide
+// grip, fast risk decay) and the difficulty rises gently toward stage 100.
+const SKEY='mizu-tsumitsumi-stages-v1';
+function stageDef(n){
+ const target=Math.round(3+Math.pow((n-1)/99,1.12)*47);
+ const wind=n>=21&&n%5===1?1+(n>=61?.5:0):0;
+ const slippery=n>=31&&n%4===3;
+ const drift=n>=43&&n%5===3;
+ const gain=n<=20?.5:n<=50?.7:n<=80?.85:1;
+ const gripBase=n<=20?11:n<=50?10:n<=80?9.5:9;
+ return{target,wind,slippery,drift,gain,grip:slippery?gripBase-3.5:gripBase};
+}
+let stage=1,def=stageDef(1),lastClear=false,save={unlocked:1,cleared:[]};
+try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.unlocked){save.unlocked=clamp(s.unlocked,1,100);save.cleared=Array.isArray(s.cleared)?s.cleared.filter(n=>n>=1&&n<=100):[]}}catch{}
+function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch{}}
+const swayX=t=>def.drift?Math.sin(t*.00125+stage)*26:0;
+// Light juice (shared-kit style): pop on landing, sparkle on clear, fail on topple.
+const sfx={};for(const nm of['pop','sparkle','fail']){const a=new Audio('assets/juice-'+nm+'.wav');a.preload='auto';sfx[nm]=a}
+function se(nm){try{const a=sfx[nm];a.currentTime=0;const r=a.play();if(r&&r.catch)r.catch(()=>{})}catch{}}
 function resize(){const r=cv.getBoundingClientRect();cw=r.width;ch=r.height;d=Math.min(2.5,devicePixelRatio||1);cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);S=cw/W;g=ch-Math.max(93,84*S)}
 new ResizeObserver(resize).observe(cv);resize();
 function setHint(s){$('hint').textContent=s}
-function score(){ $('count').textContent=N;$('best').textContent=best;$('bar').style.width=N/50*100+'%'}
+function score(){ $('count').textContent=N;$('best').textContent=save.cleared.length;$('bar').style.width=Math.min(100,N/def.target*100)+'%'}
 function restart(){pieces=[];phase='aim';drop=null;cling=falloff=null;cam=0;anchor=null;aim=210;down=gesture=null;fx=[];N=0;topple=0;bend=vel=ripple=rippleV=lastTilt=0;beat=-1e6;stress=risk=0;enduring=false;toppleFade=0;cryAt=-1e9;stressClock=lastClock=performance.now();$('shade').hidden=true;setHint('つみたい場所を タップ！');score()}
+function head(){$('tag').textContent='つみつみタワー｜ステージ '+stage+'／100';$('ttl').textContent='ステージ '+stage;$('goal').textContent=def.target}
+function startStage(n){stage=clamp(n,1,100);def=stageDef(stage);lastClear=false;restart();head();
+ const notes=[];if(def.wind)notes.push('風が ふくよ');if(def.slippery)notes.push('すべりやすい ポーズが まざるよ');if(def.drift)notes.push('おちる場所が ゆっくり うごくよ');
+ setHint('ステージ'+stage+'｜もくひょう '+def.target+'だん'+(notes.length?'（'+notes.join('・')+'）':''))
+}
 function build(x){const n=pieces.length,p=pose(n),prev=pieces.at(-1);return{n,x,y:prev?prev.y-prev.h+Math.min(8,prev.h*.1):0,...p}}
 function balance(x,t=clock){
  const prev=pieces.at(-1);const strainBak=strainScale;strainScale=0;const supportShift=prev?deform(prev,t).dx:0;strainScale=strainBak;
  const a=build(clamp(x-supportShift,20,W-20));if(!prev)return{ok:true,p:a,slip:0,lean:1};
  const delta=a.x-prev.x,touch=a.b+prev.t;
  if(Math.abs(delta)>touch-3)return{ok:false,p:a,slip:delta,lean:1};
- const grip=9; // static-contact grip: damp small sideways offsets, no mandatory snap
+ const grip=def.grip; // static-contact grip: damp small sideways offsets, no mandatory snap (stage-tuned)
  const give=Math.min(4,Math.max(0,Math.abs(delta)-14)*.21);
  a.x-=Math.sign(delta)*give;
  let moment=a.x, mass=1,worst=0,dir=delta;
@@ -72,7 +98,7 @@ function dynamics(t){
  let rest=Math.max(0,Math.min(80,t-lastClock))/1000;lastClock=clock=t;
  while(rest>0){const h=Math.min(rest,1/120);rest-=h;
   const height=Math.min(1,N/14),spring=25-9*height,drag=2.1+height*.55;
-  const breeze=N>1?Math.sin(t*.00205)*Math.min(7,N*.42):0;
+  const breeze=N>1?Math.sin(t*.00205)*Math.min(7,N*.42)*(1+def.wind*1.15*(0.6+0.4*Math.sin(t*.00071+stage*1.7))):0;
   const equilibrium=lastTilt*.35+breeze;
   vel+=(spring*(equilibrium-bend)-drag*vel)*h;bend=clamp(bend+vel*h,-59,59);
   rippleV+=(-43*ripple-4.4*rippleV)*h;ripple=clamp(ripple+rippleV*h,-13,13);
@@ -80,10 +106,25 @@ function dynamics(t){
 }
 const spawn=()=>Math.max(140,ch*.26);
 function lock(){
- if(phase!=='aim')return;const b=balance(aim);phase='fall';start=performance.now();setHint('ミズーが おりてくるよ');drop={...b,rawX:aim,from:spawn()};score();
+ if(phase!=='aim')return;const ax=clamp(aim+swayX(performance.now()),pose(N).w/2+4,W-pose(N).w/2-4);const b=balance(ax);phase='fall';start=performance.now();setHint('ミズーが おりてくるよ');drop={...b,rawX:ax,from:spawn()};score();
 }
 function fxAt(x,y){for(let i=0;i<11;i++)fx.push({x,y,a:i*Math.PI*2/11,v:14+i%4*4,b:performance.now(),l:370})}
-function complete(ok){phase='done';score();$('result').textContent=ok?'50だん クリア！':'くずれちゃった！';$('detail').textContent=ok?'ミズーだけで、雲の上までとどいたよ。':N+'だん つめたよ。次は下のミズーのまんなかをねらってみよう。';$('shade').hidden=false;$('again').focus()}
+function complete(ok){phase='done';lastClear=ok;score();
+ if(ok){
+  if(!save.cleared.includes(stage))save.cleared.push(stage);
+  save.unlocked=Math.max(save.unlocked,Math.min(100,stage+1));persist();score();
+  const top=pieces.at(-1);if(top)for(let i=0;i<3;i++)fxAt(top.x+(i-1)*30,top.y-top.h+14);
+  se('sparkle');
+  $('result').textContent='ステージ'+stage+' クリア！';
+  $('detail').textContent=def.target+'だん つめたよ。'+(stage<100?'つぎは ステージ'+(stage+1)+'（もくひょう '+stageDef(stage+1).target+'だん）':'ぜんぶのステージを クリア！すごい！');
+  $('again').textContent=stage<100?'つぎのステージへ':'ステージを えらぶ';
+ }else{
+  se('fail');
+  $('result').textContent='くずれちゃった！';
+  $('detail').textContent=N+'だん つめたよ（もくひょう '+def.target+'だん）。次は下のミズーのまんなかをねらってみよう。';
+  $('again').textContent='もういちど';
+ }
+ $('shade').hidden=false;$('again').focus()}
 function step(t){
  dynamics(t);
  // Endurance (taeru): while the last placements leave the tower at risk, stress builds up and the
@@ -91,8 +132,8 @@ function step(t){
  // tower left alone can settle back; stacking more on a straining tower pushes it to the limit.
  if(phase==='aim'||phase==='recover'){
   const dt=Math.min(.05,Math.max(0,t-stressClock)/1000);stressClock=t;
-  risk=Math.max(0,risk-.055*dt);
-  if(risk>.55)stress+=(risk-.55)*.42*dt; else stress-=(cling?.16:.10)*dt;
+  risk=Math.max(0,risk-.055*(1.7-def.gain)*dt);
+  if(risk>.55)stress+=(risk-.55)*.42*def.gain*dt; else stress-=(cling?.16:.10)*(1.6-def.gain)*dt;
   stress=clamp(stress,0,1);
   if(stress>=1){
    if(cling){drop={p:cling.p,slip:cling.slip,rawX:cling.p.x,from:py(cling.p.y)};cling=null}
@@ -109,12 +150,12 @@ function step(t){
  lastTilt=physicsKick;
  // Carry the landing impulse down the stack. Every piece receives a delayed squash and rebound.
  beat=t;vel=clamp(vel+kick,-204,204);rippleV=clamp(rippleV+(physicsKick*.8+(N%2?10:-10)),-58,58);
- const landedLean=drop.lean;pieces.push(drop.p);N=pieces.length;risk=landedLean;if(landedLean>.55)stressDir=Math.sign(physicsKick)||Math.sign(drop.slip)||stressDir;stress=clamp(stress+landedLean*landedLean*.12-(landedLean<.4?.10:0),0,1);if(cling&&landedLean<.7)stress=Math.max(0,stress-.18);if(N>best){best=N;try{localStorage.setItem(KEY,String(best))}catch{}} fxAt(drop.p.x,drop.p.y-drop.p.h+20);drop=null;phase='recover';start=t;score();if(N%10===0)setHint(N+'だん！ そのまま雲の上へ');else if(enduring||stress>=.35)setHint('ゆれるてっぺんを タップ！');else setHint(drop===null&&Math.abs(vel)>55?'ぐにゃっ！ ゆれを見てね':'ぽよん！ つぎのミズー');}else{const sd=clamp(drop.slip,-24,24);lastTilt=clamp(sd,-20,20);
+ const landedLean=drop.lean;pieces.push(drop.p);N=pieces.length;risk=landedLean;if(landedLean>.55)stressDir=Math.sign(physicsKick)||Math.sign(drop.slip)||stressDir;stress=clamp(stress+landedLean*landedLean*.12*def.gain-(landedLean<.4?.10:0),0,1);if(cling&&landedLean<.7)stress=Math.max(0,stress-.18);if(N>best){best=N;try{localStorage.setItem(KEY,String(best))}catch{}} fxAt(drop.p.x,drop.p.y-drop.p.h+20);se('pop');drop=null;phase='recover';start=t;score();if(N%10===0)setHint(N+'だん！ そのまま雲の上へ');else if(enduring||stress>=.35)setHint('ゆれるてっぺんを タップ！');else setHint(drop===null&&Math.abs(vel)>55?'ぐにゃっ！ ゆれを見てね':'ぽよん！ つぎのミズー');}else{const sd=clamp(drop.slip,-24,24);lastTilt=clamp(sd,-20,20);
  // A failed landing no longer topples at once: the piece clings to the top and the tower strains
  // under it. A second failure while one is already clinging knocks it off and ends the struggle.
  if(cling){falloff={p:cling.p,dir:stressDir,t0:t};cling=null;phase='topple';topple=t-TOPPLE_MS*.13;cryAt=t;score()}
  else{cling={p:drop.p,slip:drop.slip};drop=null;risk=1;stress=Math.max(stress,.62);stressDir=Math.sign(sd)||stressDir;beat=t;vel=clamp(vel+sd*4,-240,240);rippleV=clamp(rippleV+sd*.8,-58,58);phase='recover';start=t;score()}}}
- if(phase==='recover'&&t-start>=165){if(N===MAX){complete(true)}else{phase='aim';score();if(N%10!==0)setHint(N>2?'ゆれるてっぺんを タップ！':'つみたい場所を タップ！')}}
+ if(phase==='recover'&&t-start>=165){if(N===def.target){complete(true)}else{phase='aim';score();if(N%10!==0)setHint(N>2?'ゆれるてっぺんを タップ！':'つみたい場所を タップ！')}}
  if(phase==='topple'&&t-topple>=TOPPLE_MS)complete(false);
 }
 function cloud(x,y,k,a=.7){ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#f5fcff';ctx.beginPath();ctx.ellipse(x,y,41*k,10*k,0,0,7);ctx.ellipse(x-18*k,y-6*k,17*k,13*k,0,0,7);ctx.ellipse(x+7*k,y-7*k,25*k,17*k,0,0,7);ctx.fill();ctx.restore()}
@@ -147,7 +188,7 @@ function noodle(progress){
 function draw(t){
  step(t);
  ctx.setTransform(d,0,0,d,0,0);
- const alt=clamp(N/50,0,1), sky=ctx.createLinearGradient(0,0,0,ch);sky.addColorStop(0,`hsl(${198+alt*24}, ${68-alt*13}%, ${77-alt*30}%)`);sky.addColorStop(1,'#edfbff');ctx.fillStyle=sky;ctx.fillRect(0,0,cw,ch);
+ const alt=clamp(N/Math.max(1,def.target),0,1), sky=ctx.createLinearGradient(0,0,0,ch);sky.addColorStop(0,`hsl(${198+alt*24}, ${68-alt*13}%, ${77-alt*30}%)`);sky.addColorStop(1,'#edfbff');ctx.fillStyle=sky;ctx.fillRect(0,0,cw,ch);
  for(let i=0;i<9;i++){const y=((i*101+140+cam*(.28+i%2*.16))%(ch+100))-27;cloud(((i*173+47)%(cw+120))-30,y,.7+i%3*.33,.24+(.09*(i%4)))}
  if(g+cam<ch+70){const z=g+cam;hill(z-33,'#a8d7b5',.83);hill(z-9,'#7eba9a',.57);ctx.fillStyle='#7fbf9c';ctx.fillRect(0,z,cw,ch-z);ctx.strokeStyle='#4f9077';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,z);ctx.lineTo(cw,z);ctx.stroke();for(let i=0;i<cw;i+=19){ctx.strokeStyle=i%3?'#568b7590':'#d5f4dae0';ctx.beginPath();ctx.moveTo(i,z+16+(i%5)*3);ctx.lineTo(i+3,z+10+(i%5)*3);ctx.stroke()}}
  const falling=phase==='topple'?clamp((t-topple)/TOPPLE_MS,0,1):0, fold=falling>0?noodle(falling):null;
@@ -166,10 +207,10 @@ function draw(t){
   poseAt(a.x+stressDir*sC*13,py(a.y)/S+sag,a,1,stressDir*sC*.30,1-sC*.10,1+sC*.30,stressDir*sC*5)}
  if(falloff){const el=(t-falloff.t0)/1000,yy=falloff.p.y+330*el*el;
   if(py(yy-falloff.p.h)<ch+70)poseAt(falloff.p.x+falloff.dir*el*22,py(yy)/S,falloff.p,Math.max(0,1-el*.55),falloff.dir*el*1.1);else falloff=null}
- if(phase==='aim'){const b=balance(aim),y=py(b.p.y)/S+sag,body=build(aim),landing=y-body.h;
-   ctx.strokeStyle=b.ok?'#266e9580':'#aa4d7080';ctx.lineWidth=1.7;ctx.setLineDash([4,7]);ctx.beginPath();ctx.moveTo(aim,spawn()/S+6);ctx.lineTo(aim,Math.max(spawn()/S+8,landing+4));ctx.stroke();ctx.setLineDash([]);
-   ctx.beginPath();ctx.ellipse(aim,y+1,Math.min(18,body.w*.23),3,0,0,7);ctx.fillStyle=b.ok?'#287eb456':'#ab4b7766';ctx.fill();
-   poseAt(aim,spawn()/S,body,.96);
+ if(phase==='aim'){const ax=clamp(aim+swayX(t),pose(N).w/2+4,W-pose(N).w/2-4),b=balance(ax),y=py(b.p.y)/S+sag,body=build(ax),landing=y-body.h;
+   ctx.strokeStyle=b.ok?'#266e9580':'#aa4d7080';ctx.lineWidth=1.7;ctx.setLineDash([4,7]);ctx.beginPath();ctx.moveTo(ax,spawn()/S+6);ctx.lineTo(ax,Math.max(spawn()/S+8,landing+4));ctx.stroke();ctx.setLineDash([]);
+   ctx.beginPath();ctx.ellipse(ax,y+1,Math.min(18,body.w*.23),3,0,0,7);ctx.fillStyle=b.ok?'#287eb456':'#ab4b7766';ctx.fill();
+   poseAt(ax,spawn()/S,body,.96);
  }else if(drop&&(phase==='fall'||phase==='topple')){const k=clamp((t-start)/350,0,1),end=py(drop.p.y)/S+sag;
  const d0=fold?.dir||1, pull=smoother01(falling/.48), release=smoother01((falling-.48)/.52), q=.29*pull+.71*release, glue=pull*(1-release), body=drop.p, edge=d0>0?W-Math.max(body.w*.53,body.h*.55)-12:Math.max(body.w*.53,body.h*.55)+12, endX=lerp(drop.rawX,edge,.68);
  const ground=Math.max(0,Math.min((ch-75)/S,py(0)/S)-end);
@@ -202,7 +243,16 @@ cv.addEventListener('pointerup',e=>{
  if(phase==='aim'&&!q.moved&&performance.now()-q.t<=430&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<=12){aimFrom(e);lock()}
 });
 for(const name of ['pointercancel','lostpointercapture'])cv.addEventListener(name,e=>{if(down===e.pointerId)down=gesture=null});
-$('reset').onclick=restart;$('again').onclick=restart;
+function openStages(){const grid=$('stageGrid');grid.innerHTML='';
+ $('cont').textContent='▶ つづきから（ステージ '+Math.min(save.unlocked,100)+'）';
+ for(let n=1;n<=100;n++){const b=document.createElement('button');b.textContent=n+(save.cleared.includes(n)?' ★':'');b.title='もくひょう '+stageDef(n).target+'だん';if(n===stage)b.className='now';else if(save.cleared.includes(n))b.className='done';b.disabled=n>save.unlocked;b.onclick=()=>{$('stageShade').hidden=true;startStage(n)};grid.appendChild(b)}
+ $('stageShade').hidden=false}
+$('cont').onclick=()=>{$('stageShade').hidden=true;startStage(Math.min(save.unlocked,100))};
+$('closeStages').onclick=()=>{$('stageShade').hidden=true};
+$('stages').onclick=openStages;
+$('pick').onclick=()=>{$('shade').hidden=true;openStages()};
+$('reset').onclick=()=>startStage(stage);
+$('again').onclick=()=>{if(lastClear&&stage>=100){$('shade').hidden=true;openStages()}else startStage(lastClear?stage+1:stage)};
 document.addEventListener('keydown',e=>{if(phase!=='aim'||e.repeat)return;if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();aim=clamp(aim+(e.code==='ArrowLeft'?-7:7),pose(N).w/2+4,W-pose(N).w/2-4)}if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();lock()}});
-restart();requestAnimationFrame(draw);
+startStage(Math.min(save.unlocked,100));requestAnimationFrame(draw);openStages();
 </script></body></html>
