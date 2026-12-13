@@ -2,7 +2,7 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{font-family:"Hiragino Sans","Yu Gothic",system-ui,sans-serif;background:#162e4b;color:#133f5b;-webkit-tap-highlight-color:transparent}main{margin:auto;max-width:600px;height:100dvh;position:relative;overflow:hidden;background:#a6ddf1}canvas{width:100%;height:100%;display:block;touch-action:none}header{position:absolute;z-index:1;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;pointer-events:none;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}.glass{background:#edfaffeb;border:1px solid #fff;border-radius:17px;box-shadow:0 4px 12px #124f6922}.score{padding:10px 14px;min-width:0}.tag{font-size:11px;letter-spacing:.12em;font-weight:800;color:#226181}h1{margin:1px 0 3px;font-size:clamp(18px,5vw,25px);line-height:1.25;white-space:nowrap}strong{font-size:31px;font-variant-numeric:tabular-nums}small{font-weight:800;font-size:13px}.best{padding:9px 11px;text-align:center;font-size:11px;min-width:62px;font-weight:750}.best b{display:block;font-size:18px;margin-top:1px}.track{height:4px;border-radius:10px;background:#c3e0ee;margin-top:7px;overflow:hidden}#bar{width:0;height:100%;background:#247fba;transition:width .18s}footer{position:absolute;left:14px;right:14px;bottom:max(12px,env(safe-area-inset-bottom));z-index:1;display:grid;grid-template-columns:54px 54px 1fr;gap:9px;align-items:center;pointer-events:none}button{border:0;min-height:52px;border-radius:16px;font:inherit;font-weight:850;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #924669;outline-offset:2px}#drop{background:#185b8a;color:white;box-shadow:0 4px 0 #103c60;font-size:19px}#drop:disabled{opacity:.63}#reset{background:#ebfaff;color:#1c5678;font-size:22px}.hint{grid-column:3;text-align:center;background:#e8f9ffed;color:#153e58;border-radius:16px;margin:0;padding:15px 9px;font-size:14px;font-weight:850}#reset{grid-row:1;grid-column:1;pointer-events:auto}#stages{grid-row:1;grid-column:2;pointer-events:auto;background:#ebfaff;color:#1c5678;font-size:19px}.dialog button.sub{background:#d9f1fc;color:#175a80;margin-top:9px}.dialog.wide{max-width:520px}.dialog.wide h2{font-size:21px}#stageGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-height:50dvh;overflow:auto;margin:0 0 6px;padding:2px}#stageGrid button{min-height:44px;font-size:14px;background:#d9f1fc;color:#175a80;border-radius:12px;width:auto}#stageGrid button.done{background:#ffe9a8;color:#6b5310}#stageGrid button.now{background:#185b8a;color:#fff}#stageGrid button:disabled{opacity:.32}#cont{margin-bottom:12px}.shade{position:absolute;inset:0;z-index:2;background:#18364f82;display:grid;place-items:center;padding:25px}.shade[hidden]{display:none}.dialog{background:#e9f8ff;max-width:370px;width:100%;padding:24px;text-align:center;border:2px solid white;border-radius:24px;box-shadow:0 14px 50px #16385255}.dialog h2{margin:0 0 9px;font-size:25px}.dialog p{margin:0 0 19px;line-height:1.55}.dialog button{width:100%;background:#185b8a;color:white}@media(max-height:570px){header{top:6px}.score{padding:5px 10px}h1{font-size:17px}strong{font-size:22px}footer{bottom:7px}button{min-height:46px}}
 </style></head><body><main><canvas id="view" tabindex="0" aria-describedby="hint" aria-label="タップしてミズーをつむ遊び場"></canvas><header><div class="score glass"><div class="tag" id="tag">つみつみタワー｜ステージ 1／100</div><h1 id="ttl">ステージ 1</h1><strong id="count">0</strong> <small>／ <span id="goal">3</span> だん</small><div class="track"><div id="bar"></div></div></div><div class="best glass">クリア<b id="best">0</b></div></header><footer><p class="hint" id="hint">つみたい場所を タップ！</p><button id="reset" aria-label="はじめから" title="はじめから">↺</button><button id="stages" aria-label="ステージをえらぶ" title="ステージをえらぶ">▦</button></footer><div class="shade" id="shade" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="result"><h2 id="result"></h2><p id="detail"></p><button id="again">もういちど</button><button id="pick" class="sub">ステージを えらぶ</button></div></div><div class="shade" id="stageShade" hidden><div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="stageTitle"><h2 id="stageTitle">ステージを えらぶ（全100めん）</h2><button id="cont">▶ つづきから</button><div id="stageGrid"></div><button id="closeStages" class="sub">とじる</button></div></div></main><script>
 'use strict';
-const $=id=>document.getElementById(id),cv=$('view'),ctx=cv.getContext('2d'),W=420,MAX=50,KEY='mizu-only-fifty-preview-v1';
+const $=id=>document.getElementById(id),cv=$('view'),ctx=cv.getContext('2d'),W=420,MAX=50,KEY='mizu-only-fifty-preview-v1',UNIT=83;
 const pdef=[{w:60,h:89,b:19,t:18},{w:104,h:67,b:29,t:28},{w:74,h:96,b:24,t:19},{w:68,h:91,b:17,t:20},{w:60,h:94,b:18,t:16},{w:55,h:79,b:21,t:19},{w:124,h:56,b:31,t:28},{w:64,h:94,b:16,t:23}];
 const seq=[0,1,5,2,6,3,7,4,1,6,0,7,5,2,4,6,3,7,5,1];
 const sprites=pdef.map((_,i)=>{const im=new Image();im.src='assets/mizu-'+i+'.webp';return im});
@@ -10,7 +10,7 @@ const pose=n=>pdef[seq[n%seq.length]];
 const sprite=n=>sprites[seq[n%seq.length]];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t;
 const TOPPLE_MS=2930;
-let cw=420,ch=800,d=1,S=1,g=0,aim=210,cam=0,pieces=[],phase='aim',drop=null,anchor=null,down=null,fx=[],start=0,topple=0,best=0,N=0;
+let cw=420,ch=800,d=1,S=1,g=0,aim=210,cam=0,pieces=[],phase='aim',drop=null,anchor=null,down=null,fx=[],start=0,topple=0,best=0,N=0,drops=0;
 let bend=0,vel=0,ripple=0,rippleV=0,beat=-1e6,clock=0,lastClock=0,lastTilt=0,gesture=null;
 let stress=0,risk=0,stressDir=1,enduring=false,stressClock=0,toppleFade=0,cling=null,falloff=null,strainScale=1,cryAt=-1e9;
 try{best=Number(localStorage.getItem(KEY))||0}catch{}
@@ -26,7 +26,7 @@ function stageDef(n){
  const drift=n>=43&&n%5===3;
  const gain=n<=20?.5:n<=50?.7:n<=80?.85:1;
  const gripBase=n<=20?11:n<=50?10:n<=80?9.5:9;
- return{target,wind,slippery,drift,gain,grip:slippery?gripBase-3.5:gripBase};
+ return{target,wind,slippery,drift,gain,wide:n>=55&&n%5===0,grip:slippery?gripBase-3.5:gripBase};
 }
 let stage=1,def=stageDef(1),lastClear=false,save={unlocked:1,cleared:[]};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.unlocked){save.unlocked=clamp(s.unlocked,1,100);save.cleared=Array.isArray(s.cleared)?s.cleared.filter(n=>n>=1&&n<=100):[]}}catch{}
@@ -38,34 +38,118 @@ function se(nm){try{const a=sfx[nm];a.currentTime=0;const r=a.play();if(r&&r.cat
 function resize(){const r=cv.getBoundingClientRect();cw=r.width;ch=r.height;d=Math.min(2.5,devicePixelRatio||1);cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);S=cw/W;g=ch-Math.max(93,84*S)}
 new ResizeObserver(resize).observe(cv);resize();
 function setHint(s){$('hint').textContent=s}
-function score(){ $('count').textContent=N;$('best').textContent=save.cleared.length;$('bar').style.width=Math.min(100,N/def.target*100)+'%'}
-function restart(){pieces=[];phase='aim';drop=null;cling=falloff=null;cam=0;anchor=null;aim=210;down=gesture=null;fx=[];N=0;topple=0;bend=vel=ripple=rippleV=lastTilt=0;beat=-1e6;stress=risk=0;enduring=false;toppleFade=0;cryAt=-1e9;stressClock=lastClock=performance.now();$('shade').hidden=true;setHint('つみたい場所を タップ！');score()}
+function score(){ $('count').textContent=danDisp();$('best').textContent=save.cleared.length;$('bar').style.width=Math.min(100,danVal()/def.target*100)+'%'}
+function restart(){pieces=[];phase='aim';drop=null;cling=falloff=null;cam=0;anchor=null;aim=210;down=gesture=null;fx=[];N=0;drops=0;topple=0;bend=vel=ripple=rippleV=lastTilt=0;beat=-1e6;stress=risk=0;enduring=false;toppleFade=0;cryAt=-1e9;stressClock=lastClock=performance.now();$('shade').hidden=true;setHint('つみたい場所を タップ！');score()}
 function head(){$('tag').textContent='つみつみタワー｜ステージ '+stage+'／100';$('ttl').textContent='ステージ '+stage;$('goal').textContent=def.target}
 function startStage(n){stage=clamp(n,1,100);def=stageDef(stage);lastClear=false;restart();head();
- const notes=[];if(def.wind)notes.push('風が ふくよ');if(def.slippery)notes.push('すべりやすい ポーズが まざるよ');if(def.drift)notes.push('おちる場所が ゆっくり うごくよ');
+ const notes=[];if(def.wide)notes.push('高いよ！土台を よこに ひろげよう');if(def.wind)notes.push('風が ふくよ');if(def.slippery)notes.push('すべりやすい ポーズが まざるよ');if(def.drift)notes.push('おちる場所が ゆっくり うごくよ');
  setHint('ステージ'+stage+'｜もくひょう '+def.target+'だん'+(notes.length?'（'+notes.join('・')+'）':''))
 }
-function build(x){const n=pieces.length,p=pose(n),prev=pieces.at(-1);return{n,x,y:prev?prev.y-prev.h+Math.min(8,prev.h*.1):0,...p}}
-function balance(x,t=clock){
- const prev=pieces.at(-1);const strainBak=strainScale;strainScale=0;const supportShift=prev?deform(prev,t).dx:0;strainScale=strainBak;
- const a=build(clamp(x-supportShift,20,W-20));if(!prev)return{ok:true,p:a,slip:0,lean:1};
- const delta=a.x-prev.x,touch=a.b+prev.t;
- if(Math.abs(delta)>touch-3)return{ok:false,p:a,slip:delta,lean:1};
- const grip=def.grip; // static-contact grip: damp small sideways offsets, no mandatory snap (stage-tuned)
- const give=Math.min(4,Math.max(0,Math.abs(delta)-14)*.21);
- a.x-=Math.sign(delta)*give;
- let moment=a.x, mass=1,worst=0,dir=delta;
- for(let i=pieces.length-1;i>=0;i--){
-   const low=pieces[i], hi=i===pieces.length-1?a:pieces[i+1], com=moment/mass;
-   const lo=Math.max(low.x-low.t,hi.x-hi.b), rh=Math.min(low.x+low.t,hi.x+hi.b);
-   if(lo>rh+2)return{ok:false,p:a,slip:delta,lean:1};
-   const allow=grip+(i>0?2:0),L=lo-allow,R=rh+allow;
-   const margin=Math.min(com-L,R-com),half=Math.max(1,(R-L)/2);
-   worst=Math.max(worst,1-margin/half);if(margin<0&&!(Math.abs(delta)<8&&i===pieces.length-1)){return{ok:false,p:a,slip:com-(L+R)/2,lean:1}}
-   moment+=low.x;mass++;
+// ---- Free placement -------------------------------------------------------
+// A piece drops where you tap: onto the ground (a proper base move) or onto
+// whatever is highest under its feet. Height, not piece count, is the goal:
+// the tower's top is measured with a 1-Mizu ruler (UNIT px = 1 dan).
+const topY=()=>pieces.reduce((m,q)=>Math.max(m,q.h-q.y),0);
+const danVal=()=>topY()/UNIT;
+const danDisp=()=>Math.floor(danVal()+.25);
+const cleared=()=>danVal()>=def.target-.25;
+// Lateral sway of the tower at a given base height (px above the ground).
+// The higher the support, the more it has drifted sideways right now — this
+// is what makes a lone tall column hard to land on and a wide platform kind.
+// Slenderness: the taller and thinner the tower, the more its top whips
+// around. A lone needle of a column gets hard to land on at height; the
+// same height on a wide pyramid stays calm. Used identically by the
+// landing maths and the body rendering so what you see is what you get.
+const slenderK=()=>clamp(Math.pow(Math.max(topY(),1)/Math.max(2*baseHalf(),40),1.2)/11,.5,2.8);
+function swayAt(hb){
+ const H=Math.max(topY(),1),f=clamp(hb/H,0,1);
+ const sC=smoother01((stress-.30)/.70)*(1-toppleFade)*strainScale, bendVis=clamp((bend+stressDir*sC*30)*slenderK(),-150,150);
+ return Math.pow(f,1.42)*bendVis+f*ripple*.6;
+}
+function supportFor(x,p){
+ const lo=x-p.b,hi=x+p.b,hits=[];
+ pieces.forEach((q,idx)=>{
+  const oL=Math.max(lo,q.x-q.t),oR=Math.min(hi,q.x+q.t);
+  if(oR-oL>2)hits.push({top:q.y-q.h,l:oL,r:oR,idx});
+ });
+ if(!hits.length)return{y:0,L:lo,R:hi,ground:true,sup:[],supW:[],supC:[]};
+ // Group the contacts into level bands (tops within 26px rest together —
+ // the piece tilts a touch and bridges them). A band whose total contact
+ // is a sliver (under 45% of the footprint) cannot hold the piece: the goo
+ // squishes past it to the next band down instead of balancing on a knife
+ // edge that later loads would push it off.
+ hits.sort((a,b)=>a.top-b.top);hits.push({top:0,l:lo,r:hi,idx:-1});
+ const bands=[];
+ for(let i=0;i<hits.length;){
+  const lvl=hits[i].top,grp=[];
+  while(i<hits.length&&hits[i].top<=lvl+26){grp.push(hits[i]);i++}
+  bands.push({lvl,grp,w:grp.reduce((s,h)=>s+(h.r-h.l),0)});
  }
- const base=pieces[0];if(Math.abs(moment/mass-base.x)>base.b+9)return{ok:false,p:a,slip:moment/mass-base.x,lean:1};
- return{ok:true,p:a,slip:delta,lean:Math.min(1,worst)};
+ const band=bands.find(b=>b.w>=(hi-lo)*.45)||bands.reduce((a,b)=>b.w>a.w?b:a);
+ if(band.grp.some(h=>h.idx===-1))return{y:0,L:lo,R:hi,ground:true,sup:[],supW:[],supC:[]};
+ let L=1e9,R=-1e9;const sup=[],supW=[],supC=[];let wsum=0;
+ for(const h of band.grp){L=Math.min(L,h.l);R=Math.max(R,h.r);sup.push(h.idx);supW.push(h.r-h.l);supC.push([h.l,h.r]);wsum+=h.r-h.l}
+ for(let i=0;i<supW.length;i++)supW[i]/=Math.max(1,wsum);
+ return{y:band.lvl,L,R,ground:false,sup,supW,supC};
+}
+function evaluate(x,p){
+ const s=supportFor(x,p),grip=def.grip;
+ let L=s.L,R=s.R,sh=0;if(!s.ground){sh=swayAt(-s.y);L+=sh;R+=sh}
+ const half=Math.max(1,(R-L)/2),margin=Math.min(x-L,R-x),c=(L+R)/2;
+ // A piece only stays if its centre of mass is (nearly) over the support —
+ // grip lives in the lean maths, not in defying gravity. A sliver of contact
+ // is no support at all. Within a few px past the edge the goo still catches
+ // it and it settles back inside.
+ const ok=x>=L-3&&x<=R+3&&(s.ground||R-L>=14);
+ // Near-binary, same as the structural check: resting with the centre inside
+ // the contact is fine (partial overlaps are the norm in free placement);
+ // only approaching or crossing the edge counts.
+ const lean=clamp((half*.25-margin)/(half*.25+grip),0,1);
+ let lx=x;if(ok){const give=Math.min(10,Math.max(0,Math.abs(x-c)-10)*.35);lx=x-Math.sign(x-c)*give}
+ // The stored x is in the tower's rest frame: you aimed at the swaying
+ // support as it looked, so the piece settles offset by that sway. This is
+ // what lets placement drift accumulate into a leaning stack at height.
+ // There is deliberately no clamp back into the contact: a piece that
+ // lands hanging near the edge stays hanging there, and the load maths
+ // will judge it — that exposure is what a tall lone column runs on.
+ let sx=lx-sh;
+ return{ok,sh,p:{n:drops,x:sx,y:s.y,...p,sup:s.sup,supW:s.supW,supC:s.supC,supL:s.L,supR:s.R,supGround:s.ground},lean,slip:x-c,ground:s.ground};
+}
+// Structural lean: for every piece, the centre of mass of everything resting
+// (transitively) on it must stay over the interval where it itself rests.
+// A stack that drifts diagonally fails here even if each landing looked fine.
+function structuralLean(){
+ const grip=def.grip+2;let worst=0,dir=0;
+ for(const q of pieces){q._m=q.w*q.h;q._s=q._m*q.x}
+ const topDown=[...pieces].sort((a,b)=>a.y-b.y);
+ // Load presses on a supporter at the centroid of their contact, not at the
+ // loading piece's own centre — otherwise edge pieces of a wide platform
+ // accumulate phantom lean from bridged loads resting half elsewhere.
+ for(const p of topDown)if(!p.supGround)p.sup.forEach((si,k)=>{const s=pieces[si],w=p.supW[k]||0,c=(p.supC&&p.supC[k])||[p.supL,p.supR];s._m+=p._m*w;s._s+=p._m*w*(c[0]+c[1])/2});
+ for(const q of pieces){
+  const com=q._s/q._m, L=q.supGround?q.x-q.w/2:q.supL, R=q.supGround?q.x+q.w/2:q.supR;
+  const half=Math.max(1,(R-L)/2), margin=Math.min(com-L,R-com);
+  // Static geometry is near-binary: a load whose centre stays inside its
+  // support is fine (a quarter of the half-width is free margin); it only
+  // becomes a failure as the centre crosses the edge and beyond.
+  const lean=clamp((half*.25-margin)/(half*.25+grip),0,1);
+  if(lean>worst){worst=lean;dir=Math.sign(com-(L+R)/2)||dir}
+ }
+ return{lean:worst,dir};
+}
+// Half-width of the ground footprint. A wide base is a stiff tower: the same
+// landing kick leans it less, in the physics and in the visible sway alike.
+const baseHalf=()=>{let L=1e9,R=-1e9;for(const q of pieces)if(q.y>=-.5){L=Math.min(L,q.x-q.w/2);R=Math.max(R,q.x+q.w/2)}return L>R?48:Math.max(15,(R-L)/2)};
+// Whole-structure lean: centre of mass vs the span of the ground footprint.
+// A wide base keeps this near zero even when the tower gets tall.
+function globalLean(){
+ if(!pieces.length)return{lean:0,dir:0,com:210};
+ let m=0,cx=0;for(const q of pieces){const a=q.w*q.h;m+=a;cx+=a*q.x}cx/=m;
+ let L=1e9,R=-1e9,has=false;
+ for(const q of pieces)if(q.y>=-.5){has=true;L=Math.min(L,q.x-q.w/2);R=Math.max(R,q.x+q.w/2)}
+ if(!has)return{lean:0,dir:0,com:cx};
+ const c=(L+R)/2,half=Math.max(20,(R-L)/2),ratio=Math.abs(cx-c)/half;
+ return{lean:clamp((ratio-.42)/.58,0,1),dir:Math.sign(cx-c)||1,com:cx};
 }
 const skyTop=()=>Math.max(0,-(pieces.at(-1)?.y??0)+(pieces.at(-1)?.h??0));
 const poseAt=(x,y,p,alpha=1,r=0,sx=1,sy=1,flex=0)=>{
@@ -80,15 +164,15 @@ const poseAt=(x,y,p,alpha=1,r=0,sx=1,sy=1,flex=0)=>{
  }
  ctx.restore()
 };
-const physicalTop=()=>pieces.length?pieces.at(-1).y-pieces.at(-1).h:0;
+const physicalTop=()=>pieces.length?Math.min(...pieces.map(q=>q.y-q.h)):0;
 const py=y=>g+y*S+cam;
 function deform(a,t){
- const height=(a.n+.5)/Math.max(N,1), near=N-1-a.n, waveAge=(t-beat)*.001-near*.072;
+ const Hcur=Math.max(topY(),1), hb=-a.y, height=clamp(hb/Hcur,0,1), near=Math.max(0,Math.round((Hcur-(hb+a.h))/UNIT)), waveAge=(t-beat)*.001-near*.072;
  const pulse=waveAge>=0?Math.sin(waveAge*14)*Math.exp(-waveAge*3.3)*Math.exp(-near*.24):0;
  // Endurance strain: extra lean toward the danger side, smooth stretch (same easing style as the
  // topple noodle, strongest near the top where it will tear) and a fine tremble. Fades out as the
  // topple fold takes over so the endure pose flows into the collapse without a snap.
- const sC=smoother01((stress-.30)/.70)*(1-toppleFade)*strainScale, bendVis=clamp(bend+stressDir*sC*30,-80,80);
+ const sC=smoother01((stress-.30)/.70)*(1-toppleFade)*strainScale, bendVis=clamp((bend+stressDir*sC*30)*slenderK(),-150,150);
  const tr=sC*sC, stretch=sC*(.30*Math.exp(-near/3.0)+.08*height);
  const spine=Math.pow(height,1.42)*bendVis;
  const cross=height*(Math.sin(a.n*.66)*ripple+Math.sin(a.n*.61+waveAge*5)*pulse*4);
@@ -97,23 +181,23 @@ function deform(a,t){
 function dynamics(t){
  let rest=Math.max(0,Math.min(80,t-lastClock))/1000;lastClock=clock=t;
  while(rest>0){const h=Math.min(rest,1/120);rest-=h;
-  const height=Math.min(1,N/14),spring=25-9*height,drag=2.1+height*.55;
-  const breeze=N>1?Math.sin(t*.00205)*Math.min(7,N*.42)*(1+def.wind*1.15*(0.6+0.4*Math.sin(t*.00071+stage*1.7))):0;
-  const equilibrium=lastTilt*.35+breeze;
+  const height=Math.min(1,danVal()/14),spring=25-9*height,drag=1.15+height*.30;
+  const breeze=pieces.length>1?Math.sin(t*.00205)*Math.min(7,danVal()*.55)*(1+def.wind*1.15*(0.6+0.4*Math.sin(t*.00071+stage*1.7))):0;
+  const equilibrium=(lastTilt*.35+breeze)*clamp(48/baseHalf(),.55,1.2);
   vel+=(spring*(equilibrium-bend)-drag*vel)*h;bend=clamp(bend+vel*h,-59,59);
   rippleV+=(-43*ripple-4.4*rippleV)*h;ripple=clamp(ripple+rippleV*h,-13,13);
  }
 }
 const spawn=()=>Math.max(140,ch*.26);
 function lock(){
- if(phase!=='aim')return;const ax=clamp(aim+swayX(performance.now()),pose(N).w/2+4,W-pose(N).w/2-4);const b=balance(ax);phase='fall';start=performance.now();setHint('ミズーが おりてくるよ');drop={...b,rawX:ax,from:spawn()};score();
+ if(phase!=='aim')return;const p=pose(drops),ax=clamp(aim+swayX(performance.now()),p.w/2+4,W-p.w/2-4);const ev=evaluate(ax,p);phase='fall';start=performance.now();setHint('ミズーが おりてくるよ');drop={...ev,rawX:ax,from:spawn()};score();
 }
 function fxAt(x,y){for(let i=0;i<11;i++)fx.push({x,y,a:i*Math.PI*2/11,v:14+i%4*4,b:performance.now(),l:370})}
 function complete(ok){phase='done';lastClear=ok;score();
  if(ok){
   if(!save.cleared.includes(stage))save.cleared.push(stage);
   save.unlocked=Math.max(save.unlocked,Math.min(100,stage+1));persist();score();
-  const top=pieces.at(-1);if(top)for(let i=0;i<3;i++)fxAt(top.x+(i-1)*30,top.y-top.h+14);
+  const top=pieces.reduce((a,q)=>q.y-q.h<(a?a.y-a.h:1e9)?q:a,null);if(top)for(let i=0;i<3;i++)fxAt(top.x+(i-1)*30,top.y-top.h+14);
   se('sparkle');
   $('result').textContent='ステージ'+stage+' クリア！';
   $('detail').textContent=def.target+'だん つめたよ。'+(stage<100?'つぎは ステージ'+(stage+1)+'（もくひょう '+stageDef(stage+1).target+'だん）':'ぜんぶのステージを クリア！すごい！');
@@ -121,7 +205,7 @@ function complete(ok){phase='done';lastClear=ok;score();
  }else{
   se('fail');
   $('result').textContent='くずれちゃった！';
-  $('detail').textContent=N+'だん つめたよ（もくひょう '+def.target+'だん）。次は下のミズーのまんなかをねらってみよう。';
+  $('detail').textContent=danDisp()+'だん たかく つめたよ（もくひょう '+def.target+'だん）。土台を よこに ひろげると たおれにくいよ。';
   $('again').textContent='もういちど';
  }
  $('shade').hidden=false;$('again').focus()}
@@ -132,30 +216,45 @@ function step(t){
  // tower left alone can settle back; stacking more on a straining tower pushes it to the limit.
  if(phase==='aim'||phase==='recover'){
   const dt=Math.min(.05,Math.max(0,t-stressClock)/1000);stressClock=t;
-  risk=Math.max(0,risk-.055*(1.7-def.gain)*dt);
+  risk=Math.max(0,risk-.075*(1.7-def.gain)*dt);
   if(risk>.55)stress+=(risk-.55)*.42*def.gain*dt; else stress-=(cling?.16:.10)*(1.6-def.gain)*dt;
   stress=clamp(stress,0,1);
-  if(stress>=1){
-   if(cling){drop={p:cling.p,slip:cling.slip,rawX:cling.p.x,from:py(cling.p.y)};cling=null}
+  if(stress>=1&&!cleared()){
    phase='topple';topple=t-TOPPLE_MS*.13;cryAt=t;score();
   }else if(stress>=.35&&!enduring){enduring=true}
   else if(stress<.28&&enduring){enduring=false;if(cling){falloff={p:cling.p,dir:stressDir,t0:t};cling=null}}
  }else stressClock=t;
  const target=Math.max(0,-physicalTop()*S-(g-ch*.52)); cam=lerp(cam,target,.1);
  if(phase==='fall'&&t-start>=350){
- const check=balance(drop.rawX,t);drop={...drop,...check};
+ const check=evaluate(drop.rawX,pose(drops));drop={...drop,...check};
  if(drop.ok){
- const physicsKick=clamp(drop.slip,-20,20), height=Math.min(1,N/10);
- const kick=(N%2===0?1:-1)*(22+65*height)+physicsKick*(2+height*2.5);
+ const physicsKick=clamp(drop.slip,-20,20), height=Math.min(1,danVal()/10);
+ const landedLean=drop.lean;pieces.push(drop.p);drops++;N=pieces.length;
+ const stiffK=clamp(48/baseHalf(),.55,1.2);
+ const kick=((pieces.length%2===0?1:-1)*(22+65*height)+physicsKick*(2+height*2.5))*stiffK;
  lastTilt=physicsKick;
  // Carry the landing impulse down the stack. Every piece receives a delayed squash and rebound.
- beat=t;vel=clamp(vel+kick,-204,204);rippleV=clamp(rippleV+(physicsKick*.8+(N%2?10:-10)),-58,58);
- const landedLean=drop.lean;pieces.push(drop.p);N=pieces.length;risk=landedLean;if(landedLean>.55)stressDir=Math.sign(physicsKick)||Math.sign(drop.slip)||stressDir;stress=clamp(stress+landedLean*landedLean*.12*def.gain-(landedLean<.4?.10:0),0,1);if(cling&&landedLean<.7)stress=Math.max(0,stress-.18);if(N>best){best=N;try{localStorage.setItem(KEY,String(best))}catch{}} fxAt(drop.p.x,drop.p.y-drop.p.h+20);se('pop');drop=null;phase='recover';start=t;score();if(N%10===0)setHint(N+'だん！ そのまま雲の上へ');else if(enduring||stress>=.35)setHint('ゆれるてっぺんを タップ！');else setHint(drop===null&&Math.abs(vel)>55?'ぐにゃっ！ ゆれを見てね':'ぽよん！ つぎのミズー');}else{const sd=clamp(drop.slip,-24,24);lastTilt=clamp(sd,-20,20);
- // A failed landing no longer topples at once: the piece clings to the top and the tower strains
- // under it. A second failure while one is already clinging knocks it off and ends the struggle.
- if(cling){falloff={p:cling.p,dir:stressDir,t0:t};cling=null;phase='topple';topple=t-TOPPLE_MS*.13;cryAt=t;score()}
- else{cling={p:drop.p,slip:drop.slip};drop=null;risk=1;stress=Math.max(stress,.62);stressDir=Math.sign(sd)||stressDir;beat=t;vel=clamp(vel+sd*4,-240,240);rippleV=clamp(rippleV+sd*.8,-58,58);phase='recover';start=t;score()}}}
- if(phase==='recover'&&t-start>=165){if(N===def.target){complete(true)}else{phase='aim';score();if(N%10!==0)setHint(N>2?'ゆれるてっぺんを タップ！':'つみたい場所を タップ！')}}
+ beat=t;vel=clamp(vel+kick,-204,204);rippleV=clamp(rippleV+(physicsKick*.8+(pieces.length%2?10:-10))*stiffK,-58,58);
+ const gl=globalLean(), st=structuralLean();
+ risk=clamp(Math.max(landedLean,gl.lean*1.12,st.lean),0,1);
+ if(risk>.55)stressDir=(st.lean>=gl.lean&&st.lean>=landedLean?st.dir:gl.dir)||Math.sign(physicsKick)||Math.sign(drop.slip)||stressDir;
+ stress=clamp(stress+risk*risk*.12*def.gain-(risk<.4?.10:0),0,1);
+ if(danDisp()>best){best=danDisp();try{localStorage.setItem(KEY,String(best))}catch{}}
+ fxAt(drop.p.x,drop.p.y-drop.p.h+20);se('pop');drop=null;phase='recover';start=t;score();
+ if(danDisp()>=10&&danDisp()%10===0)setHint(danDisp()+'だん！ そのまま雲の上へ');else if(enduring||stress>=.35)setHint('ゆれるてっぺんを タップ！');else setHint(Math.abs(vel)>55?'ぐにゃっ！ ゆれを見てね':'ぽよん！ つぎのミズー');
+ }else{
+ // No support under this piece: it tips off and rolls away. That alone is not
+ // a loss — the stage only ends when the whole stack gives in (stress limit).
+ const sd=clamp(drop.slip,-24,24);lastTilt=clamp(sd,-20,20);
+ falloff={p:drop.p,dir:Math.sign(sd)||1,t0:t};drops++;
+ beat=t;vel=clamp(vel+sd*3,-240,240);rippleV=clamp(rippleV+sd*.7,-58,58);
+ // A piece that tips off a tall tower falls a long way and brushes the
+ // whole stack on its way down — the taller the tower, the harder the
+ // jostle. Repeated misses on a lone column shake it apart in the end.
+ stress=clamp(stress+(.10+.12*Math.min(1,danVal()/50))*def.gain,0,1);risk=Math.max(risk,.34);
+ drop=null;phase='recover';start=t;score();setHint('おっと！ ささえが たりなかった');
+ }}
+ if(phase==='recover'&&t-start>=165){if(cleared()){complete(true)}else{phase='aim';score();if(!(danDisp()>=10&&danDisp()%10===0))setHint(pieces.length>2?'ゆれるてっぺんを タップ！':'つみたい場所を タップ！')}}
  if(phase==='topple'&&t-topple>=TOPPLE_MS)complete(false);
 }
 function cloud(x,y,k,a=.7){ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#f5fcff';ctx.beginPath();ctx.ellipse(x,y,41*k,10*k,0,0,7);ctx.ellipse(x-18*k,y-6*k,17*k,13*k,0,0,7);ctx.ellipse(x+7*k,y-7*k,25*k,17*k,0,0,7);ctx.fill();ctx.restore()}
@@ -164,24 +263,27 @@ function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h
 const soft01=x=>{const z=clamp(x,0,1);return z*z*(3-2*z)};
 const smoother01=x=>{const z=clamp(x,0,1);return z*z*z*(z*(z*6-15)+10)};
 function noodle(progress){
- const dir=Math.sign(drop?.slip||(pieces.at(-1)?.x??210)-210||1), base=Math.max(0,pieces.length-11), list=[];
+ // Fold the tallest stack: chain the top 11 pieces by height (not by drop
+ // order), so with several columns standing it is the tall one that folds.
+ const chain=[...pieces].sort((p,q)=>q.y-p.y).slice(-11), m=chain.length;
+ const dir=Math.sign(drop?.slip||(chain.at(-1)?.x??210)-210||1), list={};
  let curlX=0,curlY=0;
- for(let i=base;i<pieces.length;i++){
-  const a=pieces[i], low=pieces[i-1], fromTop=pieces.length-1-i;
+ for(let pos=0;pos<m;pos++){
+  const a=chain[pos], low=chain[pos-1], fromTop=m-1-pos;
   const time=Math.max(0,progress-fromTop*.046), pull=smoother01(time/.48), release=smoother01((time-.50)/.47), q=pull*.33+release*.67, stick=pull*(1-release);
   // Stretch is strongest near the hinge (bottom of the folding window) and fades toward the tip.
-  const hw=Math.exp(-(i-base)/3.0), rms=stick*(.25+.75*hw)*(1+.13*Math.sin(release*6.283)*release*Math.exp(-release*2));
-  const local=clamp((i-base)/Math.max(2,pieces.length-1-base),0,1), turn=dir*(pull*(.19+.60*local)+release*(.49+1.02*local));
-  if(i>base){
+  const hw=Math.exp(-pos/3.0), rms=stick*(.25+.75*hw)*(1+.13*Math.sin(release*6.283)*release*Math.exp(-release*2));
+  const local=clamp(pos/Math.max(2,m-1),0,1), turn=dir*(pull*(.19+.60*local)+release*(.49+1.02*local));
+  if(pos>0){
    const dx=a.x-low.x, dy=a.y-low.y, c=Math.cos(turn), h=Math.sin(turn), tuck=1+.34*rms-.40*release;
    curlX+=(dx*c-dy*h)*tuck-dx;
    curlY+=(dx*h+dy*c)*tuck-dy;
   }
   const margin=Math.max(a.w*.52,a.h*.48)+19;const room=Math.max(15,(dir>0?W-a.x:a.x)-margin);
-  const pad=pull*(i===base?7:16)+release*(i===base?6:14);
+  const pad=pull*(pos===0?7:16)+release*(pos===0?6:14);
   const dx=room*Math.tanh((curlX+dir*pad)/room);
-  const dy=Math.min(-a.y,340*Math.tanh(curlY/340)+(i===base?0:8*rms));
-  list[i]={dx,dy,rot:turn*.82,sy:1+.46*rms-.30*release,sx:1-.26*rms+.16*release,flex:dir*(16*rms+5*release),q,stick,release};
+  const dy=Math.min(-a.y,340*Math.tanh(curlY/340)+(pos===0?0:8*rms));
+  list[a.n]={dx,dy,rot:turn*.82,sy:1+.46*rms-.30*release,sx:1-.26*rms+.16*release,flex:dir*(16*rms+5*release),q,stick,release};
  }
  return {list,dir};
 }
@@ -195,22 +297,22 @@ function draw(t){
  toppleFade=phase==='topple'?clamp(falling*2.2,0,1):0;
  ctx.save();ctx.scale(S,S);
  let sag=0,topDraw=null;
- for(const a of pieces){
+ for(const a of [...pieces].sort((p,q)=>q.y-p.y)){
   const z=deform(a,t), f=fold?.list[a.n];
   const x=a.x+z.dx*(1-(f?.q||0)*.72)+(f?.dx||0), yy=a.y+sag+z.dy+(f?.dy||0);
   const fq=f?.q||0;
   if(py(yy-a.h)<ch+42)poseAt(x,py(yy)/S,a,1,z.angle*(1-fq*.75)+(f?.rot||0),z.sx*(f?.sx||1),z.sy*(f?.sy||1),z.flex*(1-fq*.75)+(f?.flex||0));
-  if(a===pieces.at(-1))topDraw={x,y:py(yy)/S,h:a.h};
+  if(!topDraw||yy-a.h<topDraw.top)topDraw={x,y:py(yy)/S,h:a.h,top:yy-a.h};
   sag+=(1-z.sy)*Math.max(0,a.h-8);
  }
  if(cling&&phase!=='topple'&&phase!=='done'){const sC=smoother01((stress-.30)/.70),a=cling.p;
   poseAt(a.x+stressDir*sC*13,py(a.y)/S+sag,a,1,stressDir*sC*.30,1-sC*.10,1+sC*.30,stressDir*sC*5)}
  if(falloff){const el=(t-falloff.t0)/1000,yy=falloff.p.y+330*el*el;
-  if(py(yy-falloff.p.h)<ch+70)poseAt(falloff.p.x+falloff.dir*el*22,py(yy)/S,falloff.p,Math.max(0,1-el*.55),falloff.dir*el*1.1);else falloff=null}
- if(phase==='aim'){const ax=clamp(aim+swayX(t),pose(N).w/2+4,W-pose(N).w/2-4),b=balance(ax),y=py(b.p.y)/S+sag,body=build(ax),landing=y-body.h;
-   ctx.strokeStyle=b.ok?'#266e9580':'#aa4d7080';ctx.lineWidth=1.7;ctx.setLineDash([4,7]);ctx.beginPath();ctx.moveTo(ax,spawn()/S+6);ctx.lineTo(ax,Math.max(spawn()/S+8,landing+4));ctx.stroke();ctx.setLineDash([]);
-   ctx.beginPath();ctx.ellipse(ax,y+1,Math.min(18,body.w*.23),3,0,0,7);ctx.fillStyle=b.ok?'#287eb456':'#ab4b7766';ctx.fill();
-   poseAt(ax,spawn()/S,body,.96);
+  if(py(yy-falloff.p.h)<ch+70)poseAt(falloff.p.x+falloff.dir*el*40,py(yy)/S,falloff.p,Math.max(0,1-el*.55),falloff.dir*el*1.5);else falloff=null}
+ if(phase==='aim'){const pd=pose(drops),ax=clamp(aim+swayX(t),pd.w/2+4,W-pd.w/2-4),ev=evaluate(ax,pd),y=py(ev.p.y)/S+sag,landing=y-pd.h;
+   ctx.strokeStyle=ev.ok?'#266e9580':'#aa4d7080';ctx.lineWidth=1.7;ctx.setLineDash([4,7]);ctx.beginPath();ctx.moveTo(ax,spawn()/S+6);ctx.lineTo(ax,Math.max(spawn()/S+8,landing+4));ctx.stroke();ctx.setLineDash([]);
+   ctx.beginPath();ctx.ellipse(ev.p.x+ev.sh,y+1,Math.min(18,pd.w*.23),3,0,0,7);ctx.fillStyle=ev.ok?'#287eb456':'#ab4b7766';ctx.fill();
+   poseAt(ax,spawn()/S,{...pd,n:drops},.96);
  }else if(drop&&(phase==='fall'||phase==='topple')){const k=clamp((t-start)/350,0,1),end=py(drop.p.y)/S+sag;
  const d0=fold?.dir||1, pull=smoother01(falling/.48), release=smoother01((falling-.48)/.52), q=.29*pull+.71*release, glue=pull*(1-release), body=drop.p, edge=d0>0?W-Math.max(body.w*.53,body.h*.55)-12:Math.max(body.w*.53,body.h*.55)+12, endX=lerp(drop.rawX,edge,.68);
  const ground=Math.max(0,Math.min((ch-75)/S,py(0)/S)-end);
@@ -228,7 +330,7 @@ function draw(t){
  fx=fx.filter(f=>t-f.b<f.l);for(const f of fx){const u=(t-f.b)/f.l;ctx.globalAlpha=Math.max(0,1-u);ctx.fillStyle='#e3fbff';ctx.beginPath();ctx.arc(f.x+Math.cos(f.a)*f.v*u,py(f.y)/S+Math.sin(f.a)*f.v*u,2.3,0,7);ctx.fill()}ctx.globalAlpha=1;
  ctx.restore();requestAnimationFrame(draw)
 }
-function aimFrom(e){const r=cv.getBoundingClientRect();aim=clamp((e.clientX-r.left)/S,pose(N).w/2+4,W-pose(N).w/2-4)}
+function aimFrom(e){const r=cv.getBoundingClientRect();aim=clamp((e.clientX-r.left)/S,pose(drops).w/2+4,W-pose(drops).w/2-4)}
 cv.addEventListener('pointerdown',e=>{
  if(phase!=='aim'||down!==null||(e.pointerType==='mouse'&&e.button!==0))return;
  down=e.pointerId;gesture={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};cv.setPointerCapture(down);aimFrom(e)
@@ -253,6 +355,6 @@ $('stages').onclick=openStages;
 $('pick').onclick=()=>{$('shade').hidden=true;openStages()};
 $('reset').onclick=()=>startStage(stage);
 $('again').onclick=()=>{if(lastClear&&stage>=100){$('shade').hidden=true;openStages()}else startStage(lastClear?stage+1:stage)};
-document.addEventListener('keydown',e=>{if(phase!=='aim'||e.repeat)return;if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();aim=clamp(aim+(e.code==='ArrowLeft'?-7:7),pose(N).w/2+4,W-pose(N).w/2-4)}if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();lock()}});
+document.addEventListener('keydown',e=>{if(phase!=='aim'||e.repeat)return;if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();aim=clamp(aim+(e.code==='ArrowLeft'?-7:7),pose(drops).w/2+4,W-pose(drops).w/2-4)}if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();lock()}});
 startStage(Math.min(save.unlocked,100));requestAnimationFrame(draw);openStages();
 </script></body></html>
