@@ -44,11 +44,11 @@ const skyTop=()=>Math.max(0,-(pieces.at(-1)?.y??0)+(pieces.at(-1)?.h??0));
 const poseAt=(x,y,p,alpha=1,r=0,sx=1,sy=1,flex=0)=>{
  ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.scale((p.n%4===2||p.n%7===3)?-sx:sx,sy);ctx.globalAlpha=alpha;const im=sprite(p.n);
  if(im.complete&&im.naturalWidth){
-  if(Math.abs(flex)<1.25)ctx.drawImage(im,-p.w/2,-p.h,p.w,p.h);
-  else for(let i=0;i<10;i++){
-   const start=Math.floor(i*im.naturalHeight/10),end=Math.min(im.naturalHeight,Math.ceil((i+1)*im.naturalHeight/10)), y0=(start/im.naturalHeight-1)*p.h;
-   const dx=flex*Math.pow(1-(i+.5)/10,1.55);
-   ctx.drawImage(im,0,start,im.naturalWidth,end-start,-p.w/2+dx,y0,p.w,(end-start)/im.naturalHeight*p.h);
+  if(Math.abs(flex)<0.6)ctx.drawImage(im,-p.w/2,-p.h,p.w,p.h);
+  else for(let i=0;i<26;i++){
+   const start=Math.floor(i*im.naturalHeight/26),end=Math.min(im.naturalHeight,Math.ceil((i+1)*im.naturalHeight/26)), y0=(start/im.naturalHeight-1)*p.h;
+   const dx=flex*Math.pow(1-(i+.5)/26,1.55);
+   ctx.drawImage(im,0,start,im.naturalWidth,end-start,-p.w/2+dx,y0,p.w,(end-start)/im.naturalHeight*p.h+0.6);
   }
  }
  ctx.restore()
@@ -96,23 +96,26 @@ function step(t){
 function cloud(x,y,k,a=.7){ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#f5fcff';ctx.beginPath();ctx.ellipse(x,y,41*k,10*k,0,0,7);ctx.ellipse(x-18*k,y-6*k,17*k,13*k,0,0,7);ctx.ellipse(x+7*k,y-7*k,25*k,17*k,0,0,7);ctx.fill();ctx.restore()}
 function hill(y,c,k){ctx.beginPath();ctx.moveTo(0,ch);ctx.lineTo(0,y);for(let i=0;i<=6;i++)ctx.quadraticCurveTo((i+.5)*cw/6,y+(i%2===0?-32:21)*k,(i+1)*cw/6,y);ctx.lineTo(cw,ch);ctx.fillStyle=c;ctx.fill()}
 const soft01=x=>{const z=clamp(x,0,1);return z*z*(3-2*z)};
+const smoother01=x=>{const z=clamp(x,0,1);return z*z*z*(z*(z*6-15)+10)};
 function noodle(progress){
  const dir=Math.sign(drop?.slip||(pieces.at(-1)?.x??210)-210||1), base=Math.max(0,pieces.length-11), list=[];
  let curlX=0,curlY=0;
  for(let i=base;i<pieces.length;i++){
   const a=pieces[i], low=pieces[i-1], fromTop=pieces.length-1-i;
-  const time=Math.max(0,progress-fromTop*.039), pull=soft01(time/.45), release=soft01((time-.49)/.44), q=pull*.33+release*.67, stick=pull*(1-release);
+  const time=Math.max(0,progress-fromTop*.046), pull=smoother01(time/.48), release=smoother01((time-.50)/.47), q=pull*.33+release*.67, stick=pull*(1-release);
+  // Stretch is strongest near the hinge (bottom of the folding window) and fades toward the tip.
+  const hw=Math.exp(-(i-base)/3.0), rms=stick*(.25+.75*hw)*(1+.13*Math.sin(release*6.283)*release*Math.exp(-release*2));
   const local=clamp((i-base)/Math.max(2,pieces.length-1-base),0,1), turn=dir*(pull*(.19+.60*local)+release*(.49+1.02*local));
   if(i>base){
-   const dx=a.x-low.x, dy=a.y-low.y, c=Math.cos(turn), h=Math.sin(turn), tuck=1+.20*stick-.47*release;
+   const dx=a.x-low.x, dy=a.y-low.y, c=Math.cos(turn), h=Math.sin(turn), tuck=1+.34*rms-.40*release;
    curlX+=(dx*c-dy*h)*tuck-dx;
    curlY+=(dx*h+dy*c)*tuck-dy;
   }
   const margin=Math.max(a.w*.52,a.h*.48)+19;const room=Math.max(15,(dir>0?W-a.x:a.x)-margin);
-  const rms=stick, pad=pull*(i===base?7:16)+release*(i===base?6:14);
+  const pad=pull*(i===base?7:16)+release*(i===base?6:14);
   const dx=room*Math.tanh((curlX+dir*pad)/room);
   const dy=Math.min(-a.y,340*Math.tanh(curlY/340)+(i===base?0:8*rms));
-  list[i]={dx,dy,rot:turn*.82,sy:1+.43*rms-.30*release,sx:1-.23*rms+.16*release,flex:dir*(15*rms+5*release)*(i%3===1?-.38:1),q,stick,release};
+  list[i]={dx,dy,rot:turn*.82,sy:1+.46*rms-.30*release,sx:1-.26*rms+.16*release,flex:dir*(16*rms+5*release),q,stick,release};
  }
  return {list,dir};
 }
@@ -128,7 +131,8 @@ function draw(t){
  for(const a of pieces){
   const z=deform(a,t), f=fold?.list[a.n];
   const x=a.x+z.dx*(1-(f?.q||0)*.72)+(f?.dx||0), yy=a.y+sag+z.dy+(f?.dy||0);
-  if(py(yy-a.h)<ch+42)poseAt(x,py(yy)/S,a,1,z.angle+(f?.rot||0),z.sx*(f?.sx||1),z.sy*(f?.sy||1),z.flex+(f?.flex||0));
+  const fq=f?.q||0;
+  if(py(yy-a.h)<ch+42)poseAt(x,py(yy)/S,a,1,z.angle*(1-fq*.75)+(f?.rot||0),z.sx*(f?.sx||1),z.sy*(f?.sy||1),z.flex*(1-fq*.75)+(f?.flex||0));
   sag+=(1-z.sy)*Math.max(0,a.h-8);
  }
  if(phase==='aim'){const b=balance(aim),y=py(b.p.y)/S+sag,body=build(aim),landing=y-body.h;
@@ -136,7 +140,7 @@ function draw(t){
    ctx.beginPath();ctx.ellipse(aim,y+1,Math.min(18,body.w*.23),3,0,0,7);ctx.fillStyle=b.ok?'#287eb456':'#ab4b7766';ctx.fill();
    poseAt(aim,spawn()/S,body,.96);
  }else if(drop&&(phase==='fall'||phase==='topple')){const k=clamp((t-start)/350,0,1),end=py(drop.p.y)/S+sag;
- const d0=fold?.dir||1, pull=soft01(falling/.48), release=soft01((falling-.48)/.52), q=.29*pull+.71*release, glue=pull*(1-release), body=drop.p, edge=d0>0?W-Math.max(body.w*.53,body.h*.55)-12:Math.max(body.w*.53,body.h*.55)+12, endX=lerp(drop.rawX,edge,.68);
+ const d0=fold?.dir||1, pull=smoother01(falling/.48), release=smoother01((falling-.48)/.52), q=.29*pull+.71*release, glue=pull*(1-release), body=drop.p, edge=d0>0?W-Math.max(body.w*.53,body.h*.55)-12:Math.max(body.w*.53,body.h*.55)+12, endX=lerp(drop.rawX,edge,.68);
  const ground=Math.max(0,Math.min((ch-75)/S,py(0)/S)-end);
  const dy=Math.min(ground,(q*.24+q*q*.76)*315), stretch=Math.sin(q*Math.PI);
  poseAt(lerp(drop.rawX,endX,q),lerp(drop.from/S,end,k*k)+dy,body,1,d0*q*1.72,1-.26*glue+.18*release,1+.50*glue-.26*release,d0*(17*glue+5*stretch))}
