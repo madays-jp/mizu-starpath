@@ -1,5 +1,5 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ミズーと氷のほしみち / Mizu: Starpath</title><style>
-:root{color-scheme:light;--ink:#163b60;--blue:#166a9a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#fff 0,#e7f8ff 35%,#bdeafa 100%);color:var(--ink);font-family:system-ui,'Noto Sans',sans-serif;min-height:100svh}button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}button:focus-visible{outline:3px solid #d16b00;outline-offset:3px}header{max-width:900px;margin:auto;padding:20px 22px 8px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:11px;letter-spacing:3px;font-weight:800}header button{background:#fff9;color:var(--ink);border-radius:30px;padding:10px 14px}main{max-width:900px;margin:auto;padding:6px 22px 30px}.hero{display:flex;align-items:center;gap:22px}.hero img{height:145px;object-fit:contain;filter:drop-shadow(0 8px 8px #2577a922)}h1{font-size:clamp(25px,4.3vw,42px);line-height:1.3;letter-spacing:.02em;margin:10px 0}h1 small{display:block;color:#4287a6;font-size:12px;letter-spacing:3px;margin-bottom:7px}p{line-height:1.65;margin:8px 0}.layout{display:grid;grid-template-columns:minmax(280px,500px) 1fr;gap:24px}.panel{border:1px solid #fff;border-radius:25px;background:#f6fcffce;padding:18px;box-shadow:0 12px 32px #27739914}.stats{display:flex;justify-content:space-between;align-items:center;margin:0 2px 12px;font-size:13px}.stats strong{font-size:21px}.board{position:relative;aspect-ratio:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,minmax(0,1fr));gap:5px;padding:7px;background:#a8d6e8;border-radius:18px;touch-action:none;overflow:hidden}.cell{min-height:0;min-width:0;border-radius:8px;background:linear-gradient(135deg,#f7fdff,#d4f1ff);position:relative;display:grid;place-items:center;box-shadow:inset 0 -3px #92cbe050;font-size:25px}.cell.wall{background:linear-gradient(145deg,#618ca9,#365a7d);box-shadow:inset 0 3px #8baec5}.cell.goal:after{content:'◎';color:#227f69;font-size:38px}.cell.star:after{content:'★';color:#b76a00;text-shadow:0 2px #fff}.cell.star.got:after{content:'·';color:#6697ac}.player{position:absolute;width:calc((100% - 44px)/7);height:calc((100% - 44px)/7);display:grid;place-items:center;pointer-events:none;transition:left .18s ease,top .18s ease;z-index:2}.player img{height:140%;max-width:100%;object-fit:contain;transform:translateY(-10%);filter:drop-shadow(0 2px 1px #447b92)}.status{min-height:45px;text-align:center;font-size:13px;padding:11px 4px 0}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.actions button,.secondary{background:#e1f3fb;color:var(--ink);border-radius:12px;min-height:44px;font-size:13px}.primary{background:#176b98;color:white;border-radius:14px;padding:13px 18px;font-weight:700;width:100%;margin-top:12px}.dpad{display:grid;grid-template-columns:repeat(3,54px);gap:7px;justify-content:center;margin:14px 0}.dpad button{height:48px;border-radius:14px;background:white;box-shadow:0 3px 0 #98c3d7;color:#19486b;font-size:22px}.dpad button:first-child{grid-column:2}.dpad button:nth-child(2){grid-column:1}.legend{font-size:13px;line-height:1.9}.levels{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}.levels button{height:35px;border-radius:9px;background:#deeff6;color:var(--ink)}.levels button.done{background:#c6ebdc}.levels button.active{background:#176b98;color:white}.note{font-size:11px;color:#41637d;margin-top:14px}h2{font-size:17px;margin:0 0 8px}footer{text-align:center;font-size:10px;letter-spacing:2px;margin-top:20px;color:#4c7892}.win{background:#f0fff5;border:1px solid #9acbb4;border-radius:14px;padding:12px;text-align:center;margin-top:10px}.hidden{display:none}#storage{font-size:12px;color:#8d3d17;line-height:1.6} @media(max-width:670px){header{padding:14px 16px 0}main{padding:4px 14px 24px}.hero{gap:12px}.hero img{height:105px}.hero p{font-size:12px}h1 small{font-size:10px;letter-spacing:2px}.layout{grid-template-columns:1fr;gap:12px}.panel{padding:13px}.side{display:flex;flex-direction:column}.dpad{margin:6px 0 13px}.legend{font-size:12px}.cell{font-size:21px}.cell.goal:after{font-size:31px}}@media(prefers-reduced-motion:reduce){.player{transition:none}}
+<!doctype html><!-- Mizu: Starpath STORE MASTER (built 2026-11-28 from web r009). Store-build source; not the live web version. --><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ミズーと氷のほしみち / Mizu: Starpath</title><link rel="icon" href="data:,"><style>
+:root{color-scheme:light;--ink:#163b60;--blue:#166a9a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#fff 0,#e7f8ff 35%,#bdeafa 100%);color:var(--ink);font-family:system-ui,'Noto Sans',sans-serif;min-height:100svh}button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}button:focus-visible{outline:3px solid #d16b00;outline-offset:3px}header{max-width:900px;margin:auto;padding:20px 22px 8px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:11px;letter-spacing:3px;font-weight:800}header button{background:#fff9;color:var(--ink);border-radius:30px;padding:10px 14px}main{max-width:900px;margin:auto;padding:6px 22px 30px}.hero{display:flex;align-items:center;gap:22px}.hero img{height:145px;object-fit:contain;filter:drop-shadow(0 8px 8px #2577a922)}h1{font-size:clamp(25px,4.3vw,42px);line-height:1.3;letter-spacing:.02em;margin:10px 0}h1 small{display:block;color:#4287a6;font-size:12px;letter-spacing:3px;margin-bottom:7px}p{line-height:1.65;margin:8px 0}.layout{display:grid;grid-template-columns:minmax(280px,500px) 1fr;gap:24px}.panel{border:1px solid #fff;border-radius:25px;background:#f6fcffce;padding:18px;box-shadow:0 12px 32px #27739914}.stats{display:flex;justify-content:space-between;align-items:center;margin:0 2px 12px;font-size:13px}.stats strong{font-size:21px}.board{position:relative;aspect-ratio:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,minmax(0,1fr));gap:5px;padding:7px;background:#a8d6e8;border-radius:18px;touch-action:none;overflow:hidden}.cell{min-height:0;min-width:0;border-radius:8px;background:linear-gradient(135deg,#f7fdff,#d4f1ff);position:relative;display:grid;place-items:center;box-shadow:inset 0 -3px #92cbe050;font-size:25px}.cell.wall{background:linear-gradient(145deg,#618ca9,#365a7d);box-shadow:inset 0 3px #8baec5}.cell.goal{background:radial-gradient(circle at 50% 46%,#eafff6 0 34%,#c8f3e2 62%,#a2e6cd 100%)}.cell.goal:before{content:'';position:absolute;inset:2%;background:radial-gradient(circle,rgba(150,255,222,.38) 0 46%,rgba(150,255,222,0) 68%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232ee6a8'/%3E%3Cstop offset='.35' stop-color='%232fb9ff'/%3E%3Cstop offset='.65' stop-color='%238f7bff'/%3E%3Cstop offset='1' stop-color='%23ff7ad9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='39' fill='none' stroke='url(%23a)' stroke-width='10'/%3E%3Ccircle cx='50' cy='50' r='39' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-dasharray='3.5 10' opacity='.85'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(64,200,190,.55));pointer-events:none;animation:hmStarGateSpin 18s linear infinite}.cell.goal:after{content:'';width:46%;aspect-ratio:1/1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3a6'/%3E%3Cstop offset='.5' stop-color='%23ffd83d'/%3E%3Cstop offset='1' stop-color='%23ff9e00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M60 10 L72.3 43 L107.6 44.5 L80 66.5 L89.4 100.5 L60 81 L30.6 100.5 L40 66.5 L12.4 44.5 L47.7 43 Z' fill='url(%23g)' stroke='%23fff6df' stroke-width='8' stroke-linejoin='round'/%3E%3Cellipse cx='44' cy='36' rx='13' ry='7' transform='rotate(-24 44 36)' fill='%23ffffff' opacity='.8'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(10,90,66,.35)) drop-shadow(0 0 4px rgba(255,210,80,.5));animation:hmStarBob 3s ease-in-out infinite}.cell.star:before{content:'';position:absolute;inset:-13%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='%23ffffff'%3E%3Cpath transform='translate(99 20)' d='M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z'/%3E%3Cpath transform='translate(15 33) scale(.62)' d='M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z'/%3E%3Cpath transform='translate(101 95) scale(.5)' d='M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 3px rgba(255,220,110,.9));pointer-events:none;animation:hmSparkle 2.6s ease-in-out infinite alternate}.cell.star:after{content:'';width:68%;aspect-ratio:1/1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3a6'/%3E%3Cstop offset='.5' stop-color='%23ffd83d'/%3E%3Cstop offset='1' stop-color='%23ff9e00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M60 10 L72.3 43 L107.6 44.5 L80 66.5 L89.4 100.5 L60 81 L30.6 100.5 L40 66.5 L12.4 44.5 L47.7 43 Z' fill='url(%23g)' stroke='%23fff6df' stroke-width='8' stroke-linejoin='round'/%3E%3Cellipse cx='44' cy='36' rx='13' ry='7' transform='rotate(-24 44 36)' fill='%23ffffff' opacity='.8'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(146,90,0,.35)) drop-shadow(0 0 5px rgba(255,205,64,.45));animation:hmStarBob 3s ease-in-out infinite}.cell.star.got:before{display:none}.cell.star.got:after{content:'';width:60%;aspect-ratio:1/1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M60 10 L72.3 43 L107.6 44.5 L80 66.5 L89.4 100.5 L60 81 L30.6 100.5 L40 66.5 L12.4 44.5 L47.7 43 Z' fill='%23ffeec2' stroke='%23f3dd9a' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:none;opacity:.5;animation:none}@keyframes hmStarBob{0%,100%{transform:translateY(-1.5px)}50%{transform:translateY(1.5px)}}@keyframes hmSparkle{from{opacity:.3;transform:scale(.93)}to{opacity:1;transform:scale(1.05)}}@keyframes hmStarGateSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.player{position:absolute;width:calc((100% - 44px)/7);height:calc((100% - 44px)/7);display:grid;place-items:center;pointer-events:none;transition:left .18s ease,top .18s ease;z-index:2}.player img{position:absolute;left:50%;bottom:0;width:82%;height:auto;max-width:none;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 2px 1px #447b92)}.player img{transition:transform .13s ease}#player.rx-l img,#player.rx-r img,#player.rx-u img,#player.rx-d img{transform-origin:50% 92%}#player.rx-r img{transform:translateX(-50%) rotate(6deg) scale(1.05,.96)}#player.rx-l img{transform:translateX(-50%) rotate(-6deg) scale(1.05,.96)}#player.rx-d img{transform:translateX(-50%) scale(1.06,.94)}#player.rx-u img{transform:translateX(-50%) scale(.94,1.06)}#player.rx-stop img{transform-origin:50% 100%;animation:hmMizuSquash .42s ease-out}@keyframes hmMizuSquash{0%{transform:translateX(-50%) scale(1,1)}30%{transform:translateX(-50%) scale(1.12,.84)}52%{transform:translateX(-50%) scale(.95,1.06)}72%{transform:translateX(-50%) scale(1.02,.98)}100%{transform:translateX(-50%) scale(1,1)}}@media(prefers-reduced-motion:reduce){.player img{transition:none}#player.rx-l img,#player.rx-r img,#player.rx-u img,#player.rx-d img{transform:translateX(-50%)}#player.rx-stop img{animation:none}}.motion-off #player.rx-l img,.motion-off #player.rx-r img,.motion-off #player.rx-u img,.motion-off #player.rx-d img{transform:translateX(-50%)}.motion-off #player.rx-stop img{animation:none}.status{min-height:45px;text-align:center;font-size:13px;padding:11px 4px 0}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.actions button,.secondary{background:#e1f3fb;color:var(--ink);border-radius:12px;min-height:44px;font-size:13px}.primary{background:#176b98;color:white;border-radius:14px;padding:13px 18px;font-weight:700;width:100%;margin-top:12px}.dpad{display:grid;grid-template-columns:repeat(3,54px);gap:7px;justify-content:center;margin:14px 0}.dpad button{height:48px;border-radius:14px;background:white;box-shadow:0 3px 0 #98c3d7;color:#19486b;font-size:22px}.dpad button:first-child{grid-column:2}.dpad button:nth-child(2){grid-column:1}.legend{font-size:13px;line-height:1.9}.levels{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}.levels button{height:35px;border-radius:9px;background:#deeff6;color:var(--ink)}.levels button.done{background:#c6ebdc}.levels button.active{background:#176b98;color:white}.note{font-size:11px;color:#41637d;margin-top:14px}h2{font-size:17px;margin:0 0 8px}footer{text-align:center;font-size:10px;letter-spacing:2px;margin-top:20px;color:#4c7892}.win{background:#f0fff5;border:1px solid #9acbb4;border-radius:14px;padding:12px;text-align:center;margin-top:10px}.hidden{display:none}#storage{font-size:12px;color:#8d3d17;line-height:1.6} @media(max-width:670px){header{padding:14px 16px 0}main{padding:4px 14px 24px}.hero{gap:12px}.hero img{height:105px}.hero p{font-size:12px}h1 small{font-size:10px;letter-spacing:2px}.layout{grid-template-columns:1fr;gap:12px}.panel{padding:13px}.side{display:flex;flex-direction:column}.dpad{margin:6px 0 13px}.legend{font-size:12px}.cell{font-size:21px}}@media(prefers-reduced-motion:reduce){.player{transition:none}.cell.star:after,.cell.star:before,.cell.goal:before,.cell.goal:after{animation:none}}
 .quick-guide{margin:8px 0 16px;padding:12px 16px;border:1px solid #83bfd8;border-radius:16px;background:#fffdf5;color:#163b60}.quick-guide h2{font-size:15px;margin:0 0 5px}.quick-guide p{font-size:14px;line-height:1.6;margin:0}.quick-guide .quick-detail{font-size:12px;color:#41637d;margin-top:4px}@media(max-width:670px){.quick-guide{padding:10px 12px;margin:8px 0 12px}.quick-guide h2{font-size:14px}.quick-guide p{font-size:13px}.quick-guide .quick-detail{font-size:12px}}.best-score{margin:-4px 2px 12px;font-size:13px;font-weight:700;color:#166a70;line-height:1.6}.win-best{font-size:13px;margin-top:5px}
 [hidden]{display:none!important}body{font-family:ui-rounded,'Hiragino Maru Gothic ProN','Yu Gothic',system-ui,sans-serif}.title-screen{min-height:100svh;background:radial-gradient(ellipse at 70% 28%,#364d8c 0,transparent 55%),linear-gradient(155deg,#101e42,#243d70 66%,#587fa2);color:#f1faff;position:relative;overflow:hidden;text-align:center;padding:34px 18px 25px}.title-inner{max-width:530px;margin:auto;position:relative}.eyebrow{font-size:10px;font-weight:800;letter-spacing:4px;color:#bfdff6}.title-kicker{font-size:9px;letter-spacing:2px;color:#a5bbdf;margin-top:31px}.title-screen h1{font-weight:900;line-height:1.35;letter-spacing:.08em;font-size:clamp(30px,7vw,47px);margin:14px 0;color:#fff;text-shadow:0 3px #182e57}.title-screen h1 em{font-style:normal;color:#b8efff}.title-screen p{font-size:13px;color:#d4e8f7;line-height:1.85}.title-art{height:240px;position:relative;margin:-12px -14px -6px}.ice-path{position:absolute;width:100%;height:100%;inset:0}.title-mizu{position:absolute;height:215px;left:8%;bottom:5px;filter:drop-shadow(0 10px 13px #10152d88)}.title-menu{max-width:320px;margin:auto;display:grid;gap:10px}.start-game{background:linear-gradient(180deg,#e7fbff,#a9e6f6);color:#143a60;border-radius:20px;padding:16px 26px;font-weight:900;font-size:21px;box-shadow:0 5px #66a4c5,0 10px 25px #0a163544;display:flex;justify-content:space-between;align-items:center}.title-settings{background:transparent;color:#e0f4ff;border:1px solid #9ec7ec70;border-radius:16px;padding:12px;font-size:14px}.title-sub{margin:17px 0 0!important;font-size:11px!important;letter-spacing:.06em}.preview-badge{font-size:10px!important;opacity:.6}.title-stars{position:absolute;inset:85px 5%;display:flex;justify-content:space-between;font-size:25px;color:#ffedaf;pointer-events:none}.title-stars span{margin-top:230px;color:#b9deff;font-size:17px}dialog{border:1px solid #c6e8f4;border-radius:24px;background:#f2fbff;color:#163b60;padding:23px;width:min(420px,calc(100% - 30px));box-shadow:0 20px 70px #112b4b66}dialog::backdrop{background:#10203b99}.settings-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.settings-close{font-size:28px;background:none;color:inherit}dialog label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 0;border-bottom:1px solid #cfe3ed;font-size:14px}dialog select{padding:9px;border-radius:9px;border:1px solid #b1cddd;background:white;color:inherit}dialog input{accent-color:#236fa0;width:21px;height:21px}dialog p{font-size:12px;color:#4d6b83;margin:18px 0}.motion-off .player{transition:none}.directions-off .dpad,.directions-off #controls{display:none}.game-toolbar{display:flex;gap:7px}.game-toolbar button{font-size:12px;padding:9px 11px}.hearts-bar{max-width:856px;margin:10px auto 0;padding:11px 16px;border-radius:18px;background:#ffffffcc;border:1px solid #c2e3ee;display:flex;flex-wrap:wrap;align-items:center;gap:8px 15px;font-size:12px}.hearts-bar strong{color:#b34670;font-size:15px}.hearts-bar button{font-size:11px;color:#587486;background:#e6eff6;border-radius:8px;padding:7px}.hearts-bar small{width:100%;color:#546f84;line-height:1.5}#heartError{color:#9d3b28}.game-hero{display:none}.title-screen .title-menu button:focus-visible{outline-color:#ffe894}@media(max-width:400px){.title-screen{padding-top:24px}.title-kicker{margin-top:23px}.title-art{height:215px}.title-mizu{height:195px}.hearts-bar{margin:8px 14px 0}.game-toolbar button{padding:8px}.brand{letter-spacing:1px;font-size:9px}.title-screen h1{font-size:33px}}
 .levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 9px;padding:32px 8px 12px;background:linear-gradient(145deg,#edfaff,#ddeffa);border:1px solid #c5e3ef;border-radius:18px}.levels .course-node{position:relative;min-height:54px;height:auto;border-radius:14px;background:linear-gradient(#fff,#d4edf7);border:1px solid #b2d4e5;box-shadow:0 3px #accfdf;color:#315371;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.course-node span{font-weight:800}.course-node small{font-size:11px}.levels .course-node.done{background:linear-gradient(#e0fff5,#afdfd4);border-color:#83c4bd}.levels .course-node.current{background:linear-gradient(#fff7c7,#f5d782);border:2px solid #c79538;color:#5e4827;box-shadow:0 3px #c9a35d}.levels .course-node:disabled{opacity:.48;cursor:default;box-shadow:none}.map-mizu{position:absolute;width:36px;height:54px;object-fit:contain;top:-39px;left:calc(50% - 18px);filter:drop-shadow(0 2px 2px #365a7d66);pointer-events:none}.ice-celebration{position:fixed;inset:0;z-index:1000;pointer-events:none;overflow:hidden;contain:strict}.ice-halo{position:absolute;inset:0;background:radial-gradient(ellipse,#e4ffff00 20%,#d2e8ff66 55%,#edc7ff80 75%,#b5f4ee70);animation:iceHalo 1.3s ease-out forwards}.ice-celebration i{position:absolute;left:var(--x);top:-10%;font-style:normal;font-size:clamp(18px,4vw,34px);color:hsl(var(--hue) 80% 83%);text-shadow:0 0 9px #fff;animation:iceFall 1.15s var(--delay) ease-out both}.ice-celebration.calm .ice-halo{animation:iceCalm .9s ease-out forwards;opacity:.3}@keyframes iceFall{0%{transform:translateY(0) rotate(0);opacity:0}20%{opacity:1}100%{transform:translateY(110vh) rotate(80deg);opacity:0}}@keyframes iceHalo{0%{opacity:0}18%{opacity:.85}100%{opacity:0}}@keyframes iceCalm{0%{opacity:.15}40%{opacity:.3}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.ice-celebration i{display:none}.ice-halo{animation:iceCalm .9s ease-out forwards}}@media(max-width:400px){.levels{gap:20px 7px;padding-left:7px;padding-right:7px}}
@@ -13,17 +13,77 @@
 #gameScreen{max-width:650px;margin:auto}#gameScreen>header{padding:8px 10px 3px;min-height:48px}#pauseGame{min-width:96px;min-height:44px;font-weight:800;background:#176b98;color:white}
 #gameScreen .hearts-bar{margin:2px 10px 4px;padding:6px 10px;border-radius:12px;gap:3px 10px}#gameScreen main{padding:2px 8px 16px}#gameScreen .layout{display:flex;flex-direction:column;gap:5px}#gameScreen .panel{padding:7px;border-radius:17px}#gameScreen .stats{margin:0 2px 5px;font-size:12px;min-height:26px}#gameScreen .stats strong{font-size:17px}#gameScreen .side{background:transparent;box-shadow:none;border:0;padding:0}#controls{display:none}#gameScreen .dpad{margin:2px 0 6px;grid-template-columns:repeat(3,64px);gap:5px}#gameScreen .dpad button{height:44px}#gameScreen .status{min-height:27px;padding:5px 2px 0;font-size:12px}#gameScreen footer{margin-top:6px;font-size:8px;letter-spacing:1px}#gameScreen .board{width:100%;max-width:calc(100svh - 255px);margin:auto}#gameScreen #heartError:empty{display:none}#pauseMenu{max-height:85svh;overflow:auto}#pauseMenu .actions{margin:14px 0}#pauseMenu .game-toolbar{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#pauseMenu .game-toolbar button{min-height:44px;border-radius:12px;background:#d9edf7}#pauseMenu #heartRules{display:block;margin:14px 0;font-size:12px}#pauseMenu #best{margin:12px 0}#pauseMenu #adButton{min-height:35px}#pauseMenu .quick-guide{margin-top:18px}
 @media(max-height:500px) and (orientation:landscape){#gameScreen{max-width:850px}#gameScreen .layout{display:grid;grid-template-columns:minmax(220px,1fr) 210px}#gameScreen .board{max-width:calc(100svh - 165px)}}
+
+/* store master r010: economy + series + compact 10x10 map */
+.series-link{display:block;text-decoration:none;text-align:center}
+.series-note{margin:2px 0 0;text-align:center;font-size:11px;letter-spacing:.06em;color:#b7d6ea}
+.econ-bar{max-width:856px;margin:10px auto 0;padding:10px 14px;border-radius:16px;background:#ffffffcc;border:1px solid #c2e3ee;display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;font-size:12px}
+.econ-bar strong{color:#b34670;font-size:15px}
+.econ-bar button{font-size:11px;color:#17486b;background:#ffe9a8;border:1px solid #d9b64f;border-radius:9px;padding:7px 9px;font-weight:700}
+.econ-bar button:disabled{background:#e6eff6;color:#587486;border-color:#c2d6e2;font-weight:400}
+.econ-bar small{width:100%;color:#546f84;line-height:1.5}
+.map-main .levels{grid-template-columns:repeat(10,minmax(0,1fr));gap:9px 6px;padding:24px 8px 10px;margin-top:8px}
+.map-main .course-node{height:28px;min-height:28px;border-radius:9px;gap:0}
+.map-main .course-node span{font-size:12px;line-height:1.1}
+.map-main .course-node small{font-size:9px;line-height:1.1}
+.map-main .map-mizu{width:20px;height:29px;top:-19px;left:calc(50% - 10px)}
+.map-screen{padding-bottom:10px}
+.map-screen>header{padding:8px 16px 0}
+.map-screen header button{padding:7px 10px}
+.map-main{padding-top:6px;padding-bottom:8px}
+.map-main h1{font-size:21px;margin:2px 0}
+.map-main>p{margin:4px 0}
+.map-kicker{margin:0;font-size:9px}
+.map-main .econ-bar{margin:6px auto 0;padding:8px 10px;display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center}
+.map-main .econ-bar small{display:none}
+.map-main #econCoins{display:none}
+.map-main .econ-bar button{font-size:10px;padding:6px 4px}
+.map-hint{margin-top:8px;font-size:11px;line-height:1.5}
+.heart-map-notice:empty{padding:0}
+@media(max-height:740px){#gameScreen .board{max-width:calc(100svh - 342px)}#gameScreen:has(#win:not(.hidden)) .dpad{display:none}#gameScreen .status{min-height:20px;padding-top:2px;font-size:11px}#gameScreen .win{padding:8px}#gameScreen .win .primary{margin-top:6px;padding:9px 18px}}
+@media(max-height:740px){.title-screen{padding-top:16px}.title-kicker{margin-top:12px}.title-art{height:180px}.title-mizu{height:160px}.title-screen h1{margin:8px 0;font-size:30px}.title-screen p{line-height:1.6}}
+/* finishing r011: clear-screen Mizu face + message */
+.win{margin-top:6px}
+.win .primary{margin-top:8px}
+.win-mizu{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:2px}
+.win-mizu img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 38%;background:#fff;border:2px solid #9acbb4;box-shadow:0 3px 8px #27739922}
+.win-msg{margin:0;font-size:13px;font-weight:700;color:#166a70;line-height:1.5}
+#gameScreen:has(#win:not(.hidden)) .dpad{display:none}
+#gameScreen:has(#win:not(.hidden)) .status{min-height:18px;padding-top:2px}
+@media(max-height:740px){.win-mizu img{width:48px;height:48px}.win-msg{font-size:12px}#gameScreen:has(#win:not(.hidden)) .board{max-width:calc(100svh - 406px)}}
+</style><style>
+/* next-version fixes (2026-12-09): map bottom dock + banner slots on map & play screens.
+   Map: fixed bottom stack = banner slot (above) + function dock (below), per map-kit
+   ("banner frame sits above the bottom dock"). Play: fixed banner slot at the bottom,
+   with matching reserved padding so the board never goes under it. Slot height is a
+   standard banner height (56px) plus the safe-area inset where the slot is bottommost. */
+:root{--hm-banner-h:56px;--hm-dock-min:64px;--hm-adlabel-h:16px}
+.banner-slot{height:calc(var(--hm-banner-h) + var(--hm-adlabel-h) + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;background:#dceef7;border-top:1px solid #b9dcee;color:#7d9db4;font-size:10px;font-weight:700;letter-spacing:3px}
+.map-bottom{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;flex-direction:column;box-shadow:0 -6px 18px #27739918}
+.map-bottom .banner-slot{height:calc(var(--hm-banner-h) + var(--hm-adlabel-h))}
+.map-dock{display:flex;gap:8px;align-items:stretch;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:#fffffff2;border-top:1px solid #c2e3ee;min-height:var(--hm-dock-min)}
+.map-dock button{flex:1 1 0;min-height:48px;border-radius:12px;padding:8px 6px;font-size:12px;font-weight:700;color:#17486b;background:#eef6fb;border:1px solid #b9d6e6}
+.map-dock #dailyButton,.map-dock #refillItemButton{background:#ffe9a8;border-color:#d9b64f}
+.map-dock button:disabled{background:#e6eff6;color:#587486;border-color:#c2d6e2;font-weight:400}
+.map-dock #dailyButton:disabled,.map-dock #refillItemButton:disabled{background:#e6eff6;color:#587486;border-color:#c2d6e2;font-weight:400}
+.map-screen{padding-bottom:calc(var(--hm-banner-h) + var(--hm-adlabel-h) + var(--hm-dock-min) + env(safe-area-inset-bottom,0px) + 16px)}
+.map-main .econ-bar{grid-template-columns:1fr;text-align:center}
+.game-banner-slot{position:fixed;left:0;right:0;bottom:0;z-index:70}
+#gameScreen{padding-bottom:calc(var(--hm-banner-h) + var(--hm-adlabel-h) + env(safe-area-inset-bottom,0px))}
+/* ad-label compensation: the clear panel gives back the 16px the
+   label band added, so the clear screen still fits one screen */
+#gameScreen:has(#win:not(.hidden)) .win{padding-top:4px;padding-bottom:4px}
 </style><section id="titleScreen" class="title-screen" aria-labelledby="mainTitle">
 <div class="title-stars" aria-hidden="true">✦ <span>✧</span> ✦ <span>✧</span></div><div class="title-inner">
 <div class="eyebrow">MA DAYS · MIZU SERIES</div><div class="title-kicker">A LITTLE SLIDE. A BIG ADVENTURE.</div>
-<h1 id="mainTitle">ミズーと<br><em>氷のほしみち</em></h1><p id="titleCopy">きらめく星を、ひとつずつ。<br>あせらず進む、30の氷のパズル。</p>
+<h1 id="mainTitle">ミズーと<br><em>氷のほしみち</em></h1><p id="titleCopy">きらめく星を、ひとつずつ。<br>あせらず進む、100の氷のパズル。</p>
 <div class="title-art" aria-hidden="true"><svg viewBox="0 0 420 240" class="ice-path"><defs><linearGradient id="ice" x2="0" y2="1"><stop stop-color="#e3fdff"/><stop offset="1" stop-color="#65a9df"/></linearGradient></defs><path d="M45 205 L160 205 L160 145 L280 145 L280 75 L370 75" fill="none" stroke="#1e315a" stroke-width="51" stroke-linejoin="round"/><path d="M45 194 L160 194 L160 134 L280 134 L280 64 L370 64" fill="none" stroke="url(#ice)" stroke-width="42" stroke-linejoin="round"/><g fill="#ffe88c" stroke="#fff4c6" stroke-width="2"><path d="m170 100 5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"/><path d="m292 27 5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"/><path d="m372 26 5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"/></g></svg><img src="mizu.png" alt="" class="title-mizu"></div>
-<div class="title-menu"><button id="startGame" class="start-game">あそぶ <span>→</span></button><button id="titleSettings" class="title-settings">⚙ 設定</button></div><p class="title-sub" id="titleSub">時間制限なし · スワイプでも遊べる</p><p class="preview-badge">広告未接続 · 課金なし</p></div></section>
-<div id="iceCelebration" class="ice-celebration" hidden aria-hidden="true"></div><section id="mapScreen" hidden class="map-screen"><header><span class="brand">MA DAYS · STARPATH</span><div class="game-toolbar"><button id="mapTitle">タイトル</button><button id="mapSettings">設定</button></div></header><main class="map-main"><p class="map-kicker">MIZU’S LITTLE JOURNEY</p><h1 id="select"></h1><p id="mapIntro">遊ぶコースをえらぼう。</p><p id="mapHeartNotice" class="heart-map-notice" role="status" aria-live="polite"></p><div class="levels" id="levels"></div><p id="mapHint" class="map-hint"></p></main></section><dialog id="settings"><form method="dialog"><div class="settings-head"><h2 id="settingsTitle">設定</h2><button class="settings-close" aria-label="設定を閉じる / Close settings">×</button></div><label>言語 / Language<select id="languageSetting"><option value="ja">日本語</option><option value="en">English</option></select></label><label><span id="motionLabel">すべるアニメーション</span><input id="motionSetting" type="checkbox"></label><label><span id="buttonsLabel">方向ボタンを表示</span><input id="buttonsSetting" type="checkbox"></label><fieldset class="audio-settings"><legend>サウンド / Sound</legend><label><span>BGM</span><input id="bgmVolume" type="range" min="0" max="100" step="5" aria-label="BGM volume"></label><label><span id="bgmMuteLabel">BGMをミュート</span><input id="bgmMute" type="checkbox"></label><label><span id="seVolumeLabel">効果音</span><input id="seVolume" type="range" min="0" max="100" step="5" aria-label="Sound effect volume"></label><label><span id="seMuteLabel">効果音をミュート</span><input id="seMute" type="checkbox"></label></fieldset><p id="audioStatus" role="status"></p><p id="settingsHelp">音声はありません。方向ボタンを隠してもスワイプ・矢印キーで遊べます。</p><button class="primary" id="closeSettings">とじる</button></form></dialog>
-<div id="gameScreen" hidden><header><span class="brand">MA DAYS · STARPATH</span><button id="pauseGame" aria-haspopup="dialog">Ⅱ メニュー</button></header><div class="hearts-bar"><strong id="hearts"></strong><span id="refill"></span><small id="heartError" role="status"></small></div><main><section class="hero game-hero"><img src="mizu.png" alt="ミズー"><div><h1 id="title"></h1><p id="intro"></p></div></section><div class="layout"><section class="panel"><div class="stats"><span id="stage"></span><span id="moves"></span><span id="stars"></span></div><div id="board" class="board" role="img" aria-label="7×7の氷の迷路"><div id="player" class="player"><img src="mizu.png" alt=""></div></div><div id="status" class="status" aria-live="polite"></div><div id="win" class="win hidden"><strong id="wintext"></strong><div id="winbest" class="win-best"></div><button id="next" class="primary"></button></div></section><aside class="panel side"><h2 id="controls"></h2><div class="dpad"><button data-d="0" aria-label="上 / Up">↑</button><button data-d="3" aria-label="左 / Left">←</button><button data-d="2" aria-label="下 / Down">↓</button><button data-d="1" aria-label="右 / Right">→</button></div><div id="storage" role="status"></div></aside></div><footer>MA DAYS · STARPATH r009-hearts10 · NO ADS / NO TRACKING</footer></main></div><dialog id="pauseMenu" aria-labelledby="pauseTitle"><h2 id="pauseTitle">一時停止</h2><button id="resumeGame" class="primary">つづける</button><div class="actions"><button id="undo"></button><button id="reset"></button><button id="hint"></button></div><p id="best" class="best-score"></p><div class="game-toolbar"><button id="backMap">マップ</button><button id="backTitle">タイトル</button><button id="gameSettings">設定</button><button id="lang">ENGLISH</button></div><section class="quick-guide" aria-labelledby="quick-title"><h2 id="quick-title">あそびかた · 矢印でもスワイプでもOK</h2><p id="quick-input">画面の ↑ ← ↓ → ボタンを押すか、盤面を動きたい方向にスワイプ。</p><p class="quick-detail" id="quick-detail">パソコンは矢印キーでもOK。壁まで止まらずにすべるよ！</p></section><div class="legend" id="rules"></div><small id="heartRules"></small><button id="adButton" disabled>広告回復：未接続</button><p class="note" id="note"></p></dialog><script>(function(root){'use strict';
-const KEY='madays.mizu.starpath.progress.v2',PRIVATE='madays.mizu.starpath.title.private.r001',PUBLIC='madays.mizu.starpath.v1';
+<div class="title-menu"><button id="startGame" class="start-game">あそぶ <span>→</span></button><button id="titleSettings" class="title-settings">⚙ 設定</button><span class="title-link-row" style="display:flex;gap:10px"><a id="seriesLink" class="title-settings series-link" style="flex:1" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener">ほかのゲーム</a><a id="privacyLink" class="title-settings series-link" style="flex:1" href="https://madays-jp.github.io/mizu-starpath/privacy/hoshimichi.html" target="_blank" rel="noopener">プライバシー</a></span><p id="seriesNote" class="series-note">タップするとストアに移動します</p></div><p class="title-sub" id="titleSub">時間制限なし · スワイプでも遊べる</p><p class="preview-badge" id="previewBadge"></p></div></section>
+<div id="iceCelebration" class="ice-celebration" hidden aria-hidden="true"></div><section id="mapScreen" hidden class="map-screen"><header><span class="brand">MA DAYS · STARPATH</span><div class="game-toolbar"><button id="mapTitle">タイトル</button></div></header><main class="map-main"><p class="map-kicker">MIZU’S LITTLE JOURNEY</p><h1 id="select"></h1><p id="mapIntro">遊ぶコースをえらぼう。</p><p id="mapHeartNotice" class="heart-map-notice" role="status" aria-live="polite"></p><div class="econ-bar" id="econBar"><strong id="econHearts"></strong><span id="econCoins"></span><small id="econNote"></small></div><div class="levels" id="levels"></div><p id="mapHint" class="map-hint"></p></main><div class="map-bottom"><div class="banner-slot" id="mapBannerSlot" aria-hidden="true">AD</div><nav class="map-dock" id="mapDock" aria-label="マップ機能 / Map actions"><button id="dailyButton" type="button"></button><button id="refillItemButton" type="button"></button><button id="mapSettings" type="button">設定</button></nav></div></section><dialog id="settings"><form method="dialog"><div class="settings-head"><h2 id="settingsTitle">設定</h2><button class="settings-close" aria-label="設定を閉じる / Close settings">×</button></div><label>言語 / Language<select id="languageSetting"><option value="ja">日本語</option><option value="en">English</option></select></label><label><span id="motionLabel">すべるアニメーション</span><input id="motionSetting" type="checkbox"></label><label><span id="buttonsLabel">方向ボタンを表示</span><input id="buttonsSetting" type="checkbox"></label><fieldset class="audio-settings"><legend>サウンド / Sound</legend><label><span>BGM</span><input id="bgmVolume" type="range" min="0" max="100" step="5" aria-label="BGM volume"></label><label><span id="bgmMuteLabel">BGMをミュート</span><input id="bgmMute" type="checkbox"></label><label><span id="seVolumeLabel">効果音</span><input id="seVolume" type="range" min="0" max="100" step="5" aria-label="Sound effect volume"></label><label><span id="seMuteLabel">効果音をミュート</span><input id="seMute" type="checkbox"></label></fieldset><p id="audioStatus" role="status"></p><p id="settingsHelp">音声はありません。方向ボタンを隠してもスワイプ・矢印キーで遊べます。</p><button class="primary" id="closeSettings">とじる</button></form></dialog>
+<div id="gameScreen" hidden><header><span class="brand">MA DAYS · STARPATH</span><button id="pauseGame" aria-haspopup="dialog">Ⅱ メニュー</button></header><div class="hearts-bar"><strong id="hearts"></strong><span id="refill"></span><span id="gameCoins"></span><button id="gameRefillItem" type="button"></button><small id="heartError" role="status"></small></div><main><section class="hero game-hero"><img src="mizu.png" alt="ミズー"><div><h1 id="title"></h1><p id="intro"></p></div></section><div class="layout"><section class="panel"><div class="stats"><span id="stage"></span><span id="moves"></span><span id="stars"></span></div><div id="board" class="board" role="img" aria-label="7×7の氷の迷路"><div id="player" class="player"><img src="mizu-slide.png" alt=""></div></div><div id="status" class="status" aria-live="polite"></div><div id="win" class="win hidden"><div class="win-mizu"><img id="winface" src="mizu-face.png" alt=""><p id="winmsg" class="win-msg"></p></div><strong id="wintext"></strong><div id="winbest" class="win-best"></div><button id="next" class="primary"></button></div></section><aside class="panel side"><h2 id="controls"></h2><div class="dpad"><button data-d="0" aria-label="上 / Up">↑</button><button data-d="3" aria-label="左 / Left">←</button><button data-d="2" aria-label="下 / Down">↓</button><button data-d="1" aria-label="右 / Right">→</button></div><div id="storage" role="status"></div></aside></div><footer>MA DAYS · MIZU: STARPATH</footer></main><div class="banner-slot game-banner-slot" id="gameBannerSlot" aria-hidden="true">AD</div></div><dialog id="pauseMenu" aria-labelledby="pauseTitle"><h2 id="pauseTitle">一時停止</h2><button id="resumeGame" class="primary">つづける</button><div class="actions"><button id="undo"></button><button id="reset"></button><button id="hint"></button></div><p id="best" class="best-score"></p><div class="game-toolbar"><button id="backMap">マップ</button><button id="backTitle">タイトル</button><button id="gameSettings">設定</button><button id="lang">ENGLISH</button></div><section class="quick-guide" aria-labelledby="quick-title"><h2 id="quick-title">あそびかた · 矢印でもスワイプでもOK</h2><p id="quick-input">画面の ↑ ← ↓ → ボタンを押すか、盤面を動きたい方向にスワイプ。</p><p class="quick-detail" id="quick-detail">パソコンは矢印キーでもOK。壁まで止まらずにすべるよ！</p></section><div class="legend" id="rules"></div><small id="heartRules"></small><button id="adButton" disabled>動画を見て♥+1（準備中）</button><button id="buyButton" disabled>♥を購入（準備中）</button><p class="note" id="note"></p></dialog><script>(function(root){'use strict';
+const KEY='madays.mizu.starpath.store.progress.v1',PRIVATE='madays.mizu.starpath.store.title.private.v1',PUBLIC='madays.mizu.starpath.store.v1';
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
-function data(x){if(!obj(x)||!Number.isInteger(x.level)||x.level<0||x.level>=30||!obj(x.best))throw Error('Invalid progress');for(const [k,n]of Object.entries(x.best))if(!/^(0|[1-9][0-9]?)$/.test(k)||+k>=30||!Number.isInteger(n)||n<1||n>10000)throw Error('Invalid best');if(x.unlocked!==undefined&&(!Number.isInteger(x.unlocked)||x.unlocked<0||x.unlocked>=30))throw Error('Invalid unlock');return {level:x.level,best:{...x.best},unlocked:Math.min(29,Math.max(x.unlocked||0,x.level,...Object.keys(x.best).map(k=>+k+1)))};}
+function data(x){if(!obj(x)||!Number.isInteger(x.level)||x.level<0||x.level>=100||!obj(x.best))throw Error('Invalid progress');for(const [k,n]of Object.entries(x.best))if(!/^(0|[1-9][0-9]?)$/.test(k)||+k>=100||!Number.isInteger(n)||n<1||n>10000)throw Error('Invalid best');if(x.unlocked!==undefined&&(!Number.isInteger(x.unlocked)||x.unlocked<0||x.unlocked>=100))throw Error('Invalid unlock');return {level:x.level,best:{...x.best},unlocked:Math.min(99,Math.max(x.unlocked||0,x.level,...Object.keys(x.best).map(k=>+k+1)))};}
 function legacy(raw){const x=JSON.parse(raw);if(!obj(x)||x.schemaVersion!==undefined||x.version!==undefined||x.v!==undefined)throw Error('Unknown legacy schema');return data(x);}
 function decode(raw){const x=JSON.parse(raw);if(!obj(x)||x.schemaVersion!==2||!Number.isInteger(x.revision)||x.revision<0)throw Error('Unsupported progress schema');return {...data(x),schemaVersion:2,revision:x.revision};}
 function backup(storage,key,raw){if(raw===null)return;const name=key+'.migration.raw';const existing=storage.getItem(name);if(existing!==null)return;storage.setItem(name,raw);if(storage.getItem(name)!==raw)throw Error('Migration backup readback failed');}
@@ -51,7 +111,7 @@ function create(getPrefs,getHidden,env=root){let ctx=null,bgm=null,se=null,clock
 })(typeof window!=='undefined'?window:globalThis);
 </script><script>(function(root){
 'use strict';
-const PERIOD=180000,MAX=10;
+const PERIOD=600000,MAX=5;
 function migrateHearts10(h,now,key='hearts'){
  if(h.heartPolicy===2)return h;
  if(h.heartPolicy!==undefined||h[key]>5)throw Error('Unknown heart policy');
@@ -65,7 +125,7 @@ function migrateHearts10(h,now,key='hearts'){
  h.heartPolicy=2;return h;
 }
 
-function fresh(now){return {v:1,rev:0,heartPolicy:2,hearts:10,anchor:now,paid:false,attempt:null,prefs:{en:false,motion:true,buttons:true}};}
+function fresh(now){return {v:1,rev:0,heartPolicy:2,hearts:5,anchor:now,paid:false,attempt:null,prefs:{en:false,motion:true,buttons:true}};}
 function valid(h){return !!h&&h.v===1&&Number.isInteger(h.rev)&&h.rev>=0&&Number.isInteger(h.hearts)&&h.hearts>=0&&h.hearts<=MAX&&Number.isFinite(h.anchor)&&h.anchor>=0&&typeof h.paid==='boolean'&&h.prefs&&['en','motion','buttons'].every(k=>typeof h.prefs[k]==='boolean');}
 function refill(h,now){if(now<h.anchor)return;if(h.hearts===MAX){h.anchor=now;return;}const n=Math.floor((now-h.anchor)/PERIOD);if(n>0){h.hearts=Math.min(MAX,h.hearts+n);h.anchor=h.hearts===MAX?now:h.anchor+n*PERIOD;}}
 function pay(h,now){refill(h,now);if(h.paid)return true;if(!h.hearts)return false;if(h.hearts===MAX)h.anchor=now;h.hearts--;h.paid=true;return true;}
@@ -75,10 +135,10 @@ const api={migrateHearts10,fresh,valid,refill,pay,PERIOD,MAX};if(typeof module!=
 const D=[[0,-1],[1,0],[0,1],[-1,0]];
 function step(L,p,m,d){let x=p%7,y=Math.floor(p/7),[dx,dy]=D[d];while(x+dx>=0&&x+dx<7&&y+dy>=0&&y+dy<7&&!L.walls.includes((y+dy)*7+x+dx)){x+=dx;y+=dy;let a=L.stars.indexOf(y*7+x);if(a>=0)m|=1<<a;}return {p:y*7+x,m};}
 function solve(L,p,m){let q=[{p,m,path:[]}],seen=new Set([p+':'+m]);for(let i=0;i<q.length;i++){let a=q[i];if(a.p===L.goal&&a.m===7)return a.path;for(let d=0;d<4;d++){let b=step(L,a.p,a.m,d),key=b.p+':'+b.m;if(!seen.has(key)){seen.add(key);q.push({...b,path:a.path.concat(d)});}}}return null;}
-function cleanSave(v){if(!v||typeof v!=='object')return {level:0,best:{}};let best={};for(let i=0;i<30;i++){let n=v.best?.[i];if(Number.isInteger(n)&&n>0&&n<=10000)best[i]=n;}const selected=Number.isInteger(v.level)&&v.level>=0&&v.level<30?v.level:0;const prior=Number.isInteger(v.unlocked)&&v.unlocked>=0&&v.unlocked<30?v.unlocked:0;return {level:selected,best,unlocked:Math.min(29,Math.max(selected,prior,...Object.keys(best).map(Number).map(i=>i+1)))};}
+function cleanSave(v){if(!v||typeof v!=='object')return {level:0,best:{}};let best={};for(let i=0;i<100;i++){let n=v.best?.[i];if(Number.isInteger(n)&&n>0&&n<=10000)best[i]=n;}const selected=Number.isInteger(v.level)&&v.level>=0&&v.level<100?v.level:0;const prior=Number.isInteger(v.unlocked)&&v.unlocked>=0&&v.unlocked<100?v.unlocked:0;return {level:selected,best,unlocked:Math.min(99,Math.max(selected,prior,...Object.keys(best).map(Number).map(i=>i+1)))};}
 if(typeof module!=='undefined')module.exports={step,solve,cleanSave};
 
-const LEVELS=[{"walls": [3, 8, 10, 13, 23, 31, 38, 39, 40], "start": 30, "goal": 14, "stars": [16, 45, 48], "solution": [2, 1, 0, 3], "par": 4}, {"walls": [0, 4, 6, 9, 10, 12, 15, 18, 20, 37, 39, 42, 43], "start": 16, "goal": 1, "stars": [14, 23, 7], "solution": [2, 3, 0, 1, 0], "par": 5}, {"walls": [0, 3, 4, 7, 9, 15, 17, 18, 22, 28, 34, 39, 40, 43, 44], "start": 26, "goal": 45, "stars": [32, 37, 38], "solution": [2, 3, 2, 1, 2], "par": 5}, {"walls": [4, 17, 23, 32, 33, 37, 41, 42, 48], "start": 15, "goal": 27, "stars": [45, 39, 26], "solution": [2, 1, 0, 3, 0, 1], "par": 6}, {"walls": [11, 12, 13, 19, 26, 27, 29, 33, 34, 47, 48], "start": 9, "goal": 6, "stars": [15, 4, 1], "solution": [2, 1, 0, 3, 0, 1], "par": 6}, {"walls": [6, 8, 15, 17, 21, 23, 27, 35, 40, 42, 47], "start": 26, "goal": 33, "stars": [18, 12, 43], "solution": [3, 2, 3, 1, 0, 1, 2], "par": 7}, {"walls": [0, 1, 5, 11, 14, 20, 21, 28, 37, 39, 40, 43, 47], "start": 22, "goal": 27, "stars": [23, 31, 34], "solution": [0, 1, 0, 3, 2, 1, 0], "par": 7}, {"walls": [6, 7, 10, 13, 16, 20, 23, 37, 48], "start": 4, "goal": 5, "stars": [3, 46, 36], "solution": [2, 3, 0, 1, 2, 0, 1], "par": 7}, {"walls": [2, 7, 17, 21, 29, 31, 33, 36, 47], "start": 41, "goal": 3, "stars": [34, 37, 24], "solution": [3, 0, 3, 2, 1, 2, 0, 3], "par": 8}, {"walls": [2, 4, 5, 6, 15, 25, 32, 37, 38, 39, 40, 44, 45, 46, 47], "start": 1, "goal": 3, "stars": [23, 14, 9], "solution": [2, 1, 3, 2, 1, 0, 1, 0], "par": 8}, {"walls": [3, 5, 6, 14, 15, 19, 24, 36, 41, 43, 47], "start": 8, "goal": 7, "stars": [0, 13, 35], "solution": [1, 2, 3, 2, 0, 1, 0, 3, 2], "par": 9}, {"walls": [0, 13, 15, 20, 25, 28, 29, 34, 35, 39, 42], "start": 33, "goal": 12, "stars": [6, 36, 10], "solution": [2, 3, 0, 1, 0, 1, 3, 2, 1], "par": 9}, {"walls": [0, 10, 14, 20, 22, 24, 25, 30, 43], "start": 31, "goal": 1, "stars": [3, 44, 35], "solution": [2, 3, 0, 3, 1, 0, 3, 0, 3], "par": 9}, {"walls": [2, 20, 22, 26, 30, 38, 40, 41, 42, 44], "start": 21, "goal": 27, "stars": [19, 33, 14], "solution": [0, 1, 2, 1, 0, 3, 2, 1, 0], "par": 9}, {"walls": [0, 8, 14, 18, 19, 20, 21, 23, 25, 27, 28, 30, 33, 42, 45], "start": 22, "goal": 1, "stars": [3, 16, 48], "solution": [0, 1, 2, 1, 2, 3, 0, 3, 0, 3], "par": 10}, {"walls": [0, 10, 12, 14, 16, 26, 29, 31, 37, 46], "start": 33, "goal": 41, "stars": [27, 45, 32], "solution": [1, 0, 3, 2, 1, 2, 3, 2, 0, 1], "par": 10}, {"walls": [3, 6, 14, 15, 25, 31, 33, 34, 40, 42, 45], "start": 19, "goal": 24, "stars": [17, 7, 13], "solution": [3, 1, 0, 3, 0, 1, 2, 3, 0, 1], "par": 10}, {"walls": [4, 6, 8, 12, 15, 21, 23, 30, 43, 45], "start": 9, "goal": 16, "stars": [47, 20, 35], "solution": [0, 1, 2, 3, 1, 0, 2, 3, 0, 3, 2], "par": 11}, {"walls": [2, 5, 10, 12, 20, 29, 34, 40, 42, 48], "start": 32, "goal": 47, "stars": [37, 36, 22], "solution": [1, 0, 3, 0, 1, 2, 3, 2, 1, 2, 1], "par": 11}, {"walls": [2, 4, 16, 18, 24, 30, 40, 42, 43, 48], "start": 45, "goal": 5, "stars": [8, 32, 36], "solution": [3, 0, 3, 0, 1, 2, 1, 0, 1, 0, 3], "par": 11}, {"walls": [4, 15, 22, 23, 29, 30, 37, 44, 47], "start": 36, "goal": 38, "stars": [12, 9, 35], "solution": [3, 0, 1, 2, 1, 0, 3, 1, 0, 3, 2, 3], "par": 12}, {"walls": [0, 2, 5, 6, 9, 17, 19, 27, 30, 40, 45], "start": 25, "goal": 26, "stars": [35, 18, 31], "solution": [3, 2, 1, 0, 1, 0, 2, 1, 0, 3, 0, 1], "par": 12}, {"walls": [13, 14, 15, 16, 28, 33, 36, 44, 48], "start": 34, "goal": 23, "stars": [45, 22, 26], "solution": [0, 3, 2, 1, 0, 3, 0, 3, 1, 2, 3, 0], "par": 12}, {"walls": [5, 9, 15, 18, 20, 28, 30, 38, 42, 46, 48], "start": 35, "goal": 39, "stars": [43, 7, 11], "solution": [1, 2, 3, 0, 3, 0, 1, 2, 3, 2, 1, 2, 3], "par": 13}, {"walls": [2, 5, 9, 14, 18, 19, 23, 25, 26, 39, 40], "start": 15, "goal": 8, "stars": [48, 21, 4], "solution": [1, 0, 1, 2, 1, 2, 3, 0, 1, 0, 3, 2, 1], "par": 13}, {"walls": [3, 9, 10, 13, 17, 23, 24, 26, 28, 35, 36, 42, 43, 46, 47], "start": 38, "goal": 6, "stars": [34, 37, 2], "solution": [3, 0, 3, 0, 1, 3, 2, 1, 2, 1, 0, 3, 0, 1], "par": 14}, {"walls": [1, 4, 5, 6, 8, 9, 17, 25, 26, 29, 37, 38, 40, 41, 42], "start": 22, "goal": 0, "stars": [44, 34, 28], "solution": [1, 2, 1, 3, 0, 3, 2, 1, 2, 1, 3, 0, 3, 0], "par": 14}, {"walls": [2, 6, 7, 8, 11, 15, 19, 23, 25, 27, 37, 40, 42, 44, 45], "start": 39, "goal": 22, "stars": [34, 13, 17], "solution": [3, 0, 1, 2, 1, 3, 0, 3, 2, 1, 0, 1, 3, 2, 1, 0], "par": 16}, {"walls": [2, 7, 12, 31, 37, 41, 43, 44, 46, 48], "start": 35, "goal": 24, "stars": [47, 8, 20], "solution": [1, 0, 2, 3, 0, 1, 2, 3, 2, 1, 2, 0, 1, 0, 3, 2], "par": 16}, {"walls": [7, 9, 11, 20, 23, 29, 30, 31, 38, 42, 45], "start": 2, "goal": 35, "stars": [10, 44, 12], "solution": [1, 2, 3, 2, 1, 0, 3, 0, 2, 1, 2, 3, 0, 3, 2, 1, 2, 0, 3], "par": 19}],KEY='madays.mizu.starpath.title.private.r001';let en=false,save={level:0,best:{}},storageOK=true;
+const LEVELS=[{"walls":[3,8,10,13,23,31,38,39,40],"start":30,"goal":14,"stars":[16,45,48],"solution":[2,1,0,3],"par":4},{"walls":[0,4,6,9,10,12,15,18,20,37,39,42,43],"start":16,"goal":1,"stars":[14,23,7],"solution":[2,3,0,1,0],"par":5},{"walls":[0,3,4,7,9,15,17,18,22,28,34,39,40,43,44],"start":26,"goal":45,"stars":[32,37,38],"solution":[2,3,2,1,2],"par":5},{"walls":[4,17,23,32,33,37,41,42,48],"start":15,"goal":27,"stars":[45,39,26],"solution":[2,1,0,3,0,1],"par":6},{"walls":[11,12,13,19,26,27,29,33,34,47,48],"start":9,"goal":6,"stars":[15,4,1],"solution":[2,1,0,3,0,1],"par":6},{"walls":[6,8,15,17,21,23,27,35,40,42,47],"start":26,"goal":33,"stars":[18,12,43],"solution":[3,2,3,1,0,1,2],"par":7},{"walls":[0,1,5,11,14,20,21,28,37,39,40,43,47],"start":22,"goal":27,"stars":[23,31,34],"solution":[0,1,0,3,2,1,0],"par":7},{"walls":[6,7,10,13,16,20,23,37,48],"start":4,"goal":5,"stars":[3,46,36],"solution":[2,3,0,1,2,0,1],"par":7},{"walls":[2,7,17,21,29,31,33,36,47],"start":41,"goal":3,"stars":[34,37,24],"solution":[3,0,3,2,1,2,0,3],"par":8},{"walls":[2,4,5,6,15,25,32,37,38,39,40,44,45,46,47],"start":1,"goal":3,"stars":[23,14,9],"solution":[2,1,3,2,1,0,1,0],"par":8},{"walls":[3,5,6,14,15,19,24,36,41,43,47],"start":8,"goal":7,"stars":[0,13,35],"solution":[1,2,3,2,0,1,0,3,2],"par":9},{"walls":[0,13,15,20,25,28,29,34,35,39,42],"start":33,"goal":12,"stars":[6,36,10],"solution":[2,3,0,1,0,1,3,2,1],"par":9},{"walls":[0,10,14,20,22,24,25,30,43],"start":31,"goal":1,"stars":[3,44,35],"solution":[2,3,0,3,1,0,3,0,3],"par":9},{"walls":[2,20,22,26,30,38,40,41,42,44],"start":21,"goal":27,"stars":[19,33,14],"solution":[0,1,2,1,0,3,2,1,0],"par":9},{"walls":[0,8,14,18,19,20,21,23,25,27,28,30,33,42,45],"start":22,"goal":1,"stars":[3,16,48],"solution":[0,1,2,1,2,3,0,3,0,3],"par":10},{"walls":[0,10,12,14,16,26,29,31,37,46],"start":33,"goal":41,"stars":[27,45,32],"solution":[1,0,3,2,1,2,3,2,0,1],"par":10},{"walls":[3,6,14,15,25,31,33,34,40,42,45],"start":19,"goal":24,"stars":[17,7,13],"solution":[3,1,0,3,0,1,2,3,0,1],"par":10},{"walls":[4,6,8,12,15,21,23,30,43,45],"start":9,"goal":16,"stars":[47,20,35],"solution":[0,1,2,3,1,0,2,3,0,3,2],"par":11},{"walls":[2,5,10,12,20,29,34,40,42,48],"start":32,"goal":47,"stars":[37,36,22],"solution":[1,0,3,0,1,2,3,2,1,2,1],"par":11},{"walls":[2,4,16,18,24,30,40,42,43,48],"start":45,"goal":5,"stars":[8,32,36],"solution":[3,0,3,0,1,2,1,0,1,0,3],"par":11},{"walls":[4,15,22,23,29,30,37,44,47],"start":36,"goal":38,"stars":[12,9,35],"solution":[3,0,1,2,1,0,3,1,0,3,2,3],"par":12},{"walls":[0,2,5,6,9,17,19,27,30,40,45],"start":25,"goal":26,"stars":[35,18,31],"solution":[3,2,1,0,1,0,2,1,0,3,0,1],"par":12},{"walls":[13,14,15,16,28,33,36,44,48],"start":34,"goal":23,"stars":[45,22,26],"solution":[0,3,2,1,0,3,0,3,1,2,3,0],"par":12},{"walls":[5,9,15,18,20,28,30,38,42,46,48],"start":35,"goal":39,"stars":[43,7,11],"solution":[1,2,3,0,3,0,1,2,3,2,1,2,3],"par":13},{"walls":[2,5,9,14,18,19,23,25,26,39,40],"start":15,"goal":8,"stars":[48,21,4],"solution":[1,0,1,2,1,2,3,0,1,0,3,2,1],"par":13},{"walls":[3,9,10,13,17,23,24,26,28,35,36,42,43,46,47],"start":38,"goal":6,"stars":[34,37,2],"solution":[3,0,3,0,1,3,2,1,2,1,0,3,0,1],"par":14},{"walls":[1,4,5,6,8,9,17,25,26,29,37,38,40,41,42],"start":22,"goal":0,"stars":[44,34,28],"solution":[1,2,1,3,0,3,2,1,2,1,3,0,3,0],"par":14},{"walls":[2,6,7,8,11,15,19,23,25,27,37,40,42,44,45],"start":39,"goal":22,"stars":[34,13,17],"solution":[3,0,1,2,1,3,0,3,2,1,0,1,3,2,1,0],"par":16},{"walls":[2,7,12,31,37,41,43,44,46,48],"start":35,"goal":24,"stars":[47,8,20],"solution":[1,0,2,3,0,1,2,3,2,1,2,0,1,0,3,2],"par":16},{"walls":[7,9,11,20,23,29,30,31,38,42,45],"start":2,"goal":35,"stars":[10,44,12],"solution":[1,2,3,2,1,0,3,0,2,1,2,3,0,3,2,1,2,0,3],"par":19},{"walls":[5,6,9,14,16,18,22,31,33,36,39,44],"start":15,"goal":45,"stars":[38,2,12],"solution":[0,1,2,1,2,3,0,2],"par":8},{"walls":[2,4,6,9,16,21,24,27,31,45,47],"start":40,"goal":10,"stars":[35,5,33],"solution":[0,2,3,1,0,3,0,3],"par":8},{"walls":[3,7,9,13,14,23,31,33,34,45,46],"start":20,"goal":4,"stars":[5,18,39],"solution":[2,3,0,1,0,3,2,0],"par":8},{"walls":[13,14,15,19,26,28,30,41,44,45],"start":31,"goal":7,"stars":[25,1,37],"solution":[2,3,1,2,3,0,3,2],"par":8},{"walls":[0,1,11,18,19,22,23,27,35,42],"start":45,"goal":20,"stars":[48,31,6],"solution":[1,0,3,0,1,0,1,2],"par":8},{"walls":[6,8,11,20,22,27,29,30,32,36,37,41,45],"start":14,"goal":44,"stars":[39,28,5],"solution":[1,2,3,0,1,0,3,2,1],"par":9},{"walls":[2,3,5,10,20,23,25,29,36,39,41,45,48],"start":35,"goal":46,"stars":[27,21,42],"solution":[0,2,1,0,1,0,3,2,3],"par":9},{"walls":[3,11,13,16,17,25,26,27,28,33,38,42],"start":22,"goal":2,"stars":[32,41,36],"solution":[1,2,1,2,1,0,2,3,0,1],"par":10},{"walls":[1,6,13,14,16,21,25,29,30,32,46],"start":0,"goal":42,"stars":[34,38,35],"solution":[2,1,2,1,0,3,2,3,0,2],"par":10},{"walls":[7,13,17,21,22,26,27,35,46,47],"start":32,"goal":42,"stars":[37,2,18],"solution":[0,2,3,2,1,0,3,0,2,3],"par":10},{"walls":[10,11,12,13,23,25,27,28,31,44],"start":1,"goal":48,"stars":[37,34,4],"solution":[1,3,2,1,2,3,0,1,0,2],"par":10},{"walls":[0,9,10,12,17,20,24,27,30,37,40,45,48],"start":19,"goal":44,"stars":[18,35,38],"solution":[2,3,2,1,0,3,2,3,0,2,1],"par":11},{"walls":[2,7,16,22,23,25,29,34,37,38,39],"start":1,"goal":26,"stars":[43,14,3],"solution":[2,3,2,1,0,3,0,3,1,2,3],"par":11},{"walls":[4,9,13,17,23,26,33,34,36,43,46,48],"start":47,"goal":42,"stars":[45,41,3],"solution":[0,1,3,2,1,0,1,0,3,0,3,2],"par":12},{"walls":[3,7,12,13,17,27,30,33,36,38,41],"start":24,"goal":20,"stars":[0,31,21],"solution":[2,0,3,0,1,0,3,1,2,1,0,1],"par":12},{"walls":[4,5,10,13,15,17,22,27,28,39,41,43,44,45,48],"start":11,"goal":42,"stars":[26,16,38],"solution":[2,3,2,1,0,1,3,0,2,3,2],"par":11},{"walls":[0,1,7,16,21,24,25,29,32,35,36,37,40,41,48],"start":20,"goal":30,"stars":[6,9,45],"solution":[0,3,2,3,2,1,2,1,2,0,3],"par":11},{"walls":[3,4,10,11,14,21,26,27,30,33,34,36,47,48],"start":20,"goal":46,"stars":[35,17,7],"solution":[3,0,3,2,1,2,3,2,3,2,1],"par":11},{"walls":[11,16,17,18,21,24,25,28,31,34,42,44,45,48],"start":0,"goal":46,"stars":[26,29,39],"solution":[2,1,2,0,1,2,3,2,3,0,2],"par":11},{"walls":[1,2,4,9,16,18,19,26,29,39,41,42,43],"start":3,"goal":13,"stars":[12,17,22],"solution":[2,3,0,3,1,2,1,0,3,2,1],"par":11},{"walls":[1,4,16,18,23,26,30,33,34,36,37,41,42],"start":25,"goal":5,"stars":[6,19,39],"solution":[2,0,3,0,3,2,1,0,3,2,0],"par":11},{"walls":[2,5,10,11,14,20,32,35,40,42,44],"start":12,"goal":15,"stars":[17,47,29],"solution":[2,1,0,3,2,1,2,1,3,0,3],"par":11},{"walls":[0,5,6,10,18,19,22,23,32,35,37,42,43,44],"start":3,"goal":31,"stars":[29,27,9],"solution":[1,2,1,2,3,0,3,0,1,3,2,1],"par":12},{"walls":[7,9,12,13,18,22,28,31,34,35,37,38,45],"start":11,"goal":41,"stars":[25,16,48],"solution":[3,2,3,0,1,2,1,0,3,2,1,0],"par":12},{"walls":[4,7,16,19,24,25,26,34,39,40,42,43,44,45],"start":3,"goal":28,"stars":[18,35,5],"solution":[2,1,0,1,0,3,2,3,2,3,1,0,3],"par":13},{"walls":[8,9,14,15,19,21,22,29,34,38,39,42,46,48],"start":1,"goal":35,"stars":[11,44,0],"solution":[3,1,2,3,0,1,0,2,3,2,3,0,3],"par":13},{"walls":[2,6,7,11,14,17,18,36,37,38,41,44,46],"start":29,"goal":3,"stars":[1,43,19],"solution":[0,2,3,2,1,3,0,1,0,3,2,0,3],"par":13},{"walls":[2,9,14,17,20,21,26,28,40,42,43,45],"start":16,"goal":27,"stars":[4,23,7],"solution":[2,0,3,0,3,2,1,2,1,0,2,1,0],"par":13},{"walls":[0,2,5,8,13,15,17,21,22,23,26,29,32,39],"start":33,"goal":3,"stars":[12,43,28],"solution":[2,3,0,2,1,0,3,0,3,2,1,2,3,0,3],"par":15},{"walls":[4,10,11,13,15,16,26,28,29,38,41,44],"start":14,"goal":34,"stars":[37,3,33],"solution":[0,1,3,2,1,0,1,2,3,2,0,1,0,1,2],"par":15},{"walls":[5,10,11,14,18,20,21,22,23,28,31,36,38,40,42,46],"start":25,"goal":2,"stars":[39,48,26],"solution":[2,0,1,2,0,3,0,3,0,3,2,1,0],"par":13},{"walls":[2,3,6,8,10,15,16,21,31,33,34,36,39,40,43,46],"start":35,"goal":26,"stars":[28,18,45],"solution":[0,1,2,1,3,0,1,0,3,2,0,1,2],"par":13},{"walls":[4,10,19,22,24,25,28,29,32,36,39,43,44,46],"start":27,"goal":21,"stars":[1,40,18],"solution":[3,2,1,0,3,2,3,2,3,0,1,3,2],"par":13},{"walls":[1,3,4,6,11,15,27,32,35,38,39,42,45],"start":12,"goal":7,"stars":[26,36,2],"solution":[1,2,3,0,2,3,0,1,3,2,1,0,3],"par":13},{"walls":[1,11,13,22,23,24,30,31,32,35,38,42,45],"start":12,"goal":37,"stars":[47,4,34],"solution":[2,0,3,2,1,2,0,3,2,1,2,1,0],"par":13},{"walls":[0,1,6,12,20,22,23,30,33,35,41,45],"start":8,"goal":47,"stars":[46,10,29],"solution":[1,2,0,3,2,3,2,1,2,1,0,1,2],"par":13},{"walls":[8,10,17,19,23,27,28,33,34,38,43,47],"start":20,"goal":32,"stars":[29,18,39],"solution":[0,3,2,1,2,1,0,1,0,2,3,0,1],"par":13},{"walls":[0,3,8,18,19,25,28,33,34,38,39,42,46,47,48],"start":1,"goal":26,"stars":[32,37,9],"solution":[1,2,3,0,1,2,1,3,0,1,0,1,2,3],"par":14},{"walls":[0,1,4,6,7,12,15,18,21,33,34,36,40,43,44],"start":41,"goal":25,"stars":[3,35,38],"solution":[2,3,0,3,2,1,0,3,2,3,2,0,1,0],"par":14},{"walls":[2,8,11,12,15,26,27,28,31,34,38,44,48],"start":47,"goal":22,"stars":[5,35,33],"solution":[0,3,0,1,0,3,1,2,3,2,3,2,1,0],"par":14},{"walls":[4,9,14,17,20,23,25,29,30,37,39,45],"start":16,"goal":26,"stars":[21,8,6],"solution":[3,2,3,1,0,1,2,1,0,3,2,1,0,3],"par":14},{"walls":[2,5,9,10,14,17,18,21,31,36,41,43,46,47],"start":1,"goal":13,"stars":[6,27,28],"solution":[2,3,1,2,1,0,1,0,1,0,2,3,2,1,0,1],"par":16},{"walls":[5,6,10,14,16,17,18,24,29,31,33,34,35,45],"start":12,"goal":21,"stars":[2,30,46],"solution":[3,0,3,1,2,1,2,3,2,1,0,3,2,1,0,3],"par":16},{"walls":[4,14,25,26,30,32,33,34,35,37,41,42,44,48],"start":24,"goal":20,"stars":[18,39,28],"solution":[3,2,0,1,2,1,0,3,0,3,2,1,0,3,2,3,1],"par":17},{"walls":[2,3,11,12,13,14,23,28,34,37,38,42,44,45],"start":22,"goal":39,"stars":[16,1,41],"solution":[0,3,2,1,2,1,0,3,1,2,3,2,1,2,1,0,3],"par":17},{"walls":[3,6,7,9,10,15,19,21,27,32,33,34,35,37,40,42,45],"start":41,"goal":43,"stars":[25,4,28],"solution":[2,3,0,3,0,3,2,3,1,0,1,0,2,3,2],"par":15},{"walls":[0,3,9,13,18,19,22,23,25,26,33,34,36,38,43,44,47],"start":45,"goal":5,"stars":[1,4,32],"solution":[1,0,3,0,1,0,2,1,0,1,0,3,2,1,0],"par":15},{"walls":[2,3,9,13,15,17,23,26,27,30,31,34,39,41,43,48],"start":25,"goal":7,"stars":[0,5,24],"solution":[3,1,0,1,3,2,1,2,3,0,3,0,1,2,3],"par":15},{"walls":[0,3,6,15,17,19,24,30,31,34,35,37,39,43,46],"start":48,"goal":21,"stars":[16,1,41],"solution":[0,3,0,1,0,3,2,1,0,1,0,3,1,2,3],"par":15},{"walls":[0,3,4,7,9,15,17,22,23,26,32,34,36,40,47],"start":13,"goal":31,"stars":[21,42,45],"solution":[0,3,2,3,2,3,2,3,0,2,1,0,3,0,1],"par":15},{"walls":[3,4,5,16,20,21,23,24,32,33,36,44,48],"start":35,"goal":0,"stars":[37,41,15],"solution":[0,1,2,1,0,3,1,0,3,0,3,2,1,0,3],"par":15},{"walls":[0,1,3,17,20,22,23,36,37,40,41,42,46],"start":16,"goal":34,"stars":[9,33,43],"solution":[3,0,1,0,3,2,3,2,3,1,0,1,2,3,1],"par":15},{"walls":[3,9,13,15,18,19,26,31,35,38,43,44,46],"start":33,"goal":6,"stars":[37,40,14],"solution":[2,0,3,0,3,0,2,1,2,0,1,0,1,0,1],"par":15},{"walls":[2,10,13,14,20,22,24,31,35,36,38,43,44],"start":37,"goal":25,"stars":[27,4,9],"solution":[0,3,0,1,2,1,2,1,0,3,0,2,1,0,3],"par":15},{"walls":[0,2,3,9,13,16,18,25,28,29,32,39,41,43,47],"start":42,"goal":22,"stars":[5,35,26],"solution":[0,1,0,1,2,0,3,2,3,2,3,0,3,0,1,2],"par":16},{"walls":[2,6,8,15,21,26,27,29,30,32,33,35,44,47],"start":13,"goal":41,"stars":[5,22,42],"solution":[3,2,3,1,0,1,3,2,1,0,3,2,3,1,0,1],"par":16},{"walls":[5,8,10,12,16,21,23,28,32,33,35,39,42,43],"start":40,"goal":24,"stars":[38,26,6],"solution":[1,0,2,3,0,3,2,1,3,0,3,0,1,2,1,3],"par":16},{"walls":[0,1,7,8,13,15,16,17,21,25,32,33,35,48],"start":6,"goal":24,"stars":[42,31,3],"solution":[3,2,1,2,1,2,3,0,1,2,3,1,0,3,0,1],"par":16},{"walls":[0,4,13,15,16,18,19,25,29,38,39,42,43,47],"start":6,"goal":48,"stars":[2,33,45],"solution":[3,2,3,2,1,2,1,3,0,1,0,3,1,2,1,2],"par":16},{"walls":[0,3,6,9,12,15,22,25,26,31,37,44,48],"start":36,"goal":46,"stars":[1,39,23],"solution":[3,0,1,0,2,3,2,1,0,1,0,1,2,3,2,1,0,3,2],"par":19},{"walls":[0,4,6,7,15,16,17,21,24,27,28,32,35,37,41,44,45,47],"start":8,"goal":30,"stars":[2,42,33],"solution":[0,1,2,1,2,3,2,1,2,3,0,3,2,3,1,0,1,2],"par":18},{"walls":[0,5,7,16,19,22,25,26,27,28,31,32,35,41,43,44,48],"start":21,"goal":34,"stars":[2,29,46],"solution":[0,1,0,1,2,3,2,3,2,3,0,2,1,2,3,1,0,1],"par":18},{"walls":[0,1,5,6,7,16,20,25,26,31,33,34,36,37,46,47],"start":43,"goal":12,"stars":[15,40,2],"solution":[1,0,1,3,2,3,0,1,2,1,0,1,0,3,1,2,1,0],"par":18},{"walls":[2,4,5,12,14,16,20,23,27,32,33,36,38,47,48],"start":41,"goal":17,"stars":[35,30,18],"solution":[3,2,3,0,1,2,1,3,0,1,0,3,2,1,2,1,0,3],"par":18},{"walls":[0,9,13,15,19,24,25,28,34,36,37,41,43,47,48],"start":20,"goal":4,"stars":[11,21,1],"solution":[2,3,2,3,0,3,0,3,0,1,0,2,3,2,1,0,1,0],"par":18},{"walls":[2,3,6,8,9,10,17,25,28,29,38,39,43,47],"start":42,"goal":41,"stars":[18,13,1],"solution":[0,1,0,3,0,1,3,2,1,2,1,0,3,2,0,1,2,1],"par":18},{"walls":[0,3,10,16,17,22,23,27,32,34,36,39,41,45,46,47,48],"start":20,"goal":14,"stars":[6,24,33],"solution":[0,3,2,1,2,0,3,2,3,2,3,0,3,0,1,0,3,2,3],"par":19},{"walls":[1,6,8,9,15,17,20,24,28,32,34,37,44,45],"start":13,"goal":35,"stars":[10,7,30],"solution":[3,0,1,2,1,0,3,0,3,0,3,0,2,1,2,3,2,3,0],"par":19},{"walls":[2,3,5,6,10,15,21,23,30,34,35,38,41,43,48],"start":28,"goal":1,"stars":[7,29,4],"solution":[1,2,1,2,1,0,3,0,2,1,0,1,2,3,0,3,0,3,0,1],"par":20},{"walls":[0,3,4,13,14,15,17,22,28,31,32,37,40,46],"start":39,"goal":27,"stars":[35,30,6],"solution":[3,2,3,0,1,0,1,0,3,2,1,0,1,3,2,1,0,3,2,1],"par":20}],KEY='madays.mizu.starpath.store.title.private.v1';let en=false,save={level:0,best:{}},storageOK=true;
 const progressStore=window.StarpathStorage.create(localStorage);save=progressStore.read();storageOK=!progressStore.blocked;
 let level=save.level,L,p,m,moves,hist=[],won=false;
 const $=id=>document.getElementById(id),txt=(a,b)=>en?b:a;
@@ -87,25 +147,27 @@ function storageNotice(){$('storage').textContent=storageOK?'':progressStore.mes
 function load(i){if(!Number.isInteger(i)||i<0||i>unlockedThrough())return;level=i;L=LEVELS[i];p=L.start;m=0;moves=0;hist=[];won=false;$('win').classList.add('hidden');persist();render();say(txt('方向をえらんで、すべってみよう！','Choose a direction and slide!'));}
 function say(s){$('status').textContent=s;}
 function bestText(){return txt('自己ベスト：','Personal best: ')+(save.best[level]?save.best[level]+txt('手',' moves'):txt('まだ記録なし','No record yet'));}
-function render(){let b=$('board');b.querySelectorAll('.cell').forEach(x=>x.remove());for(let i=0;i<49;i++){let c=document.createElement('div');c.className='cell';if(L.walls.includes(i))c.classList.add('wall');if(i===L.goal)c.classList.add('goal');let si=L.stars.indexOf(i);if(si>=0){c.classList.add('star');if(m&(1<<si))c.classList.add('got');}b.insertBefore(c,$('player'));}let size=(b.clientWidth-44)/7;let pl=$('player');pl.style.left=(7+(p%7)*(size+5))+'px';pl.style.top=(7+Math.floor(p/7)*(size+5))+'px';$('stage').innerHTML=txt('ステージ ','STAGE ')+'<strong>'+String(level+1).padStart(2,'0')+'</strong> / 30';$('moves').textContent=txt('移動 ','Moves ')+moves+' / '+txt('目安 ','Par ')+L.par;$('best').textContent=bestText();if(won){$('wintext').textContent=txt('クリア！ ','Clear! ')+(moves<=L.par?'★★★':moves<=L.par+4?'★★':'★')+' · '+moves+txt('回',' moves');$('winbest').textContent=bestText();}$('stars').textContent='★ '+m.toString(2).replaceAll('0','').length+'/3';paintCourseMap();$('undo').disabled=!hist.length;}
-function move(d){if(won)return;let n=step(L,p,m,d);if(n.p===p){audio.effect('wall');say(txt('その方向は壁だよ。別の方向へ！','A wall is in the way. Try another direction!'));return;}if(!HC.pay(heart,Date.now())){say(txt("ハートが回復するまで待ってね。","Wait for a heart to recover."));return;}audio.effect('move');hist.push({p,m,moves});p=n.p;m=n.m;moves++;render();if(p===L.goal&&m===7){won=true;save.unlocked=Math.max(unlockedThrough(),Math.min(29,level+1));celebrateIce();audio.effect('clear');save.best[level]=Math.min(save.best[level]||Infinity,moves);persist();render();$('win').classList.remove('hidden');say(txt('星を全部つないだね！','You found all the stars!'));}else say(p===L.goal?txt('星を3つ集めてからゴールしよう。','Collect all three stars before finishing.'):txt('壁まで止まらずにすべるよ。','You slide until you meet a wall.'));}
-$('undo').onclick=()=>{if(!hist.length)return;let a=hist.pop();p=a.p;m=a.m;moves=a.moves;won=false;$('win').classList.add('hidden');render();say(txt('ひとつ前にもどったよ。','One move undone.'));};$('reset').onclick=()=>load(level);$('hint').onclick=()=>{let path=solve(L,p,m);say(path?.length?txt('次は ','Try ')+['↑','→','↓','←'][path[0]]+txt(' にすべろう。',' next.'):won?txt('もうクリアしているよ！','Already clear!'):txt('ここからは行き止まり。もどるかリセットしよう。','No route from here. Undo or restart.'));};$('next').onclick=()=>load((level+1)%30);document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>move(+b.dataset.d));
+const WINMSGS=[['星の道、つながったね！','The star path is connected!'],['やったね！次の星も待ってるよ。','You did it! The next star is waiting.'],['すべって、ピタッと決まったね！','What a smooth slide!'],['星あかりの道、ゴール！','Goal, under the starlight!'],['一歩ずつ、星に近づいたね。','One step closer to the stars.']];
+function winMessage(){if(level===99)return txt('ぜんぶの星の道、つながったね！ありがとう！','You connected every star path. Thank you!');if(moves<=L.par)return txt('目安ぴったり！星の道の達人だね。','Right on par — a star path master!');const g=WINMSGS[level%WINMSGS.length];return txt(g[0],g[1]);}
+function render(){let b=$('board');b.querySelectorAll('.cell').forEach(x=>x.remove());for(let i=0;i<49;i++){let c=document.createElement('div');c.className='cell';if(L.walls.includes(i))c.classList.add('wall');if(i===L.goal)c.classList.add('goal');let si=L.stars.indexOf(i);if(si>=0){c.classList.add('star');if(m&(1<<si))c.classList.add('got');}b.insertBefore(c,$('player'));}let size=(b.clientWidth-44)/7;let pl=$('player');pl.style.left=(7+(p%7)*(size+5))+'px';pl.style.top=(7+Math.floor(p/7)*(size+5))+'px';$('stage').innerHTML=txt('ステージ ','STAGE ')+'<strong>'+String(level+1).padStart(2,'0')+'</strong> / 100';$('moves').textContent=txt('移動 ','Moves ')+moves+' / '+txt('目安 ','Par ')+L.par;$('best').textContent=bestText();if(won){$('wintext').textContent=txt('クリア！ ','Clear! ')+(moves<=L.par?'★★★':moves<=L.par+4?'★★':'★')+' · '+moves+txt('回',' moves');$('winbest').textContent=bestText();$('winmsg').textContent=winMessage();}$('stars').textContent='★ '+m.toString(2).replaceAll('0','').length+'/3';paintCourseMap();$('undo').disabled=!hist.length;}
+function move(d){if(won)return;let n=step(L,p,m,d);if(n.p===p){audio.effect('wall');if(window.Juice){Juice.play('fail');Juice.vibrate('fail');Juice.shake(document.getElementById('board'));}say(txt('その方向は壁だよ。別の方向へ！','A wall is in the way. Try another direction!'));return;}if(!HC.pay(heart,Date.now())){say(txt("ハートが回復するまで待ってね。","Wait for a heart to recover."));return;}audio.effect('move');const gotStar=n.m!==m;hist.push({p,m,moves});p=n.p;m=n.m;moves++;if(gotStar&&window.Juice)Juice.play('sparkle');render();if(p===L.goal&&m===7){won=true;save.unlocked=Math.max(unlockedThrough(),Math.min(99,level+1));celebrateIce();audio.effect('clear');if(window.Juice)Juice.vibrate('clear');save.best[level]=Math.min(save.best[level]||Infinity,moves);persist();render();$('win').classList.remove('hidden');render();say(txt('星を全部つないだね！','You found all the stars!'));}else say(p===L.goal?txt('星を3つ集めてからゴールしよう。','Collect all three stars before finishing.'):txt('壁まで止まらずにすべるよ。','You slide until you meet a wall.'));}
+$('undo').onclick=()=>{if(!hist.length)return;let a=hist.pop();p=a.p;m=a.m;moves=a.moves;won=false;$('win').classList.add('hidden');render();say(txt('ひとつ前にもどったよ。','One move undone.'));};$('reset').onclick=()=>load(level);$('hint').onclick=()=>{let path=solve(L,p,m);say(path?.length?txt('次は ','Try ')+['↑','→','↓','←'][path[0]]+txt(' にすべろう。',' next.'):won?txt('もうクリアしているよ！','Already clear!'):txt('ここからは行き止まり。もどるかリセットしよう。','No route from here. Undo or restart.'));};$('next').onclick=()=>load((level+1)%100);document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>move(+b.dataset.d));
 window.addEventListener('keydown',e=>{if($('pauseMenu').open||$('settings').open)return;if(e.target.tagName==='BUTTON'&&(e.key==='Enter'||e.key===' '))return;let d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3}[e.key];if(d!==undefined){e.preventDefault();if(!e.repeat)move(d);}});let touch=null;$('board').addEventListener('pointerdown',e=>{touch={x:e.clientX,y:e.clientY};$('board').setPointerCapture(e.pointerId);});$('board').addEventListener('pointerup',e=>{if(!touch)return;let dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;move(Math.abs(dx)>Math.abs(dy)?dx>0?1:3:dy>0?2:0);});$('board').addEventListener('pointercancel',()=>touch=null);window.addEventListener('resize',render);
-function labels(){$('board').setAttribute('aria-label',txt('7×7の氷の迷路','7 by 7 ice maze'));document.title=txt('ミズーと氷のほしみち','Mizu: Starpath');$('title').innerHTML=en?'<small>A LITTLE SLIDE. A BIG ADVENTURE.</small>Mizu: Starpath':'<small>すべって、つないで、星のむこうへ。</small>ミズーと氷のほしみち';$('intro').textContent=txt('3つの星をあつめて、氷の迷路をぬけよう。','Collect three stars and find a way through the ice.');$('quick-title').textContent=txt('あそびかた · 矢印でもスワイプでもOK','HOW TO PLAY · Buttons or swipe');$('quick-input').textContent=txt('画面の ↑ ← ↓ → ボタンを押すか、盤面を動きたい方向にスワイプ。','Tap the ↑ ← ↓ → buttons, or swipe on the board in the direction you want to go.');$('quick-detail').textContent=txt('パソコンは矢印キーでもOK。壁まで止まらずにすべるよ！','On a computer, you can also use the arrow keys. Slide until you hit a wall!');$('controls').textContent=txt('すべる方向','SLIDE');$('undo').textContent=txt('ひとつ戻る','Undo');$('reset').textContent=txt('やり直す','Restart');$('hint').textContent=txt('ヒント','Hint');$('next').textContent=level===29?txt('最初から遊ぶ','Play again'):txt('次のステージへ','Next stage');$('select').textContent=txt('30のほしみち','30 STARPATHS');$('rules').innerHTML=txt('① 矢印かスワイプで、壁までスーッと移動。<br>② 通り道の ★ を3つあつめよう。<br>③ 星を全部あつめて ◎ で止まればクリア！','① Use arrows or swipe to slide to a wall.<br>② Pick up all three ★ along the way.<br>③ Stop on ◎ with all stars to finish!');$('note').textContent=txt('時間制限なし。全ステージを自由に選べます。クリア記録と選択面は、このブラウザに保存されます。途中の盤面は保存されません。','No timer. Choose any stage. Best scores and selected stage are saved in this browser. In-progress boards are not saved.');$('lang').textContent=en?'日本語':'ENGLISH';document.documentElement.lang=en?'en':'ja';storageNotice();}
+function labels(){$('board').setAttribute('aria-label',txt('7×7の氷の迷路','7 by 7 ice maze'));document.title=txt('ミズーと氷のほしみち','Mizu: Starpath');$('title').innerHTML=en?'<small>A LITTLE SLIDE. A BIG ADVENTURE.</small>Mizu: Starpath':'<small>すべって、つないで、星のむこうへ。</small>ミズーと氷のほしみち';$('intro').textContent=txt('3つの星をあつめて、氷の迷路をぬけよう。','Collect three stars and find a way through the ice.');$('quick-title').textContent=txt('あそびかた · 矢印でもスワイプでもOK','HOW TO PLAY · Buttons or swipe');$('quick-input').textContent=txt('画面の ↑ ← ↓ → ボタンを押すか、盤面を動きたい方向にスワイプ。','Tap the ↑ ← ↓ → buttons, or swipe on the board in the direction you want to go.');$('quick-detail').textContent=txt('パソコンは矢印キーでもOK。壁まで止まらずにすべるよ！','On a computer, you can also use the arrow keys. Slide until you hit a wall!');$('controls').textContent=txt('すべる方向','SLIDE');$('undo').textContent=txt('ひとつ戻る','Undo');$('reset').textContent=txt('やり直す','Restart');$('hint').textContent=txt('ヒント','Hint');$('next').textContent=level===99?txt('最初から遊ぶ','Play again'):txt('次のステージへ','Next stage');$('select').textContent=txt('100のほしみち','100 STARPATHS');$('rules').innerHTML=txt('① 矢印かスワイプで、壁までスーッと移動。<br>② 通り道の ★ を3つあつめよう。<br>③ 星を全部あつめて、光る輪のゴールで止まればクリア！','① Use arrows or swipe to slide to a wall.<br>② Pick up all three ★ along the way.<br>③ Stop on the glowing ring goal with all stars to finish!');$('note').textContent=txt('時間制限なし。全ステージを自由に選べます。クリア記録と選択面は、このブラウザに保存されます。途中の盤面は保存されません。','No timer. Choose any stage. Best scores and selected stage are saved in this browser. In-progress boards are not saved.');$('lang').textContent=en?'日本語':'ENGLISH';document.documentElement.lang=en?'en':'ja';storageNotice();}
 $('lang').onclick=()=>{en=!en;labels();render();say(txt('日本語に切り替えたよ。','Switched to English.'));};const oldLoad=load;load=function(i){oldLoad(i);labels();};labels();load(level);
-const HEARTKEY='madays.mizu.starpath.hearts.private.r001';
+const HEARTKEY='madays.mizu.starpath.store.hearts.v1';
 const HC=window.StarpathHearts;let heart=HC.fresh(Date.now()),heartRaw=null,heartBlocked=progressStore.blocked,inPlay=false;
 try{heartRaw=localStorage.getItem(HEARTKEY);if(heartRaw!==null){const candidate=JSON.parse(heartRaw);if(!HC.valid(candidate))throw Error('invalid');heart=HC.migrateHearts10(candidate,Date.now());}}catch(e){heartBlocked=true;}
 heart.prefs={...heart.prefs,bgmVolume:Number.isFinite(heart.prefs.bgmVolume)?Math.max(0,Math.min(1,heart.prefs.bgmVolume)):.5,seVolume:Number.isFinite(heart.prefs.seVolume)?Math.max(0,Math.min(1,heart.prefs.seVolume)):.6,bgmMute:heart.prefs.bgmMute===true,seMute:heart.prefs.seMute===true};
-const audio=window.StarpathAudio.create(()=>heart.prefs,()=>document.hidden);
+const audio=window.StarpathAudio.create(()=>Object.assign({},heart.prefs,{bgmMute:true,bgmVolume:0}),()=>document.hidden);
 function audioGesture(){audio.activate().then(ok=>{$('audioStatus').textContent=ok?'':txt('このブラウザでは音声を開始できません。無音で遊べます。','Audio is unavailable. You can still play silently.');});}
 document.addEventListener('pointerdown',audioGesture,{passive:true});document.addEventListener('keydown',audioGesture);document.addEventListener('visibilitychange',()=>audio.visibility());window.addEventListener('pagehide',()=>audio.pause());window.addEventListener('pageshow',()=>audio.visibility());
 function heartMessage(s){$('heartError').textContent=s;}
-function heartDisplay(){const n=heart.hearts,seconds=Math.max(0,Math.ceil((heart.anchor+180000-Date.now())/1000));$('hearts').textContent='♥ '+n+' / 10';$('refill').textContent=n===10?txt('まんたん','Full'):txt('あと ','Next in ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('heartRules').textContent=txt('最初の移動で ♥1。続き・ひとつ戻るは無料。3分で1回復。やり直し・面変更は新しい挑戦です。','First slide: ♥1. Resume and Undo are free. +1 every 3 min. Restart or changing stage starts a new attempt.');if(heartBlocked)heartMessage(txt('保存を確認できないため一時停止中。ほかのタブを閉じ、再読み込みしてください。','Save unavailable or changed in another tab. Close other tabs and reload.'));}
+function heartDisplay(){const n=heart.hearts,seconds=Math.max(0,Math.ceil((heart.anchor+HC.PERIOD-Date.now())/1000));$('hearts').textContent='♥ '+n+' / '+HC.MAX;$('refill').textContent=n===HC.MAX?txt('まんたん','Full'):txt('あと ','Next in ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('heartRules').textContent=txt('面に入ると ♥1。10分で1つ回復。続き・ひとつ戻るは無料。初回クリアで ♥+1 と 5コイン。','Entering a stage: ♥1. +1 every 10 min. Resume and Undo are free. First clear: ♥+1 and 5 coins.');if(heartBlocked)heartMessage(txt('保存を確認できないため一時停止中。ほかのタブを閉じ、再読み込みしてください。','Save unavailable or changed in another tab. Close other tabs and reload.'));}
 function snapshot(){return {level,p,m,moves,hist,won};}
-function restoreAttempt(){const a=heart.attempt;if(!a)return false;try{if(!Number.isInteger(a.level)||a.level<0||a.level>=30||!Number.isInteger(a.moves)||a.moves<0||a.moves>10000||!Array.isArray(a.hist)||a.hist.length!==a.moves||typeof a.won!=='boolean')throw Error();const l=LEVELS[a.level];const validPos=x=>Number.isInteger(x)&&x>=0&&x<49&&!l.walls.includes(x);const validMask=x=>Number.isInteger(x)&&x>=0&&x<=7;if(!validPos(a.p)||!validMask(a.m)||a.hist.some((h,i)=>!validPos(h.p)||!validMask(h.m)||h.moves!==i)||a.won!==(a.p===l.goal&&a.m===7)||(!heart.paid&&a.moves>0))throw Error();level=a.level;L=l;p=a.p;m=a.m;moves=a.moves;hist=a.hist;won=a.won;$('win').classList.toggle('hidden',!won);return true;}catch(e){heartBlocked=true;return false;}}
+function restoreAttempt(){const a=heart.attempt;if(!a)return false;try{if(!Number.isInteger(a.level)||a.level<0||a.level>=100||!Number.isInteger(a.moves)||a.moves<0||a.moves>10000||!Array.isArray(a.hist)||a.hist.length!==a.moves||typeof a.won!=='boolean')throw Error();const l=LEVELS[a.level];const validPos=x=>Number.isInteger(x)&&x>=0&&x<49&&!l.walls.includes(x);const validMask=x=>Number.isInteger(x)&&x>=0&&x<=7;if(!validPos(a.p)||!validMask(a.m)||a.hist.some((h,i)=>!validPos(h.p)||!validMask(h.m)||h.moves!==i)||a.won!==(a.p===l.goal&&a.m===7)||(!heart.paid&&a.moves>0))throw Error();level=a.level;L=l;p=a.p;m=a.m;moves=a.moves;hist=a.hist;won=a.won;$('win').classList.toggle('hidden',!won);return true;}catch(e){heartBlocked=true;return false;}}
 async function transaction(fn){if(heartBlocked){heartDisplay();return;}if(!navigator.locks){heartBlocked=true;heartDisplay();return;}await navigator.locks.request(HEARTKEY,()=>{try{if(localStorage.getItem(HEARTKEY)!==heartRaw){heartBlocked=true;heartDisplay();return;}HC.refill(heart,Date.now());fn();if(progressStore.blocked)throw Error('Progress storage blocked');heart.attempt=snapshot();heart.rev++;let raw=JSON.stringify(heart);window.StarpathStorage.guardedWrite(localStorage,HEARTKEY,raw,heartRaw);heartRaw=raw;}catch(e){heartBlocked=true;}heartDisplay();});}
-function preferences(){en=heart.prefs.en;document.body.classList.toggle('motion-off',!heart.prefs.motion);document.body.classList.toggle('directions-off',!heart.prefs.buttons);$('languageSetting').value=en?'en':'ja';$('motionSetting').checked=heart.prefs.motion;$('buttonsSetting').checked=heart.prefs.buttons;labels();render();$('mainTitle').innerHTML=en?'Mizu:<br><em>Starpath</em>':'ミズーと<br><em>氷のほしみち</em>';$('titleCopy').innerHTML=en?'A little sparkle, one star at a time.<br>30 ice puzzles. Take your time.':'きらめく星を、ひとつずつ。<br>あせらず進む、30の氷のパズル。';$('startGame').innerHTML=(moves>0?txt('つづきから','Continue'):txt('あそぶ','Play'))+' <span>→</span>';$('titleSettings').textContent=txt('⚙ 設定','⚙ Settings');$('titleSub').textContent=txt('時間制限なし · スワイプでも遊べる','No timer · Swipe to play');$('settingsTitle').textContent=txt('設定','Settings');$('motionLabel').textContent=txt('すべるアニメーション','Slide animation');$('buttonsLabel').textContent=txt('方向ボタンを表示','Show direction buttons');$('settingsHelp').textContent=txt('音は画面を操作してから始まります。BGMと効果音は別々に調整できます。','Audio starts after you interact. Adjust music and effects independently.');$('bgmVolume').value=Math.round(heart.prefs.bgmVolume*100);$('seVolume').value=Math.round(heart.prefs.seVolume*100);$('bgmMute').checked=heart.prefs.bgmMute;$('seMute').checked=heart.prefs.seMute;$('bgmMuteLabel').textContent=txt('BGMをミュート','Mute music');$('seMuteLabel').textContent=txt('効果音をミュート','Mute effects');$('seVolumeLabel').textContent=txt('効果音','Sound effects');audio.apply();$('closeSettings').textContent=txt('とじる','Close');$('backTitle').textContent=txt('タイトル','Title');$('mapTitle').textContent=txt('タイトル','Title');$('mapSettings').textContent=txt('設定','Settings');$('backMap').textContent=txt('マップ','Map');$('mapIntro').textContent=txt('ミズーと、次のほしみちへ。コースをえらぼう。','Choose a course and follow Mizu to the stars.');$('mapHint').textContent=txt('★ はクリア済み。今のコースなら、途中からそのまま再開できます。','★ means cleared. Selecting your current course resumes the same attempt.');$('next').textContent=txt('マップへ','Back to map');$('gameSettings').textContent=txt('設定','Settings');$('adButton').textContent=txt('広告回復：未接続','Ad recovery: unavailable');$('note').textContent=txt('時間制限なし。途中の盤面と記録はこのサイトの同じブラウザに保存されます。ブラウザのデータを消すと記録も消えます。','No timer. Progress is saved in this browser on this site. Clearing browser data removes saves.');heartDisplay();}
+function preferences(){en=heart.prefs.en;document.body.classList.toggle('motion-off',!heart.prefs.motion);document.body.classList.toggle('directions-off',!heart.prefs.buttons);$('languageSetting').value=en?'en':'ja';$('motionSetting').checked=heart.prefs.motion;$('buttonsSetting').checked=heart.prefs.buttons;labels();render();$('mainTitle').innerHTML=en?'Mizu:<br><em>Starpath</em>':'ミズーと<br><em>氷のほしみち</em>';$('titleCopy').innerHTML=en?'A little sparkle, one star at a time.<br>100 ice puzzles. Take your time.':'きらめく星を、ひとつずつ。<br>あせらず進む、100の氷のパズル。';$('startGame').innerHTML=(moves>0?txt('つづきから','Continue'):txt('あそぶ','Play'))+' <span>→</span>';$('titleSettings').textContent=txt('⚙ 設定','⚙ Settings');$('titleSub').textContent=txt('時間制限なし · スワイプでも遊べる','No timer · Swipe to play');$('settingsTitle').textContent=txt('設定','Settings');$('motionLabel').textContent=txt('すべるアニメーション','Slide animation');$('buttonsLabel').textContent=txt('方向ボタンを表示','Show direction buttons');$('settingsHelp').textContent=txt('音は画面を操作してから始まります。BGMと効果音は別々に調整できます。','Audio starts after you interact. Adjust music and effects independently.');$('bgmVolume').value=Math.round(heart.prefs.bgmVolume*100);$('seVolume').value=Math.round(heart.prefs.seVolume*100);$('bgmMute').checked=heart.prefs.bgmMute;$('seMute').checked=heart.prefs.seMute;$('bgmMuteLabel').textContent=txt('BGMをミュート','Mute music');$('seMuteLabel').textContent=txt('効果音をミュート','Mute effects');$('seVolumeLabel').textContent=txt('効果音','Sound effects');audio.apply();$('closeSettings').textContent=txt('とじる','Close');$('backTitle').textContent=txt('タイトル','Title');$('mapTitle').textContent=txt('タイトル','Title');$('mapSettings').textContent=txt('設定','Settings');$('backMap').textContent=txt('マップ','Map');$('mapIntro').textContent=txt('ミズーと、次のほしみちへ。コースをえらぼう。','Choose a course and follow Mizu to the stars.');$('mapHint').textContent=txt('★ はクリア済み。今のコースなら、途中からそのまま再開できます。','★ means cleared. Selecting your current course resumes the same attempt.');$('next').textContent=txt('マップへ','Back to map');$('gameSettings').textContent=txt('設定','Settings');$('adButton').textContent=txt('動画を見て♥+1（準備中）','Watch an ad for ♥+1 (coming soon)');$('note').textContent=txt('時間制限なし。途中の盤面と記録はこのサイトの同じブラウザに保存されます。ブラウザのデータを消すと記録も消えます。','No timer. Progress is saved in this browser on this site. Clearing browser data removes saves.');heartDisplay();}
 function openSettings(){$('settings').showModal();}
 $('startGame').onclick=showMap;
 $('backTitle').onclick=showTitle;$('mapTitle').onclick=showTitle;$('backMap').onclick=showMap;$('mapSettings').onclick=openSettings;$('next').onclick=showMap;
@@ -113,31 +175,48 @@ $('titleSettings').onclick=openSettings;$('gameSettings').onclick=openSettings;
 $('languageSetting').onchange=()=>{const value=$('languageSetting').value==='en';transaction(()=>{heart.prefs.en=value;preferences();});};
 $('motionSetting').onchange=()=>{const value=$('motionSetting').checked;transaction(()=>{heart.prefs.motion=value;preferences();});};
 $('buttonsSetting').onchange=()=>{const value=$('buttonsSetting').checked;transaction(()=>{heart.prefs.buttons=value;preferences();});};
-const priorMove=move;move=d=>{if(!inPlay||$('settings').open)return;return transaction(()=>{const before=won;priorMove(d);if(!before&&won)scheduleClearReturn();});};
-const priorLoad=load;load=i=>transaction(()=>{cancelClearReturn();if(!Number.isInteger(i)||i<0||i>unlockedThrough())return;if(heart.hearts<1){denyMapHeart(i);return;}$('mapHeartNotice').textContent='';heart.paid=false;priorLoad(i);preferences();});
+const priorMove=move;move=d=>{if(!inPlay||$('settings').open)return;return transaction(()=>{const before=won,wasBest=!!save.best[level];priorMove(d);if(!before&&won){scheduleClearReturn();onStageCleared(wasBest);}});};
+const priorLoad=load;load=i=>transaction(()=>{cancelClearReturn();if(!Number.isInteger(i)||i<0||i>unlockedThrough())return;if(heart.hearts<1){denyMapHeart(i);return;}$('mapHeartNotice').textContent='';heart.paid=false;priorLoad(i);HC.pay(heart,Date.now());preferences();});
 const priorUndo=$('undo').onclick;$('undo').onclick=()=>transaction(priorUndo);
 $('lang').onclick=()=>transaction(()=>{heart.prefs.en=!heart.prefs.en;preferences();});
 window.addEventListener('storage',e=>{if(e.key===HEARTKEY){heartBlocked=true;heartDisplay();}});
-setInterval(()=>{if(!heartBlocked&&heart.hearts<10&&Date.now()>=heart.anchor+180000)transaction(()=>{});else heartDisplay();},1000);
+setInterval(()=>{if(!heartBlocked&&heart.hearts<HC.MAX&&Date.now()>=heart.anchor+HC.PERIOD)transaction(()=>{});else heartDisplay();},1000);
 restoreAttempt();save.unlocked=Math.max(unlockedThrough(),level);preferences();say(won?txt('星を全部つないだね！','You found all the stars!'):moves>0?txt('つづきから遊べるよ。方向をえらぼう。','Your attempt is restored. Choose a direction.'):txt('方向をえらんで、すべってみよう！','Choose a direction and slide!'));
 
 for(const key of ['bgmVolume','seVolume','bgmMute','seMute']){$(key).onchange=()=>{const value=key.endsWith('Mute')?$(key).checked:Number($(key).value)/100;return transaction(()=>{heart.prefs[key]=value;audio.apply();});};}
 
-function unlockedThrough(){return Math.min(29,Math.max(0,save.unlocked||0,...Object.keys(save.best).map(Number).filter(Number.isInteger).map(i=>i+1)));}
-function mapCurrent(){return won?Math.min(29,level+1):level;}
-function paintCourseMap(){const wrap=$('levels');wrap.innerHTML='';const current=mapCurrent(),unlocked=unlockedThrough();for(let row=0;row<6;row++){const indices=Array.from({length:5},(_,j)=>row*5+j);if(row%2)indices.reverse();for(const i of indices){const b=document.createElement('button');b.type='button';b.dataset.stage=i;b.className='course-node'+(save.best[i]?' done':'')+(i===current?' current':'');b.disabled=i>unlocked;b.setAttribute('aria-label',txt('ステージ ','Stage ')+(i+1)+(i>unlocked?txt(' 未解放',' locked'):save.best[i]?txt(' クリア済み',' cleared'):'')+(i===current?txt(' ミズーはここ',' Mizu is here'):''));if(i===current){const img=document.createElement('img');img.src='mizu.png';img.alt=txt('ミズー','Mizu');img.className='map-mizu';b.append(img);b.setAttribute('aria-current','step');}const n=document.createElement('span');n.textContent=String(i+1);b.append(n);const mark=document.createElement('small');mark.textContent=i>unlocked?'🔒':save.best[i]?'★':'•';b.append(mark);b.onclick=()=>selectCourse(i);wrap.append(b);}}$('select').textContent=txt('ミズーのほしみちマップ','Mizu’s starpath map');}
+function unlockedThrough(){return Math.min(99,Math.max(0,save.unlocked||0,...Object.keys(save.best).map(Number).filter(Number.isInteger).map(i=>i+1)));}
+function mapCurrent(){return won?Math.min(99,level+1):level;}
+function paintCourseMap(){const wrap=$('levels');wrap.innerHTML='';const current=mapCurrent(),unlocked=unlockedThrough();for(let row=0;row<10;row++){const indices=Array.from({length:10},(_,j)=>row*10+j);if(row%2)indices.reverse();for(const i of indices){const b=document.createElement('button');b.type='button';b.dataset.stage=i;b.className='course-node'+(save.best[i]?' done':'')+(i===current?' current':'');b.disabled=i>unlocked;b.setAttribute('aria-label',txt('ステージ ','Stage ')+(i+1)+(i>unlocked?txt(' 未解放',' locked'):save.best[i]?txt(' クリア済み',' cleared'):'')+(i===current?txt(' ミズーはここ',' Mizu is here'):''));if(i===current){const img=document.createElement('img');img.src='mizu.png';img.alt=txt('ミズー','Mizu');img.className='map-mizu';b.append(img);b.setAttribute('aria-current','step');}const n=document.createElement('span');n.textContent=String(i+1);b.append(n);const mark=document.createElement('small');mark.textContent=i>unlocked?'🔒':save.best[i]?'★':'•';b.append(mark);b.onclick=()=>selectCourse(i);wrap.append(b);}}$('select').textContent=txt('ミズーのほしみちマップ','Mizu’s starpath map');}
 function celebrateIce(){const fx=$('iceCelebration');fx.replaceChildren();fx.hidden=false;const reduced=!heart.prefs.motion||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);fx.className='ice-celebration'+(reduced?' calm':'');const halo=document.createElement('div');halo.className='ice-halo';fx.append(halo);if(!reduced){const rays=document.createElement('div');rays.className='ice-rays';fx.append(rays);const ring=document.createElement('div');ring.className='ice-ring';fx.append(ring);}if(!reduced)for(let i=0;i<32;i++){const star=document.createElement('i');star.textContent=i%3?'✧':'✦';star.style.setProperty('--x',((i*37)%100)+'%');star.style.setProperty('--delay',(i%5)*60+'ms');star.style.setProperty('--hue',String(i*29));fx.append(star);}clearTimeout(celebrateIce.timer);celebrateIce.timer=setTimeout(()=>{fx.hidden=true;fx.replaceChildren();},2000);}
 
 function showMap(){cancelClearReturn();inPlay=false;$('titleScreen').hidden=true;$('gameScreen').hidden=true;$('mapScreen').hidden=false;preferences();$('mapTitle').focus();}
 function showTitle(){cancelClearReturn();inPlay=false;$('gameScreen').hidden=true;$('mapScreen').hidden=true;$('titleScreen').hidden=false;preferences();$('startGame').focus();}
 function denyMapHeart(i){showMap();const message=txt('ハートが足りません。回復を待ってね。','Not enough hearts. Please wait for recovery.');$('mapHeartNotice').textContent=message;const node=Array.from($('levels').children).find(b=>Number(b.dataset.stage)===i);if(node){node.classList.add('heart-denied');const note=document.createElement('small');note.className='heart-tile-notice';note.textContent=txt('ハートが足りません','Not enough hearts');node.append(note);node.focus();}return false;}
-async function selectCourse(i){cancelClearReturn();if(!Number.isInteger(i)||i<0||i>unlockedThrough())return;await transaction(()=>{if(!(i===level&&!won&&heart.paid)&&heart.hearts<1){denyMapHeart(i);return;}$('mapHeartNotice').textContent='';if(i!==level||won){heart.paid=false;priorLoad(i);}inPlay=true;$('titleScreen').hidden=true;$('mapScreen').hidden=true;$('gameScreen').hidden=false;preferences();render();$('backMap').focus();});}
+async function selectCourse(i){cancelClearReturn();if(!Number.isInteger(i)||i<0||i>unlockedThrough())return;await transaction(()=>{if(!(i===level&&!won&&heart.paid)&&heart.hearts<1){denyMapHeart(i);return;}$('mapHeartNotice').textContent='';if(i!==level||won){heart.paid=false;priorLoad(i);HC.pay(heart,Date.now());}else if(!heart.paid){HC.pay(heart,Date.now());}inPlay=true;$('titleScreen').hidden=true;$('mapScreen').hidden=true;$('gameScreen').hidden=false;preferences();render();$('backMap').focus();});}
 
 // Clear feedback finishes before navigation. A new navigation invalidates the old timer.
 let clearReturnTimer=null,clearReturnGeneration=0;
 function cancelClearReturn(){clearReturnGeneration++;if(clearReturnTimer!==null)clearTimeout(clearReturnTimer);clearReturnTimer=null;}
 function scheduleClearReturn(){cancelClearReturn();const generation=clearReturnGeneration,cleared=level;clearReturnTimer=setTimeout(()=>{clearReturnTimer=null;if(generation===clearReturnGeneration&&inPlay&&won&&level===cleared&&!heartBlocked)showMap();},2100);}
 
+
+
+// ===== store master: economy (coins / daily / refill item / review hook) =====
+const ECONKEY='madays.mizu.starpath.store.economy.v1';
+let econ={coins:0,claimDays:0,lastClaimDate:'',totalClears:0,reviewLastAsk:0};
+try{const econRaw=localStorage.getItem(ECONKEY);if(econRaw){const x=JSON.parse(econRaw);if(x&&Number.isInteger(x.coins)&&x.coins>=0&&Number.isInteger(x.claimDays)&&x.claimDays>=0&&typeof x.lastClaimDate==='string'&&Number.isInteger(x.totalClears)&&x.totalClears>=0&&Number.isFinite(x.reviewLastAsk))econ={coins:x.coins,claimDays:x.claimDays,lastClaimDate:x.lastClaimDate,totalClears:x.totalClears,reviewLastAsk:x.reviewLastAsk};}}catch(e){}
+function econSave(){try{localStorage.setItem(ECONKEY,JSON.stringify(econ));}catch(e){}}
+function dateStr(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dailyStatus(now){const idx=econ.claimDays%7;return {claimable:econ.lastClaimDate!==dateStr(now),dayIndex:idx,reward:idx===6?50:10};}
+function heartsNow(now){if(heart.hearts>=HC.MAX)return HC.MAX;const n=Math.floor((now-heart.anchor)/HC.PERIOD);return n>0?Math.min(HC.MAX,heart.hearts+n):heart.hearts;}
+function econDisplay(){const now=Date.now(),hn=heartsNow(now),st=dailyStatus(now);$('econHearts').textContent='♥ '+hn+' / '+HC.MAX+' · 🪙 '+econ.coins;$('econCoins').textContent='🪙 '+econ.coins;$('gameCoins').textContent='🪙 '+econ.coins;const db=$('dailyButton');if(st.claimable){db.disabled=false;db.textContent=txt('デイリー '+(st.dayIndex+1)+'日目： '+st.reward+'コイン','Daily day '+(st.dayIndex+1)+': '+st.reward+' coins');}else{db.disabled=true;db.textContent=txt('デイリー受取済み（'+(st.dayIndex+1)+'日目）','Daily claimed (day '+(st.dayIndex+1)+')');}const canBuy=econ.coins>=50&&hn<HC.MAX;for(const id of ['refillItemButton','gameRefillItem']){const b=$(id);b.disabled=!canBuy;b.textContent=txt('♥全回復 50コイン','Refill hearts · 50 coins');}$('econNote').textContent=txt('デイリーは1日1回。7日目に50コイン。','One daily claim per day. Day 7 pays 50 coins.');$('previewBadge').textContent=txt('全100ステージ · ハートとコインで進む','100 stages · Hearts and coins');$('seriesLink').textContent=txt('ほかのゲーム','Other games');$('seriesNote').textContent=txt('タップするとストアに移動します','Tap to go to the store');$('buyButton').textContent=txt('♥を購入（準備中）','Buy hearts (coming soon)');}
+function onStageCleared(wasBest){econ.totalClears++;if(!wasBest){econ.coins+=5;if(heart.hearts<HC.MAX){heart.hearts++;if(heart.hearts>=HC.MAX)heart.anchor=Date.now();}}econSave();maybeRequestReview();econDisplay();}
+function maybeRequestReview(){const now=Date.now();if(econ.totalClears<1)return;if(now-(econ.reviewLastAsk||0)<180*24*3600*1000)return;econ.reviewLastAsk=now;econSave();window.__starpathReviewRequested=true;try{const cap=window.Capacitor;if(cap&&cap.Plugins&&cap.Plugins.InAppReview&&cap.Plugins.InAppReview.requestReview)cap.Plugins.InAppReview.requestReview();else if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.starpathReview)window.webkit.messageHandlers.starpathReview.postMessage('request');}catch(e){}}
+$('dailyButton').onclick=()=>transaction(()=>{const st=dailyStatus(Date.now());if(!st.claimable)return;econ.coins+=st.reward;econ.claimDays++;econ.lastClaimDate=dateStr(Date.now());econSave();econDisplay();});
+function buyRefillItem(){transaction(()=>{HC.refill(heart,Date.now());if(heart.hearts>=HC.MAX||econ.coins<50)return;econ.coins-=50;heart.hearts=HC.MAX;heart.anchor=Date.now();econSave();econDisplay();});}
+$('refillItemButton').onclick=buyRefillItem;$('gameRefillItem').onclick=buyRefillItem;
+const econBasePreferences=preferences;preferences=()=>{econBasePreferences();econDisplay();};
 
 // Keep the existing transaction/save/heart wrappers intact.
 const layoutPriorPreferences=preferences;
@@ -155,5 +234,1655 @@ $('pauseMenu').addEventListener('close',()=>{if(inPlay)$('pauseGame').focus();})
 preferences();
 // Persist a validated legacy migration under the existing lock/CAS before an idle reload.
 if(!heartBlocked&&heartRaw!==null&&JSON.parse(heartRaw).heartPolicy!==2){transaction(()=>{});}
-</script></html>
+</script><script>(function(){'use strict';var pl=document.getElementById('player');if(!pl)return;var img=pl.querySelector('img');if(!img)return;var last=null,timer=0,stopTimer=0;function cell(){var b=document.getElementById('board');if(!b||!pl.style.left||!pl.style.top)return null;var s=(b.clientWidth-44)/7,l=parseFloat(pl.style.left),t=parseFloat(pl.style.top);if(!isFinite(l)||!isFinite(t)||!(s>0))return null;return{x:Math.round((l-7)/(s+5)),y:Math.round((t-7)/(s+5))};}function off(){return document.body.classList.contains('motion-off')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}function tiltCls(){return pl.classList.contains('rx-l')||pl.classList.contains('rx-r')||pl.classList.contains('rx-u')||pl.classList.contains('rx-d');}function clearTilt(){pl.classList.remove('rx-l','rx-r','rx-u','rx-d');}function stop(){clearTilt();if(off())return;pl.classList.remove('rx-stop');void img.offsetWidth;pl.classList.add('rx-stop');clearTimeout(stopTimer);stopTimer=setTimeout(function(){pl.classList.remove('rx-stop');},460);}new MutationObserver(function(){var c=cell();if(!c)return;if(!last){last=c;return;}var dx=c.x-last.x,dy=c.y-last.y;last=c;if(!dx&&!dy)return;clearTimeout(timer);if(off()){clearTilt();return;}pl.classList.remove('rx-stop');clearTilt();pl.classList.add(dx>0?'rx-r':dx<0?'rx-l':dy>0?'rx-d':'rx-u');timer=setTimeout(stop,210);}).observe(pl,{attributes:true,attributeFilter:['style']});pl.addEventListener('transitionend',function(e){if(e.propertyName!=='left'&&e.propertyName!=='top')return;if(!tiltCls())return;clearTimeout(timer);timer=setTimeout(stop,20);});img.addEventListener('animationend',function(){pl.classList.remove('rx-stop');});})();</script><style>
+/* ===== v1.1 map: A案「星座の道」(MAP-V11-RECORD) ===== */
+body.mapdesign-a .map-screen{background:radial-gradient(ellipse at 70% -10%,#2b5ea8,#16386e 45%,#0a1f42 100%);color:#eaf6ff}
+body.mapdesign-a .map-main h1{color:#fff}
+body.mapdesign-a .map-kicker{color:#9fd0ff}
+body.mapdesign-a .map-main>p{color:#cfe6ff}
+body.mapdesign-a .map-hint{color:#a9c8e8}
+body.mapdesign-a .brand{color:#cfe6ff}
+body.mapdesign-a .map-main .levels{display:block;position:relative;padding:0;margin-top:14px;background:linear-gradient(180deg,#122c5c,#0a1c40);border:1px solid #3f74b8;border-radius:18px;box-shadow:0 15px 30px rgba(2,16,40,.45);overflow:hidden}
+body.mapdesign-a .map-main .levels::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1.6px 1.6px at 12% 8%,#ffffffcc,transparent),radial-gradient(1.2px 1.2px at 78% 15%,#ffffff99,transparent),radial-gradient(1.4px 1.4px at 34% 26%,#ffffff88,transparent),radial-gradient(1.1px 1.1px at 88% 33%,#ffffffaa,transparent),radial-gradient(1.5px 1.5px at 55% 44%,#ffffff77,transparent),radial-gradient(1.2px 1.2px at 20% 58%,#ffffff99,transparent),radial-gradient(1.4px 1.4px at 70% 66%,#ffffff88,transparent),radial-gradient(1.1px 1.1px at 42% 79%,#ffffffaa,transparent),radial-gradient(1.5px 1.5px at 90% 88%,#ffffff77,transparent),radial-gradient(1.2px 1.2px at 8% 93%,#ffffff99,transparent);background-size:100% 760px;background-repeat:repeat-y;pointer-events:none}
+body.mapdesign-a .levels .course-node{position:absolute;transform:translate(-50%,-50%);background:none;border:none;box-shadow:none;min-height:0;height:auto;padding:0;display:block;cursor:pointer;z-index:2}
+body.mapdesign-a .levels .course-node:disabled{opacity:1;cursor:default}
+@media(max-width:380px){#mapScreen:not(.rise) #levels{overflow:visible;clip-path:inset(0 -13px)}}
+body.mapdesign-a .star-wrap{position:relative;display:block}
+body.mapdesign-a .star-svg{display:block;width:100%;height:auto}
+body.mapdesign-a .star-num{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font-weight:800;line-height:1;pointer-events:none}
+body.mapdesign-a .course-node.done .star-svg{filter:drop-shadow(0 0 5px rgba(255,201,60,.75))}
+body.mapdesign-a .course-node.done .star-num{color:#6b4a00}
+body.mapdesign-a .course-node.future .star-svg{filter:none;opacity:.62}
+body.mapdesign-a .course-node.future .star-num{color:#d7e7ff}
+body.mapdesign-a .course-node.current{z-index:3}
+body.mapdesign-a .course-node.current .star-svg{filter:drop-shadow(0 0 12px rgba(255,217,77,.95))}
+body.mapdesign-a .course-node.current .star-num{color:#5e4300}
+body.mapdesign-a .star-halo{position:absolute;left:50%;top:50%;width:118%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(255,233,138,.85);border-radius:50%;pointer-events:none;animation:starHalo 1.7s ease-out infinite}
+@keyframes starHalo{0%{opacity:.9;scale:.72}70%{opacity:0;scale:1.25}100%{opacity:0;scale:1.25}}
+body.mapdesign-a .map-mizu-a{position:absolute;width:58px;height:auto;left:54%;bottom:56%;filter:drop-shadow(0 3px 3px rgba(2,20,50,.5));pointer-events:none}
+body.mapdesign-a .map-walker{position:absolute;left:0;top:0;width:58px;height:85px;z-index:4;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 3px rgba(2,20,50,.5))}
+body.mapdesign-a .map-walker img{position:absolute;left:0;bottom:0;width:58px;height:auto;display:block}
+body.mapdesign-a .door-fx{position:absolute;left:50%;top:50%;width:110px;height:110px;transform:translate(-50%,-50%);z-index:5;pointer-events:none}
+body.mapdesign-a .door-burst{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff8d6 0%,rgba(255,217,77,.75) 42%,rgba(255,217,77,0) 70%);animation:doorBurst 1.5s ease-out forwards}
+body.mapdesign-a .door-ring{position:absolute;inset:14px;border:3px solid rgba(255,233,138,.95);border-radius:50%;animation:doorRing 1.5s ease-out forwards}
+body.mapdesign-a .door-fx i{position:absolute;left:50%;top:50%;font-style:normal;color:#ffe98a;text-shadow:0 0 8px rgba(255,201,60,.9);animation:doorSpark 1.5s ease-out forwards}
+body.mapdesign-a .door-fx i:nth-of-type(1){--dx:-40px;--dy:-32px;font-size:17px}
+body.mapdesign-a .door-fx i:nth-of-type(2){--dx:38px;--dy:-26px;font-size:13px}
+body.mapdesign-a .door-fx i:nth-of-type(3){--dx:-30px;--dy:30px;font-size:13px}
+body.mapdesign-a .door-fx i:nth-of-type(4){--dx:42px;--dy:24px;font-size:16px}
+@keyframes doorBurst{0%{opacity:0;transform:scale(.35)}25%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+@keyframes doorRing{0%{opacity:0;transform:scale(.45)}30%{opacity:1}100%{opacity:0;transform:scale(1.55)}}
+@keyframes doorSpark{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1)}}
+body.mapdesign-a .course-node.door-opening .star-wrap{animation:doorNodePulse .75s ease-in-out 2}
+body.mapdesign-a .course-node.door-opening .star-svg{filter:drop-shadow(0 0 18px rgba(255,224,102,1))}
+@keyframes doorNodePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+.stage-intro{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;width:min(92vw,430px);background:linear-gradient(155deg,#fffdf5,#f2fbff);border:2px solid #75a9c6;border-radius:23px;box-shadow:0 0 0 3px #e9fbff,0 17px 30px rgba(37,72,93,.35),inset 0 0 0 4px #fff,inset 0 0 0 5px #c5e0e9;padding:16px 18px 14px;text-align:center;color:#214860}
+.stage-intro[hidden]{display:none}
+.stage-intro-text{margin:0 0 12px;font-size:17px;font-weight:800;color:#214860}
+.stage-intro-actions{display:flex;gap:10px;justify-content:center}
+.stage-intro-actions button{min-height:48px;padding:10px 22px;font-size:16px}
+.stage-intro-map{background:linear-gradient(#f9fdff,#d9eef9);color:#254d68;border:1.5px solid #79aecb;border-radius:12px;box-shadow:inset 0 1px #fff,0 2px #a8cadb;font-weight:700}
+@media(prefers-reduced-motion:reduce){body.mapdesign-a .door-burst,body.mapdesign-a .door-ring,body.mapdesign-a .door-fx i,body.mapdesign-a .course-node.door-opening .star-wrap{animation:none}}
+body.motion-off .door-burst,body.motion-off .door-ring,body.motion-off .door-fx i,body.motion-off .course-node.door-opening .star-wrap{animation:none!important}
+body.mapdesign-a .path-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+@media(prefers-reduced-motion:reduce){body.mapdesign-a .star-halo{animation:none;opacity:.5;scale:1}}
+body.motion-off .star-halo{animation:none!important;opacity:.5;scale:1}
+body.mapdesign-a #mapScreen.rise::before{
+ --scene:clamp(465px,calc(100svh - 114px),900px);
+ --edge:clamp(335px,calc(100svh - 280px),640px);
+ --frame: 50% -30px /auto calc(var(--scene) + 30px);
+ background:
+ radial-gradient(ellipse 26% 19% at 60% 69%,rgba(8,33,86,var(--path-tint,0)),transparent) center top/100% var(--scene) no-repeat,
+ linear-gradient(180deg,rgba(10,37,97,.45),rgba(11,39,95,.1) 40%,transparent 56%,transparent 88%,#122c5c 100%) top center /100% var(--scene) no-repeat,
+ radial-gradient(ellipse 42% 64% at 86% 72%,rgba(14,46,113,.65),transparent) center top/100% var(--scene) no-repeat,
+ radial-gradient(ellipse 44% 12% at 50% 12%,rgba(8,32,80,.6),transparent) center top/100% var(--scene) no-repeat,
+ url('night.webp') var(--frame) no-repeat,
+ linear-gradient(180deg,#122c5c var(--scene),transparent calc(var(--scene) + 122px)) top center/100% calc(var(--scene) + 124px) no-repeat,
+ radial-gradient(ellipse at 70% -10%,#2b5ea8,#16386e 45%,#0a1f42 100%);
+}
+@media(max-height:675px){body.mapdesign-a #mapScreen.rise::before{--path-tint:.48;--scene:calc(100svh - 58px);--frame:50% -19px/114% calc(var(--scene) + 19px)}}
+#mapScreen.rise #levels .course-node {--base:48px;--h:24px;--intensity:.89;--em:1}
+#mapScreen.rise #levels [data-stage="1"]{--base:61px;--h:30px;--intensity:1;--em:1.04}
+#mapScreen.rise #levels [data-stage="2"]{--base:55px;--h:27px;--intensity:.96}
+#mapScreen.rise #levels [data-stage="3"]{--base:49px;--h:24px;--intensity:.90;--em:.95}
+#mapScreen.rise #levels [data-stage="4"]{--base:46px;--h:21px;--intensity:.85;--em:.92}
+#mapScreen.rise #levels [data-stage="5"]{--base:44px;--h:20px;--intensity:.83;--em:.90}
+#mapScreen.rise #levels [data-stage="6"]{--base:43px;--h:20px;--intensity:.83;--em:.90}
+#mapScreen.rise #levels .course-node.done {--base:66px;--h:33px;--em:.91;--intensity:1}
+#mapScreen.rise #levels .course-node.current {--base:103px;--h:49px;--em:.78;--intensity:1}
+#mapScreen.rise #levels .course-node[data-stage]{
+ &::before{content:'';position:absolute;width:var(--base);height:var(--h);left:50%;top:calc(50% + 11px);transform:translate(-50%,-50%);background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 88%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22t%22 x1=%220%22 x2=%220%22 y1=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%2375cbf4%22/%3E%3Cstop offset=%220.42%22 stop-color=%22%23acf0fb%22/%3E%3Cstop offset=%220.77%22 stop-color=%22%23c2faff%22/%3E%3Cstop offset=%221%22 stop-color=%22%235bc7ed%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22s%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23255482%22/%3E%3Cstop offset=%220.18%22 stop-color=%22%23a2effe%22/%3E%3Cstop offset=%220.4%22 stop-color=%22%2346bde5%22/%3E%3Cstop offset=%220.64%22 stop-color=%22%23238bc8%22/%3E%3Cstop offset=%220.94%22 stop-color=%22%23275494%22/%3E%3Cstop offset=%221%22 stop-color=%22%23346ca8%22/%3E%3C/linearGradient%3E%0A%3CradialGradient id=%22a%22%3E%3Cstop stop-color=%22%23062763%22 stop-opacity=%22.77%22/%3E%3Cstop offset=%221%22 stop-color=%22%231e4395%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%0A%3Cellipse cx=%22100%22 cy=%2265%22 rx=%2296%22 ry=%2221%22 fill=%22url(%23a)%22/%3E%0A%3Cpath d=%22M4 33L24 18L66 10L104 9L150 11L185 23L195 34L190 54L153 68L121 74L53 70L18 60Z%22 fill=%22%23154e88%22 stroke=%22%2321497a%22 stroke-width=%222%22/%3E%0A%3Cpath d=%22M4 33L46 48L108 54L168 46L195 34L189 53L151 66L120 72L54 68L18 58Z%22 fill=%22url(%23s)%22/%3E%0A%3Cpath fill=%22%23c5fcff%22 opacity=%22.68%22 d=%22M14 41L26 46L42 63L24 57ZM39 49L79 52L56 68ZM116 55L150 51L131 57L124 69ZM180 44L192 38L181 53Z%22/%3E%0A%3Cpath fill=%22%23144b93%22 opacity=%22.53%22 d=%22M44 47L58 67L47 66ZM81 50L109 54L108 70L97 57ZM134 51L160 49L143 64ZM173 44L180 56L153 64Z%22/%3E%0A%3Cpath d=%22M5 32L24 18L60 11L108 10L153 13L185 23L195 33L169 47L120 55L55 51L22 43Z%22 fill=%22url(%23t)%22 stroke=%22%23cefbff%22 stroke-width=%222.8%22 stroke-linejoin=%22round%22/%3E%0A%3Cpath d=%22M8 32L28 19L76 12L61 19L42 24L17 38M42 46L112 48L147 43L123 54L57 50M166 42L191 33L180 26L185 34%22 fill=%22%23f4feff%22 opacity=%22.91%22/%3E%0A%3Cpath d=%22M15 32L42 26L72 26L47 34L34 39ZM135 14L179 24L147 28L155 23ZM139 48L153 35L177 33L166 43Z%22 fill=%22%23319dd8%22 opacity=%22.42%22/%3E%0A%3Cpath stroke=%22white%22 stroke-width=%221.8%22 fill=%22none%22 opacity=%22.85%22 d=%22M21 40L35 32L63 34L76 29M44 32L37 28L42 23M158 47L146 40L148 31M146 40L129 36M59 49L65 58L63 65M179 41L183 49%22/%3E%0A%3Cellipse cx=%2295%22 cy=%2234%22 rx=%2250%22 ry=%2215%22 fill=%22url(%23a)%22/%3E%0A%3Cpath stroke=%22%23fff%22 opacity=%22.92%22 stroke-linecap=%22round%22 stroke-width=%223.5%22 fill=%22none%22 d=%22M8 31L24 20L39 17M47 48L59 51L87 52M163 48L183 39%22/%3E%0A%3Cpath fill=%22%23e9feff%22 d=%22M17 31L22 30L27 11L28 29L42 31L29 33L27 45L25 33Z%22/%3E%0A%3C/svg%3E") center/100% 100% no-repeat;opacity:var(--intensity);pointer-events:none}
+ & .star-svg{opacity:1;transform:scale(var(--em));filter:drop-shadow(0 2px 1px #0d315b59);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3ClinearGradient id=%22f%22 x1=%220%22 x2=%220%22 y1=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%237abde4%22/%3E%3Cstop offset=%220.36%22 stop-color=%22%23325d91%22/%3E%3Cstop offset=%221%22 stop-color=%22%23153268%22/%3E%3C/linearGradient%3E%0A %3C/defs%3E%3Cpath d=%22M50 6L63 37L96 39L70 60L79 94L50 77L20 94L30 59L4 37L37 36Z%22 fill=%22%23122f61%22 stroke=%22%23122f61%22 stroke-width=%224%22 stroke-linejoin=%22round%22/%3E%0A %3Cpath d=%22M50 3L62 35L96 36L69 57L79 90L50 71L21 90L31 57L4 36L38 35Z%22 fill=%22url(%23f)%22 stroke=%22%23e3fcff%22 stroke-width=%223.2%22 stroke-linejoin=%22round%22/%3E%0A %3Cpath d=%22M50 6L45 42L9 37L39 36ZM45 42L33 57L23 86Z%22 fill=%22%237abde4%22/%3E%0A %3Cpath d=%22M50 8L61 35L93 37L56 43ZM76 86L58 66L66 57Z%22 fill=%22%233972a8%22/%3E%0A %3Cpath d=%22M22 88L46 68L50 71ZM68 57L60 52L92 37Z%22 fill=%22%23122f61%22 opacity=%22.45%22/%3E%0A %3Cpath d=%22M35 36L39 35L48 11M10 36L24 36%22 fill=%22none%22 stroke=%22white%22 stroke-linecap=%22round%22 stroke-width=%222.8%22/%3E%3C/svg%3E") center/cover no-repeat}
+ & .star-svg polygon{visibility:hidden}
+ & .star-num{color:white;top:55%;text-shadow:0 1px 2px #062459}
+ & .star-halo{border:none;animation:none;background:radial-gradient(ellipse,#8beaff88,transparent 68%);pointer-events:none}
+ &.current::before{top:calc(50% + 7px);left:55%}
+ &.current .star-svg,&.done .star-svg{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3ClinearGradient id=%22f%22 x1=%220%22 x2=%220%22 y1=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fffad4%22/%3E%3Cstop offset=%220.36%22 stop-color=%22%23ffd450%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ee922e%22/%3E%3C/linearGradient%3E%0A %3C/defs%3E%3Cpath d=%22M50 6L63 37L96 39L70 60L79 94L50 77L20 94L30 59L4 37L37 36Z%22 fill=%22%23bb5718%22 stroke=%22%23bb5718%22 stroke-width=%224%22 stroke-linejoin=%22round%22/%3E%0A %3Cpath d=%22M50 3L62 35L96 36L69 57L79 90L50 71L21 90L31 57L4 36L38 35Z%22 fill=%22url(%23f)%22 stroke=%22%23e3fcff%22 stroke-width=%223.2%22 stroke-linejoin=%22round%22/%3E%0A %3Cpath d=%22M50 6L45 42L9 37L39 36ZM45 42L33 57L23 86Z%22 fill=%22%23fffad4%22/%3E%0A %3Cpath d=%22M50 8L61 35L93 37L56 43ZM76 86L58 66L66 57Z%22 fill=%22%23fff3a4%22/%3E%0A %3Cpath d=%22M22 88L46 68L50 71ZM68 57L60 52L92 37Z%22 fill=%22%23bb5718%22 opacity=%22.45%22/%3E%0A %3Cpath d=%22M35 36L39 35L48 11M10 36L24 36%22 fill=%22none%22 stroke=%22white%22 stroke-linecap=%22round%22 stroke-width=%222.8%22/%3E%3C/svg%3E")}
+ &.current .star-num,&.done .star-num{color:#4f2a0d;text-shadow:0 1px #ffffff68}
+ &.future::after,&.done:not(.current)::after{content:'';display:block;position:absolute;width:10.5px;height:13px;top:calc(50% + 1px);left:calc(50% + var(--base)*.26);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 19%22%3E%3Cpath d=%22M4 9V6a4 4 0 0 1 8 0v3%22 stroke=%22%23154268%22 fill=%22none%22 stroke-width=%224%22/%3E%3Cpath d=%22M4 9V6a4 4 0 0 1 8 0v3%22 stroke=%22%23ddfaff%22 fill=%22none%22 stroke-width=%222%22/%3E%3Crect x=%221%22 y=%228%22 width=%2214%22 height=%2210%22 rx=%222.4%22 fill=%22%23e0faff%22 stroke=%22%23214477%22 stroke-width=%221.6%22/%3E%3Cpath d=%22M8 12v2.4%22 stroke=%22%23173c6b%22 stroke-width=%222.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat}
+ &.done:not(.current)::after{width:16px;height:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22%3E%3Cpath stroke=%22%230c4664%22 stroke-width=%227%22 d=%22M3 10L8 15L17 4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3Cpath stroke=%22%23ebffff%22 stroke-width=%224%22 d=%22M3 10L8 15L17 4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/%3E%3C/svg%3E")}
+}
+@media(max-height:660px){#mapScreen.rise #levels .course-node[data-stage="3"]:not(.current)::before,#mapScreen.rise #levels .course-node[data-stage="4"]:not(.current)::before,#mapScreen.rise #levels .course-node[data-stage="5"]:not(.current)::before{opacity:.76}}
+body.mapdesign-a #mapScreen.rise{
+ height:100dvh;min-height:0;padding:0;isolation:isolate;position:relative;overflow:hidden;background:#102c68;
+ --north:env(safe-area-inset-top,0px);--south:env(safe-area-inset-bottom,0px);
+}
+body.mapdesign-a #mapScreen.rise::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;transform:translateY(var(--drift,0px));will-change:transform;
+}
+#mapScreen .altitude{display:none}
+#mapScreen.rise .altitude{display:block;position:absolute;z-index:-1;pointer-events:none;left:0;right:0;top:-14vw;height:calc(var(--footY) + 14vw);background-color:#153f90;background-size:100% 100%;background-repeat:no-repeat;opacity:0}
+#mapScreen.rise header{padding-top:calc(8px + var(--north))}
+#mapScreen.rise #mapDock{padding-bottom:calc(8px + var(--south))}
+#mapScreen.rise .map-main{padding-bottom:0}
+#mapScreen.rise #mapHint{display:none}
+#mapScreen.rise #mapHeartNotice:not(:empty){color:white;background:#123969}
+#mapScreen.rise #levels.levels{background:none;border:0;border-radius:0;box-shadow:none;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;overflow-anchor:none;touch-action:pan-y;}
+#mapScreen.rise #levels::-webkit-scrollbar{display:none}
+#mapScreen.rise #levels.levels::before,#mapScreen.rise #levels.levels::after{content:none}
+#mapScreen.rise #levels .path-svg{display:none}
+#mapScreen.rise #levels .ascent{position:absolute;top:0;left:0;width:100%;pointer-events:none;overflow:visible;z-index:1}
+#mapScreen.rise #levels .course-node{width:var(--hit)!important;height:var(--hit);display:grid;place-items:center;--hit:54px}
+#mapScreen.rise #levels .course-node .star-wrap{width:38px}
+#mapScreen.rise #levels .course-node.done{--hit:66px}
+#mapScreen.rise #levels .course-node.done .star-wrap{width:50px}
+#mapScreen.rise #levels .course-node.current{--hit:104px;height:74px}
+#mapScreen.rise #levels .course-node.current .star-wrap{width:72px}
+#mapScreen.rise #levels .course-node.current::before{left:calc(50% + var(--foot)*.12)}
+#mapScreen.rise #levels .map-mizu-a{left:calc(50% + var(--foot) - 29px);bottom:calc(50% + 4.3px)}
+#mapScreen.rise #levels .map-mizu-a,#mapScreen.rise #levels .map-walker img{scale:var(--human,1);transform-origin:bottom center}
+#mapScreen.rise #levels .course-node.future::after{left:calc(50% + var(--base)*.26)}
+#mapScreen.rise #levels .door-burst{background:radial-gradient(circle,#fff,#b3f8ff7a 45%,transparent 70%)}
+#mapScreen.rise #levels .door-fx i{color:#fff;text-shadow:0 0 8px #7de1ff}
+#mapScreen.rise #levels .door-ring{border-color:#b6f5ff}
+#mapScreen.rise #stageIntro{width:min(94vw,410px);background:#f0fafff7;box-shadow:0 5px 14px #05296342;padding:10px 8px;border:1px solid #8dcfef;border-radius:18px;}
+#mapScreen.rise #stageIntro .stage-intro-text{font-size:15px;margin-bottom:6px}
+#mapScreen.rise #stageIntro button{flex:1 1 0;min-width:0;padding:6px 1px;margin:0;min-height:44px;font-size:14px}
+@media(max-height:735px){
+ #mapScreen.rise header{padding-top:calc(5px + var(--north))}
+ #mapScreen.rise .map-main{padding-top:0;margin-top:0}
+ #mapScreen.rise .map-kicker{display:none}
+ #mapScreen.rise #select{margin:1px 0;font-size:19px}
+ #mapScreen.rise #mapIntro{font-size:11px;margin:0}
+ #mapScreen.rise #econBar{margin:4px auto 0;padding:4px}
+ #mapScreen.rise #levels.levels{margin-top:4px}
+ #mapScreen.rise #stageIntro{padding-block:5px}
+}
+@media(max-height:600px){
+ #mapScreen.rise #mapIntro{display:none}
+ #mapScreen.rise .map-main{margin-top:-1px}
+}
+
+#mapScreen.rise #levels.compact .course-node{height:44px}
+#mapScreen.rise #levels.compact .course-node.current{height:54px}
+#mapScreen.rise #levels.compact .course-node.done:not(.current) .star-wrap{width:46px}
+@media(max-height:675px){body.mapdesign-a #mapScreen.rise::before{--scene:calc(100svh - 116px);--frame:50% -19px/116% calc(var(--scene) + 19px)}}
+#mapScreen.rise #levels .course-node{grid-template:100% / 100%}
+#mapScreen.rise #levels .star-wrap{pointer-events:none}
+#mapScreen.rise #levels.compact .course-node.current{height:50px}
+#mapScreen.rise #stageIntro{height:max-content}
+#mapScreen.rise #levels [data-stage="99"].future::after{left:calc(50% + 15px)}
+#mapScreen.rise #levels [data-stage="99"].future .star-num{color:white;text-shadow:0 1px 2px #001c45,0 0 3px #001c45}
+#mapScreen.rise #levels [data-stage="99"].current .star-num{letter-spacing:-.5px;text-shadow:0 1px 2px white,0 0 2px white}
+#mapScreen.rise::before{mask-image:linear-gradient(transparent,#000 44px)}
+#mapScreen.rise #levels{mask-image:linear-gradient(transparent,#000 10px,#000 calc(100% - 11px),transparent)}
+#mapScreen.rise.slim header .brand{visibility:hidden}
+#mapScreen.rise.slim #select{position:absolute;top:calc(7px + var(--north));left:10px;font-size:17px}
+#mapScreen.rise.slim #econBar{margin:1px 0 0;padding:2px}
+body.mapdesign-a #mapScreen.rise::before{transform:scale(var(--skyScale,1));transform-origin:50% 0;mask-image:none}
+</style><script>
+/* ===== v1.1 map: 星座の道 — paintCourseMap を A案に差し替え (MAP-V11-RECORD) ===== */
+(function(){
+'use strict';
+document.body.classList.add('mapdesign-a');
+var STAR_PTS='50,2 61.8,35.5 97.5,35.9 68.9,57.7 79.4,91.1 50,70.5 20.6,91.1 31.1,57.7 2.5,35.9 38.2,35.5';
+function starSVG(fill,stroke){
+  return '<svg class="star-svg" viewBox="0 0 100 100" aria-hidden="true"><polygon points="'+STAR_PTS+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="3.5" stroke-linejoin="round"/></svg>';
+}
+function paintCourseMapA(){
+  var wrap=$('levels');wrap.innerHTML='';
+  var current=mapCurrent(),unlocked=unlockedThrough();
+  if(current!==99)wrap.style.marginBottom='';
+  var GAP=88,TOP=112,BOT=96,H=TOP+99*GAP+BOT;
+  lake=null;
+  lakeMap.classList.toggle('rise',!lakeMap.hidden);
+  if(lakeMap.classList.contains('rise'))designLake();
+  else{wrap.style.height=H+'px';wrap.scrollTop=0;introPanel.style.insetBlockStart='';introPanel.style.bottom=''}
+  function px(i){if(lake&&i<lake.count)return lakeX[i]*1000;return 500+330*Math.sin(i*0.5);}
+  function py(i){if(lake&&i<lake.count)return riseY(i);return TOP+i*GAP;}
+  var donePts=[],restPts=[];
+  for(var i=0;i<100;i++){var pt=px(i)+','+py(i);if(i<=current)donePts.push(pt);if(i>=current)restPts.push(pt);}
+  var svg='<svg class="path-svg" viewBox="0 0 1000 '+H+'" preserveAspectRatio="none" aria-hidden="true">'
+    +'<polyline points="'+restPts.join(' ')+'" fill="none" stroke="#9fc6ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 9" opacity="0.65" vector-effect="non-scaling-stroke"/>'
+    +(donePts.length>1?'<polyline points="'+donePts.join(' ')+'" fill="none" stroke="#ffd94d" stroke-width="3.5" stroke-linecap="round" opacity="0.9" vector-effect="non-scaling-stroke"/>':'')
+    +'</svg>';
+  wrap.insertAdjacentHTML('beforeend',svg);
+  for(var s=0;s<(lake?lake.count:100);s++){
+    var b=document.createElement('button');b.type='button';b.dataset.stage=s;
+    var state=s===current?'current':(save.best[s]?'done':'future');
+    b.className='course-node star-node '+state+(s===current&&save.best[s]?' done':'');
+    b.disabled=s>unlocked;
+    b.setAttribute('aria-label',txt('ステージ ','Stage ')+(s+1)+(s>unlocked?txt(' 未解放',' locked'):save.best[s]?txt(' クリア済み',' cleared'):'')+(s===current?txt(' ミズーはここ',' Mizu is here'):''));
+    var size=s===current?72:(state==='done'?50:38);
+    b.style.left=(px(s)/10)+'%';b.style.top=py(s)+'px';b.style.width=size+'px';
+    var inner='<span class="star-wrap">'
+      +(s===current?'<span class="star-halo"></span>':'')
+      +starSVG(state==='done'?'#ffc93c':state==='current'?'#ffd94d':'#5f7fae',state==='done'?'#e8a81c':state==='current'?'#fff2b0':'#4a6a94')
+      +'<span class="star-num" style="font-size:'+(s===current?19:state==='done'?15:12)+'px">'+(s+1)+'</span></span>'
+      +(s===current?'<img class="map-mizu-a" src="mizu-map.png" alt="'+txt('ミズー','Mizu')+'">':'');
+    b.innerHTML=inner;
+    if(s===current)b.setAttribute('aria-current','step');
+    b.onclick=(function(idx){return function(){selectCourse(idx);};})(s);
+    wrap.append(b);
+  }
+  $('select').textContent=txt('ミズーのほしみちマップ','Mizu’s starpath map');
+  if(lake)renderLake();else alignStanding();
+  if(walkState){attachWalker();}
+  else if(!$('mapScreen').hidden){
+    if(walkArmed){hideStandingA();}
+    else if(!maybeStartMapWalk(current)&&!lake){
+      setTimeout(function(){
+        var cur=wrap.querySelector('.course-node.current');
+        if(cur)cur.scrollIntoView({block:'center',behavior:'auto'});
+      },80);
+    }
+  }
+  attachIntroFx();
+  maybeStartIntro();lakeIntro();
+}
+/* ===== v1.1 map walk: クリア直後だけ、ミズーが次の星まで歩く (MAP-V11-RECORD) =====
+   方式はほしぞらマッチで実証済みの形: フレームは事前に読み込み+decode して
+   おき、歩行中は事前に作った img の表示切替と transform だけで動かす
+   (ステップごとの DOM 書き換えはしない)。進行は rAF のタイムスタンプ
+   基準なので、実機60fps でも検証環境の低fps でも同じ速さになる。 */
+var WALK_SRCS=['mizu-walk1.png','mizu-walk2.png'];
+var WALK_OFF_X=31.9,WALK_OFF_Y=-4.3;
+var pendingWalkFrom=null;
+var walkArmed=false;
+var walkState=null;
+var walkImgs=null,walkReady=null;
+function mapMotionOff(){
+  return document.body.classList.contains('motion-off')
+    ||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function preloadWalkFrames(){
+  if(walkReady)return walkReady;
+  walkImgs=(level<99?WALK_SRCS.concat('mizu-map.png'):WALK_SRCS).map(function(s){var im=new Image();im.src=s;return im;});
+  walkReady=Promise.all(walkImgs.map(function(im){
+    return (im.decode?im.decode():Promise.resolve()).then(function(){},function(){});
+  }));
+  return walkReady;
+}
+var priorOnStageClearedWalk=onStageCleared;
+onStageCleared=function(wasBest){
+  priorOnStageClearedWalk(wasBest);
+  if(level<99){pendingWalkFrom=level;preloadWalkFrames();}
+};
+// Existing long map only. Stand on the side opposite the previous number.
+function markerOffset(i,W){
+  var x=(.5+.33*Math.sin(i*.5))*W;
+  var dx=i&&Math.sin((i-1)*.5)>Math.sin(i*.5)?-WALK_OFF_X:WALK_OFF_X;
+  return Math.max(18-x,Math.min(W-18-x,dx));
+}
+function alignStanding(){
+  var im=standingImgA();
+  if(!lake&&im&&!lakeMap.hidden)im.style.left='calc(50% + '+(markerOffset(mapCurrent(),rail.clientWidth)-29)+'px)';
+}
+window.addEventListener('resize',alignStanding);
+function starPointA(i,W){
+  if(lake)return {x:lakeX[i]*W+foot[i],y:riseY(i)+WALK_OFF_Y};
+  return {x:(500+330*Math.sin(i*0.5))/1000*W+markerOffset(i,W),y:112+i*88+WALK_OFF_Y};
+}
+function standingImgA(){
+  return document.querySelector('#levels .course-node.current img.map-mizu-a');
+}
+function hideStandingA(){var im=standingImgA();if(im)im.style.visibility='hidden';}
+function showStandingA(){var im=standingImgA();if(im)im.style.visibility='';}
+function maybeStartMapWalk(current){
+  if(walkState||walkArmed)return true;
+  if(pendingWalkFrom===null)return false;
+  var from=pendingWalkFrom;pendingWalkFrom=null;
+  if(current!==from+1||mapMotionOff())return false;
+  walkArmed=true;hideStandingA();
+  var decoded=false;
+  preloadWalkFrames().then(function(){decoded=true;});
+  Promise.race([walkReady,new Promise(function(r){setTimeout(r,600);})]).then(function(){
+    if(!walkArmed)return;
+    walkArmed=false;
+    var ok=decoded&&walkImgs.every(function(im){return im.complete&&im.naturalWidth>0;});
+    if(!ok||$('mapScreen').hidden||mapCurrent()!==from+1||walkState){showStandingA();maybeStartIntro();return;}
+    startMapWalk(from,from+1);
+  });
+  return true;
+}
+// Lake preview only. All distances below use the art's 786 x 1152 design units.
+// The two original walk images are opposite views, not alternating steps.
+function pencilStride(st,view,shoe,unit,detail){
+ const cvs=document.createElement("canvas"),C=cvs.getContext("2d",{alpha:true});
+ const sx=58/786,sy=85/1152;
+ cvs.width=Math.round(78*detail);cvs.height=Math.round(105*detail);
+ cvs.style.cssText="position:absolute;left:-10px;bottom:calc(-10px * var(--human,1));width:78px;height:105px;scale:var(--human,1);transform-origin:center bottom;pointer-events:none";
+ const a=st.pts[0],b=st.pts[1],sgn=(b.x<=a.x?1:-1);
+ const N=Math.max(4,Math.round(Math.max(Math.abs(b.x-a.x)/18.5,(a.y-b.y)/14.1)/unit));
+ const pitchX=Math.abs(b.x-a.x)/(sx*unit*N),pitchY=(a.y-b.y)/(sy*unit*N);
+ // The near edge of stage 1 is to the right of the trail. Move onto the
+ // ribbon before stepping up. At the next turn the marker changes sides.
+ function along(q){
+   const bow=q*(1-q);
+   // Keep the two rightward crossings over the ribbon. On 4→5 the marker changes sides.
+   if(st.origin>=6){
+     const from=foot[st.origin],to=foot[st.origin+1];
+     const delta=to-from;
+     return {x:delta?delta*bow*(1-2*q):-(from*2.5)*bow,y:(a.y-b.y)*.18*bow}
+   }
+   if(st.origin===2)return {x:Math.min(89,Math.abs(b.x-a.x)*.94)*bow,y:Math.min(26,(a.y-b.y)*.32)*bow};
+   if(st.origin===3)return {x:(62*(1-2*q)+20*q)*bow,y:(a.y-b.y)*(1-.85*q)*bow};
+   return st.origin===1?{x:-62*bow*(1-2*q),y:0}:{x:-Math.min(89,Math.abs(b.x-a.x)*.94)*bow,y:Math.min(26,(a.y-b.y)*.32)*bow}
+ }
+ const PI=Math.PI;
+ // Named contact, recoil, passing, opposite contact, recoil and passing.
+ // First control is the swing travel fraction, then toe clearance, roll, arm and torso.
+ const key=[
+   [0,0,0,-1,24],[.225,48,-.19,-.48,2],[.775,66,.13,.48,2],
+   [1,0,0,1,24],[1.225,48,-.19,.48,2],[1.775,66,.13,-.48,2]
+ ];
+ function tween(t,l,r){return l+(r-l)*t}
+ function clamp(t){return Math.max(0,Math.min(1,t))}
+ function smooth(t){t=clamp(t);return t*t*(3-2*t)}
+ function pose(idx,off){return key[(idx+6)%6][off]}
+ function value(k,j,u){
+   const x=pose(k,j),y=pose(k+1,j);
+   const m=(y-pose(k-1,j))*.5,n=(pose(k+2,j)-x)*.5;
+   return x+(y-x)*smooth(u)+u*(1-u)*(m*(1-u)-n*u)
+ }
+ function shape(d,fill,line,lw=5){
+  const p=new Path2D(d);if(fill){C.fillStyle=fill;C.fill(p)}
+  if(line){C.strokeStyle=line;C.lineWidth=lw;C.stroke(p)}
+  return p
+ }
+ function grad(x1,y1,x2,y2,p){
+   const g=C.createLinearGradient(x1,y1,x2,y2);for(let i=0;i<p.length;i++)g.addColorStop(i/(p.length-1),p[i]);return g
+ }
+ // Texture each newly drawn fabric panel in its own local coordinates.
+ let tile=document.createElement('canvas');tile.width=tile.height=96;
+ let gc=tile.getContext('2d'),seed=31;
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ for(let i=0;i<680;i++){let x=rand()*96,y=rand()*96;
+   gc.strokeStyle=rand()<.5?'rgba(255,255,245,.135)':'rgba(68,45,58,.095)';gc.lineWidth=1+rand()*1.6;gc.beginPath();gc.moveTo(x,y);gc.lineTo(x+rand()*5,y-rand()*7);gc.stroke()}
+ const grain=C.createPattern(tile,'repeat');
+ function piece(im,d){
+   C.save();C.clip(new Path2D(d));C.drawImage(im,0,0);C.restore()
+ }
+ function upper(){
+   // One stable head, scarf, jacket and pack, identical at every phase.
+   piece(view,'M100 -2H707V427L756 470L769 604L544 505L548 549L578 624L613 668Q642 736 582 741L559 731L463 744L453 736Q375 753 300 740L260 750L200 665L252 581L283 547L286 487L283 439L176 451Z')
+ }
+ function arm(near,z){
+   const reach=near?-z:z;
+   const ax=near?549:301,ay=504;
+   const wx=(near?514:187)-(near?134:85)*reach,wy=near?654-51*reach-23*reach*reach:618-67*reach-11*reach*reach;
+   const ex=(ax+wx)*.5+40,ey=(ay+wy)*.5+35+35*reach;
+   const path='M'+ax+' '+ay+'Q'+ex+' '+ey+' '+tween(.86,ex,wx)+' '+tween(.86,ey,wy);
+   C.save();
+   const ink=near?'#163554':'#142a48';
+   shape(path,null,ink,111);
+   shape(path,null,grad(ax-45,ay+20,wx+30,wy+30,near?['#438ed0','#3881c8','#275c9f']:['#397dbc','#316eaf','#1e5591']),100);
+   shape(path,null,grain,99);
+   C.save();C.translate(wx,wy);
+   const theta=Math.atan2(wy-ey,wx-ex);
+   let r=theta-3.16;
+   if(!near)r=Math.atan2(Math.sin(r),Math.cos(r))*.48;
+   else r=.55+.77*reach;
+   C.rotate(r);C.scale(.91,.91);
+   if(near){
+    C.translate(-658,-668);
+    piece(view,'M594 652L676 608L734 667L752 802H634L629 718L631 695L617 692Z')
+   }else{
+    C.translate(-164,-536);
+    piece(view,'M16 485H185L205 510L201 563L173 585L151 589H19Z')
+   }
+   C.restore();C.restore();
+ }
+ function leg(near,footX,footY,angle,shift,dy){
+  const hx=(near?477:337)+shift,hy=706+dy;
+  const ankleX=footX,ankleY=footY-118;
+  const dx=ankleX-hx,dy2=ankleY-hy;
+  const span=Math.hypot(dx,dy2), bend=Math.min(104,Math.sqrt(Math.max(120,165*165-span*span*.25))*.86);
+  const kx=hx+dx*.48-bend*dy2/span,ky=hy+dy2*.48+bend*dx/span;
+  const skin=grad(kx-46,ky,kx+54,ky+8,near?['#f9bb83','#ffd29e','#ffcf96','#eb995f']:['#dc8354','#ffb976','#e69155']);
+  let shin='M'+kx+' '+ky+' L'+ankleX+' '+ankleY;
+  shape(shin,null,'#743f27',99);shape(shin,null,skin,91);shape(shin,null,grain,91);
+  shape('M'+(kx-29)+' '+(ky+20)+'q14 10 30 4',null,'#9c49213b',4);
+  C.save();C.translate(footX,footY);C.rotate(angle);C.scale(.96,.98);C.translate(-254,-1151);
+  piece(shoe,'M54 1010L210 1001L235 998L314 1011L342 1055L332 1156H44Z');C.restore();
+  C.save();C.translate(hx,hy);C.rotate(-Math.atan2(kx-hx,ky-hy));
+  let h=Math.min(198,Math.hypot(kx-hx,ky-hy)+7);
+  let shorts='M-77 -24Q-5 -49 79 -22L76 '+(h-14)+' Q78 '+h+' 63 '+(h+3)+' Q6 '+(h+16)+' -72 '+(h+3)+' Q-83 '+h+' -82 '+(h-12)+' Z';
+  let path=shape(shorts,grad(-76,0,77,12,near?['#1c5186','#2988d6','#327dba','#20578f']:['#193f6b','#2877af','#245789']));
+  C.save();C.clip(path);
+  for(let u=-75;u<=80;u+=68)shape('M'+u+' -35q-7 100 3 250',null,near?'#ffbf16':'#eba924',32);
+  C.fillStyle=grad(-78,0,75,5,['#33162745','#ffffff09','#ffffff06','#32153737']);C.fillRect(-99,-45,202,260);
+  C.fillStyle=grain;C.fillRect(-100,-45,205,270);
+  shape('M-92 '+(h-19)+'q84 22 180 1',null,'#55372260',2.4);
+  C.restore();C.lineWidth=5;C.strokeStyle='#45312e';C.stroke(path);C.restore();
+ }
+ function draw(q){
+  const s=q*N+.5,k=Math.floor(s),u=s-k,i=Math.floor(s*3),f=s*3-i;
+  const drive=smooth((s-.5)/.96)*smooth((N+.5-s)/.96);
+  const z=value(i,3,f)*drive, shift=Math.sin((s-.5)*PI)*7*drive,dy=(value(i,4,f)-9)*drive;
+  const x0=[0,key[1][0],key[2][0],1],slope=[0,.39,.39,0];
+  const j=i%3,progress=tween(smooth(f),x0[j],x0[j+1])+f*(1-f)*(slope[j]*(1-f)-slope[j+1]*f);
+  const adj=along(q),plants=[];
+  for(let sign=0;sign<2;sign++){
+   const still=(k%2===sign),lo=Math.max(0,k-1),hi=Math.min(N,k+1);
+   let fade=1;
+   if(k===0)fade=smooth((u-.5)*2);
+   else if(k===N)fade=smooth((.5-u)*2);
+   let d=still?k:tween(k===0?smooth(2*u-1):k===N?smooth(2*u):progress+(sign===0?.17*Math.sin(PI*u)**2*(1.4-u):0),lo,hi);
+   let dist=d-q*N;
+   let lift=still?0:(Math.max(0,value(i,1,f))+(sign===0?14*Math.sin(PI*u)**2*(1-u):0))*fade;
+   let tilt=still?0:value(i,2,f)*fade;
+   const ground=along(d/N);
+   let x=405+(sign?52:-52)-pitchX*dist+sgn*(ground.x-adj.x)/(sx*unit);
+   let y=1151-pitchY*dist-lift+(ground.y-adj.y)/(sy*unit);
+   plants.push([x,y,tilt,still,d]);
+  }
+  C.setTransform(1,0,0,1,0,0);C.clearRect(0,0,cvs.width,cvs.height);
+  C.setTransform(detail*sx*sgn,0,0,detail*sy,detail*(sgn===1?10:68),detail*10);
+  C.lineCap=C.lineJoin='round';
+  for (const [x,y,rot,fixed] of plants)if(fixed){
+    C.save();C.translate(x-48,y);C.scale(1,.115);
+    const shade=C.createRadialGradient(0,0,15,0,0,128);
+    shade.addColorStop(0,"#0b2b50aa");shade.addColorStop(1,"#2779c000");
+    C.fillStyle=shade;C.fillRect(-130,-130,260,260);C.restore()
+  }
+  C.save();C.translate(shift,dy);arm(false,z);C.restore();
+  leg(false,...plants[0].slice(0,3),shift,dy);
+  shape("M"+(313+shift)+" "+(700+dy)+"h192v66q-82 36 -187 0z","#23538a");
+  leg(true,...plants[1].slice(0,3),shift,dy);
+  C.save();C.translate(shift,dy);upper();arm(true,z);C.restore();
+  return {adj,plants,phase:i%6,q,N,shift,dy,z,unit,sgn};
+ }
+ return {canvas:cvs,draw,N}
+}
+
+function startMapWalk(from,to){
+  var wrap=$('levels');if(!wrap)return;
+  var W=wrap.clientWidth;
+  var pts=[];for(var i=from;i<=to;i++)pts.push(starPointA(i,W));
+  var segs=[],total=0;
+  for(var j=0;j<pts.length-1;j++){var len=Math.hypot(pts[j+1].x-pts[j].x,pts[j+1].y-pts[j].y);segs.push(len);total+=len;}
+  var el=document.createElement('div');
+  el.className='map-walker';el.setAttribute('aria-hidden','true');
+  var im1=walkImgs[0].cloneNode();im1.alt='';
+  var im2=walkImgs[1].cloneNode();im2.alt='';im2.style.display='none';
+  el.appendChild(im1);el.appendChild(im2);wrap.appendChild(el);
+  walkState={origin:from,pts:pts,segs:segs,total:total,
+    dur:Math.min(1700,Math.max(900,total/0.095)),
+    start:null,el:el,im1:im1,im2:im2,frame:-1};
+  var shoes=walkImgs[2]||standingImgA();
+  if(lake&&from<99&&to===from+1&&shoes&&shoes.complete&&shoes.naturalWidth){
+    var rig=walkState.rig=pencilStride(walkState,walkImgs[1],shoes,lake.h<370?.82:1,3);
+    el.replaceChildren(rig.canvas);rig.draw(0);
+  }
+  hideStandingA();
+  placeWalker(pts[0],0);
+  followWalker(pts[0]);
+  requestAnimationFrame(walkTick);
+}
+function placeWalker(p,bob){
+  var st=walkState;if(!st)return;
+  st.el.style.transform='translate3d('+(p.x-29)+'px,'+(p.y-85+bob)+'px,0)';
+}
+function followWalker(p){
+  if(lake){focusLake(stationAt(p.y-WALK_OFF_Y));return}
+  var wrap=$('levels');if(!wrap)return;
+  var r=wrap.getBoundingClientRect();
+  var centerDocY=r.top+window.scrollY+p.y-42;
+  var want=centerDocY-window.innerHeight/2;
+  if(Math.abs(want-window.scrollY)>2)window.scrollTo(0,want);
+}
+function attachWalker(){
+  var st=walkState;if(!st)return;
+  var wrap=$('levels');if(!wrap)return;
+  if(!st.el.isConnected)wrap.appendChild(st.el);
+  hideStandingA();
+}
+function finishMapWalk(){
+  var st=walkState;if(!st)return;
+  if(lake)focusLake(mapCurrent());
+  walkState=null;
+  if(st.el&&st.el.isConnected)st.el.remove();
+  showStandingA();
+  maybeStartIntro();
+}
+function walkTick(now){
+  var st=walkState;if(!st)return;
+  if($('mapScreen').hidden){finishMapWalk();return;}
+  if(st.start===null)st.start=now;
+  var elapsed=now-st.start;
+  var t=elapsed/st.dur;if(t>=1)t=1;
+  var d=st.total*(lake?t*t*(3-2*t):t),pos=st.pts[st.pts.length-1],rest=d;
+  for(var j=0;j<st.segs.length;j++){
+    if(rest<=st.segs[j]||j===st.segs.length-1){
+      var u=st.segs[j]>0?Math.min(1,rest/st.segs[j]):1;
+      pos={x:st.pts[j].x+(st.pts[j+1].x-st.pts[j].x)*u,
+           y:st.pts[j].y+(st.pts[j+1].y-st.pts[j].y)*u};
+      break;
+    }
+    rest-=st.segs[j];
+  }
+  if(!st.el.isConnected)attachWalker();
+  if(st.rig){
+    var adjust=st.rig.draw(d/st.total).adj;
+    placeWalker({x:pos.x+adjust.x,y:pos.y+adjust.y},0);
+  }else if(t<1){
+    var phase=Math.floor(elapsed/140)%2;
+    if(phase!==st.frame){
+      st.frame=phase;
+      st.im1.style.display=phase===0?'block':'none';
+      st.im2.style.display=phase===0?'none':'block';
+    }
+    placeWalker(pos,-Math.abs(Math.sin(elapsed/140*Math.PI))*3);
+  }else{
+    placeWalker(pos,0);
+  }
+  followWalker(pos);
+  if(t<1)requestAnimationFrame(walkTick);
+  else finishMapWalk();
+}
+$('mapScreen').addEventListener('pointerdown',function(e){
+  /* first-clear confirm (2026-12-02 final spec): two buttons,
+     スタート and マップに戻る. Tapping anywhere outside the panel
+     also closes the confirm and stays on the map. The tap that
+     closed it is swallowed so it cannot also trigger the course
+     node underneath (see selectCourse below). */
+  if(lake&&introState&&introState.phase==='confirm'&&dock.contains(e.target)){endIntro();introSwallowUntil=Date.now()+600;e.preventDefault();return}
+  if(introState&&introState.phase==='confirm'&&!introPanel.contains(e.target)){endIntro();introSwallowUntil=Date.now()+600;return;}
+  if(lake&&(walkArmed||walkState)&&e.target.closest("#levels"))return;
+  if(walkState)finishMapWalk();
+  else if(walkArmed){walkArmed=false;showStandingA();maybeStartIntro();}
+},true);
+/* ===== v1.1 first-clear intro: 初回クリア時だけ、歩行の後に次の星の
+   「扉が開く」演出を出し、その場で「スタート／マップに戻る」の
+   確認を出す (全アプリ基準の初回クリア後の流れ。MAP-V11-RECORD)
+   2026-12-02 final spec (ユーザー確定): 確認は2択。「マップに戻る」
+   を選ぶと確認が閉じてマップに残る。確認の外側をタップしても
+   閉じてマップに残れる。 =====
+   再クリア時・通常のマップ表示では出さない。扉FXは対象ノードの中に
+   置くので #levels の子リストは乱れない (歩行テストの不変条件を維持)。
+   確認パネルは #levels の外 (mapScreen 直下) に置き、マップ再描画で
+   消えないようにする。 */
+var pendingIntroStage=null;
+var introSwallowUntil=0;
+var introState=null;
+var introPanel=document.createElement('div');
+introPanel.id='stageIntro';introPanel.className='stage-intro';introPanel.hidden=true;
+introPanel.setAttribute('role','dialog');
+introPanel.innerHTML='<p class="stage-intro-text"></p><div class="stage-intro-actions"><button type="button" class="primary stage-intro-start"></button><button type="button" class="stage-intro-map"></button></div>';
+$('mapScreen').appendChild(introPanel);
+var introText=introPanel.querySelector('.stage-intro-text');
+var introStartBtn=introPanel.querySelector('.stage-intro-start');
+var introMapBtn=introPanel.querySelector('.stage-intro-map');
+introStartBtn.addEventListener('click',function(){
+  var s=introState?introState.stage:null;
+  endIntro();
+  if(s!==null)selectCourse(s);
+});
+introMapBtn.addEventListener('click',function(){endIntro();});
+var priorOnStageClearedIntro=onStageCleared;
+onStageCleared=function(wasBest){
+  priorOnStageClearedIntro(wasBest);
+  if(!wasBest&&level<99)pendingIntroStage=level+1;
+};
+var priorSelectCourseIntro=selectCourse;
+selectCourse=function(i){if(Date.now()<introSwallowUntil||lake&&(walkArmed||walkState||lakeMap.hidden||introState&&introState.phase==='door'))return;endIntro();return priorSelectCourseIntro(i);};
+var priorShowTitleIntro=showTitle;
+showTitle=function(){endIntro();pendingIntroStage=null;return priorShowTitleIntro();};
+function introNode(stage){
+  return document.querySelector('#levels .course-node[data-stage="'+stage+'"]');
+}
+function markDoorNode(stage,on){
+  var n=introNode(stage);
+  if(n)n.classList.toggle('door-opening',!!on);
+}
+function maybeStartIntro(){
+  if(introState||pendingIntroStage===null)return;
+  if(walkState||walkArmed||pendingWalkFrom!==null)return;
+  if($('mapScreen').hidden)return;
+  var target=pendingIntroStage;
+  if(mapCurrent()!==target){pendingIntroStage=null;return;}
+  pendingIntroStage=null;
+  startDoorIntro(target);
+}
+function startDoorIntro(stage){
+  introState={stage:stage,phase:'door',el:null,timer:null};
+  if(mapMotionOff()){showIntroConfirm();return;}
+  var node=introNode(stage);
+  if(!node){showIntroConfirm();return;}
+  var el=document.createElement('div');
+  el.className='door-fx';el.setAttribute('aria-hidden','true');
+  el.innerHTML='<span class="door-burst"></span><span class="door-ring"></span><i>✦</i><i>✧</i><i>✦</i><i>✧</i>';
+  node.appendChild(el);
+  introState.el=el;
+  markDoorNode(stage,true);
+  introState.timer=setTimeout(function(){
+    if(!introState||introState.phase!=='door')return;
+    endDoorFx();showIntroConfirm();
+  },1500);
+}
+function attachIntroFx(){
+  var st=introState;if(!st||st.phase!=='door'||!st.el)return;
+  if(!st.el.isConnected){
+    var node=introNode(st.stage);
+    if(node)node.appendChild(st.el);
+  }
+  markDoorNode(st.stage,true);
+}
+function endDoorFx(){
+  var st=introState;if(!st)return;
+  if(st.el&&st.el.isConnected)st.el.remove();
+  st.el=null;
+  markDoorNode(st.stage,false);
+}
+function showIntroConfirm(){
+  var st=introState;if(!st||st.phase!=='door')return;
+  st.phase='confirm';
+  introText.textContent=txt('ステージ '+(st.stage+1)+' の扉が開いたよ！','Stage '+(st.stage+1)+' is open!');
+  introStartBtn.textContent=txt('スタート','Start');
+  introMapBtn.textContent=txt('マップに戻る','Back to map');
+  introPanel.hidden=false;lakeIntro();
+}
+function endIntro(){
+  var st=introState;if(!st)return;
+  if(st.timer){clearTimeout(st.timer);st.timer=null;}
+  endDoorFx();
+  introState=null;
+  introPanel.hidden=true;
+}
+// Course coordinates use stable stage IDs, grouped here by scenery.
+var lake=null;
+
+var lakeX=[.64,.397,.21,.45,.73,.50,.235, .553,.76,.518,.286,.48,.709, .493,.233,.457,.687,.476,.222,.46,
+ .73,.54,.30,.49,.76,.56,.33,.54,.73,.49,.26,.47,
+ .71,.54,.33,.53,.74,.53,.31,.49,.68,.44,.23,.45,
+ .72,.53,.29,.47,.70,.54,.35,.55,.77,.57,.38,.58,
+ .77,.58,.39,.61];
+// Append scenery without moving the old route. Keep join tangents and standing offsets fixed.
+var upperBands=[
+ {first:61,art:'crescent',blend:4,x:[.40,.59,.77,.57,.36,.55,.74,.51]},
+ {first:69,art:'cluster',blend:4,x:[.26,.44,.65,.43,.225,.40,.585,.39,.25,.47,.67,.46]},
+ {first:81,art:'spiral',blend:4,x:[.69,.52,.32,.52,.74,.55,.36,.54,.755,.57,.39,.61]},
+ {first:93,art:'arch',blend:4,x:[.39,.60,.76,.54,.33,.55,.30,.50]}
+];
+upperBands.forEach(function(b){lakeX=lakeX.concat(b.x)});
+var fixedJoins={59:.11,99:.10};
+var foot=[1,1,-1,-1,1,1,1, -1,1,1,-1,-1,1, 1,-1,-1,1,1,-1,1].map(function(x){return x*31.9});
+for(var t=20;t<lakeX.length;t++)foot[t]=(lakeX[t+1]>lakeX[t]?-1:1)*31.9;
+foot[59]=foot[99]=31.9;
+var lakeMap=$('mapScreen'), rail=$('levels'), dock=lakeMap.querySelector('.map-bottom');
+var skies=[];
+var skyBands=[['ridge',0,3.3,9],['clouds',6,3.7,7],['balloon',13,4,12],
+ ['limb',25,4,12],['aurora',37,4,12],['lunar',49,3,12]];
+upperBands.forEach(function(b){skyBands.push([b.art,b.first-8,b.blend,b.x.length])});
+function addSkies(){
+ skyBands.forEach(function(b,n){
+   if(skies[n]||lake.count<=b[1]+7)return;
+   var name=b[0];
+   var layer=document.createElement('div');
+   layer.className='altitude '+name;layer.setAttribute('aria-hidden','true');
+   layer.style.backgroundImage='linear-gradient(#092962a3,#09296205 43%,#0d306440 95%),url('+name+'.webp)';
+   lakeMap.insertBefore(layer,lakeMap.querySelector('header'));skies.push(layer);
+ });
+}
+var nightImage=new Image();nightImage.src='night.webp';
+function riseY(i){return lake.first-Math.min(6,i)*lake.pitch-Math.max(0,i-6)*lake.high}
+function stationAt(y){return y>riseY(6)?(lake.first-y)/lake.pitch:6+(riseY(6)-y)/lake.high}
+function skyCam(i){
+ if(i>19)return Math.max(0,skyCam(19)-(i-19)*lake.high);
+ if(i>6)return Math.max(0,skyCam(6)-(i-6)*(lake.high-.52));
+ var target=lake.start-i*lake.rate;
+ if(i>5)target=Math.min(target,riseY(i)-(lake.h<370?86:102));
+ return Math.max(0,target)
+}
+function drift(){
+ if(!lake)return;
+ var y=rail.scrollTop;
+ lakeMap.style.setProperty('--skyScale',1+Math.max(0,lake.start-Math.max(skyCam(6),y))*.32/window.innerHeight);
+ if(lake.count>7)addSkies();
+ var alt=lake.count>7?(skyCam(6)-y)/(lake.high-.52):0;
+ if(lake.count>20&&y<skyCam(19))alt=13+(skyCam(19)-y)/lake.high;
+ function clamp(x){return Math.min(1,Math.max(0,x))}
+ skies.forEach(function(e,k){
+   var b=skyBands[k],next=skyBands[k+1],mix=clamp((alt-b[1])/b[2]),t=clamp((alt-b[1])/b[3]);
+   var show=mix>0&&(!next||!skies[k+1]||alt<next[1]+next[2]);
+   e.style.visibility=show?'visible':'hidden';
+   e.style.opacity=show?mix*mix*(3-2*mix):0;
+   e.style.transform='translateY('+(14*t)+'vw)';
+ });
+}
+function focusLake(i){rail.scrollTop=skyCam(i);drift()}
+rail.addEventListener('scroll',drift,{passive:true});
+function designLake(){
+ lakeMap.classList.remove('slim');if(dock.getBoundingClientRect().top-rail.getBoundingClientRect().top<316)lakeMap.classList.add('slim');
+ var top=rail.getBoundingClientRect().top, limit=dock.getBoundingClientRect().top;
+ var h=Math.max(145,Math.floor(limit-top)), w=rail.clientWidth;
+ var height=Math.min(106,Math.max(47,(h-(h<370?81:102))/5)), offset=Math.max(0,h-(5*height+81));
+ var pad=h<370?46:Math.ceil(height*.38)+36;var first=5*height+Math.max(152,h*.42+offset),start=first-h+pad;
+ // Add a step above the existing viewport. Keep the lower stars on their old screen coordinates.
+ var count=unlockedThrough()>=80?100:unlockedThrough()>=60?80:unlockedThrough()>=40?60:unlockedThrough()>=20?40:unlockedThrough()>=7?20:unlockedThrough()>=5?7:6;
+ var high=Math.max(84,height),extra=(count>6?height:0)+Math.max(0,count-7)*high;
+ lakeMap.style.setProperty('--footY',limit+'px');
+ lake={count:count,high:high,pad:pad,first:first+extra,pitch:height,start:start+extra,rate:Math.min(height*.38,Math.max(11,start/5)),h:h,w:w};
+ rail.classList.toggle("compact",height<70);rail.style.height=h+'px';
+ rail.style.setProperty('--human',h<370?'.82':'1');
+}
+function renderLake(){
+ var p=[],svg='',H=lake.first+lake.pad;
+ for(var i=0;i<lake.count;i++){
+  var b=rail.querySelector('[data-stage="'+i+'"]');
+  b.style.setProperty('--foot',foot[i]+'px');
+  p.push([lakeX[i]*lake.w,riseY(i)]);
+ }
+  var slope=[-.25,-.33,0,.4,0,-.245,-.13,.27,0,-.3,0,.27,0,-.29,0,.29,0,-.24,0,.31];
+  for(var n=20;n<lakeX.length;n++)slope[n]=fixedJoins[n]??((lakeX[n+1]||lakeX[n])-lakeX[n-1])*.5;
+ for(var j=0;j<lake.count-1;j++){
+  var x=p[j][0],y=p[j][1],dx=p[j+1][0]-x,h=y-p[j+1][1],a=[7.3,6,5,4.25,3.6,3.25][j]||3.8;
+  var d="M"+x+" "+y+"c"+(slope[j]*lake.w/3)+" "+(-h/3)+" "+(dx-slope[j+1]*lake.w/3)+" "+(-h*2/3)+" "+dx+" "+(-h);
+  [[a*3.2,'#6dcdff',.10],[a*1.94,'#91dcff',.18],[a+1.9,'#1b4374',.47],[a,'#97ebff',.74],[a*.55,'#d7fcff',.56],[1.5,'white',.97,-a*.29]].forEach(function(s){
+   svg+='<path transform="translate('+(s[3]||0)+' 0)" d="'+d+'" stroke="'+s[1]+'" stroke-opacity="'+s[2]+'" fill="none" stroke-linecap="round" stroke-width="'+s[0]+'"/>';
+  });
+  if(j%2===0)svg+='<path transform="translate('+(x+dx*.5+lake.w*(slope[j]-slope[j+1])*.125-a*.29)+' '+(y-.5*h)+') scale('+Math.max(.53,1-j*.08)+')" d="M-6 0L-1 -1L0 -6L1 -1L6 0L1 1L0 6L-1 1Z" fill="#fff"/>';
+ }
+ rail.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" class="ascent" height="'+H+'">'+svg+'</svg>');
+ var i=walkState?walkState.origin:(pendingWalkFrom!=null?pendingWalkFrom:mapCurrent());
+ focusLake(i);
+}
+function lakeIntro(){
+ if(!lake||introPanel.hidden)return;
+ var box=rail.querySelector('.current').getBoundingClientRect();
+ var above=box.top-rail.getBoundingClientRect().top, enough=mapCurrent()<6&&above>introPanel.offsetHeight+65;
+ introPanel.style.insetBlockStart=enough?(rail.getBoundingClientRect().top+3)+'px':'auto';
+ introPanel.style.bottom=enough?'auto':(dock.offsetHeight+12)+'px';
+}
+function relayout(){
+ if(!lake||lakeMap.hidden)return;
+ var w=rail.clientWidth,h=Math.floor(dock.getBoundingClientRect().top-rail.getBoundingClientRect().top);
+ if(w===lake.w&&h===lake.h)return;
+ if(walkState)finishMapWalk();
+ paintCourseMapA();lakeIntro();
+}
+window.addEventListener('resize',relayout);
+if(window.ResizeObserver){var obs=new ResizeObserver(relayout);obs.observe(dock);obs.observe($('econBar'))}
+
+// On some heights a route marker sits exactly over a play direction button.
+// Swallow only a pointer's immediate repeat at the same point, never a key or swipe.
+var embark=null;
+lakeMap.addEventListener('click',function(e){
+ if(e.detail&&(lake&&e.target.closest('.course-node:not(:disabled)')||e.target.closest('.stage-intro-start')))embark={x:e.clientX,y:e.clientY,t:performance.now()};
+},true);
+$('gameScreen').addEventListener('click',function(e){
+ if(!embark||!e.detail||!e.target.closest('button[data-d]'))return;
+ if(performance.now()-embark.t<380&&Math.hypot(e.clientX-embark.x,e.clientY-embark.y)<18){
+   e.stopImmediatePropagation();e.preventDefault();
+ }
+},true);
+
+paintCourseMap=paintCourseMapA;
+})();
+</script><!-- ================================================================
+  STORE DIFF (iOS v1.0): AdMob layer for ほしみち (Mizu: Starpath).
+  Unlike oyatsu, this master has NO in-game ad hook layer, so this
+  block is self-contained and drives the standard form itself:
+    - banner: bottom of the MAP and PLAY (game) screens, in the
+      reserved .banner-slot frames of the web layout (user decision
+      2026-12-05). On the map the slot sits above the bottom dock,
+      so the native banner is raised by the dock height there.
+    - interstitial: only when leaving the game screen after a clear,
+      never on a first clear of that stage, at most once per
+      3 minutes, never during play
+    - rewarded: the settings/pause dialog's #adButton
+      ("動画を見て♥+1"), granting one heart through the game's own
+      transaction machinery (HC core) only when the SDK reports the
+      reward as earned
+  Screen state is observed on the game's three top-level sections
+  (#titleScreen / #mapScreen / #gameScreen) and the #win panel,
+  the same signals the NBGM bridge uses.
+
+  *** STATUS: Android LIVE (Google Play build) / iOS enabled 2026-12-11 ***
+  ADS_ENABLED is platform-aware: true on Android and iOS, false on web.
+  (While it is false nothing is installed and no SDK call is made,
+  so the game behaves exactly like the web build: the rewarded
+  button stays disabled with its （準備中） label.)
+  The iOS enable pass was done 2026-12-11: iOS unit IDs filled below,
+  the real app ID set in Info.plist -> GADApplicationIdentifier, and
+  NSUserTrackingUsageDescription restored in Info.plist +
+  InfoPlist.strings. A device check of the ATT prompt is still owed
+  on the next iOS build.
+  The Android app + units were issued 2026-12-09, are wired into
+  the config below (platform branch) and run with production
+  settings (AD_IS_TESTING=false); the Android app ID also lives in
+  AndroidManifest.xml (com.google.android.gms.ads.APPLICATION_ID).
+  The Android build carries the neutral date-of-birth age gate
+  (the original "あなたは13歳以上ですか？" gate from 2026-12-04 was
+  rejected by Play review on 2026-12-09 as too easy to misstate;
+  rebuilt to Pig Escape commit a2e3d7d's DOB form): on first launch
+  it asks only for the date of birth and the ad SDK is not
+  initialized until answered; only the verdict and the birth YEAR
+  are stored. Children get child-directed requests (TFCDT + TFUA +
+  maxAdContentRating 'General') and non-personalized ads (npa:true
+  on every ad request). Unit IDs are recorded in
+  store-pipeline/titles/hoshimichi/admob-ids.md.
+  Play Families ad-format fix (2026-12-10, ported from Pig Escape
+  commit 06c267f, after the "不明瞭な広告 / 特典" rejection):
+  a confirmed child never gets an interstitial at all (not even a
+  preload); the banner carries a visible 「広告」 label strip
+  directly under it in BOTH slots (map and play), shown only while
+  a banner is actually up; and the title-screen cross-promotion
+  link is labelled 「ほかのゲーム」 with a note that tapping it
+  opens the store (those two live in the www markup / CSS).
+  ================================================================ -->
+<script>
+(function () {
+  'use strict';
+
+  /* ===== AdMob config: the ONLY place to swap ad IDs ===== */
+  var AD_PLATFORM = (window.Capacitor && window.Capacitor.getPlatform) ? window.Capacitor.getPlatform() : 'web';
+  // Android (Google Play) is live with production units; iOS stays
+  // hooks-only until its own enable pass fills the iOS unit IDs.
+  var ADS_ENABLED = (AD_PLATFORM === 'android' || AD_PLATFORM === 'ios');
+  var AD_UNIT_IDS = {
+    ios:     { banner: 'ca-app-pub-4685750159581820/4288180353',
+               interstitial: 'ca-app-pub-4685750159581820/1728098641',
+               rewarded: 'ca-app-pub-4685750159581820/2668636060' },
+    android: { banner: 'ca-app-pub-4685750159581820/3060029053',
+               interstitial: 'ca-app-pub-4685750159581820/3139920100',
+               rewarded: 'ca-app-pub-4685750159581820/9513756765' }
+  };
+  var AD_UNITS = AD_UNIT_IDS[AD_PLATFORM] || { banner: '', interstitial: '', rewarded: '' };
+  var AD_UNIT_ID_BANNER        = AD_UNITS.banner; // hoshimichi_banner (map + play)
+  var AD_UNIT_ID_INTERSTITIAL  = AD_UNITS.interstitial; // hoshimichi_interstitial (clear exit)
+  var AD_UNIT_ID_REWARDED      = AD_UNITS.rewarded; // hoshimichi_rewarded (heart+1)
+  var AD_IS_TESTING = false; // production IDs in use on both platforms
+  var INTERSTITIAL_INTERVAL_MS = 180000; // standard: 3 minutes
+  // The banner is requested with a bottom margin of
+  // bannerMargin + AD_LABEL_H so the 「広告」 label strip (see the
+  // banner section) sits directly under it: banner + label read as
+  // one framed ad unit, never as game content (Play Families
+  // ad-format fix, 2026-12-10). Both slot layouts (map and play)
+  // reserve slot height + AD_LABEL_H.
+  var AD_LABEL_H = 16;
+
+  /* Grant one heart through the game's own heart core + save
+     transaction (mirrors the game's first-clear grant). Exposed on
+     the status handle so the path is verifiable before ads go live. */
+  function grantHeartReward() {
+    try {
+      if (typeof transaction !== 'function' || typeof HC === 'undefined' || typeof heart === 'undefined') return false;
+      transaction(function () {
+        HC.refill(heart, Date.now());
+        if (heart.hearts < HC.MAX) {
+          heart.hearts++;
+          if (heart.hearts >= HC.MAX) heart.anchor = Date.now();
+        }
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  window.__hoshimichiAds = { enabled: ADS_ENABLED, installed: false, grantHeartReward: grantHeartReward };
+  if (!ADS_ENABLED) return; // ============ hooks only until here ============
+
+  /* ================= Live AdMob layer (Android live) =================
+     Mirrors the proven kaidan/color-sort/oyatsu layer (UMP -> ATT ->
+     initialize, banner, prepared interstitial, rewarded settle). */
+  var Cap = window.Capacitor;
+  if (!Cap || !Cap.Plugins || !Cap.Plugins.AdMob) return;
+  if (Cap.getPlatform && Cap.getPlatform() !== 'ios' && Cap.getPlatform() !== 'android') return;
+  var AdMob = Cap.Plugins.AdMob;
+
+  var canRequestAds = false;
+  var adsReadyResolve = null;
+  var adsReady = new Promise(function (res) { adsReadyResolve = res; });
+  function markAdsReady(ok) {
+    window.__hoshimichiAds.canRequestAds = !!ok;
+    if (adsReadyResolve) { var r = adsReadyResolve; adsReadyResolve = null; r(!!ok); }
+  }
+
+  /* ---- Screen state (observed, like the NBGM bridge) ---- */
+  function el(id) { return document.getElementById(id); }
+  function screenNow() {
+    var g = el('gameScreen'), m = el('mapScreen');
+    if (g && !g.hidden) return 'game';
+    if (m && !m.hidden) return 'map';
+    return 'title';
+  }
+  function winVisible() {
+    var w = el('win');
+    return !!w && !w.classList.contains('hidden');
+  }
+  var PROGRESS_KEY = 'madays.mizu.starpath.store.progress.v1';
+  function stageSnapshot() {
+    try {
+      var raw = localStorage.getItem(PROGRESS_KEY);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      var lvl = (typeof p.level === 'number') ? p.level : 0;
+      var hadBest = !!(p.best && typeof p.best[String(lvl)] === 'number');
+      return { level: lvl, hadBest: hadBest };
+    } catch (e) { return null; }
+  }
+
+  /* ---- Banner (map + game screens; slot frames are in the layout) ---- */
+  var bannerCreated = false, bannerCreating = false, bannerDesired = false;
+  var bannerMargin = 0, bannerCreatedMargin = null;
+
+  /* 「広告」 label strip (Play Families ad-format fix, 2026-12-10,
+     ported from Pig Escape commit 06c267f): the banner is requested
+     with margin = bannerMargin + AD_LABEL_H, so this fixed strip
+     fills exactly the space under the banner and the two read as
+     one framed unit, clearly marked as advertising. It works in
+     BOTH slots: on the play screen its bottom offset is 0; on the
+     map it rides on top of the dock (bottom = bannerMargin). The
+     strip is visible ONLY while a banner is actually up
+     (bannerDesired && bannerCreated), so it never floats on its
+     own when no ad could be loaded. It is pointer-events:none and
+     lives inside the reserved bottom area (both layouts reserve
+     slot height + AD_LABEL_H via --hm-adlabel-h), so it never
+     covers game content. */
+  var adLabel = document.createElement('div');
+  adLabel.id = 'mizu-ad-label';
+  adLabel.textContent = '広告';
+  adLabel.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:' + AD_LABEL_H + 'px;' +
+    'display:none;align-items:center;justify-content:center;z-index:71;pointer-events:none;' +
+    'background:rgba(23,52,84,.94);color:rgba(255,255,255,.9);' +
+    'font-size:10px;font-weight:700;letter-spacing:.4em;text-indent:.4em;line-height:1;';
+  if (document.body) document.body.appendChild(adLabel);
+  else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(adLabel); });
+
+  function syncAdLabel() {
+    adLabel.style.bottom = bannerMargin + 'px';
+    adLabel.style.display = (bannerDesired && bannerCreated) ? 'flex' : 'none';
+  }
+
+  function applyBanner() {
+    if (!bannerDesired) {
+      syncAdLabel();
+      if (bannerCreated) AdMob.hideBanner().catch(function () {});
+      return;
+    }
+    if (bannerCreated && bannerCreatedMargin !== bannerMargin) {
+      /* Dock height differs between map (raised) and game (bottom):
+         recreate so the native banner lands in the reserved slot. */
+      AdMob.hideBanner().catch(function () {});
+      bannerCreated = false;
+    }
+    adsReady.then(function (ok) {
+      if (!ok || !bannerDesired) {
+        syncAdLabel();
+        if (bannerCreated) AdMob.hideBanner().catch(function () {});
+        return;
+      }
+      if (!bannerCreated) {
+        if (bannerCreating) return;
+        bannerCreating = true;
+        AdMob.showBanner(withNpa({
+          adId: AD_UNIT_ID_BANNER, adSize: 'ADAPTIVE_BANNER',
+          position: 'BOTTOM_CENTER', margin: bannerMargin + AD_LABEL_H, isTesting: AD_IS_TESTING
+        })).then(function () {
+          bannerCreating = false; bannerCreated = true; bannerCreatedMargin = bannerMargin;
+          syncAdLabel();
+          if (!bannerDesired) AdMob.hideBanner().catch(function () {});
+        }).catch(function () { bannerCreating = false; bannerCreated = false; syncAdLabel(); });
+      } else {
+        AdMob.resumeBanner().catch(function () {});
+        syncAdLabel();
+      }
+    });
+  }
+  AdMob.addListener('bannerAdFailedToLoad', function () {
+    bannerCreated = false; bannerCreating = false;
+    syncAdLabel();
+  });
+
+  /* ---- Interstitial (prepared ahead; shown on clear exit) ---- */
+  var interstitialLoaded = false, lastInterstitialAt = 0;
+  // Google Play Families ad-format fix (2026-12-10, ported from
+  // Pig Escape commit 06c267f): a confirmed child never gets an
+  // interstitial at all — it is not even preloaded. A full-screen
+  // ad is the format least distinguishable from the game itself.
+  // Adults and iOS keep the historical behavior. (confirmedAgeMode
+  // / IS_ANDROID are declared in the age-gate section below; both
+  // are set before any ad call can happen.)
+  function interstitialBlocked() {
+    return IS_ANDROID && confirmedAgeMode === 'child';
+  }
+  function preloadInterstitial() {
+    if (interstitialBlocked()) return;
+    if (!canRequestAds) return;
+    AdMob.prepareInterstitialAd(withNpa({ adId: AD_UNIT_ID_INTERSTITIAL, isTesting: AD_IS_TESTING }))
+      .then(function () { interstitialLoaded = true; })
+      .catch(function () { interstitialLoaded = false; });
+  }
+  AdMob.addListener('onInterstitialAdLoaded', function () { interstitialLoaded = true; });
+  AdMob.addListener('onInterstitialAdFailedToLoad', function () { interstitialLoaded = false; });
+  AdMob.addListener('onInterstitialAdDismissed', function () {
+    interstitialLoaded = false;
+    preloadInterstitial();
+  });
+  function maybeShowInterstitialOnClearExit(snap) {
+    if (interstitialBlocked()) return; // child: clear exits never show an interstitial
+    if (!snap || !snap.hadBest) return; /* never on a first clear */
+    var now = Date.now();
+    if (now - lastInterstitialAt < INTERSTITIAL_INTERVAL_MS) return;
+    if (!interstitialLoaded) { preloadInterstitial(); return; }
+    lastInterstitialAt = now;
+    interstitialLoaded = false;
+    AdMob.showInterstitialAd().catch(function () { preloadInterstitial(); });
+  }
+
+  /* ---- Rewarded (single unit; the game grants on "earned") ---- */
+  var rewardLoaded = false, rewardBusy = false, rewardEarned = false;
+  var rewardWatchdog = null, pendingResolve = null;
+  function preloadReward() {
+    if (!canRequestAds) return;
+    AdMob.prepareRewardVideoAd(withNpa({ adId: AD_UNIT_ID_REWARDED, isTesting: AD_IS_TESTING }))
+      .then(function () { rewardLoaded = true; })
+      .catch(function () { rewardLoaded = false; });
+  }
+  function settleReward(earned) {
+    if (rewardWatchdog) { clearTimeout(rewardWatchdog); rewardWatchdog = null; }
+    var res = pendingResolve;
+    pendingResolve = null;
+    rewardBusy = false; rewardEarned = false; rewardLoaded = false;
+    if (res) res(earned ? 'earned' : 'unavailable');
+    preloadReward();
+  }
+  AdMob.addListener('onRewardedVideoAdLoaded', function () { rewardLoaded = true; });
+  AdMob.addListener('onRewardedVideoAdFailedToLoad', function () { rewardLoaded = false; });
+  AdMob.addListener('onRewardedVideoAdReward', function () { rewardEarned = true; });
+  AdMob.addListener('onRewardedVideoAdDismissed', function () {
+    if (rewardBusy) settleReward(rewardEarned);
+  });
+  AdMob.addListener('onRewardedVideoAdFailedToShow', function () {
+    if (rewardBusy) settleReward(false);
+  });
+  function requestReward() {
+    return new Promise(function (resolve) {
+      if (rewardBusy) { resolve('unavailable'); return; }
+      rewardBusy = true;
+      pendingResolve = resolve;
+      rewardEarned = false;
+      var waited = 0;
+      (function waitLoad() {
+        if (!rewardBusy) return;
+        if (canRequestAds && rewardLoaded) {
+          rewardWatchdog = setTimeout(function () {
+            rewardWatchdog = null;
+            if (rewardBusy) settleReward(false);
+          }, 120000);
+          AdMob.showRewardVideoAd()
+            .then(function () { rewardEarned = true; })
+            .catch(function () { if (!rewardEarned && rewardBusy) settleReward(false); });
+          return;
+        }
+        if (!canRequestAds || waited === 0) preloadReward();
+        waited += 150;
+        if (waited > 2500) { settleReward(false); return; } // never trap the player
+        setTimeout(waitLoad, 150);
+      })();
+    });
+  }
+
+  /* ---- Wire the game's rewarded button (#adButton) ---- */
+  function wireRewardButton() {
+    var b = el('adButton');
+    if (!b || b.__hoshimichiWired) return;
+    b.__hoshimichiWired = true;
+    b.disabled = false;
+    b.addEventListener('click', function () {
+      if (rewardBusy) return;
+      requestReward().then(function (result) {
+        if (result === 'earned') grantHeartReward();
+      });
+    });
+  }
+
+  /* ---- Route / clear-exit tracking ---- */
+  var lastScreen = screenNow();
+  var entrySnapshot = null, winSeen = false;
+  function onScreenChange() {
+    var now = screenNow();
+    bannerDesired = (now === 'map' || now === 'game');
+    var dock = el('mapDock');
+    bannerMargin = (now === 'map' && dock && dock.offsetHeight) ? dock.offsetHeight : 0;
+    applyBanner();
+    syncAdLabel();
+    if (now === 'game' && lastScreen !== 'game') {
+      entrySnapshot = stageSnapshot();
+      winSeen = false;
+    }
+    if (lastScreen === 'game' && now !== 'game') {
+      if (winSeen) maybeShowInterstitialOnClearExit(entrySnapshot);
+      entrySnapshot = null; winSeen = false;
+    }
+    lastScreen = now;
+  }
+  try {
+    var mo = new MutationObserver(function () {
+      if (screenNow() === 'game' && winVisible()) winSeen = true;
+      onScreenChange();
+    });
+    ['titleScreen', 'mapScreen', 'gameScreen'].forEach(function (id) {
+      var e = el(id);
+      if (e) mo.observe(e, { attributes: true, attributeFilter: ['hidden'] });
+    });
+    var w = el('win');
+    if (w) mo.observe(w, { attributes: true, attributeFilter: ['class'] });
+  } catch (e) {}
+
+  window.__hoshimichiAds.installed = true;
+  onScreenChange();
+
+  /* ================= Android age gate (Google Play only) =========
+     Google Play Families policy: the Play build confirms the
+     player's age on first launch with a NEUTRAL date-of-birth
+     entry. (The original "あなたは13歳以上ですか？ はい/いいえ"
+     gate from 2026-12-04, ported from Pig Escape commit 556b958,
+     was rejected by Play review on 2026-12-09 as too easy to
+     misstate; this DOB form follows Pig Escape commit a2e3d7d.)
+     The form asks only "生年月日を入力してください": no wording
+     steers any age group, the year field starts empty, and an
+     invalid or future date simply asks for the date again
+     (unlimited re-entry). Only the RESULT is kept on-device: the
+     age group ('adult' = 13+, 'child' = under 13) plus the birth
+     YEAR — the full date of birth itself is never stored.
+     Adults get the normal ad setup; children get child-directed
+     requests (tagForChildDirectedTreatment + TFUA +
+     maxAdContentRating 'General', i.e. rating cap G) AND
+     non-personalized ads (npa:true on every ad request). While
+     the form is on screen the ad SDK is NOT initialized at all,
+     so no ad request, ad-ID fetch, consent call, or external
+     link can happen before the age is known.
+     The age gate itself is Android-only (IS_ANDROID); on iOS the
+     SDK initializes without it (ads enabled there since 2026-12-11). */
+  var AGE_GATE_KEY = 'mizuHoshimichiAgeGateV1'; // 'adult' (13+) | 'child' (<13)
+  var AGE_BIRTH_YEAR_KEY = 'mizuHoshimichiAgeBirthYearV1'; // birth year only, e.g. '1990'
+  var IS_ANDROID = (AD_PLATFORM === 'android');
+  // Age group confirmed for THIS session (set by initAds). Used to
+  // attach npa to ad requests in child mode; null until init runs.
+  var confirmedAgeMode = null;
+
+  function readAgeAnswer() {
+    try {
+      var v = localStorage.getItem(AGE_GATE_KEY);
+      return (v === 'adult' || v === 'child') ? v : null;
+    } catch (e) { return null; }
+  }
+  function saveAgeAnswer(v) {
+    try { localStorage.setItem(AGE_GATE_KEY, v); } catch (e) {}
+  }
+  function readBirthYear() {
+    try {
+      var v = parseInt(localStorage.getItem(AGE_BIRTH_YEAR_KEY), 10);
+      return (isFinite(v) && v > 0) ? v : null;
+    } catch (e) { return null; }
+  }
+  function saveBirthYear(y) {
+    try { localStorage.setItem(AGE_BIRTH_YEAR_KEY, String(y)); } catch (e) {}
+  }
+
+  // AdMob.initialize() options for the confirmed age group. The
+  // plugin applies these to ALL future ad requests via the SDK's
+  // RequestConfiguration (verified in the plugin's Android source).
+  // Android only — other platforms keep the no-options call.
+  function initializeOptionsFor(ageMode) {
+    if (!IS_ANDROID) return undefined;
+    if (ageMode === 'child') {
+      return {
+        tagForChildDirectedTreatment: true,
+        tagForUnderAgeOfConsent: true,
+        maxAdContentRating: 'General'
+      };
+    }
+    return {
+      tagForChildDirectedTreatment: false,
+      tagForUnderAgeOfConsent: false
+    };
+  }
+  // UMP consent request options: the same under-age-of-consent split.
+  function consentOptionsFor(ageMode) {
+    if (!IS_ANDROID) return undefined;
+    return { tagForUnderAgeOfConsent: ageMode === 'child' };
+  }
+
+  // Non-personalized ads for confirmed children: the plugin's
+  // AdOptions accepts npa on banner / interstitial / rewarded
+  // requests. Only Android + child gets the extra property, so
+  // iOS and adult requests keep their exact historical shape.
+  function withNpa(opts) {
+    if (IS_ANDROID && confirmedAgeMode === 'child') opts.npa = true;
+    return opts;
+  }
+
+  function isRealDate(y, m, d) {
+    if (!(y >= 1900) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return false;
+    var dt = new Date(y, m - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+  }
+  // Exact age (in years) that a person born y-m-d has on `now`.
+  function ageOn(y, m, d, now) {
+    var age = now.getFullYear() - y;
+    if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age--;
+    return age;
+  }
+
+  function showAgeGate(onAnswer) {
+    var style = document.createElement('style');
+    style.textContent =
+      '#agegate{position:fixed;inset:0;z-index:9999;background:rgba(10,14,34,.55);' +
+      'display:flex;align-items:center;justify-content:center;padding:24px;}' +
+      '#agegate .agegate-card{background:#fffdf6;border-radius:18px;max-width:340px;width:100%;' +
+      'padding:26px 22px 22px;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center;}' +
+      '#agegate .agegate-q{font-size:20px;font-weight:700;color:#333;margin:0 0 10px;}' +
+      '#agegate .agegate-note{font-size:13px;line-height:1.6;color:#777;margin:0 0 18px;}' +
+      '#agegate .agegate-fields{display:flex;gap:8px;}' +
+      '#agegate .agegate-field{flex:1;min-width:0;}' +
+      '#agegate .agegate-field-year{flex:1.5;}' +
+      '#agegate .agegate-label{display:block;font-size:13px;color:#555;margin:0 0 4px;text-align:left;}' +
+      '#agegate input,#agegate select{width:100%;box-sizing:border-box;padding:12px 4px;font-size:17px;' +
+      'color:#333;background:#fff;border:2px solid #7d8ac2;border-radius:10px;text-align:center;}' +
+      '#agegate .agegate-error{display:none;font-size:14px;color:#b03a2e;margin:10px 0 0;}' +
+      '#agegate .agegate-btn{width:100%;margin-top:16px;padding:14px 0;font-size:17px;font-weight:700;' +
+      'color:#2a3358;background:#eceffb;border:2px solid #7d8ac2;border-radius:12px;cursor:pointer;}';
+    document.head.appendChild(style);
+    var monthOpts = '<option value="">月</option>';
+    for (var mi = 1; mi <= 12; mi++) monthOpts += '<option value="' + mi + '">' + mi + '</option>';
+    var dayOpts = '<option value="">日</option>';
+    for (var di = 1; di <= 31; di++) dayOpts += '<option value="' + di + '">' + di + '</option>';
+    var wrap = document.createElement('div');
+    wrap.id = 'agegate';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.innerHTML =
+      '<div class="agegate-card">' +
+        '<p class="agegate-q">生年月日を入力してください</p>' +
+        '<p class="agegate-note">広告の表示方法を決めるための確認です。生年月日そのものは保存されず、生まれた年と判定結果だけがこの端末に保存されます。</p>' +
+        '<div class="agegate-fields">' +
+          '<div class="agegate-field agegate-field-year">' +
+            '<label class="agegate-label" for="agegate-year">年（西暦）</label>' +
+            '<input type="number" id="agegate-year" inputmode="numeric" min="1900" max="2100">' +
+          '</div>' +
+          '<div class="agegate-field">' +
+            '<label class="agegate-label" for="agegate-month">月</label>' +
+            '<select id="agegate-month">' + monthOpts + '</select>' +
+          '</div>' +
+          '<div class="agegate-field">' +
+            '<label class="agegate-label" for="agegate-day">日</label>' +
+            '<select id="agegate-day">' + dayOpts + '</select>' +
+          '</div>' +
+        '</div>' +
+        '<p class="agegate-error" id="agegate-error">日付を確認してください</p>' +
+        '<button type="button" class="agegate-btn" id="agegate-confirm">決定</button>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    var yearEl = document.getElementById('agegate-year');
+    var monthEl = document.getElementById('agegate-month');
+    var dayEl = document.getElementById('agegate-day');
+    var errorEl = document.getElementById('agegate-error');
+    document.getElementById('agegate-confirm').addEventListener('click', function () {
+      var y = parseInt(yearEl.value, 10);
+      var m = parseInt(monthEl.value, 10);
+      var d = parseInt(dayEl.value, 10);
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var birth = isRealDate(y, m, d) ? new Date(y, m - 1, d) : null;
+      if (!birth || birth > today) {
+        // Invalid or future date: neutral message, form stays up
+        // so the date can be entered again (no limit on retries).
+        errorEl.style.display = 'block';
+        return;
+      }
+      errorEl.style.display = 'none';
+      var verdict = ageOn(y, m, d, now) >= 13 ? 'adult' : 'child';
+      saveAgeAnswer(verdict);
+      saveBirthYear(y);
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      onAnswer(verdict);
+    });
+  }
+
+  // Small read-only handle for verification (same spirit as
+  // window.__review in the review-prompt layer).
+  window.MizuAgeGate = {
+    required: IS_ANDROID,
+    answer: function () { return IS_ANDROID ? readAgeAnswer() : null; },
+    birthYear: function () { return IS_ANDROID ? readBirthYear() : null; }
+  };
+
+  /* ---- ATT: verified request (ported from memory-match, 2026-12-11) ----
+     A single requestTrackingAuthorization() call made while the app
+     is still settling can be dropped by iOS even though the promise
+     resolves normally, leaving the prompt never shown for the whole
+     install (App Review hit exactly this on memory-match:
+     Guideline 2.1, 2026-12-10). Ask once, verify the status moved
+     away from notDetermined, and if the request was dropped, ask
+     again on the next foregrounding or the first tap.
+     AdMob.initialize() waits for this to settle. */
+  function attStatusValue() {
+    if (!AdMob.trackingAuthorizationStatus) return Promise.resolve(null);
+    return AdMob.trackingAuthorizationStatus()
+      .then(function (r) { return (r && r.status) ? r.status : null; })
+      .catch(function () { return null; });
+  }
+  function ensureTrackingAuthorization() {
+    if (IS_ANDROID) return Promise.resolve();
+    return attStatusValue().then(function (status) {
+      if (status && status !== 'notDetermined') return null;
+      return AdMob.requestTrackingAuthorization()
+        .catch(function () {})
+        .then(function () { return attStatusValue(); })
+        .then(function (status2) {
+          if (status2 !== 'notDetermined') return null;
+          return new Promise(function (resolve) {
+            var finished = false;
+            var finish = function () {
+              if (finished) return;
+              finished = true;
+              document.removeEventListener('visibilitychange', onVis);
+              document.removeEventListener('pointerdown', onTap, true);
+              resolve();
+            };
+            var retry = function () {
+              AdMob.requestTrackingAuthorization()
+                .catch(function () {})
+                .then(finish);
+            };
+            var onVis = function () { if (!document.hidden) retry(); };
+            var onTap = function () { retry(); };
+            document.addEventListener('visibilitychange', onVis);
+            document.addEventListener('pointerdown', onTap, true);
+            setTimeout(finish, 20000);
+          });
+        });
+    });
+  }
+
+  /* ---- SDK init (UMP -> ATT -> initialize, once) ---- */
+  function initAds(ageMode) {
+    confirmedAgeMode = ageMode;
+    AdMob.requestConsentInfo(consentOptionsFor(ageMode))
+      .catch(function () { return null; })
+      .then(function (info) {
+        if (info && info.status === 'REQUIRED' && info.isConsentFormAvailable) {
+          return AdMob.showConsentForm().catch(function () { return info; });
+        }
+        return info;
+      })
+      .then(function (info) {
+        if (info && info.canRequestAds === false) { markAdsReady(false); return null; }
+        canRequestAds = true;
+        return ensureTrackingAuthorization();
+      })
+      .then(function () {
+        if (!canRequestAds) { markAdsReady(false); return null; }
+        return AdMob.initialize(initializeOptionsFor(ageMode))
+          .then(function () { markAdsReady(true); preloadReward(); preloadInterstitial(); wireRewardButton(); })
+          .catch(function () { markAdsReady(true); });
+      })
+      .catch(function () { markAdsReady(false); });
+  }
+
+  /* ================= Boot ==========================================
+     Non-Android: initialize immediately (options stay undefined,
+     the historical no-options calls). Android: a saved answer
+     initializes with that age group's settings; no saved answer
+     shows the neutral age check first and the SDK stays
+     uninitialized until it is answered. (On iOS there is no age
+     gate: initAds(null) runs immediately, with the verified ATT
+     request — ensureTrackingAuthorization — before initialize.) */
+  if (!IS_ANDROID) {
+    initAds(null);
+  } else {
+    var savedAgeAnswer = readAgeAnswer();
+    if (savedAgeAnswer) {
+      initAds(savedAgeAnswer);
+    } else {
+      showAgeGate(function (answerValue) { initAds(answerValue); });
+    }
+  }
+})();
+</script>
+
+<script src="juice.js"></script>
+<script>
+/* Juice kit (level 1): button press feedback (sink + tap sound) for all
+   buttons; wall-bump / star / clear feedback is hooked inside move().
+   SE follows the game's own sound settings (seMute / seVolume). */
+(function () {
+  if (!window.Juice) return;
+  Juice.init({
+    base: 'audio/',
+    canPlay: function () {
+      try {
+        return !(typeof heart !== 'undefined' && heart && heart.prefs &&
+                 (heart.prefs.seMute || heart.prefs.seVolume <= 0));
+      } catch (e) { return true; }
+    }
+  });
+  Juice.pressifyAll('button');
+})();
+</script>
+<script>
+/* ================= STORE: BGM native playback bridge (hoshimichi) =================
+   Why: iOS WKWebView unlocks WebAudio/HTMLAudio only after a user
+   gesture, so a web-only BGM would stay silent on the title screen at
+   launch (the putter-golf complaint, solved on device 2026-11-24 by
+   switching store BGM to native playback). The store build therefore
+   plays the two user-approved SoundFont tracks through the
+   NativeAudio plugin, starting at launch with no gesture:
+     - title / map screens -> "よるのほしみち" (bgm-title.wav, 96 BPM, gentle)
+     - play screen         -> "ほしわたり" (bgm-play.wav, 140 BPM, lively)
+   The master's own synthesized BGM is muted by the build patch
+   (build-www.js forces bgmMute on the synth engine); its synthesized
+   SE (move / wall / clear) keep playing through WebAudio after the
+   first tap, exactly as in the web build. On Web (no plugin) this
+   bridge falls back to HTMLAudio elements unlocked by the first tap.
+
+   Scene detection: the game switches its three top-level sections
+   (#titleScreen / #mapScreen / #gameScreen) via the `hidden`
+   property, so a MutationObserver on those sections derives the
+   scene no matter which UI path caused the switch. The clear panel
+   lives inside the game screen, so the play track keeps running
+   until the player returns to the map.
+
+   Volume follows the game's own settings controls (#bgmVolume
+   slider + #bgmMute checkbox in the settings dialog).
+
+   Loop seam (2026-12-02): the tracks now ship as WAV masters, not
+   MP3. The compositions loop cleanly (tail-wrapped renders; seam
+   measured on the master WAVs: no head/tail silence, wrap jump far
+   below the file-wide p99.9 diff), but the 128k MP3 encodes carry
+   1,224 / 1,747 samples (27.8 / 39.6 ms) of encoder delay + padding
+   in the raw stream, which a player that loops the raw stream
+   renders as a skip at every seam. As WAV the file itself is the
+   exact loop (4,851,000 / 5,140,781 frames), so the seam is 0 ms
+   regardless of the player's gapless support.
+
+   Resume hardening (2026-12-02, same pattern as the nyorotto pilot
+   and kaidan/golf/pokopoko -- see ~/workspace/audio-resume-fix-20261201.md;
+   user device report: closing and reopening the app killed the BGM):
+   the old bridge paused on hide and resumed on show on the assumption
+   the native player was still alive, but an iOS audio interruption
+   while hidden can stop/release the player invisibly (resume is then
+   a no-op and BGM stays dead), and a late-delivered pause could land
+   after the resume. Now:
+     - on hide: STOP (never pause) and mark the player state dirty;
+     - on show (visibilitychange / pageshow): after a 90 ms settle
+       delay with a generation guard, reconcile -- light resume only
+       when the state is confirmed clean, otherwise hardStart
+       (stop -> loop) so the state is always known afterwards;
+     - playScene while hidden only records the wanted scene.
+   Trade-off: after a background/foreground cycle the track restarts
+   from the top; the loops are long (110 s / 116.6 s) but a certain
+   state beats silent BGM. The HTMLAudio fallback below keeps its
+   element pause() calls: they address the element itself, which the
+   bridge fully owns, and are outside the native resume race. */
+(function () {
+  "use strict";
+  var IDS = { title: "bgm-title", play: "bgm-play" };
+  var FILES = { title: "bgm-title.wav", play: "bgm-play.wav" };
+  var plugin = null, ready = false, failed = false;
+  var wantScene = "title"; /* the game always boots to the title screen */
+  var cur = null;
+  var dirty = true;        /* player state unconfirmed until a hardStart lands */
+  var restartTimer = null, restartGen = 0;
+
+  function plug() {
+    try {
+      var C = window.Capacitor;
+      if (C && C.Plugins && C.Plugins.NativeAudio) return C.Plugins.NativeAudio;
+    } catch (e) {}
+    return null;
+  }
+  function call(method, assetId, extra) {
+    try {
+      var opts = { assetId: assetId };
+      if (extra) { for (var k in extra) opts[k] = extra[k]; }
+      var p = plugin[method](opts);
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  function settingsVolume() {
+    var v = 0.5; /* the game's own default bgmVolume */
+    try {
+      var slider = document.getElementById("bgmVolume");
+      var mute = document.getElementById("bgmMute");
+      if (slider && isFinite(Number(slider.value))) v = Math.max(0, Math.min(1, Number(slider.value) / 100));
+      if (mute && mute.checked) v = 0;
+    } catch (e) {}
+    return v;
+  }
+  function applyVolume() {
+    var v = settingsVolume();
+    if (plugin && ready && !failed) {
+      call("setVolume", IDS.title, { volume: v });
+      call("setVolume", IDS.play, { volume: v });
+    }
+    for (var k in audios) { try { audios[k].volume = v; } catch (e) {} }
+  }
+  function preloadOne(k) {
+    var base = { assetId: IDS[k], audioChannelNum: 1, isUrl: false, volume: settingsVolume() };
+    var withDir = Object.assign({}, base, { assetPath: "public/" + FILES[k] });
+    var bare = Object.assign({}, base, { assetPath: FILES[k] });
+    return plugin.preload(withDir).catch(function () { return plugin.preload(bare); });
+  }
+  function stopCurNative() {
+    if (!cur) return;
+    var old = IDS[cur];
+    cur = null;
+    call("stop", old);
+  }
+  function hardStart(scene) {
+    /* Confirm the state from any prior state (playing / paused / killed
+       by the OS): stop the old and target assets, then loop the target. */
+    if (cur && cur !== scene) call("stop", IDS[cur]);
+    call("stop", IDS[scene]);
+    cur = scene;
+    call("loop", IDS[scene]);
+    applyVolume();
+    dirty = false;
+  }
+  function syncNative() {
+    if (!ready || failed) return;
+    if (document.hidden) { dirty = true; return; }
+    if (!wantScene) { stopCurNative(); dirty = true; return; }
+    if (!dirty && cur === wantScene) {
+      call("resume", IDS[wantScene]);
+      applyVolume();
+      return;
+    }
+    hardStart(wantScene);
+  }
+  function goHidden() {
+    restartGen++;
+    if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+    stopCurNative(); /* stop, never pause: a late pause cannot land after a resume */
+    dirty = true;
+  }
+  function scheduleReconcile() {
+    var gen = ++restartGen;
+    if (restartTimer) clearTimeout(restartTimer);
+    restartTimer = setTimeout(function () {
+      restartTimer = null;
+      if (gen !== restartGen) return;
+      sync(); /* sync() itself re-checks document.hidden */
+    }, 90);
+  }
+
+  /* ---- HTMLAudio fallback (web / plugin missing) ---- */
+  var audios = {}, unlocked = false, fbCur = null;
+  function fbAudio(k) {
+    if (!audios[k]) {
+      var a = new Audio(FILES[k]);
+      a.loop = true;
+      a.preload = "auto";
+      a.volume = settingsVolume();
+      audios[k] = a;
+    }
+    return audios[k];
+  }
+  function syncFallback() {
+    if (plugin && !failed) return; /* native path owns playback */
+    if (!unlocked) return;
+    if (document.hidden) {
+      if (fbCur) { try { audios[fbCur].pause(); } catch (e) {} }
+      return;
+    }
+    if (!wantScene) {
+      if (fbCur) { try { audios[fbCur].pause(); } catch (e) {} fbCur = null; }
+      return;
+    }
+    if (fbCur && fbCur !== wantScene) { try { audios[fbCur].pause(); } catch (e) {} }
+    fbCur = wantScene;
+    var a = fbAudio(fbCur);
+    if (a.paused) { var p = a.play(); if (p && p.catch) p.catch(function () {}); }
+  }
+  try {
+    document.addEventListener("pointerdown", function () {
+      if (!unlocked) { unlocked = true; syncFallback(); }
+    }, true);
+  } catch (e) {}
+
+  function sync() { syncNative(); syncFallback(); }
+
+  function visibleScene() {
+    try {
+      var g = document.getElementById("gameScreen");
+      if (g && !g.hidden) return "play";
+    } catch (e) {}
+    return "title"; /* title and map share the gentle track */
+  }
+  function refreshScene() {
+    var s = visibleScene();
+    if (s !== wantScene) { wantScene = s; }
+    sync();
+  }
+
+  window.MizuNBGM = {
+    active: function () { return !!plugin && !failed; },
+    playScene: function (name) {
+      wantScene = (name === "play") ? "play" : "title"; /* "map" maps to the title track */
+      if (document.hidden) { dirty = true; syncFallback(); return; } /* record only while hidden */
+      sync();
+    },
+    scene: function () { return wantScene; },
+    refresh: refreshScene
+  };
+  try {
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        if (plugin && ready && !failed) goHidden();
+        if (fbCur) { try { audios[fbCur].pause(); } catch (e) {} }
+      } else { scheduleReconcile(); }
+    });
+    window.addEventListener("pageshow", function () {
+      if (!document.hidden) scheduleReconcile();
+    });
+  } catch (e) {}
+
+  /* settings controls drive the bridge volume */
+  try {
+    ["bgmVolume", "bgmMute"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", applyVolume);
+        el.addEventListener("change", applyVolume);
+      }
+    });
+  } catch (e) {}
+
+  /* scene tracking on the game's own screen switches */
+  try {
+    var mo = new MutationObserver(function () { refreshScene(); });
+    ["titleScreen", "mapScreen", "gameScreen"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) mo.observe(el, { attributes: true, attributeFilter: ["hidden"] });
+    });
+  } catch (e) {}
+
+  plugin = plug();
+  if (plugin) {
+    preloadOne("title")
+      .then(function () { return preloadOne("play"); })
+      .then(function () { ready = true; refreshScene(); /* title starts at launch */ })
+      .catch(function () {
+        failed = true; ready = false; plugin = null;
+        syncFallback(); /* fall back to HTMLAudio after first tap */
+      });
+  }
+})();
+</script>
+
+</html>
 
