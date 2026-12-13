@@ -73,6 +73,89 @@
 /* ad-label compensation: the clear panel gives back the 16px the
    label band added, so the clear screen still fits one screen */
 #gameScreen:has(#win:not(.hidden)) .win{padding-top:4px;padding-bottom:4px}
+</style><style id="dot-play-clear-v1">
+/* Hoshimichi — play + clear only; tested on Mina's synced index.html. */
+#gameScreen { color:#edf7ff; isolation:isolate; }
+#gameScreen::before {
+  content:""; position:fixed; z-index:-1; inset:0; pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(8,23,51,.62) 0%,rgba(10,31,58,.80) 40%,rgba(6,19,45,.71) 72%,rgba(7,23,49,.55) 100%),
+    url('night.webp') 50% 59%/cover no-repeat, #0b233f;
+}
+#gameScreen > header .brand { color:#d2e8f9; }
+#gameScreen #pauseGame {
+  color:#eaf8ff; background:linear-gradient(180deg,#274e75,#183c62);
+  box-shadow:inset 0 0 0 1px #6087a8,0 3px 12px #050d202e;
+}
+#gameScreen .hearts-bar {
+  color:#e1f1ff; background:#123354; border-color:#577d9e;
+}
+#gameScreen .hearts-bar strong { color:#ffc1d5; }
+#gameScreen .hearts-bar button { color:#e4f4ff; background:#315570; }
+#gameScreen #heartError { color:#ffd2c9; }
+#gameScreen .layout > .panel:first-child {
+  background:linear-gradient(155deg,#203d5d,#122b4b);
+  border-color:#6a97bc;
+  box-shadow:inset 0 1px #adccea30,0 12px 28px #05102265;
+}
+#gameScreen .stats, #gameScreen .status, #gameScreen #storage { color:#e1f1ff; }
+#gameScreen .stats strong { color:#f6fbff; }
+#gameScreen #board {
+  background:linear-gradient(145deg,#173753,#0c2643);
+  box-shadow:inset 0 0 0 1px #83add28c,inset 0 2px 8px #060e2d78;
+}
+#gameScreen #board .cell:not(.wall):not(.goal) {
+  background:
+    linear-gradient(155deg,transparent 58%,#fff2 60% 62%,transparent 65%),
+    linear-gradient(147deg,#effcff 0%,#ccebf7 53%,#9cd1e9 100%);
+  box-shadow:inset 0 1px #fff,inset 0 -2px #5d9bb77d,inset 1px 0 #d9f5ffaa;
+}
+#gameScreen #board .cell.wall {
+  background:
+    linear-gradient(141deg,#8ec0df34 0%,transparent 42%),
+    linear-gradient(155deg,#4c7399 0%,#213f68 100%);
+  box-shadow:inset 0 2px #94b9d4,inset 0 -2px #11284e;
+}
+#gameScreen #board .cell.goal {
+  background:radial-gradient(circle at 50% 46%,#e2fff8 0 25%,#ade8dd 62%,#65bfbb 100%);
+  box-shadow:inset 0 1px #e4fff8,inset 0 -2px #43888f8c;
+}
+#gameScreen .dpad button {
+  color:#153c62; background:linear-gradient(180deg,#f0faff,#bbdff2);
+  box-shadow:0 3px #7498b8,inset 0 1px #fff;
+}
+#gameScreen .dpad button:active { background:#a8d4eb; }
+#gameScreen footer { color:#bbd7f0; }
+#gameScreen #win {
+  color:#edf7ff; border-color:#82afcb;
+  background:
+    radial-gradient(ellipse at 50% 6%,#7bbcce38,transparent 67%),
+    linear-gradient(147deg,#234661,#162f4b 66%,#183d57);
+  box-shadow:inset 0 1px #bcdcde48,0 4px 18px #03182e46;
+}
+#gameScreen #win .win-msg, #gameScreen #win .win-best { color:#daf3fa; }
+#gameScreen #win #wintext { color:#f7fdff; }
+#gameScreen #win #winface { border-color:#87b8d3; background:#e6f5ff; box-shadow:0 3px 10px #091c37a3; }
+#gameScreen #win #next { color:#123657; background:linear-gradient(180deg,#e8f9ff,#a9def1); }
+#gameScreen #win #next:active { background:#9bd2e8; }
+#gameScreen :is(#pauseGame,.dpad button,#next):focus-visible { outline-color:#c2f0ff; }
+
+/* The same clear cue/timing, with starlight rather than an opaque rainbow wash. */
+#iceCelebration .ice-halo,
+#iceCelebration.calm .ice-halo {
+  background:radial-gradient(ellipse at 50% 43%,#cceeff00 0 42%,#8fc7e334 70%,#78b7df58 100%);
+}
+#iceCelebration .ice-rays {
+  background:conic-gradient(from 0deg,transparent,#94caef28,transparent 17%,#c4c3f323,transparent 36%,#9cdef12a,transparent 55%,#a3d3f030,transparent 75%,#c0d8fb2a,transparent);
+}
+#iceCelebration .ice-ring { border-color:#c5f1ffa1; box-shadow:0 0 24px #89c4f17a,inset 0 0 20px #a5e8ef66; }
+#iceCelebration i { color:#ccedff; text-shadow:0 0 7px #b2dcfc; }
+
+/* Keep the existing clear control above the inherited 72 px banner on short phones. */
+@media (max-width:360px) and (max-height:700px) {
+  #gameScreen #win { margin-top:0; }
+  #gameScreen #win #next { margin-top:0; min-height:44px; }
+}
 </style><section id="titleScreen" class="title-screen" aria-labelledby="mainTitle">
 <div class="title-stars" aria-hidden="true">✦ <span>✧</span> ✦ <span>✧</span></div><div class="title-inner">
 <div class="eyebrow">MA DAYS · MIZU SERIES</div><div class="title-kicker">A LITTLE SLIDE. A BIG ADVENTURE.</div>
