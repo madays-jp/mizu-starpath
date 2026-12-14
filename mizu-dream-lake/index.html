@@ -20,7 +20,7 @@
   .item .nm{font-weight:bold;font-size:15.5px}
   .item .ds{font-size:12.5px;color:#9fb0dd;text-wrap:balance}
   .buy{border:none;border-radius:999px;padding:9px 15px;font-weight:bold;font-size:14px;background:#6ec1ff;color:#0d2b52;cursor:pointer}
-  .buy:disabled{background:#39406e;color:#7c89b8;cursor:default}
+  .buy:disabled,.buy[aria-disabled="true"]{background:#39406e;color:#7c89b8;cursor:default}
   .owned{font-size:13px;color:#8be09a;font-weight:bold}
   #bubble{position:relative;background:#fffdf5;color:#23356e;border-radius:16px;padding:12px 15px;margin:10px 0;font-size:15.5px;line-height:1.55;min-height:44px;box-shadow:0 4px 12px rgba(0,0,10,.35);transition:opacity .45s ease}
   #bubble b{color:#d8402f}
@@ -250,7 +250,7 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer}
 .coverWords h1::first-line{font-size:.8em;color:#d1f5ff;letter-spacing:.1em}
 .coverWords span{background:none;margin:.85dvh 0 0;padding:0;font-size:min(4.15vw,2.3dvh);letter-spacing:.14em;color:#effcff}
 #lakeCover .coverActions{width:86%;max-width:420px;padding-bottom:max(calc(3dvh + env(safe-area-inset-bottom)),18px);gap:9px}
-#lakeBegin,#coverNG,#startFresh,#lakeCover[data-cleared=true] #lakeBegin,#lakeDock #pourBtn,#ending #endClose,#reopenEnding,#lakeHome,#lakeDock #shopOpen,#lakeDock #rainBtn,.shopBar #shopClose,.shopSection .buy:not(:disabled){
+#lakeBegin,#coverNG,#startFresh,#lakeCover[data-cleared=true] #lakeBegin,#lakeDock #pourBtn,#ending #endClose,#reopenEnding,#lakeHome,#lakeDock #shopOpen,#lakeDock #rainBtn,.shopBar #shopClose,.shopSection .buy:not(:disabled):not([aria-disabled="true"]){
  color:var(--ink);background:linear-gradient(170deg,#f6fdff,#c4eeff 58%,#98ddf9);box-shadow:0 3px 0 #558aad,0 7px 17px #02143344;border:1px solid #e1f9ff;text-shadow:none}
 #lakeBegin{min-height:54px;font-size:21px;letter-spacing:.08em}
 #startFresh,#lakeCover[data-cleared=true] #lakeBegin,#lakeDock #shopOpen,#lakeDock #rainBtn{background:#102d4eef;border:1px solid #91cce2;color:#e0f5ff;box-shadow:0 2px 0 #051528}
@@ -296,7 +296,7 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer}
 #lakeDock:has(#reopenEnding:not([hidden])) #pourBtn,#lakeDock:has(#reopenEnding:not([hidden])) #pourHint,#lakeDock:has(#reopenEnding:not([hidden])) #shopOpen{display:none}
 #lakeShop,.shopBar{background:#091932}#lakeShop h2,.shopSection h3,.sky-heading{color:#d8f4ff}#lakeShop .shopBar{padding:8px 0}
 #lakeShop .item{background:#122f4f;border:1px solid #305579;padding:8px;gap:7px}#lakeShop .buy{min-height:44px;font-size:12px;white-space:normal;max-width:32%;line-height:1.35;padding:5px 8px;border-radius:12px}
-#lakeShop .buy:disabled{color:#cbd8ed;background:#2c4260}#lakeShop .owned{color:#a3efff}#lakeShop .ds{color:#c4d7ed}.sky-lock{background:#c9e7fa;color:#254776}
+#lakeShop .buy:disabled,#lakeShop .buy[aria-disabled="true"]{color:#cbd8ed;background:#2c4260}#lakeShop .owned{color:#a3efff}#lakeShop .ds{color:#c4d7ed}.sky-lock{background:#c9e7fa;color:#254776}
 @media(max-height:670px){
  #lakeDock #bubble{bottom:calc(100dvh - 65px - env(safe-area-inset-top));margin:0;padding:5px 6px}
  #lakeDock.lakeControls{gap:4px 7px;padding-top:5px}
@@ -424,6 +424,7 @@ body:not(.on-cover) #lakeDock #bubble{bottom:calc(100dvh - 81px - env(safe-area-
   <img id="endFamily" alt="両手を上げて喜ぶミズーと、お祝いする家族" width="900" height="600" decoding="async" data-picture="clear-family">
   <button class="btn" id="endClose">タイトルへ</button>
 </div></div>
+<script src="juice.js"></script>
 <script>
 (function(){
 "use strict";
@@ -663,6 +664,7 @@ function activateFamilyBoost(){
   if(!hasFamily()||S.ended||familyBoostActive())return false;
   familyBoostUntil=Date.now()+60000;
   say('ミズー','「みんな、ありがとう！ 注ぐのが はやくなった！」');
+  juiceSuccess('sparkle');
   return true;
 }
 function fmt(n){return Math.floor(n).toLocaleString('ja-JP');}
@@ -711,6 +713,14 @@ function sePlay(id){
 }
 function sePour(){if(sePlay(SE_TRACKS.pour.id))return;tone2(620+Math.random()*80,0,.08,.05);tone2(930,.03,.07,.04);}
 function seChime(){if(sePlay(SE_TRACKS.chime.id))return;[660,880,990].forEach((f,i)=>tone2(f,i*.07,.16,.06));}
+// ---------- 気持ちよさキット（juice-kit レベル1, 2026-12-14） ----------
+// 全ボタン: 押下音＋沈み（pressifyAll・イベント委譲で動的ボタンにも効く）。
+// 注ぐボタンだけは専用SE（sePour）が鳴るので押下音は重ねない。
+// 買えない・頼めないボタンは disabled にせず aria-disabled で受け、
+// 失敗音＋振動＋揺れを返す（無反応の失敗を作らない）。
+if(window.Juice){Juice.init({base:'audio/'});Juice.pressifyAll('button',{soundExcept:'#pourBtn'});}
+function juiceFail(el){if(!window.Juice)return;Juice.play('fail');Juice.vibrate('fail');if(el)Juice.shake(el);}
+function juiceSuccess(kind){if(!window.Juice)return;Juice.play(kind||'pop');Juice.vibrate('success');}
 // ---------- BGM（2曲切替：タイトル/OP＝ゆめ曲、湖のプレイ中＝プレイ曲。アプリ版は NativeAudio のループ再生＝消音モードでも鳴る。Webでは同じMP3を<audio>ループ。ゴルフ/ドリブルの実証パターン） ----------
 const BGM_TRACKS={
   title:{id:'bgm-dream-lake',path:'audio/bgm-dream-lake.mp3'},
@@ -858,6 +868,7 @@ function activateRain(){
   if(!canCallSky()||S.ended||now<rainUntil||now<rainCoolUntil)return false;
   rainUntil=now+20000;rainCoolUntil=now+80000;
   say('雲','「まかせて！ 20秒、本気出す！」');
+  juiceSuccess('sparkle');
   return true;
 }
 // Webではボタンから直接発動する。アプリ版では広告ブロックが
@@ -941,8 +952,10 @@ function renderShop(){
     else{
       const owned=i<=ownedThrough;
       const b=document.createElement('button');b.className='buy';b.textContent=t.sky?'空におねがい':owned?'使う':'手に入れる（'+fmt(t.cost)+'回）';
-      b.disabled=S.ended||(!t.sky&&!owned&&S.taps<t.cost);
-      b.onclick=()=>selectTool(t.id);
+      const cantBuy=!t.sky&&!owned&&S.taps<t.cost;
+      b.disabled=S.ended;
+      if(cantBuy){b.setAttribute('aria-disabled','true');b.onclick=()=>juiceFail(b);}
+      else b.onclick=()=>{if(selectTool(t.id))juiceSuccess('pop');};
       div.appendChild(b);
     }
     tEl.appendChild(div);
@@ -958,8 +971,10 @@ function renderShop(){
     else if(owned)div.innerHTML+='<span class="owned">手伝い中</span>';
     else{
       const b=document.createElement('button');b.className='buy';b.textContent=sky?'月にたのむ':'頼む（'+fmt(h.cost)+'回）';
-      b.disabled=S.ended||(!sky&&S.taps<h.cost);
-      b.onclick=()=>{if(!S.ended&&!S.helpers.includes(h.id)&&(sky?canCallSky():S.taps>=h.cost)){S.helpers.push(h.id);say(h.nm,'（手伝ってくれることになった）');persist();render();}};
+      const cantAsk=!sky&&S.taps<h.cost;
+      b.disabled=S.ended;
+      if(cantAsk){b.setAttribute('aria-disabled','true');b.onclick=()=>juiceFail(b);}
+      else b.onclick=()=>{if(!S.ended&&!S.helpers.includes(h.id)&&(sky?canCallSky():S.taps>=h.cost)){S.helpers.push(h.id);say(h.nm,'（手伝ってくれることになった）');juiceSuccess('coin');persist();render();}};
       div.appendChild(b);
     }
     hEl.appendChild(div);
@@ -996,6 +1011,7 @@ function checkEnd(){
     const depth=(S.clears||0)+1;
     if(!S.clearKit||depth>=S.clearKit.depth)S.clearKit=captureClearKit(depth);
     S.ended=true;
+    if(window.Juice){Juice.play('fanfare');Juice.vibrate('clear');}
     pausePlayClock();
     stopPourHold();
     rainUntil=rainCoolUntil=0;
