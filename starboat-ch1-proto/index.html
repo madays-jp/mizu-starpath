@@ -648,7 +648,8 @@ function chart(p=Math.floor(Math.min(db.cleared,total-1)/4)){
 function help(){pop(`<h2>あそび方</h2><div class="tips"><p>となりへ指をすべらせるか、２つを順番に押してね。同じ色を３つそろえると消えるよ。</p>
 <p>${use(10)} １列に４つでロケット<br>${use(31)} Ｔ字・Ｌ字にそろえて爆弾<br>${use(40)} １列に５つ以上で虹</p>
 <p>特別なコマ同士を入れ替えて合体！</p>
-<p>初クリアで星の結晶が４個。６面までは道具も増えるよ。温室で育てて、盤面の下から使おう。</p></div>${button('close','わかった','light')}`)}
+<p>星の結晶は、面を初めてクリアすると４個もらえるよ。６面までは新しい道具も増えるよ。</p>
+<p>星の温室は道具を育てる場所。タネをまいて、実ったら収穫しよう。道具は盤面の下から使えるよ。星の結晶２個で、花を待たずに実らせることもできるよ。</p></div>${button('close','わかった','light')}`)}
 function goals(o,named=false){return '<div class="goals">'+Object.keys(o).map(c=>`<span class="goal">${use(c)}${named?word[c]||names[c]:''}<b>${o[c]||'✓'}</b></span>`).join('')+'</div>'}
 function gate(k){
  if(k>db.cleared)return;active=k;let r=db.run?.k===k?db.run:null;
@@ -672,16 +673,16 @@ function finish(g){
  if(ok)db.score[k]=Math.max(db.score[k],g.points);
  db.run=null;save();feel.result(ok);nextWalk=fresh&&k<total-1?k:-1;
  pop(`${face}<h2>${ok?(finale(k)?chapterAt(k).label+' クリア！':'ステージクリア！'):'あと一歩！'}</h2><p>${ok?(finale(k)?chapterAt(k).ending:'「'+tides[k][0]+'」をこえたよ！'):'手数がなくなったよ。もう一度やってみよう！'}<br>${g.points} 点</p>
- ${fresh?`<div class="reward">${use('shard')}星の結晶 ＋４</div>${first>=0?`<div class="reward">${use('t'+first)}${tools[first]} 解放 ＋１</div>`:''}`:goals(g.goal)}
+ ${fresh?`<div class="reward">${use('shard')}星の結晶 ＋４</div>${first>=0?`<div class="reward">${use('t'+first)}${tools[first]} 解放 ＋１</div>`:''}${k===0?'<p>星の結晶は、星の温室で花をすぐに実らせるのに使うよ</p>':''}`:goals(g.goal)}
  ${ok?button('route',k===total-1?'航路を振り返る':fresh&&finale(k)?chapterAt(k+1).label+'へ':'航路へ','go')+button('garden','星の温室へ','light'):button('retry','もういちど','go')+button('route','航路へ')}`)
 }
 const time=()=>Date.now(),ripe=()=>db.bed&&time()>=db.bed.due&&time()<db.bed.due+86400000;
 const labels=['星ねこ草','風の花','太陽の花','光のつる','木づち草','渦の花'];
 function garden(){
- if(!db.cleared){pop('<h2>星の温室</h2><p>１面をクリアすると、道具のタネがもらえるよ。</p>'+button('close','わかった','go'));return}
+ if(!db.cleared){pop('<h2>星の温室</h2><p>道具を育てる場所だよ。１面をクリアすると開くよ。</p>'+button('close','わかった','go'));return}
  if(db.bed)sel=db.bed.id;if(db.cleared<unlock[sel])sel=5;
  let b=db.bed,done=ripe(),old=b&&time()>=b.due+86400000;
- show('garden',stars+`<header>${button('route','‹ 航路')}${feel.buttonHTML()}${gemCount()}</header><h2>星の温室</h2>
+ show('garden',stars+`<header>${button('route','‹ 航路')}${feel.buttonHTML()}${gemCount()}</header><h2>星の温室</h2><p>道具を育てる場所だよ。タネをまいて実ったら収穫して、盤面の下から使おう。星の結晶２個で、待たずにすぐ実らせることもできるよ。</p>
  <div class="sprout ${done?'ready':b?'growing':''}"><svg viewBox="0 0 230 210">
  <ellipse cx="115" cy="181" rx="102" ry="15" fill="#76f7ff33"/>
  <path d="M27 169V101A88 88 0 0 1 203 101V169Q115 205 27 169Z" fill="#94eeff23" stroke="#afffffba" stroke-width="3"/>
