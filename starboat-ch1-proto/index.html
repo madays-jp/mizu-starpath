@@ -237,7 +237,7 @@ function scramble(g,force=false){
  }return false
 }
 function start(k){
- let [name,left,goal,frost,blocks,jars,initial]=tides[k],g={k,left,goal:{...goal},points:0,seed:337507*(k+3),a:[],ice:all.map(i=>frost.includes(i)?(k>=3&&i%2===0?2:1):0)};
+ let [name,left,goal,frost,blocks,jars,initial]=tides[k],g={k,left,goal:{...goal},points:0,seed:(Math.random()*4294967296)>>>0,a:[],ice:all.map(i=>frost.includes(i)?(k>=3&&i%2===0?2:1):0)};
  for(let i of all){let v;do{v=roll(g,5)}while(x(i)>1&&v===g.a[i-1]&&v===g.a[i-2]||i>=14&&v===g.a[i-7]&&v===g.a[i-14]);g.a.push(v)}
  blocks.forEach(i=>g.a[i]=-2);jars.forEach(i=>g.a[i]=-3);initial.forEach(([i,s])=>g.a[i]+=10*s);
  scramble(g);return g
