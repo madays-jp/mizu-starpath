@@ -13,6 +13,8 @@ html:has(#scr-map.on),body:has(#scr-map.on){touch-action:pan-y}
 .mapBar small{font-size:10px;font-weight:850;display:block;line-height:1}
 .mapBar h2{font-size:clamp(14px,4.5vw,21px);line-height:1.2;margin:2px 0 0;white-space:nowrap}
 .edgeStats{margin-left:auto;white-space:nowrap;font-size:clamp(10px,3.1vw,13px);font-weight:900}
+#mapHearts{cursor:pointer;padding:10px 6px;margin:-10px 0;border-radius:10px}
+#mapHearts.warn{color:#9a2e41}
 .mapDock{bottom:calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}
 .mapDock button{pointer-events:auto;min-height:45px;padding:5px 12px;border:1px solid #fffbed;border-radius:14px;background:#fff8df;color:#365443;box-shadow:0 3px 0 #a7c59a;font-size:13px;font-weight:900;cursor:pointer}
 .mapDock #dailyBtn{background:#ffdf91;color:#5a451f}

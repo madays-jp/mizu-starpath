@@ -90,7 +90,7 @@
     <header class="mapBar">
       <button class="edgeBack" id="backTitle" type="button" aria-label="タイトルへ">‹</button>
       <div class="gardenName"><small>ミズー一家のにわ</small><h2>プリンまでの小道</h2></div>
-      <div class="edgeStats" id="mapStats"></div>
+      <div class="edgeStats" id="mapStats"><span id="mapHearts" role="button" title="タップで ハート かいふく">♥ 5</span><span id="mapCoinsStars"></span></div>
     </header>
     <div id="mapScroll" role="region" aria-label="ステージの道" tabindex="0"><div id="mapGrid" class="paintedTrail"></div></div>
     <div class="mapDock"><button type="button" id="dailyBtn">✦ デイリー</button><button type="button" id="locateStage">いまここへ</button></div>
@@ -229,7 +229,9 @@ function renderHud(){
   $('heartsPill').classList.toggle('warn',S.hearts===0);
   $('coinsPill').textContent='🪙 '+S.coins;
   $('starsPill').textContent='⭐ '+Object.values(S.stars).reduce((a,b)=>a+b,0);
-  $('mapStats').textContent='♥ '+S.hearts+'  🪙 '+S.coins+'  ★ '+Object.values(S.stars).reduce((a,b)=>a+b,0);
+  $('mapHearts').textContent='♥ '+S.hearts;
+  $('mapHearts').classList.toggle('warn',S.hearts===0);
+  $('mapCoinsStars').textContent='  🪙 '+S.coins+'  ★ '+Object.values(S.stars).reduce((a,b)=>a+b,0);
 }
 // ---------- login streak ----------
 const STREAK=[10,15,20,30,40,50,100];
@@ -300,11 +302,17 @@ $('heartCoinBtn').onclick=()=>{
   closeHeartModal(true);
 };
 $('heartCloseBtn').onclick=()=>closeHeartModal(false);
-// The hearts pill is always visible: tapping it opens the heart panel
-// anytime, so players can find where coins are spent (50 coins = full
-// refill) without first running out of hearts.
+// Tapping the hearts display opens the heart panel anytime, so
+// players can find where coins are spent (50 coins = full refill)
+// without first running out of hearts. On the title screen the HUD
+// is pointer-events:none as a whole, so garden.css re-enables just
+// this pill; on the map the HUD is hidden and #mapHearts (below)
+// carries the same role.
 $('heartsPill').onclick=()=>openHeartModal(true);
 $('heartsPill').title='タップで ハート かいふく';
+// The map hides the top HUD (body.immersive) and shows its own stats
+// in the map bar instead, so the hearts count there is tappable too.
+$('mapHearts').onclick=()=>openHeartModal(true);
 // Hooks for the store build's STORE DIFF blocks (rewarded ads /
 // native audio). On Web these are simply never called.
 window.MizuDaruma={

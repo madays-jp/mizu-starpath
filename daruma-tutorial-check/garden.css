@@ -4,6 +4,7 @@ body{min-height:100svh}
 #wrap{box-sizing:border-box;width:100%;max-width:510px;padding:max(6px,env(safe-area-inset-top)) 9px max(16px,env(safe-area-inset-bottom));}
 body.on-title #wrap{max-width:none;padding:0}
 body.on-title #wrap>.hud{position:fixed;z-index:2;top:calc(6px + env(safe-area-inset-top));left:0;right:0;margin:0;pointer-events:none}
+body.on-title #wrap>.hud #heartsPill{pointer-events:auto}
 .hud .pill{background:#fff9e6e5;color:#405841;padding:6px 12px;font-size:13px;box-shadow:0 2px 7px #3a5e3c20}
 .hud .pill.warn{color:#9a2e41}
 #scr-title.on{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;min-height:100dvh;box-sizing:border-box;overflow:hidden;background:#dde8c9;padding:calc(45px + env(safe-area-inset-top)) 12px calc(13px + env(safe-area-inset-bottom))}
