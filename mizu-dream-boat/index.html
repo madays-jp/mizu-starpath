@@ -14,10 +14,12 @@
   .seaBg{position:absolute;inset:0;background-size:cover;background-position:center 32%;transition:opacity 1.2s ease}
   #seaBgB{opacity:0}
   #boatBox{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);text-align:center;transition:width .8s ease;touch-action:none;z-index:2}
+  #boatBox.longFit{transform:translate(-50%,-50%) scale(var(--boat-fit,1))}
   #boatRock{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 80%}
   @keyframes bob{0%,100%{transform:rotate(-1.6deg) translateY(0)}50%{transform:rotate(1.6deg) translateY(-5px)}}
-  #boatRock.surge{animation:surge .38s ease-out}
-  @keyframes surge{0%{transform:translateX(0) rotate(0)}35%{transform:translateX(14px) rotate(-2.5deg)}100%{transform:translateX(0) rotate(0)}}
+  #strokeGlide{position:relative}
+  .crewSeat .rowingCanvas{position:absolute;pointer-events:none;z-index:1}
+  .crewSeat .rowingOar{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   #crewRow{position:relative;z-index:3;display:flex;justify-content:center;align-items:flex-end}
   .crewFig{display:block}
   /* 家族漕ぎ絵 r06/r07: 席（従来の身体表示サイズ）の箱を固定し、画像は足元アンカーで絶対配置（はみ出し可） */
@@ -45,6 +47,21 @@
   #soloNear{z-index:7}
   .splash{position:absolute;border-radius:50%;background:rgba(240,252,255,.75);pointer-events:none;z-index:3}
   .splash.ripple{background:radial-gradient(ellipse at center,rgba(255,255,255,.5) 0%,rgba(214,242,255,.26) 58%,rgba(214,242,255,0) 100%)}
+  #routeNext{position:absolute;left:8px;top:9px;max-width:calc(100% - 16px);z-index:4;display:grid;
+    grid-template-columns:auto auto;gap:1px 8px;align-items:center;padding:6px 10px 7px;border-radius:11px;
+    background:rgba(8,39,69,.83);color:#effaff;box-shadow:0 2px 8px #0b27484d;font-size:12px;line-height:1.18;pointer-events:none}
+  #routeNext .routeEyebrow{grid-column:1/-1;font-size:10px;font-weight:700;letter-spacing:.07em;color:#9bddf2}
+  #routeName{font-weight:800}
+  #routeDistance{font-size:11px;white-space:nowrap;color:#c8eaff}
+  #routeToast{position:absolute;left:50%;top:68px;z-index:4;max-width:calc(100% - 18px);width:max-content;
+    transform:translate(-50%,-4px);opacity:0;pointer-events:none;border-radius:12px;padding:7px 12px;
+    background:#eff9f7;color:#133e5e;font-size:12px;font-weight:750;box-shadow:0 3px 12px #092a5c45;
+    transition:opacity .24s ease,transform .24s ease}
+  #routeToast.on{opacity:1;transform:translate(-50%,0)}
+  #rowBtn{position:relative}
+  #rowBtn.withFirstHint{padding-top:9px;padding-bottom:21px}
+  #rowHoldHint{position:absolute;left:0;right:0;bottom:5px;font-size:12px;font-weight:750;line-height:1.06;color:inherit}
+  #rowHoldHint[hidden]{display:none}
   #sizeTag{position:absolute;left:8px;bottom:8px;background:rgba(6,40,74,.72);color:#cfeeff;font-size:12px;padding:4px 10px;border-radius:999px;z-index:4}
 
   /* ===== 吹き出し ===== */
@@ -90,6 +107,14 @@
   #transfer{position:fixed;inset:0;display:none;z-index:15;background:#3d9bd6}
   #transfer.on{display:block}
   #tfSeaBg{position:absolute;inset:0;background:url("art/04-ocean.webp") center 32%/cover}
+  #tfPortrait{display:none;position:absolute;inset:0;z-index:5;place-items:center;overflow:hidden;
+    background:#12476a;opacity:1;pointer-events:none;transition:opacity .24s ease}
+  #tfPortraitBackdrop{position:absolute;inset:-8%;background-position:center;background-size:cover;filter:blur(22px) brightness(.58)}
+  #transfer #tfPortraitImg{position:relative;margin:0;width:min(100%,520px);height:100%;max-height:100%;max-width:100%;object-fit:contain;border:0;border-radius:0;box-shadow:none}
+  #transfer.portraitOn #tfPortrait{display:grid}
+  #transfer.portraitFade #tfPortrait{opacity:0}
+  #transfer.portraitOn #tfCap{z-index:6}
+  @media(prefers-reduced-motion:reduce){#routeToast,#tfPortrait{transition:none!important}}
   #tfStill{position:absolute;inset:0;display:none;background:url("art/06-transfer.webp") center/contain no-repeat #8fd0f5}
   #transfer.still #tfStill{display:block}
   #transfer.still .tfBoat,#transfer.still #tfHop{display:none}
@@ -224,6 +249,22 @@
   @keyframes waveRide{0%{transform:none;animation-timing-function:ease-out}23%{transform:translate(-7%,-8%) rotate(-5deg) scale(.87);animation-timing-function:ease-in-out}49%{transform:translate(1%,-33%) rotate(-9deg) scale(.86);animation-timing-function:cubic-bezier(.48,.04,.24,1)}76%{transform:translate(13%,-13%) rotate(8deg) scale(.82);animation-timing-function:ease-in-out}100%{transform:translate(4%,-6%) rotate(2deg) scale(.89)}}
   @keyframes waveCheer{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:none}}
   @media(prefers-reduced-motion:reduce){#sea.waveOn #surfWave,#sea.waveOn #boatRock,#sea.waveOn #waveShout,#sea.waveOn #surfWake,#sea.waveOn .surfSpindrift,#sea.waveOn #surfCurrent,#sea.waveOn .currentFar,#sea.waveOn .currentNear,#sea.waveOn .seaBg{animation:none}}
+  #deepWater{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none}
+  #boatBox.deep45 #deepWater{display:block}
+  #seaSurface{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0;transition:opacity .28s ease;overflow:hidden}
+  #sea.movingSea.paintReady #seaSurface{opacity:1}
+  #sea.waveOn #seaSurface,#sea.waveCoast #seaSurface{opacity:0!important}
+  #rowingCurrent,#rowingWake{display:none;position:absolute;overflow:hidden;pointer-events:none}
+  #rowingCurrent{inset:43% 0 0;width:100%;height:57%;z-index:1;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.42) 15%,#000 45%);
+    mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.42) 15%,#000 45%)}
+  #rowingWake{inset:0;width:100%;height:100%;z-index:1}
+  #sea.movingSea:not(.paintReady):not(.waveOn):not(.waveCoast) #rowingCurrent,
+  #sea.movingSea:not(.waveOn):not(.waveCoast) #rowingWake{display:block}
+  @media(prefers-reduced-motion:reduce){
+    #sea #seaSurface,#sea #rowingCurrent,#sea #rowingWake{display:none!important}
+  }
+  @media(max-width:329px){#boatBox.deep45{transform:translate(-50%,-50%) scale(.911)}}
 </style>
 </head>
 <body>
@@ -259,11 +300,33 @@
  <path d="M123 27 l-14 5 m-11 -3 -13 2 M65 49 l-16 3 M34 44 L11 49 M95 56 l-6 2 M148 21 l-8 4" stroke="#f3ffff" stroke-width="2.5" opacity=".75"/>
 </g></svg>
 <svg id="surfCurrent" viewBox="0 0 420 180" preserveAspectRatio="none" aria-hidden="true"><defs><g id="currentPattern0"><path d="M167.2 38.6 q7.0 -0.9 14.0 -1.8" stroke="#b7edf4" opacity="0.29" stroke-width="1.0"/><path d="M230.8 11.2 q4.3 -1.1 8.6 -1.1" stroke="#ccf6fb" opacity="0.39" stroke-width="1.3"/><path d="M279.4 25.2 q1.9 -0.4 3.7 -0.5" stroke="#ccf6fb" opacity="0.36" stroke-width="0.8"/><path d="M42.6 64.5 q2.5 -1.1 4.9 -0.6" stroke="#ccf6fb" opacity="0.17" stroke-width="1.4"/><path d="M369.0 16.7 q2.6 -0.2 5.2 -0.7" stroke="#b7edf4" opacity="0.42" stroke-width="2.1"/><path d="M274.9 49.0 q7.0 -1.3 13.9 -1.8" stroke="#ccf6fb" opacity="0.28" stroke-width="1.4"/><path d="M323.4 14.3 q3.4 -2.6 6.8 -0.9" stroke="#ccf6fb" opacity="0.36" stroke-width="1.8"/><path d="M115.4 5.6 q4.2 -1.0 8.4 -1.1" stroke="#ccf6fb" opacity="0.49" stroke-width="1.0"/><path d="M49.3 26.1 q5.8 -2.1 11.6 -1.5" stroke="#f0ffff" opacity="0.49" stroke-width="1.7"/><path d="M193.2 13.8 q5.1 -0.9 10.2 -1.3" stroke="#f0ffff" opacity="0.36" stroke-width="1.7"/><path d="M113.0 5.4 q2.3 -2.6 4.7 -0.6" stroke="#b7edf4" opacity="0.44" stroke-width="0.8"/><path d="M196.8 65.6 q10.3 -1.4 20.6 -2.7" stroke="#ccf6fb" opacity="0.34" stroke-width="1.1"/><path d="M124.1 30.0 q4.5 -0.8 9.0 -1.2" stroke="#d6faff" opacity="0.18" stroke-width="2.1"/><path d="M265.9 9.6 q3.0 -0.3 6.1 -0.8" stroke="#ccf6fb" opacity="0.46" stroke-width="2.1"/><path d="M311.0 22.3 q4.0 -1.9 8.0 -1.0" stroke="#ccf6fb" opacity="0.24" stroke-width="1.5"/><path d="M34.0 21.8 q3.4 -1.3 6.9 -0.9" stroke="#b7edf4" opacity="0.49" stroke-width="0.9"/><path d="M372.4 27.7 q2.1 -0.5 4.2 -0.5" stroke="#ccf6fb" opacity="0.46" stroke-width="0.7"/><path d="M368.2 30.2 q5.0 -2.6 10.0 -1.3" stroke="#d6faff" opacity="0.29" stroke-width="1.8"/><path d="M277.6 32.8 q2.8 -0.1 5.6 -0.7" stroke="#b7edf4" opacity="0.40" stroke-width="1.2"/><path d="M217.7 18.1 q2.1 -0.3 4.1 -0.5" stroke="#b7edf4" opacity="0.34" stroke-width="0.8"/><path d="M216.8 8.2 q4.4 -2.5 8.8 -1.1" stroke="#d6faff" opacity="0.20" stroke-width="1.6"/><path d="M274.5 47.7 q3.8 -1.7 7.7 -1.0" stroke="#ccf6fb" opacity="0.48" stroke-width="1.1"/><path d="M18.6 17.7 q2.3 -1.6 4.7 -0.6" stroke="#b7edf4" opacity="0.18" stroke-width="2.0"/><path d="M372.4 14.8 q3.2 -2.2 6.4 -0.8" stroke="#ccf6fb" opacity="0.45" stroke-width="1.1"/><path d="M114.0 14.2 q2.5 -0.5 5.1 -0.7" stroke="#d6faff" opacity="0.41" stroke-width="2.1"/><path d="M195.6 22.6 q5.9 -2.2 11.7 -1.5" stroke="#d6faff" opacity="0.32" stroke-width="1.7"/><path d="M353.6 35.8 q3.8 -1.9 7.6 -1.0" stroke="#d6faff" opacity="0.20" stroke-width="1.6"/><path d="M105.0 19.0 q5.4 -1.0 10.8 -1.4" stroke="#b7edf4" opacity="0.27" stroke-width="1.3"/><path d="M126.5 66.8 q6.4 -0.7 12.9 -1.7" stroke="#d6faff" opacity="0.19" stroke-width="1.5"/></g><g id="currentPattern1"><path d="M12.7 142.6 q5.0 -1.8 10.1 -1.3" stroke="#ccf6fb" opacity="0.38" stroke-width="2.1"/><path d="M181.1 163.6 q12.3 -1.8 24.6 -3.2" stroke="#f0ffff" opacity="0.26" stroke-width="1.8"/><path d="M140.2 129.7 q16.1 -1.8 32.2 -4.2" stroke="#b7edf4" opacity="0.18" stroke-width="0.8"/><path d="M280.0 86.5 q2.8 -2.4 5.7 -0.7" stroke="#d6faff" opacity="0.25" stroke-width="1.5"/><path d="M147.1 165.5 q2.5 -2.0 5.0 -0.7" stroke="#f0ffff" opacity="0.34" stroke-width="1.2"/><path d="M264.8 62.5 q6.2 -2.4 12.4 -1.6" stroke="#d6faff" opacity="0.24" stroke-width="1.5"/><path d="M16.9 50.2 q1.6 -2.2 3.2 -0.4" stroke="#f0ffff" opacity="0.20" stroke-width="1.9"/><path d="M255.5 118.9 q7.7 -2.5 15.5 -2.0" stroke="#f0ffff" opacity="0.29" stroke-width="1.6"/><path d="M272.1 161.0 q19.8 -1.5 39.6 -5.1" stroke="#d6faff" opacity="0.20" stroke-width="2.1"/><path d="M87.5 79.9 q4.4 -2.5 8.8 -1.1" stroke="#b7edf4" opacity="0.43" stroke-width="1.2"/><path d="M250.7 95.2 q8.1 -0.1 16.2 -2.1" stroke="#ccf6fb" opacity="0.22" stroke-width="1.7"/><path d="M163.8 50.7 q3.4 -0.9 6.7 -0.9" stroke="#b7edf4" opacity="0.41" stroke-width="1.2"/><path d="M341.8 155.2 q8.5 -1.5 17.1 -2.2" stroke="#d6faff" opacity="0.37" stroke-width="1.6"/><path d="M68.2 54.1 q7.5 -0.9 15.1 -2.0" stroke="#f0ffff" opacity="0.48" stroke-width="1.8"/><path d="M119.5 121.5 q14.8 -0.3 29.6 -3.8" stroke="#d6faff" opacity="0.16" stroke-width="1.0"/><path d="M127.8 112.9 q13.6 -0.8 27.2 -3.5" stroke="#b7edf4" opacity="0.27" stroke-width="0.7"/><path d="M39.2 167.5 q12.3 -0.7 24.5 -3.2" stroke="#b7edf4" opacity="0.36" stroke-width="1.5"/><path d="M85.2 167.9 q7.3 -2.5 14.6 -1.9" stroke="#ccf6fb" opacity="0.21" stroke-width="1.2"/><path d="M371.6 115.5 q7.1 -0.3 14.2 -1.9" stroke="#f0ffff" opacity="0.28" stroke-width="0.8"/><path d="M38.5 158.3 q7.9 -1.5 15.8 -2.1" stroke="#f0ffff" opacity="0.41" stroke-width="2.2"/><path d="M360.2 109.4 q10.6 -0.5 21.3 -2.8" stroke="#b7edf4" opacity="0.16" stroke-width="1.4"/><path d="M261.6 99.5 q11.3 -1.1 22.5 -2.9" stroke="#f0ffff" opacity="0.16" stroke-width="1.7"/><path d="M107.4 71.5 q7.7 -0.8 15.4 -2.0" stroke="#d6faff" opacity="0.37" stroke-width="1.0"/><path d="M16.9 147.8 q7.6 -1.5 15.1 -2.0" stroke="#d6faff" opacity="0.25" stroke-width="2.0"/><path d="M11.2 161.6 q5.2 -2.1 10.4 -1.4" stroke="#d6faff" opacity="0.29" stroke-width="1.7"/><path d="M81.0 134.4 q7.4 -2.0 14.8 -1.9" stroke="#f0ffff" opacity="0.21" stroke-width="1.4"/><path d="M212.4 55.0 q7.9 -1.9 15.7 -2.0" stroke="#d6faff" opacity="0.25" stroke-width="2.1"/><path d="M44.5 155.1 q4.7 -1.8 9.3 -1.2" stroke="#d6faff" opacity="0.38" stroke-width="2.1"/></g></defs><g fill="none" stroke-linecap="round"><g class="currentFar"><use href="#currentPattern0"/><use href="#currentPattern0" x="420"/></g><g class="currentNear"><use href="#currentPattern1"/><use href="#currentPattern1" x="420"/></g></g></svg>
+    <canvas id="seaSurface" aria-hidden="true"></canvas>
+    <svg id="rowingCurrent" viewBox="0 0 420 180" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="calmCrestTint"><stop offset="0" stop-color="#9ddff2" stop-opacity="0"/><stop offset=".47" stop-color="#e2faff"/><stop offset="1" stop-color="#8ecdf4" stop-opacity="0"/></linearGradient><linearGradient id="calmCrestDeep"><stop offset="0" stop-color="#185781" stop-opacity="0"/><stop offset=".51" stop-color="#13527c"/><stop offset="1" stop-color="#185781" stop-opacity="0"/></linearGradient><g id="calmFarBits" fill="none" stroke-linecap="round"><path d="M22.0 99.8c5.0 -1.5 10.7 -1.8 15.5 -1.1" stroke="url(#calmCrestDeep)" stroke-width="0.49" opacity="0.28" vector-effect="non-scaling-stroke"/><path d="M343.8 94.4c4.5 -1.3 9.7 -1.7 14.0 -1.0" stroke="url(#calmCrestTint)" stroke-width="0.61" opacity="0.30" vector-effect="non-scaling-stroke"/><path d="M60.0 20.2c4.5 -1.3 9.8 -1.7 14.2 -1.0" stroke="url(#calmCrestTint)" stroke-width="0.34" opacity="0.38" vector-effect="non-scaling-stroke"/><path d="M198.2 32.0c5.1 -1.5 10.9 -1.9 15.8 -1.1" stroke="url(#calmCrestTint)" stroke-width="0.72" opacity="0.34" vector-effect="non-scaling-stroke"/><path d="M106.7 63.4c5.3 -1.6 11.5 -2.0 16.7 -1.1" stroke="url(#calmCrestTint)" stroke-width="0.64" opacity="0.35" vector-effect="non-scaling-stroke"/><path d="M240.9 63.1c1.9 -0.6 4.1 -0.7 5.9 -0.4" stroke="url(#calmCrestDeep)" stroke-width="0.51" opacity="0.20" vector-effect="non-scaling-stroke"/><path d="M259.9 45.2c5.4 -1.6 11.7 -2.0 17.0 -1.2" stroke="url(#calmCrestTint)" stroke-width="0.42" opacity="0.35" vector-effect="non-scaling-stroke"/><path d="M232.4 76.4c5.8 -1.7 12.6 -2.1 18.2 -1.2" stroke="url(#calmCrestTint)" stroke-width="0.54" opacity="0.32" vector-effect="non-scaling-stroke"/><path d="M205.3 47.2c4.3 -1.3 9.3 -1.6 13.4 -0.9" stroke="url(#calmCrestTint)" stroke-width="0.59" opacity="0.30" vector-effect="non-scaling-stroke"/><path d="M185.5 91.4c3.6 -1.1 7.7 -1.3 11.2 -0.8" stroke="url(#calmCrestTint)" stroke-width="0.73" opacity="0.26" vector-effect="non-scaling-stroke"/><path d="M268.5 54.7c5.2 -1.5 11.2 -1.9 16.2 -1.1" stroke="url(#calmCrestDeep)" stroke-width="0.58" opacity="0.36" vector-effect="non-scaling-stroke"/><path d="M203.3 33.5c4.4 -1.3 9.5 -1.6 13.8 -0.9" stroke="url(#calmCrestTint)" stroke-width="0.49" opacity="0.36" vector-effect="non-scaling-stroke"/><path d="M161.9 77.9c5.1 -1.5 11.0 -1.9 15.9 -1.1" stroke="url(#calmCrestTint)" stroke-width="0.70" opacity="0.42" vector-effect="non-scaling-stroke"/><path d="M274.8 101.4c1.0 -0.3 2.3 -0.4 3.3 -0.2" stroke="url(#calmCrestTint)" stroke-width="0.35" opacity="0.24" vector-effect="non-scaling-stroke"/><path d="M383.6 57.4c2.5 -0.7 5.4 -0.9 7.8 -0.5" stroke="url(#calmCrestTint)" stroke-width="0.59" opacity="0.37" vector-effect="non-scaling-stroke"/><path d="M300.6 96.1c3.9 -1.2 8.4 -1.4 12.1 -0.8" stroke="url(#calmCrestDeep)" stroke-width="0.46" opacity="0.34" vector-effect="non-scaling-stroke"/><path d="M38.6 92.7c3.3 -1.0 7.0 -1.2 10.2 -0.7" stroke="url(#calmCrestTint)" stroke-width="0.66" opacity="0.21" vector-effect="non-scaling-stroke"/><path d="M274.0 53.5c4.2 -1.2 9.0 -1.5 13.0 -0.9" stroke="url(#calmCrestTint)" stroke-width="0.41" opacity="0.39" vector-effect="non-scaling-stroke"/><path d="M117.7 45.3c3.6 -1.1 7.8 -1.3 11.3 -0.8" stroke="url(#calmCrestTint)" stroke-width="0.59" opacity="0.24" vector-effect="non-scaling-stroke"/><path d="M324.9 36.1c4.1 -1.2 8.9 -1.5 12.8 -0.9" stroke="url(#calmCrestTint)" stroke-width="0.64" opacity="0.27" vector-effect="non-scaling-stroke"/><path d="M160.4 72.9c3.1 -0.9 6.8 -1.2 9.8 -0.7" stroke="url(#calmCrestDeep)" stroke-width="0.36" opacity="0.21" vector-effect="non-scaling-stroke"/><path d="M128.9 45.9c5.5 -1.6 11.8 -2.0 17.1 -1.2" stroke="url(#calmCrestTint)" stroke-width="0.52" opacity="0.32" vector-effect="non-scaling-stroke"/><path d="M2.7 74.1c5.0 -1.5 10.9 -1.9 15.7 -1.1" stroke="url(#calmCrestTint)" stroke-width="0.59" opacity="0.24" vector-effect="non-scaling-stroke"/><path d="M137.0 90.3c1.6 -0.5 3.4 -0.6 4.9 -0.3" stroke="url(#calmCrestTint)" stroke-width="0.68" opacity="0.39" vector-effect="non-scaling-stroke"/><path d="M350.1 63.9c5.6 -1.7 12.1 -2.1 17.5 -1.2" stroke="url(#calmCrestTint)" stroke-width="0.77" opacity="0.36" vector-effect="non-scaling-stroke"/><path d="M293.1 96.8c2.6 -0.8 5.7 -1.0 8.2 -0.6" stroke="url(#calmCrestDeep)" stroke-width="0.71" opacity="0.36" vector-effect="non-scaling-stroke"/><path d="M327.2 97.0c4.7 -1.4 10.2 -1.7 14.8 -1.0" stroke="url(#calmCrestTint)" stroke-width="0.61" opacity="0.38" vector-effect="non-scaling-stroke"/><path d="M63.9 78.4c3.1 -0.9 6.7 -1.1 9.7 -0.7" stroke="url(#calmCrestTint)" stroke-width="0.46" opacity="0.35" vector-effect="non-scaling-stroke"/><path d="M219.6 97.6c4.1 -1.2 8.7 -1.5 12.7 -0.9" stroke="url(#calmCrestTint)" stroke-width="0.78" opacity="0.39" vector-effect="non-scaling-stroke"/><path d="M107.6 77.6c5.4 -1.6 11.6 -2.0 16.8 -1.1" stroke="url(#calmCrestTint)" stroke-width="0.42" opacity="0.41" vector-effect="non-scaling-stroke"/><path d="M176.3 58.4c4.5 -1.3 9.7 -1.7 14.0 -1.0" stroke="url(#calmCrestDeep)" stroke-width="0.34" opacity="0.23" vector-effect="non-scaling-stroke"/><path d="M130.0 68.5c4.0 -1.2 8.7 -1.5 12.6 -0.9" stroke="url(#calmCrestTint)" stroke-width="0.44" opacity="0.25" vector-effect="non-scaling-stroke"/><path d="M352.9 81.5c5.4 -1.6 11.6 -2.0 16.7 -1.1" stroke="url(#calmCrestTint)" stroke-width="0.77" opacity="0.36" vector-effect="non-scaling-stroke"/><path d="M43.9 64.6c6.0 -1.8 13.0 -2.2 18.9 -1.3" stroke="url(#calmCrestTint)" stroke-width="0.42" opacity="0.30" vector-effect="non-scaling-stroke"/><path d="M143.7 50.5c6.1 -1.8 13.1 -2.2 19.0 -1.3" stroke="url(#calmCrestTint)" stroke-width="0.74" opacity="0.30" vector-effect="non-scaling-stroke"/><path d="M375.1 63.8c4.0 -1.2 8.7 -1.5 12.6 -0.9" stroke="url(#calmCrestDeep)" stroke-width="0.65" opacity="0.35" vector-effect="non-scaling-stroke"/><path d="M218.6 93.4c5.6 -1.7 12.1 -2.1 17.6 -1.2" stroke="url(#calmCrestTint)" stroke-width="0.38" opacity="0.27" vector-effect="non-scaling-stroke"/><path d="M379.2 48.3c5.4 -1.6 11.7 -2.0 17.0 -1.2" stroke="url(#calmCrestTint)" stroke-width="0.51" opacity="0.21" vector-effect="non-scaling-stroke"/><path d="M82.8 60.6c5.4 -1.6 11.7 -2.0 17.0 -1.2" stroke="url(#calmCrestTint)" stroke-width="0.37" opacity="0.42" vector-effect="non-scaling-stroke"/><path d="M326.7 91.9c1.8 -0.5 3.8 -0.6 5.5 -0.4" stroke="url(#calmCrestTint)" stroke-width="0.74" opacity="0.32" vector-effect="non-scaling-stroke"/><path d="M299.3 99.3c5.2 -1.5 11.2 -1.9 16.3 -1.1" stroke="url(#calmCrestDeep)" stroke-width="0.72" opacity="0.40" vector-effect="non-scaling-stroke"/><path d="M277.1 89.6c4.3 -1.3 9.4 -1.6 13.6 -0.9" stroke="url(#calmCrestTint)" stroke-width="0.70" opacity="0.34" vector-effect="non-scaling-stroke"/><path d="M304.2 94.2c5.3 -1.6 11.5 -2.0 16.6 -1.1" stroke="url(#calmCrestTint)" stroke-width="0.72" opacity="0.31" vector-effect="non-scaling-stroke"/><path d="M189.9 85.8c5.1 -1.5 11.1 -1.9 16.0 -1.1" stroke="url(#calmCrestTint)" stroke-width="0.59" opacity="0.30" vector-effect="non-scaling-stroke"/><path d="M211.8 80.4c3.8 -1.1 8.2 -1.4 11.9 -0.8" stroke="url(#calmCrestTint)" stroke-width="0.48" opacity="0.41" vector-effect="non-scaling-stroke"/><path d="M396.8 95.7c2.4 -0.7 5.2 -0.9 7.6 -0.5" stroke="url(#calmCrestDeep)" stroke-width="0.63" opacity="0.25" vector-effect="non-scaling-stroke"/><path d="M138.5 100.4c2.6 -0.8 5.6 -1.0 8.1 -0.6" stroke="url(#calmCrestTint)" stroke-width="0.51" opacity="0.20" vector-effect="non-scaling-stroke"/><path d="M155.8 62.8c3.1 -0.9 6.7 -1.1 9.7 -0.7" stroke="url(#calmCrestTint)" stroke-width="0.38" opacity="0.34" vector-effect="non-scaling-stroke"/><path d="M128.7 19.0c3.3 -1.0 7.2 -1.2 10.4 -0.7" stroke="url(#calmCrestTint)" stroke-width="0.71" opacity="0.34" vector-effect="non-scaling-stroke"/><path d="M332.3 102.5c4.0 -1.2 8.6 -1.5 12.4 -0.8" stroke="url(#calmCrestTint)" stroke-width="0.36" opacity="0.30" vector-effect="non-scaling-stroke"/><path d="M145.6 53.7c1.2 -0.3 2.5 -0.4 3.6 -0.2" stroke="url(#calmCrestDeep)" stroke-width="0.75" opacity="0.22" vector-effect="non-scaling-stroke"/><path d="M233.7 63.5c4.1 -1.2 8.8 -1.5 12.7 -0.9" stroke="url(#calmCrestTint)" stroke-width="0.65" opacity="0.41" vector-effect="non-scaling-stroke"/><path d="M49.9 21.0c2.0 -0.6 4.4 -0.8 6.4 -0.4" stroke="url(#calmCrestTint)" stroke-width="0.63" opacity="0.28" vector-effect="non-scaling-stroke"/><path d="M83.1 78.8c4.5 -1.3 9.7 -1.7 14.0 -1.0" stroke="url(#calmCrestTint)" stroke-width="0.58" opacity="0.24" vector-effect="non-scaling-stroke"/><path d="M124.6 78.7c1.4 -0.4 3.0 -0.5 4.4 -0.3" stroke="url(#calmCrestTint)" stroke-width="0.54" opacity="0.35" vector-effect="non-scaling-stroke"/><path d="M351.2 85.2c5.3 -1.6 11.5 -2.0 16.7 -1.1" stroke="url(#calmCrestDeep)" stroke-width="0.66" opacity="0.22" vector-effect="non-scaling-stroke"/><path d="M131.8 102.3c1.1 -0.3 2.3 -0.4 3.4 -0.2" stroke="url(#calmCrestTint)" stroke-width="0.61" opacity="0.32" vector-effect="non-scaling-stroke"/><path d="M297.1 72.2c1.0 -0.3 2.1 -0.4 3.1 -0.2" stroke="url(#calmCrestTint)" stroke-width="0.67" opacity="0.36" vector-effect="non-scaling-stroke"/><path d="M157.5 78.3c5.0 -1.5 10.9 -1.9 15.7 -1.1" stroke="url(#calmCrestTint)" stroke-width="0.37" opacity="0.29" vector-effect="non-scaling-stroke"/><path d="M57.2 28.0c4.9 -1.4 10.5 -1.8 15.2 -1.0" stroke="url(#calmCrestTint)" stroke-width="0.76" opacity="0.26" vector-effect="non-scaling-stroke"/><path d="M122.3 94.7c2.8 -0.8 6.0 -1.0 8.7 -0.6" stroke="url(#calmCrestDeep)" stroke-width="0.63" opacity="0.40" vector-effect="non-scaling-stroke"/><path d="M171.5 51.7c4.5 -1.3 9.6 -1.6 14.0 -1.0" stroke="url(#calmCrestTint)" stroke-width="0.76" opacity="0.38" vector-effect="non-scaling-stroke"/><path d="M317.4 73.7c2.3 -0.7 4.9 -0.8 7.1 -0.5" stroke="url(#calmCrestTint)" stroke-width="0.34" opacity="0.44" vector-effect="non-scaling-stroke"/><path d="M401.8 59.9c2.9 -0.9 6.3 -1.1 9.1 -0.6" stroke="url(#calmCrestTint)" stroke-width="0.69" opacity="0.41" vector-effect="non-scaling-stroke"/><path d="M162.0 34.9c1.4 -0.4 3.1 -0.5 4.5 -0.3" stroke="url(#calmCrestTint)" stroke-width="0.74" opacity="0.38" vector-effect="non-scaling-stroke"/><path d="M236.8 36.3c5.2 -1.5 11.2 -1.9 16.2 -1.1" stroke="url(#calmCrestDeep)" stroke-width="0.39" opacity="0.40" vector-effect="non-scaling-stroke"/><path d="M264.7 28.2c2.4 -0.7 5.1 -0.9 7.4 -0.5" stroke="url(#calmCrestTint)" stroke-width="0.67" opacity="0.40" vector-effect="non-scaling-stroke"/><path d="M223.6 59.3c3.3 -1.0 7.1 -1.2 10.2 -0.7" stroke="url(#calmCrestTint)" stroke-width="0.53" opacity="0.32" vector-effect="non-scaling-stroke"/></g><g id="calmNearBits" fill="none" stroke-linecap="round"><path d="M366.9 134.1c4.0 -1.2 8.6 -1.5 12.5 -0.9" stroke="url(#calmCrestDeep)" stroke-width="1.24" opacity="0.25" vector-effect="non-scaling-stroke"/><path d="M68.1 97.6c9.2 -2.7 19.9 -3.4 28.8 -2.0" stroke="url(#calmCrestTint)" stroke-width="0.61" opacity="0.25" vector-effect="non-scaling-stroke"/><path d="M32.8 168.1c2.3 -0.7 4.9 -0.8 7.0 -0.5" stroke="url(#calmCrestTint)" stroke-width="1.21" opacity="0.26" vector-effect="non-scaling-stroke"/><path d="M162.2 145.1c9.2 -2.7 19.9 -3.4 28.9 -2.0" stroke="url(#calmCrestTint)" stroke-width="0.66" opacity="0.37" vector-effect="non-scaling-stroke"/><path d="M63.5 143.2c5.4 -1.6 11.6 -2.0 16.8 -1.1" stroke="url(#calmCrestTint)" stroke-width="1.00" opacity="0.44" vector-effect="non-scaling-stroke"/><path d="M268.7 84.8c7.1 -2.1 15.2 -2.6 22.1 -1.5" stroke="url(#calmCrestDeep)" stroke-width="0.99" opacity="0.31" vector-effect="non-scaling-stroke"/><path d="M40.0 105.7c2.7 -0.8 5.9 -1.0 8.5 -0.6" stroke="url(#calmCrestTint)" stroke-width="0.63" opacity="0.28" vector-effect="non-scaling-stroke"/><path d="M82.9 122.5c9.5 -2.8 20.5 -3.5 29.7 -2.0" stroke="url(#calmCrestTint)" stroke-width="0.53" opacity="0.49" vector-effect="non-scaling-stroke"/><path d="M258.0 146.8c6.6 -2.0 14.2 -2.4 20.5 -1.4" stroke="url(#calmCrestTint)" stroke-width="1.05" opacity="0.50" vector-effect="non-scaling-stroke"/><path d="M375.0 164.6c2.1 -0.6 4.6 -0.8 6.6 -0.4" stroke="url(#calmCrestTint)" stroke-width="1.20" opacity="0.50" vector-effect="non-scaling-stroke"/><path d="M43.8 97.4c7.7 -2.3 16.6 -2.8 24.1 -1.6" stroke="url(#calmCrestDeep)" stroke-width="1.13" opacity="0.39" vector-effect="non-scaling-stroke"/><path d="M257.4 162.3c7.3 -2.2 15.8 -2.7 22.9 -1.6" stroke="url(#calmCrestTint)" stroke-width="1.22" opacity="0.61" vector-effect="non-scaling-stroke"/><path d="M87.4 138.4c7.8 -2.3 16.7 -2.9 24.3 -1.7" stroke="url(#calmCrestTint)" stroke-width="0.64" opacity="0.50" vector-effect="non-scaling-stroke"/><path d="M47.6 153.8c2.3 -0.7 5.0 -0.9 7.2 -0.5" stroke="url(#calmCrestTint)" stroke-width="1.07" opacity="0.47" vector-effect="non-scaling-stroke"/><path d="M68.5 156.7c8.1 -2.4 17.5 -3.0 25.3 -1.7" stroke="url(#calmCrestTint)" stroke-width="0.64" opacity="0.40" vector-effect="non-scaling-stroke"/><path d="M13.5 105.3c2.0 -0.6 4.3 -0.7 6.3 -0.4" stroke="url(#calmCrestDeep)" stroke-width="0.88" opacity="0.41" vector-effect="non-scaling-stroke"/><path d="M180.5 117.7c4.7 -1.4 10.2 -1.7 14.7 -1.0" stroke="url(#calmCrestTint)" stroke-width="0.59" opacity="0.52" vector-effect="non-scaling-stroke"/><path d="M224.8 94.5c4.8 -1.4 10.4 -1.8 15.0 -1.0" stroke="url(#calmCrestTint)" stroke-width="1.19" opacity="0.35" vector-effect="non-scaling-stroke"/><path d="M321.9 110.5c3.3 -1.0 7.0 -1.2 10.2 -0.7" stroke="url(#calmCrestTint)" stroke-width="0.94" opacity="0.49" vector-effect="non-scaling-stroke"/><path d="M209.1 124.8c8.3 -2.5 17.9 -3.1 26.0 -1.8" stroke="url(#calmCrestTint)" stroke-width="0.64" opacity="0.33" vector-effect="non-scaling-stroke"/><path d="M115.7 153.5c6.3 -1.9 13.6 -2.3 19.8 -1.3" stroke="url(#calmCrestDeep)" stroke-width="1.00" opacity="0.37" vector-effect="non-scaling-stroke"/><path d="M38.4 154.0c4.2 -1.2 9.0 -1.5 13.0 -0.9" stroke="url(#calmCrestTint)" stroke-width="0.87" opacity="0.27" vector-effect="non-scaling-stroke"/><path d="M111.9 88.8c2.1 -0.6 4.6 -0.8 6.6 -0.4" stroke="url(#calmCrestTint)" stroke-width="1.24" opacity="0.47" vector-effect="non-scaling-stroke"/><path d="M287.4 100.6c2.0 -0.6 4.4 -0.7 6.3 -0.4" stroke="url(#calmCrestTint)" stroke-width="0.72" opacity="0.60" vector-effect="non-scaling-stroke"/><path d="M195.0 165.0c8.3 -2.5 18.0 -3.1 26.1 -1.8" stroke="url(#calmCrestTint)" stroke-width="1.02" opacity="0.53" vector-effect="non-scaling-stroke"/><path d="M55.7 134.3c6.5 -1.9 13.9 -2.4 20.2 -1.4" stroke="url(#calmCrestDeep)" stroke-width="1.08" opacity="0.36" vector-effect="non-scaling-stroke"/><path d="M226.6 140.1c6.5 -1.9 14.0 -2.4 20.2 -1.4" stroke="url(#calmCrestTint)" stroke-width="0.93" opacity="0.54" vector-effect="non-scaling-stroke"/><path d="M302.6 160.4c4.2 -1.2 9.0 -1.5 13.0 -0.9" stroke="url(#calmCrestTint)" stroke-width="0.83" opacity="0.47" vector-effect="non-scaling-stroke"/><path d="M251.4 162.6c7.8 -2.3 16.7 -2.9 24.2 -1.6" stroke="url(#calmCrestTint)" stroke-width="0.60" opacity="0.53" vector-effect="non-scaling-stroke"/><path d="M353.0 137.5c9.4 -2.8 20.3 -3.5 29.4 -2.0" stroke="url(#calmCrestTint)" stroke-width="0.92" opacity="0.58" vector-effect="non-scaling-stroke"/><path d="M396.4 118.8c3.4 -1.0 7.4 -1.3 10.7 -0.7" stroke="url(#calmCrestDeep)" stroke-width="1.04" opacity="0.57" vector-effect="non-scaling-stroke"/><path d="M53.6 85.2c8.9 -2.7 19.3 -3.3 27.9 -1.9" stroke="url(#calmCrestTint)" stroke-width="1.12" opacity="0.45" vector-effect="non-scaling-stroke"/><path d="M43.7 162.8c8.5 -2.5 18.3 -3.1 26.6 -1.8" stroke="url(#calmCrestTint)" stroke-width="0.94" opacity="0.51" vector-effect="non-scaling-stroke"/><path d="M111.6 167.2c4.8 -1.4 10.3 -1.8 14.9 -1.0" stroke="url(#calmCrestTint)" stroke-width="1.20" opacity="0.50" vector-effect="non-scaling-stroke"/><path d="M56.5 90.8c3.8 -1.1 8.1 -1.4 11.8 -0.8" stroke="url(#calmCrestTint)" stroke-width="0.92" opacity="0.30" vector-effect="non-scaling-stroke"/><path d="M272.7 101.0c2.6 -0.8 5.6 -1.0 8.2 -0.6" stroke="url(#calmCrestDeep)" stroke-width="0.86" opacity="0.45" vector-effect="non-scaling-stroke"/><path d="M283.6 174.2c5.2 -1.5 11.2 -1.9 16.2 -1.1" stroke="url(#calmCrestTint)" stroke-width="1.08" opacity="0.35" vector-effect="non-scaling-stroke"/><path d="M336.5 163.0c8.6 -2.5 18.5 -3.2 26.8 -1.8" stroke="url(#calmCrestTint)" stroke-width="0.77" opacity="0.28" vector-effect="non-scaling-stroke"/><path d="M97.8 170.6c3.6 -1.1 7.7 -1.3 11.2 -0.8" stroke="url(#calmCrestTint)" stroke-width="1.24" opacity="0.51" vector-effect="non-scaling-stroke"/><path d="M236.3 158.3c5.8 -1.7 12.6 -2.2 18.3 -1.2" stroke="url(#calmCrestTint)" stroke-width="0.52" opacity="0.56" vector-effect="non-scaling-stroke"/><path d="M316.1 157.2c3.2 -0.9 6.8 -1.2 9.9 -0.7" stroke="url(#calmCrestDeep)" stroke-width="0.57" opacity="0.30" vector-effect="non-scaling-stroke"/><path d="M143.7 88.0c6.9 -2.0 14.8 -2.5 21.5 -1.5" stroke="url(#calmCrestTint)" stroke-width="0.92" opacity="0.49" vector-effect="non-scaling-stroke"/><path d="M322.8 115.1c9.0 -2.7 19.5 -3.3 28.2 -1.9" stroke="url(#calmCrestTint)" stroke-width="1.07" opacity="0.53" vector-effect="non-scaling-stroke"/><path d="M311.3 147.3c6.5 -1.9 14.0 -2.4 20.2 -1.4" stroke="url(#calmCrestTint)" stroke-width="0.62" opacity="0.46" vector-effect="non-scaling-stroke"/><path d="M264.5 119.7c4.2 -1.2 9.1 -1.5 13.1 -0.9" stroke="url(#calmCrestTint)" stroke-width="0.91" opacity="0.34" vector-effect="non-scaling-stroke"/><path d="M130.5 106.2c4.7 -1.4 10.1 -1.7 14.7 -1.0" stroke="url(#calmCrestDeep)" stroke-width="0.67" opacity="0.58" vector-effect="non-scaling-stroke"/><path d="M86.1 91.2c5.6 -1.7 12.0 -2.1 17.4 -1.2" stroke="url(#calmCrestTint)" stroke-width="1.18" opacity="0.47" vector-effect="non-scaling-stroke"/><path d="M226.6 160.2c6.1 -1.8 13.2 -2.3 19.2 -1.3" stroke="url(#calmCrestTint)" stroke-width="1.03" opacity="0.28" vector-effect="non-scaling-stroke"/><path d="M95.0 153.9c8.8 -2.6 19.0 -3.3 27.6 -1.9" stroke="url(#calmCrestTint)" stroke-width="0.79" opacity="0.42" vector-effect="non-scaling-stroke"/><path d="M147.1 121.1c4.1 -1.2 8.9 -1.5 12.9 -0.9" stroke="url(#calmCrestTint)" stroke-width="0.81" opacity="0.41" vector-effect="non-scaling-stroke"/><path d="M58.0 103.9c3.1 -0.9 6.7 -1.1 9.7 -0.7" stroke="url(#calmCrestDeep)" stroke-width="1.23" opacity="0.32" vector-effect="non-scaling-stroke"/><path d="M112.9 176.8c5.9 -1.7 12.7 -2.2 18.4 -1.2" stroke="url(#calmCrestTint)" stroke-width="1.08" opacity="0.45" vector-effect="non-scaling-stroke"/><path d="M305.8 149.9c8.3 -2.5 17.9 -3.1 25.9 -1.8" stroke="url(#calmCrestTint)" stroke-width="1.21" opacity="0.29" vector-effect="non-scaling-stroke"/><path d="M386.9 96.0c4.8 -1.4 10.4 -1.8 15.1 -1.0" stroke="url(#calmCrestTint)" stroke-width="0.97" opacity="0.34" vector-effect="non-scaling-stroke"/><path d="M126.9 102.7c4.7 -1.4 10.0 -1.7 14.5 -1.0" stroke="url(#calmCrestTint)" stroke-width="0.98" opacity="0.58" vector-effect="non-scaling-stroke"/></g>
+      </defs>
+      <g id="calmFar"><use href="#calmFarBits"/><use href="#calmFarBits" x="420"/></g>
+      <g id="calmNear"><use href="#calmNearBits"/><use href="#calmNearBits" x="420"/></g>
+    </svg>
+    <svg id="rowingWake" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round">
+      <defs>
+        <linearGradient id="rowingWakeFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#93edf8" stop-opacity="0"/><stop offset=".56" stop-color="#d7fcff" stop-opacity=".75"/><stop offset="1" stop-color="#f1feff"/></linearGradient>
+        <g id="rowingTrace">
+          <path d="M-56 2 Q-40 -1 -28 1 T2 0 M-45 10 Q-29 6 -14 7 T7 4 M-30 15 Q-15 12 0 13" stroke="url(#rowingWakeFade)" stroke-width="1.2"/>
+          <path d="M-26 4l-5 1 m-3 5l-7 0 m27-3l-4 0 m10 6l-5 1" stroke="#caeffb" stroke-width="1.05" opacity=".55"/>
+        </g>
+      </defs>
+      <use href="#rowingTrace" opacity="0"/><use href="#rowingTrace" opacity="0"/><use href="#rowingTrace" opacity="0"/>
+    </svg>
     <div id="waveShout"><small>ミズー一家</small><strong>ビッグウェーブだーー！！</strong></div>
     <div id="boatBox">
-      <div id="boatRock">
+      <div id="boatRock"><div id="strokeGlide">
         <div id="crewRow"></div>
-        <div id="hullWrap"><img id="hullImg" src="art/boats/hull-001p5m.webp" alt="ボート"><img id="hullFront" src="art/boats/hull-001p5m.webp" alt=""></div>
+        <div id="hullWrap"><svg id="deepWater" viewBox="0 0 679 203" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round">
+          <path d="M50 177 Q83 196 164 195 L508 195 Q586 194 637 157" stroke="#073d61" opacity=".31" stroke-width="9"/>
+          <path d="M35 170 Q56 186 101 190 T190 194 M247 195 Q303 198 356 195 M397 195 Q479 196 555 190 Q599 187 632 157" stroke="#e6fcff" opacity=".78" stroke-width="2.5"/>
+          <path d="M36 182 Q51 190 77 193 M110 198 Q135 201 149 198 M181 199 L255 198 M439 201 Q474 202 504 198 M528 198 Q574 196 592 186 M609 181 Q632 169 636 162" stroke="#b7f7ff" opacity=".74" stroke-width="2"/>
+        </svg><img id="hullImg" src="art/boats/hull-001p5m.webp" alt="ボート"><img id="hullFront" src="art/boats/hull-001p5m.webp" alt=""></div>
         <div id="soloBox">
           <svg class="soloSvg" id="soloFarOuter" viewBox="118 100 280 176" preserveAspectRatio="none"><defs><linearGradient id="woodR" x2="0" y2="1"><stop stop-color="#dfb294"/><stop offset="1" stop-color="#b58059"/></linearGradient><linearGradient id="woodP" x2="0" y2="1"><stop stop-color="#dfb294"/><stop offset="1" stop-color="#b58059"/></linearGradient></defs><g id="soloFarOuterG"></g></svg>
           <img id="soloHull" src="art/boats/hull-001p5m-slim.webp" alt="">
@@ -275,6 +338,8 @@
         </div>
       </div>
     </div>
+    </div><aside id="routeNext" aria-label="つぎの目印"><span class="routeEyebrow" aria-hidden="true">つぎの めじるし</span><span id="routeName"></span><span id="routeDistance"></span></aside>
+    <div id="routeToast" role="status" aria-live="polite"></div>
     <div id="sizeTag">ボート：1.5m</div>
   </div>
 
@@ -290,7 +355,7 @@
     </div>
   </div>
 
-  <button id="rowBtn">🚣 漕ぐ！</button>
+  <button id="rowBtn"><span aria-hidden="true">🚣</span> 漕ぐ！<span id="rowHoldHint" hidden>おしっぱなしでも こげるよ</span></button>
   <div id="magicPanel" hidden><button id="windBtn" type="button">追い風 ×4</button><button id="waveBtn" type="button" hidden>波のすべり台 ×12</button><span id="windNote"></span></div>
 
   <div id="crew">
@@ -313,6 +378,7 @@
 <div id="transfer">
   <div id="tfSeaBg"></div>
   <div id="tfStill"></div>
+  <div id="tfPortrait" aria-hidden="true"><div id="tfPortraitBackdrop"></div><img id="tfPortraitImg" alt=""></div>
   <div class="tfBoat" id="tfOld"><img class="tfCrew" id="tfOldMizu" src="art/crew/mizu-reach.webp" alt=""><div class="tfHullWrap"><img class="tfHull" id="tfOldHull" src="art/boats/hull-001p5m.webp" alt=""><img class="tfHullFront" id="tfOldFront" src="art/boats/hull-001p5m.webp" alt=""></div></div>
   <img id="tfHop" src="art/crew/mizu-reach.webp" alt="ミズー">
   <div class="tfBoat" id="tfNew"><div class="tfCrewRow"><div class="tfSeat"><div class="tfName" id="tfName">お兄ちゃん</div><img class="tfCrew" id="tfCrewImg" src="art/crew/niinii-reach.webp" alt=""></div><img class="tfCrew" id="tfNewMizu" src="art/crew/mizu-reach.webp" alt=""></div><div class="tfHullWrap"><img class="tfHull" id="tfNewHull" src="art/boats/hull-003m.webp" alt=""><img class="tfHullFront" id="tfNewFront" src="art/boats/hull-003m.webp" alt=""></div></div>
@@ -402,14 +468,14 @@ var STAGES = [
 // DOT作画の船体（ステージ順。全部マスト・帆・エンジンなしの漕ぎボート）
 var HULLS = [
   "art/boats/hull-001p5m.webp", "art/boats/hull-003m.webp", "art/boats/hull-007m.webp",
-  "art/boats/hull-018m.webp", "art/boats/hull-045m.webp", "art/boats/hull-110m.webp",
+  "art/boats/hull-018m.webp", "art/boats/hull-045m-sturdy.webp", "art/boats/hull-110m.webp",
   "art/boats/hull-250m.webp"
 ];
 // 座り位置（基準画像合わせ）: キャラは船体の上にそのまま描き、座った全身が船の内側に見える形にする。
 // 船体絵ごとに実測した「ベンチ座面の高さ」（船体表示高さに対する比率・船体上端からの深さ）に
 // キャラの尻が付くよう、スプライト内の尻位置から逆算して沈み量を決める。
-var HULL_DIMS = [[274,127], [434,129], [521,132], [575,171], [679,177], [806,185], [882,161]];
-var SEAT_FRAC = [0.37, 0.37, 0.37, 0.37, 0.38, 0.38, 0.38];
+var HULL_DIMS = [[274,127], [434,129], [521,132], [575,171], [679,203], [806,185], [882,161]];
+var SEAT_FRAC = [0.37, 0.37, 0.37, 0.37, 0.535, 0.38, 0.38];
 // キャラスプライトの実測値: 縦横比（高さ/幅）と、尻（座面に付く点）・足裏の縦位置（スプライト高さに対する比率）。
 var CREW_ASPECT = {mizu:420/393, niinii:421/403, mama:419/419, papa:434/429};
 var CREW_BUTT  = {mizu:0.82, niinii:0.82, mama:0.83, papa:0.82};
@@ -423,12 +489,14 @@ function hullDispH(st){
   return dispW(st) * HULL_DIMS[i][1] / HULL_DIMS[i][0];
 }
 function crewFigW(art, st){
-  var w = FIGH_FRAC * hullDispH(st) / CREW_ASPECT[art];
+  // 45m の深い船体に変更しても、人物・オールの表示倍率は元絵のまま。
+  var bodyRefH = stageIdxOf(st) === 4 ? dispW(st) * 177 / 679 : hullDispH(st);
+  var w = FIGH_FRAC * bodyRefH / CREW_ASPECT[art];
   return Math.max(26, Math.round(w));
 }
 // 座り位置の前後方向: 中央寄せの並びだと全員のお尻がベンチ板より少し船尾側に寄るため、
 // 船体絵ごとに実測したベンチ板の中心に合わせて並び全体を船首側へ寄せる量（船体表示幅に対する比率）。
-var SEAT_SHIFT_FRAC = [0.06, 0.10, 0.03, 0.055, 0.07, 0.05, 0.03];
+var SEAT_SHIFT_FRAC = [0.06, 0.10, 0.03, 0.055, 0.04, 0.05, 0.03];
 function seatShift(st){
   return Math.round(SEAT_SHIFT_FRAC[stageIdxOf(st)] * dispW(st));
 }
@@ -451,6 +519,75 @@ var SCENES = [
   "art/04-ocean.webp", "art/landmarks/fuji.webp", "art/landmarks/lighthouse.webp",
   "art/landmarks/tropical.webp", "art/landmarks/bridge.webp"
 ];
+// Short travel chapters supplement the original milestones. These are scenery and
+// signposts only; no bonuses, score thresholds, save fields or other progression.
+var VOYAGE=[
+  {at:100, label:"みなとの 灯台",scene:2},
+  {at:1000, label:"お兄ちゃんと 合流",scene:0},
+  {at:10000, label:"富士山の見える海",scene:1},
+  {at:50000, label:"海の道を ぬける"},
+  {at:100000, label:"灯台の岬・ママ合流",scene:2},
+  {at:150000, label:"岬を 過ぎる"},
+  {at:250000, label:"ひろい 青い海",scene:0},
+  {at:350000, label:"沖へ 出る"},
+  {at:500000, label:"南の島",scene:3},
+  {at:750000, label:"島かげを 過ぎる"},
+  {at:1000000, label:"海を わたる橋",scene:4},
+  {at:1500000, label:"橋を くぐった海"},
+  {at:2000000, label:"風がわたる 水平線"},
+  {at:2500000, label:"山を のぞむ入り江",scene:1},
+  {at:3000000, label:"山なみを ぬける"},
+  {at:3500000, label:"青い沖合"},
+  {at:4000000, label:"光る 海の道"},
+  {at:4500000, label:"パパの舟を さがす"},
+  {at:5000000, label:"パパと 合流",scene:0},
+  {at:8000000, label:"山かげの 海",scene:1},
+  {at:10000000, label:"10,000 km・大きな船"},
+  {at:16000000, label:"灯台の 岬",scene:2},
+  {at:20000000, label:"地球を はんぶん"},
+  {at:24000000, label:"南の 島々",scene:3},
+  {at:30000000, label:"残り 10,000 km"},
+  {at:32000000, label:"大きな橋の 海",scene:4},
+  {at:39000000, label:"世界一周まで あと少し"},
+  {at:40000000, label:"世界一周 ゴール"}
+];
+var routeIndex=-1,routeTimer=0;
+function voyageScene(dist){
+  var seg=0;
+  for(var i=0;i<VOYAGE.length&&dist>=VOYAGE[i].at;i++){
+    if(VOYAGE[i].scene!==undefined)seg=VOYAGE[i].scene;
+  }
+  return seg;
+}
+function resetVoyage(){
+  routeIndex=-1;clearTimeout(routeTimer);
+  var toast=document.getElementById("routeToast");toast.classList.remove("on");toast.textContent="";
+}
+function showVoyage(dist){
+  var i=0;
+  while(i<VOYAGE.length&&dist>=VOYAGE[i].at)i++;
+  var label=document.getElementById("routeName"),left=document.getElementById("routeDistance"),toast=document.getElementById("routeToast");
+  var next=VOYAGE[i],changed=routeIndex!==i;
+  if(changed){
+    label.textContent=next?next.label:"世界一周！";
+    if(routeIndex>=0 && i>routeIndex&&i<VOYAGE.length&&started){
+      toast.classList.remove("on");
+      var reached=VOYAGE[i-1];
+      // The original join is the main celebration. Do not overlay it as a second notification.
+      var joining=inputLocked&&(reached.at===1000||reached.at===100000||reached.at===5000000);
+      clearTimeout(routeTimer);
+      if(!joining){
+        toast.textContent=reached.label+"　•　"+fmtM(reached.at) + "！";
+        toast.classList.add("on");
+        routeTimer=setTimeout(function(){toast.classList.remove("on");},2400);
+      }
+    }
+    routeIndex=i;
+  }
+  var nextText=next?"あと "+fmtM(next.at-dist):"";
+  if(left.textContent!==nextText)left.textContent=nextText;
+}
+
 
 // 助っ人（合流しても自動では進まない。合流すると「自分が漕いだときに進む距離」が増える）
 // みんなで一緒に漕ぐから一漕ぎが遠くまで進む、という方式（ユーザー決定）
@@ -549,6 +686,7 @@ var waveCoastFx=[],waveCoastTimer=0;
 function clearWaveCoast(){
   clearTimeout(waveCoastTimer);waveCoastTimer=0;
   sea.classList.remove("waveCoast");
+  startCalmSea();
   waveCoastFx.forEach(function(a){a.cancel();});waveCoastFx=[];
 }
 function settleWave(){
@@ -587,6 +725,7 @@ function renderWind(){
   if(active==="wave"){if(waveCoastTimer)clearWaveCoast();sea.classList.add("waveOn");}
   else if(sea.classList.contains("waveOn"))settleWave();
   else if(S.dist>=GOAL&&waveCoastTimer)clearWaveCoast();
+  startCalmSea();
   windNote.textContent=active ? (BOAT_MAGIC[active].label+"：あと"+(S.windUntil-S.taps)+"漕ぎ") : (wait ? ("あと"+wait+"漕ぎでまた使える") : "まほうを選んで、こごう！");
 }
 function fmtM(m){
@@ -625,6 +764,15 @@ var lastStageAt = -1;
 var lastCrewKey = "";
 var lastSeg = -1;
 var bgFront = "A";
+var fitBoatTier = -1,fitBoatWidth=0;
+function fitLongBoat(){
+  if(fitBoatTier<5 || !fitBoatWidth)return;
+  // Scale the entire persistent boat group. Allow sway, forward coast and a minimum border.
+  var fit=Math.min(1,Math.max(.58,(sea.clientWidth-22)/fitBoatWidth));
+  boatBox.style.setProperty("--boat-fit",fit.toFixed(4));
+}
+if(typeof ResizeObserver==="function")new ResizeObserver(fitLongBoat).observe(sea);
+else window.addEventListener("resize",fitLongBoat);
 
 // ===== 家族漕ぎ絵 r06/r07 組み込み（2026-12-12） =====
 // 手前（ミズー・ママ）= r06 長いオール一体絵（手から金具を通って水まで一本）。
@@ -657,6 +805,8 @@ function famPoseGeom(f, pull){
 }
 // 後方の舷の輪郭。元の船体画像の不透明な上端を1%ずつ計測。
 var FAM_RIM_PROFILE = [null,[434,[41,41,39,37,35,33,31,29,28,27,26,24,23,22,21,20,19,18,18,17,16,16,15,15,14,14,14,14,13,13,13,13,13,13,13,13,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,15,15,15,16,16,17,17,17,18,18,19,19,20,20,20,21,22,22,23,24,24,25,26,27,15,6,6,6,6,8,11,11]],[521,[43,43,40,38,37,35,34,33,32,31,30,29,28,27,26,26,25,25,24,24,23,23,22,22,22,21,21,20,20,20,20,19,19,19,19,19,19,19,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,19,19,19,20,20,20,20,20,21,21,21,22,22,23,23,24,24,25,25,26,27,27,29,20,7,6,6,7,11,11]],[575,[49,49,45,41,38,36,34,32,31,29,28,27,26,25,25,24,23,23,23,23,22,22,22,22,22,22,22,22,22,21,21,21,21,21,21,21,21,21,21,21,21,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,23,23,23,22,23,23,23,23,22,23,23,23,23,23,23,23,23,24,24,24,25,25,26,26,28,29,22,7,7,6,7,11,11]],[679,[50,50,45,42,39,37,34,33,31,29,28,27,26,25,24,23,23,22,22,22,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,22,21,21,21,21,21,22,22,22,22,22,22,22,22,22,22,22,22,22,22,23,23,23,23,23,24,24,24,25,25,26,26,27,27,28,29,30,31,32,33,34,8,7,6,7,11,12]],[806,[54,53,47,43,40,37,35,32,31,29,28,27,26,25,24,24,24,24,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,25,25,25,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,25,25,25,26,27,27,28,28,29,30,31,32,26,7,6,6,10,11]],[882,[47,45,39,35,32,30,27,25,24,22,21,21,20,19,19,18,18,18,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,18,18,19,19,20,20,21,22,23,12,6,8,9]]];
+// 45mのみ新しい船の奥舷を1％ごとに再採寸。乗り換えと通常画面で共用。
+FAM_RIM_PROFILE[4] = [679,[54,54,47,43,39,36,34,32,31,29,28,27,26,25,25,24,24,23,23,23,22,22,22,22,22,22,22,22,22,22,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,22,22,21,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,23,23,23,24,24,25,25,26,27,28,29,30,32,31,11,9,8,8,10,15,42,42]];
 function famRimY(stageIndex, hullX, hullWidth) {
   var p = FAM_RIM_PROFILE[stageIndex];
   if(!p) return 2;
@@ -678,6 +828,13 @@ function famDrawShaft(f){
     '<path d="M' + g.gripX.toFixed(1) + ' ' + g.gripY.toFixed(1) + ' L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + '" stroke="#bd8b67" stroke-linecap="round" stroke-width="' + w2.toFixed(1) + '"/>' +
     '<path d="M' + (ex - w1).toFixed(1) + ' ' + (ey + 1).toFixed(1) + ' v-' + (w1 * 1.5).toFixed(1) + ' q0 -' + w1.toFixed(1) + ' ' + w1.toFixed(1) + ' -' + w1.toFixed(1) + ' q' + w1.toFixed(1) + ' 0 ' + w1.toFixed(1) + ' ' + w1.toFixed(1) + ' v' + (w1 * 1.5).toFixed(1) + '" fill="none" stroke="#483228" stroke-width="' + wk.toFixed(1) + '"/>';
 }
+// 45m：船体の手前の板で足元を隠す。手前の2人は手とオールを含むため、姿勢ごとにそこだけ開ける。
+var DEEP_CLIP = {
+  mizu: ["0 36%, 28% 36.8%, 32% 42%, 39% 44%, 62% 71%, 48% 100%", "0 38.8%, 29.8% 38.8%, 38.8% 47%, 47.5% 54.5%, 49.2% 56.8%, 46% 100%"],
+  mama: ["0 38.8%, 32% 38.8%, 33% 46%, 41% 46%, 59% 67%, 50% 100%", "0 37%, 32.8% 37%, 37.5% 41.2%, 44% 47%, 49.3% 53%, 47% 100%"],
+  niinii: ["0 64%, 100% 65%", "0 64%, 100% 65%"],
+  papa: ["0 70%, 100% 60%", "0 70%, 100% 63%"]
+};
 function famApplyPose(f, pull){
   f.geom = famPoseGeom(f, pull);
   var src = "art/crew/" + FAM_ART[f.art].base + (pull ? "-pull.webp" : "-reach.webp");
@@ -685,6 +842,7 @@ function famApplyPose(f, pull){
   f.img.style.width = f.geom.imgW + "px";
   f.img.style.left = f.geom.left + "px";
   f.img.style.bottom = f.geom.bottom + "px";
+  if(f.deep) f.img.style.clipPath = "polygon(0 0, " + DEEP_CLIP[f.art][pull ? 1 : 0] + (f.shaft ? "" : ", 100% 100%") + ", 100% 0)";
   famDrawShaft(f);
 }
 function buildCrewRow(st){
@@ -706,6 +864,7 @@ function buildCrewRow(st){
     var figW = widths[i];
     var figH = Math.round(figW * CREW_ASPECT[m.art]);
     var sink = seatSink(m.art, figW, st);
+    if(stageIdxOf(st) === 4 && m.art === "papa") sink -= 3;
     var seatLeft = rowLeft - 6 * i;
     for(var j = 0; j < i; j++) seatLeft += widths[j];
     var seat = document.createElement("div");
@@ -715,9 +874,18 @@ function buildCrewRow(st){
     seat.style.marginBottom = -sink + "px";
     if(i > 0) seat.style.marginLeft = "-6px";
     var f = {seat:seat, art:m.art, figW:figW, figH:figH, sink:sink, shaft:null, img:null, geom:null, hullRight:dispW(st) - seatLeft};
+    f.deep = stageIdxOf(st) === 4;
     if(FAM_ART[m.art].reach.grip){
       f.rimAnchorX = Math.min(famPoseGeom(f, false).gripX + figW * 0.9, f.hullRight - 4);
+      // にいにだけ、船首や隣の席ではなく手のすぐ先の奥舷に取付台を固定する。
+      if(f.art === "niinii" && !f.deep){
+        var gripX=famPoseGeom(f, false).gripX;
+        f.rimAnchorX=Math.min(gripX+Math.max(5.8,Math.min(12,f.figW*.18)),dispW(st)*.884-seatLeft);
+      }
+      // 船首の飾りから離し、伸ばした手より少し先の奥舷に金具を固定する。
+      if(f.deep) f.rimAnchorX = dispW(st) * (m.art === "papa" ? 0.912 : 0.527) - seatLeft;
       f.rimAnchorY = figH - sink + famRimY(stageIdxOf(st), seatLeft + f.rimAnchorX, dispW(st));
+      if(f.art==="niinii")f.rimAnchorY+=f.deep?.45:.85; // Take the socket one pixel into the painted rim.
       var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("class", "farShaft");
       svg.setAttribute("viewBox", "0 0 " + figW + " " + figH);
@@ -732,17 +900,331 @@ function buildCrewRow(st){
     crewRow.appendChild(seat);
     crewFigs[m.key] = f;
     famApplyPose(f, false);
+    initRowRig(f, stageIdxOf(st), seatLeft, dispW(st));
   });
   // 並び全体を船首側へ寄せて、お尻がベンチ板の真上に来るようにする（高さは seatSink のまま）
   crewRow.style.transform = "translateX(" + seatShift(st) + "px)";
 }
-var poseTimer = null;
-function setRowPose(pull){
-  for(var k in crewFigs) famApplyPose(crewFigs[k], pull);
-  if(pull){
-    if(poseTimer) clearTimeout(poseTimer);
-    poseTimer = setTimeout(function(){ setRowPose(false); }, 650);
+// A separate visual cadence: scoring still uses the original 140 ms hold ticks.
+// Rig the approved reach sprite as one continuous silhouette. The shaft and blade
+// are separate, held in a fixed lock. No alternating bitmap frames, fades or figure jumps.
+var ROW_NS="http://www.w3.org/2000/svg";
+var strokeGlide=document.getElementById("strokeGlide");
+var reducedRowMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+var ROW_RIG={
+  mizu:{hand:[.438,.412], waist:.535, shoulder:.32, trim:[[0,0],[1,0],[1,.443],[.469,.443],[.427,.439],[.406,.462],[.414,.573],[0,.573]], near:true},
+  mama:{hand:[.469,.414], waist:.545, shoulder:.32, trim:[[0,0],[1,0],[1,.437],[.489,.437],[.461,.439],[.420,.475],[.396,.566],[0,.566]], near:true},
+  niinii:{hand:[.944,.476], waist:.625, shoulder:.375},
+  papa:{hand:[.941,.525], waist:.677, shoulder:.392}
+};
+function rowMix(a,b,t){return a+(b-a)*t;}
+function rowEase(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
+function rowCurve(p,times,values){
+  for(var i=1;i<times.length;i++) if(p<=times[i]) return rowMix(values[i-1],values[i],rowEase((p-times[i-1])/(times[i]-times[i-1])));
+  return values[values.length-1];
+}
+function rowSvg(el, attrs){
+  var n=document.createElementNS(ROW_NS,el);
+  Object.keys(attrs).forEach(function(k){n.setAttribute(k,attrs[k]);});
+  return n;
+}
+function initRowRig(f,stage,seatLeft,boatW){
+  var g=f.geom, r=ROW_RIG[f.art];
+  var top=f.figH-g.bottom-g.imgH;
+  // The canvas has a left and top gutter for flexing the torso while the pelvis and legs stay fixed.
+  var pad=Math.ceil(f.figH*.24);
+  var sw=Math.ceil(g.imgW*2),sh=Math.ceil(g.imgH*2);
+  var c=document.createElement("canvas");
+  c.className="rowingCanvas";
+  c.width=sw+pad*4;c.height=sh+pad*4;
+  c.style.width=c.width/2+"px";c.style.height=c.height/2+"px";
+  c.style.left=(g.left-pad)+"px";c.style.top=(top-pad)+"px";
+  c.style.display="none";c.setAttribute("aria-hidden","true");
+  var ctx=c.getContext("2d");
+  if(!ctx)return;
+  var cache=document.createElement("canvas");cache.width=sw;cache.height=sh;
+  var cx=cache.getContext("2d");
+  if(!cx)return;
+  var hx=g.left+r.hand[0]*g.imgW,hy=top+r.hand[1]*g.imgH;
+  var lx=f.rimAnchorX,ly=f.rimAnchorY;
+  if(r.near){
+    // Near oarlocks sit on the front wood rather than float in front of the seat.
+    lx=hx+f.figH*.106;
+    ly=f.figH-f.sink+hullDispH(STAGES[stage])*(stage===4?.341:.361);
+    ly=Math.max(hy+f.figH*.098,ly);
   }
+  var dx=lx-hx,dy=ly-hy;
+  var a0=Math.atan2(dy,dx),back=r.near?.31:-.34;
+  var grip=Math.hypot(dx,dy);
+  var svg=rowSvg("svg",{class:"rowingOar",viewBox:"0 0 "+f.figW+" "+f.figH,"aria-hidden":"true"});
+  svg.style.display="none";
+  var brother=f.art==="niinii";
+  var lock=rowSvg("g",{transform:"translate("+lx+" "+ly+")"});
+  if(brother){
+    // Small flush bracket: the feet of the oarlock sit on the wood, not in mid-air.
+    lock.appendChild(rowSvg("path",{d:"M-3.4 .8h6.8l.5 1.7h-7.8z",fill:"#836040",stroke:"#523520","stroke-width":".65"}));
+    lock.appendChild(rowSvg("path",{d:"M-1.85 2.25h3.7",stroke:"#ddb78a","stroke-width":".57","stroke-linecap":"round"}));
+  }
+  lock.appendChild(rowSvg("path",{d:"M-2.9 1.2 v-2.6 a2.9 2.9 0 0 1 5.8 0 v2.6",fill:"none",stroke:"#4e3022","stroke-width":"2.4","stroke-linecap":"round"}));
+  lock.appendChild(rowSvg("path",{d:"M-2.75 -2 q2.75 -3.6 5.5 0",fill:"none",stroke:"#d5a777","stroke-width":"1.1","stroke-linecap":"round"}));
+  var a=rowSvg("path",{fill:"none",stroke:"#6a432d","stroke-width":"2.7","stroke-linecap":"round"});
+  var b=rowSvg("path",{fill:"none",stroke:"#cf9c67","stroke-width":"1.45","stroke-linecap":"round"});
+  var blade=null, wet=null;
+  if(r.near){
+    var radius=Math.min(f.figH*1.36,boatW*.236);
+    blade=rowSvg("g",{});
+    blade.appendChild(rowSvg("path",{d:"M0 -.8 C7 -1.6 8 -4.35 18 -4.8 C28 -5.45 31 -3.6 31.4 0 C31.0 3.8 28 5.3 18 4.8 C8 4.2 7 1.6 0 .8 Z",fill:"#d8a36f",stroke:"#704829","stroke-width":".95"}));
+    blade.appendChild(rowSvg("path",{d:"M4 -.35 Q15 -4 28 -2.6 M8 1 Q20 3 27 1.3",fill:"none",stroke:"#e9bb87","stroke-width":".64","stroke-linecap":"round"}));
+    wet=rowSvg("ellipse",{rx:"9",ry:"2.1",fill:"none",stroke:"#d5fafe","stroke-width":".9",opacity:"0"});
+    svg.appendChild(wet);
+  }
+  svg.appendChild(a);svg.appendChild(b);if(blade)svg.appendChild(blade);svg.appendChild(lock);
+  f.seat.appendChild(svg);f.seat.appendChild(c);
+  f.rig={cfg:r,brother:brother,c:c,ctx:ctx,src:cache,sw:sw,sh:sh,pad:pad*2,x:hx,y:hy,lx:lx,ly:ly,grip:grip,a0:a0,back:back,svg:svg,a:a,b:b,blade:blade,wet:wet,radius:radius,waterY:f.figH-f.sink+hullDispH(STAGES[stage])*.955,ready:false,on:false};
+  function bake(){
+    if(f.rig.ready||!f.img.naturalWidth) return;
+    function poly(points){
+      cx.beginPath();points.forEach(function(pt,i){cx[i?"lineTo":"moveTo"](pt[0]*sw,pt[1]*sh);});
+      cx.closePath();cx.clip();
+    }
+    if(r.trim)poly(r.trim);
+    if(f.deep){
+      var m=DEEP_CLIP[f.art][0].replace(/%/g,"").split(",").map(function(p){
+        return p.trim().split(" ").map(function(v){return Number(v)/100;});
+      });
+      poly([[0,0]].concat(m,r.near?[[1,1],[1,0]]:[[1,0]]));
+    }
+    cx.drawImage(f.img,0,0,sw,sh);f.rig.ready=true;if(!rowFrame)paintRowRig(f,0,0,0);
+  }
+  f.img.addEventListener("load",bake,{once:true});
+  if(f.img.complete)bake();
+}
+function paintRowRig(f,pull,lift,wetProgress){
+  var r=f.rig;if(!r || !r.ready)return;
+  if(!r.on){
+    r.on=true;
+    r.c.style.display="";r.svg.style.display="";
+    f.img.style.visibility="hidden";if(f.shaft) f.shaft.style.visibility="hidden";
+  }
+  var a=r.a0-r.back*pull;
+  // Feather the blade only during recovery, while the inside handle follows the same straight shaft.
+  if(r.cfg.near)a=Math.max(.61,a-.07*lift+.12*Math.sin(Math.PI*pull));
+  else a+=.075*lift;
+  var cos=Math.cos(a),sin=Math.sin(a);
+  var length=r.grip*(r.cfg.near?1+.29*pull:1+.13*pull);
+  var hx=r.lx-length*cos,hy=r.ly-length*sin;
+  if(r.brother){
+    // A small draw-in towards his body instead of swinging the palm upwards on the old long lever.
+    // This remains exactly the same control point in both the hand deformation and the shaft.
+    hx=r.x-f.figH*.095*pull;
+    hy=r.y+f.figH*(.026*pull-.027*lift);
+  }
+  var d="M"+hx.toFixed(2)+" "+hy.toFixed(2)+" L"+r.lx.toFixed(2)+" "+r.ly.toFixed(2);
+  if(r.brother){
+    var toMountX=r.lx-hx,toMountY=r.ly-hy,past=2.4/(Math.hypot(toMountX,toMountY)||1);
+    // A single continuous pole crosses inside the metal collar, then disappears on the far side.
+    d+=" L"+(r.lx+past*toMountX).toFixed(2)+" "+(r.ly+past*toMountY).toFixed(2);
+  }
+  if(r.cfg.near){
+    var bladeScale=Math.min(1.08,r.radius/53);
+    var wantY=r.waterY+10-10*lift;
+    var neck=Math.max(r.radius*.67,(wantY-r.ly)/sin-26*bladeScale);
+    neck=Math.min(neck,r.radius*.81);
+    var tx=r.lx+cos*neck,ty=r.ly+sin*neck;
+    d+=" L"+tx.toFixed(2)+" "+ty.toFixed(2);
+    r.blade.setAttribute("transform","translate("+tx+" "+ty+") rotate("+(a*180/Math.PI)+") scale("+bladeScale+" "+(1-.48*lift)+")");
+    var wetX=tx+cos*24*bladeScale,wetY=ty+sin*24*bladeScale;
+    r.wet.setAttribute("cx",wetX);r.wet.setAttribute("cy",wetY+1.6);
+    r.wet.setAttribute("rx",6+wetProgress*8);r.wet.setAttribute("opacity",Math.max(0,Math.min(.64,wetProgress*3,(1-wetProgress)*3)).toFixed(3));
+  }
+  r.a.setAttribute("d",d);r.b.setAttribute("d",d);
+  var dx=hx-r.x,dy=hy-r.y, cfg=r.cfg, ctx=r.ctx,w=r.sw,h=r.sh,p=r.pad;
+  function wristWeight(y){
+    return y<=cfg.hand[1] ? rowMix(.2,1,rowEase((y-cfg.shoulder+.13)/(cfg.hand[1]-cfg.shoulder+.13))) : 1-rowEase((y-cfg.hand[1])/(cfg.waist-cfg.hand[1]));
+  }
+  function vert(y){return Math.round(p+y*h+dy*2*wristWeight(y)*(r.brother?1:.76));}
+  ctx.clearRect(0,0,r.c.width,r.c.height);
+  // Thin, non-overlapping image bands maintain a single alpha edge and the original face.
+  // The hand is carried farther than the shoulder; all rows below the waist are stationary.
+  for(var sy=0;sy<h;sy+=3){
+    var next=Math.min(h,sy+3),n=(sy+next)/(2*h),sw=wristWeight(n);
+    var xw=1+dx*2/w*sw*(cfg.near?.63:.39);
+    var x=p+dx*2*sw-cfg.hand[0]*w*(xw-1);
+    var yy=vert(sy/h),yn=vert(next/h);
+    if(yn>yy)ctx.drawImage(r.src,0,sy,w,next-sy,x,yy,w*xw,yn-yy);
+  }
+}
+var rowFrame=0,strokeStart=null,strokeQueued=false;
+// Composites only the water from the active, existing scene. The CSS scenery
+// layer is untouched. Each depth travels monotonically aft, with its own speed;
+// a small vertical ripple warps the existing painted wave crests.
+var seaSurface=document.getElementById("seaSurface");
+var surfCtx=seaSurface.getContext("2d",{alpha:true});
+var surfFocusX=[.5,.5,.22,.31,.32];
+var surfWaterLine=[.322,.520,.525,.523,.520]; // first fully wet row of each supplied landscape
+var surfImage=null,surfScene=-1,surfEpoch=0,surfReadyAt=0,surfPaintAt=-Infinity;
+var surfTravel=[0,0,0],surfPhase=0,surfView=null,surfContextLost=false;
+function prepareSurface(scene){
+  if(scene===surfScene || !surfCtx)return;
+  var hadScene=surfScene>=0,epoch=++surfEpoch;
+  surfScene=scene;surfReadyAt=performance.now()+(hadScene?1235:0);surfImage=null;surfView=null;
+  sea.classList.remove("paintReady");
+  var image=new Image();image.onload=function(){
+    if(surfEpoch===epoch){surfImage=image;surfView=null;startCalmSea();}
+  };
+  image.src=SCENES[scene];
+}
+function coastEase(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
+function waterTileOffset(n,w){return ((n%(2*w))+(2*w))%(2*w);}
+function waterBand(ctx,im,period,cover,initial,srcY,srcH,dstY,dstH,viewW){
+  // Mirror the travelling water at the seam to keep a single, continuous
+  // texture. Every crest still moves left on screen, including the mirrored tile.
+  var p=waterTileOffset(initial,period),x=0;
+  for(var i=0;i<4 && x<viewW-.02;i++){
+    var flip=p>=period,k=flip?p-period:p;
+    var n=Math.min(viewW-x,period-k);
+    if(n<.0001){p=flip?0:period;continue;}
+    if(flip){
+      ctx.save();ctx.translate(x+n,dstY);ctx.scale(-1,1);
+      ctx.drawImage(im,Math.max(0,(period-k-n)/cover),srcY,n/cover,srcH,0,0,n,dstH);ctx.restore();
+    }else ctx.drawImage(im,k/cover,srcY,n/cover,srcH,x,dstY,n,dstH);
+    x+=n;p=flip?0:period;
+  }
+}
+function paintSeaSurface(now){
+  if(!surfCtx||surfContextLost||!surfImage||now<surfReadyAt||now-surfPaintAt<31)return; // at most ~30fps
+  var w=sea.clientWidth,h=sea.clientHeight,im=surfImage;
+  if(!w||!h||!im.naturalWidth)return;
+  if(!surfView||surfView.w!==w||surfView.h!==h){
+    var cover=Math.max(w/im.naturalWidth,h/im.naturalHeight),period=im.naturalWidth*cover;
+    var x=(w-period)*surfFocusX[surfScene],y=(h-im.naturalHeight*cover)*.32;
+    surfView={w:w,h:h,cover:cover,period:period,x:x,y:y,line:y+surfWaterLine[surfScene]*im.naturalHeight*cover};
+    seaSurface.width=Math.max(1,Math.round(w));seaSurface.height=Math.max(1,Math.round(h));
+    surfCtx.imageSmoothingEnabled=true;
+  }
+  var v=surfView,ctx=surfCtx;
+  surfPaintAt=now;
+  ctx.clearRect(0,0,w,h);
+  var from=Math.max(0,Math.floor(v.line)),depth=Math.max(1,h-from),ceil=im.naturalHeight-1;
+  // Texture stays continuous down the image. Blend across the two depth
+  // handoffs instead of separating it into visible straight strips.
+  for(var j=from;j<h;j+=4){
+    var span=Math.min(4,h-j),d=(j+span*.5-from)/depth;
+    var shoreFade=coastEase((j-from)/Math.max(12,depth*.081));
+    if(shoreFade<.006)continue;
+    var phase=surfPhase+(d*11);
+    var sway=(.34+2.7*d)*Math.sin(phase*1.32)+(.12+1.15*d)*Math.sin(phase*2.05+.66);
+    var rise=(.21+1.78*d)*Math.sin(phase*1.29)+(.06+.72*d)*Math.sin(phase*2.07+.44);
+    var srcY=Math.min(ceil-.1,Math.max(surfWaterLine[surfScene]*im.naturalHeight, (j-v.y+rise)/v.cover));
+    var srcH=Math.min(im.naturalHeight-srcY,span/v.cover);
+    var nearMix=coastEase((d-.50)/.24),midMix=coastEase((d-.15)/.22);
+    var b=nearMix>0?1:0,t=nearMix>0?nearMix:midMix;
+    var alpha=shoreFade*(.94+.06*d);
+    if(t<.998){ctx.globalAlpha=alpha;waterBand(ctx,im,v.period,v.cover,-v.x+surfTravel[b]+sway,srcY,srcH,j,span,w);}
+    if(t>.002){ctx.globalAlpha=alpha*t;waterBand(ctx,im,v.period,v.cover,-v.x+surfTravel[b+1]+sway,srcY,srcH,j,span,w);}
+  }
+  ctx.globalAlpha=1;
+  sea.classList.add("paintReady");
+}
+seaSurface.addEventListener("contextlost",function(e){e.preventDefault();surfContextLost=true;sea.classList.remove("paintReady");});
+seaSurface.addEventListener("contextrestored",function(){surfContextLost=false;surfView=null;startCalmSea();});
+
+// Wind and the stronger existing magic wave keep their own effects.
+// Speed eases towards each pull; position only ever advances left, even as the ship settles.
+var calmFar=document.getElementById("calmFar"),calmNear=document.getElementById("calmNear");
+var calmWake=Array.from(document.querySelectorAll("#rowingWake>use"));
+var calmFlows=[0,0],calmSpeed=1.6,calmPower=0,calmFrame=0,calmLast=null;
+var calmTraces=[],calmWakeMade=false;
+function canCalmSea(){
+  return started&&!document.hidden&&!reducedRowMotion.matches&&!goalFlow&&
+    !sea.classList.contains("waveOn")&&!sea.classList.contains("waveCoast")&&!inputLocked;
+}
+function startCalmSea(){
+  if(!calmFrame&&canCalmSea()){sea.classList.add("movingSea");calmFrame=requestAnimationFrame(drawCalmSea);}
+}
+function drawCalmSea(now){
+  calmFrame=0;
+  if(!canCalmSea()){
+    calmLast=null;calmSpeed=1.6;calmPower=0;calmTraces=[];
+    sea.classList.remove("movingSea");
+    calmWake.forEach(function(el){el.setAttribute("opacity","0");});
+    return;
+  }
+  var dt=calmLast===null?0:Math.min(.045,Math.max(0,(now-calmLast)/1000));calmLast=now;
+  var target=1.6+(holdPointer!==null?26:0)+94*calmPower;
+  calmSpeed+=(target-calmSpeed)*(1-Math.exp(-dt*5.7));
+  calmFlows[0]+=calmSpeed*.47*dt;calmFlows[1]+=calmSpeed*dt;
+  surfPhase+=dt*(1.3+calmSpeed*.013);
+  surfTravel[0]+=calmSpeed*.12*dt;surfTravel[1]+=calmSpeed*.45*dt;surfTravel[2]+=calmSpeed*dt;
+  paintSeaSurface(now);
+  if(!sea.classList.contains("paintReady")){
+    calmFar.setAttribute("transform","translate("+(-(calmFlows[0]%420)).toFixed(2)+" 0)");
+    calmNear.setAttribute("transform","translate("+(-(calmFlows[1]%420)).toFixed(2)+" 0)");
+  }
+  var w=sea.clientWidth;
+  for(var i=0;i<calmWake.length;i++){
+    var wake=calmTraces[i],el=calmWake[i],life=wake?(now-wake.t)/1120:2;
+    if(life>=1){el.setAttribute("opacity","0");continue;}
+    var x=wake.x-(calmFlows[1]-wake.flow)*w/420-life*9,y=wake.y+life*9;
+    var alpha=.74*rowEase(life/.17)*(1-rowEase(life));
+    el.setAttribute("opacity",alpha.toFixed(3));
+    el.setAttribute("transform","translate("+x.toFixed(2)+" "+y.toFixed(2)+") scale("+
+      rowMix(.74,1.26,life).toFixed(2)+" "+rowMix(.58,1.19,life).toFixed(2)+")");
+  }
+  calmFrame=requestAnimationFrame(drawCalmSea);
+}
+function dropCalmWake(now){
+  var h=(soloActive?document.getElementById("soloHull"):hullImg).getBoundingClientRect(),s=sea.getBoundingClientRect();
+  calmTraces.unshift({x:h.left-s.left+h.width*.105,y:h.top-s.top+h.height*.88,t:now,flow:calmFlows[1]});
+  calmTraces=calmTraces.slice(0,calmWake.length);
+}
+
+var ROW_CYCLE=840;
+function queueStroke(){
+  if(reducedRowMotion.matches)return;
+  if(strokeStart===null){strokeStart=performance.now();calmWakeMade=false;}
+  else strokeQueued=true; // At most one additional complete gesture; never restart the active one.
+  if(!rowFrame)rowFrame=requestAnimationFrame(drawRowFlow);
+}
+function resetStroke(){
+  if(rowFrame)cancelAnimationFrame(rowFrame);
+  rowFrame=0;strokeStart=null;strokeQueued=false;
+  strokeGlide.style.transform="";
+  calmPower=0;
+  if(soloActive)paintSoloFlow(0,0,0);
+  else Object.values(crewFigs).forEach(function(f){paintRowRig(f,0,0,0);});
+}
+function drawRowFlow(now){
+  rowFrame=0;
+  if(inputLocked || goalFlow || document.hidden || reducedRowMotion.matches){resetStroke();return;}
+  if(strokeStart===null)return;
+  var elapsed=Math.max(0,now-strokeStart);
+  if(elapsed>=ROW_CYCLE){
+    calmWakeMade=false;
+    if(holdPointer!==null||strokeQueued){strokeStart=now-(elapsed%ROW_CYCLE);strokeQueued=false;}
+    else {resetStroke();return;}
+  }
+  var q=(now-strokeStart)/ROW_CYCLE;
+  var pull=rowCurve(q,[0,.14,.49,.57,1],[0,0,1,1,0]);
+  var lift=rowCurve(q,[0,.16,.52,.73,1],[0,0,0,1,0]);
+  var wet=q>.115&&q<.56?(q-.115)/.445:0;
+  calmPower=rowCurve(q,[0,.13,.31,.48,.76,1],[0,0,1,.72,.14,0]);
+  if(calmPower>.63&&!calmWakeMade&&canCalmSea()){
+    calmWakeMade=true;dropCalmWake(now);
+  }
+  if(soloActive)paintSoloFlow(pull,lift,wet);
+  else Object.values(crewFigs).forEach(function(f){paintRowRig(f,pull,lift,wet);});
+  // Only the adopted 45m boat carries the larger push through the whole vessel.
+  // Catch, forward glide on the drive, then settle before the next stroke. The oar
+  // pivots and riders travel with the hull; no separate camera/pitch animation.
+  var drift=rowCurve(q,[0,.12,.53,1],[0,0,4.1,0]),rise=0;
+  if(boatBox.classList.contains("deep45")){
+    var widthFactor=window.innerWidth<330?.62:1;
+    drift=widthFactor*rowCurve(q,[0,.13,.51,.61,1],[0,-1.05,10.8,9.9,0]);
+    rise=rowCurve(q,[0,.14,.47,.67,1],[0,.2,.9,-1.35,0]);
+  }
+  strokeGlide.style.transform="translate3d("+drift.toFixed(2)+"px,"+rise.toFixed(2)+"px,0)";
+  rowFrame=requestAnimationFrame(drawRowFlow);
 }
 
 
@@ -799,69 +1281,43 @@ function setSoloPose(pull){
   soloG.near.innerHTML = st.near;
 }
 
-var soloStart = null, soloLastTap = null, soloFrame = 0, soloCatch = false;
-var reducedRowMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 var wetOar = document.getElementById("soloWet");
-function moveSoloPath(group, from, to, bladeAngle){
+function moveSoloPath(group, from, to, bladeAngle, lift){
   var lines=group.querySelectorAll(":scope > path");
   for(var i=0;i<3;i++){
     var y=i===2 ? -.45 : 0;
     lines[i].setAttribute("d","M"+from[0]+" "+(from[1]+y)+" L"+to[0]+" "+(to[1]+y));
   }
-  if(bladeAngle!=null) group.querySelector("g").setAttribute("transform","translate("+to.join(" ")+") rotate("+bladeAngle+")");
+  group.querySelector("g").setAttribute("transform","translate("+to.join(" ")+") rotate("+bladeAngle+") scale(1 "+(1-.24*lift)+")");
 }
-function drawSoloStroke(now){
-  soloFrame=0;
-  if(!soloActive){ soloStart=null; soloLastTap=null; return; }
-  if(soloStart===null){ soloStart=now; soloCatch=false; }
-  var phase=Math.min(1,(now-soloStart)/760);
-  var pullT=phase<.12 ? 0 : (phase<.51 ? (phase-.12)/.39 : Math.max(0,(1-phase)/.49));
-  var k=pullT*pullT*(3-2*pullT);
-  setSoloPose(k>=.50);
-  var lift=(phase<.12 ? 4*(1-phase/.12) : phase>.55 ? Math.sin((phase-.55)/.45*Math.PI)*8 : 0);
+function paintSoloFlow(k,lift,wet){
+  if(soloPose!=="reach")setSoloPose(false);
+  // No whole-sprite replacement. Small rotation pivots the original seated pose at the hips;
+  // the bow, face, feet and both oarlocks keep the same layer order.
+  soloFig.style.transform="rotate("+(1.59-7.2*k+.8*lift)+"deg) skewX("+(-3.2*k)+"deg)";
   function oar(cx,cy,r,a0,a1,g0,g1,outer,inner){
-    var deg=a0+(a1-a0)*k, rad=deg*Math.PI/180;
-    var dx=Math.cos(rad),dy=Math.sin(rad);
-    var tip=[cx+r*dx,cy+r*dy-lift];
-    var grip=g0+(g1-g0)*k;
-    moveSoloPath(outer,[cx,cy],tip,Math.atan2(tip[1]-cy,tip[0]-cx)*180/Math.PI);
+    var rad=rowMix(a0,a1,k)*Math.PI/180;
+    var dx=Math.cos(rad),dy=Math.sin(rad),axisY=r*dy-lift*7;
+    var tip=[cx+r*dx,cy+axisY],grip=rowMix(g0,g1,k);
+    moveSoloPath(outer,[cx,cy],tip,Math.atan2(axisY,r*dx)*180/Math.PI,lift);
     var off=inner===outer ? 3 : 0;
     var lines=inner.querySelectorAll(":scope > path");
     for(var i=0;i<3;i++){
       var y=i===2 ? -.45 : 0;
-      lines[off+i].setAttribute("d","M"+(cx-grip*dx)+" "+(cy-grip*dy+lift*grip/r+y)+" L"+cx+" "+(cy+y));
+      lines[off+i].setAttribute("d","M"+(cx-grip*dx)+" "+(cy-axisY*grip/r+y)+" L"+cx+" "+(cy+y));
     }
     return tip;
   }
   var near=oar(205,208,52,127.3,95.64,21.66,21.22,soloG.near,soloG.near);
-  var far=oar(298,190,64,8.94,11.99,41.16,57.27,soloG.farOuter,soloG.farInner);
-  if(!soloCatch && phase>=.12 && phase<.55){
-    soloCatch=true;
-    boatRock.classList.remove("surge");
-    void boatRock.offsetWidth;
-    boatRock.classList.add("surge");
-  }
-  var opacity=phase>.12 && phase<.59 ? Math.min(1,(phase-.12)*18,(.59-phase)*12) : 0;
+  var far=oar(298,190,64,8.94,11.99,41.16,47.0,soloG.farOuter,soloG.farInner);
+  var opacity=Math.max(0,Math.min(.8,wet*5,(1-wet)*5));
   [[near,1],[far,.4]].forEach(function(pair,i){
-    var ring=wetOar.children[i], tip=pair[0];
-    ring.setAttribute("cx",tip[0]); ring.setAttribute("cy",tip[1]+3);
-    ring.setAttribute("rx",4+Math.max(0,phase-.12)*20);
-    ring.setAttribute("opacity", Math.max(0,opacity*pair[1]).toFixed(3));
+    var ring=wetOar.children[i],tip=pair[0];
+    ring.setAttribute("cx",tip[0]);ring.setAttribute("cy",tip[1]+3);
+    ring.setAttribute("rx",4+wet*10);ring.setAttribute("opacity",(opacity*pair[1]).toFixed(3));
   });
-  if(phase<1) soloFrame=requestAnimationFrame(drawSoloStroke);
-  else if(holdTimer && now-soloLastTap<190){soloStart=null;soloFrame=requestAnimationFrame(drawSoloStroke);}
-  else {soloStart=null;soloLastTap=null;soloPose=null;setSoloPose(false);}
 }
-function startSoloStroke(){
-  if(reducedRowMotion.matches){ setSoloPose(!soloPose || soloPose==="reach"); return; }
-  soloLastTap=performance.now();
-  if(!soloFrame) soloFrame=requestAnimationFrame(drawSoloStroke);
-}
-function cancelSoloStroke(){
-  if(soloFrame) cancelAnimationFrame(soloFrame);
-  soloFrame=0;soloStart=null;soloLastTap=null;soloPose=null;
-  Array.from(wetOar.children).forEach(function(el){el.setAttribute("opacity",0);});
-}
+
 
 function say(html){
   bubble.classList.add("hide");
@@ -882,30 +1338,42 @@ function render(){
     lastStageAt = st.at;
     boatBox.style.width = dispW(st) + "px";
     hullImg.src = HULLS[stageIdxOf(st)];
+    fitBoatTier=stageIdxOf(st);fitBoatWidth=dispW(st);
+    boatBox.classList.toggle("longFit",fitBoatTier>=5);
+    fitLongBoat();
+    boatBox.classList.toggle("deep45",fitBoatTier === 4);
+    sea.classList.toggle("calmSea45",stageIdxOf(st) === 4);
     lastCrewKey = ""; // 船が変わったら座り直す
   }
   // ステージ0（1人乗り）だけ採用版コンポジットに切り替える。通常の座り描画は隠すだけで壊さない。
   var isSolo = stageIdxOf(st) === 0;
   if(isSolo !== soloActive){
-    cancelSoloStroke();
+    soloFig.style.transform = "";
     soloActive = isSolo;
     soloBox.classList.toggle("on", isSolo);
     crewRow.style.display = isSolo ? "none" : "";
     hullWrap.style.display = isSolo ? "none" : "";
     if(isSolo){ soloPose = null; setSoloPose(false); }
   }
+  startCalmSea();
   var crewKey = st.at + "|" + S.crew.join(",");
   if(crewKey !== lastCrewKey){
     lastCrewKey = crewKey;
     buildCrewRow(st);
   }
   // 遠景（目印）の切り替え：距離の区間ごと
-  var seg = Math.min(SCENES.length - 1, Math.floor(S.dist / 8000000));
+  var seg=voyageScene(S.dist);
+  showVoyage(S.dist);
+  var firstHint=S.laps===1&&S.taps<8;
+  rowBtn.classList.toggle("withFirstHint",firstHint);
+  document.getElementById("rowHoldHint").hidden=!firstHint;
   if(seg !== lastSeg){
     lastSeg = seg;
+    prepareSurface(seg);
     var showEl = bgFront === "A" ? seaBgB : seaBgA;
     var hideEl = bgFront === "A" ? seaBgA : seaBgB;
     showEl.style.backgroundImage = "url(\"" + SCENES[seg] + "\")";
+    showEl.style.backgroundPosition = ["50% 32%","50% 32%","22% 32%","31% 32%","32% 32%"][seg];
     showEl.style.opacity = "1";
     hideEl.style.opacity = "0";
     bgFront = bgFront === "A" ? "B" : "A";
@@ -925,6 +1393,28 @@ function render(){
 // にいにの初回横付けはDOT作画の専用イラスト（06-transfer）で見せる。ママ・パパは船体＋漕ぎ姿を重ねる従来演出。
 var inputLocked = false; // 乗り換え演出中は漕ぐ操作を受け付けない
 var transferEl = document.getElementById("transfer");
+var portraitImg=document.getElementById("tfPortraitImg");
+var portraitBg=document.getElementById("tfPortraitBackdrop");
+var FAMILY_PORTRAITS={mateMama:"art/06-transfer-mama.webp",matePapa:"art/06-transfer-papa-r03.webp"};
+var portraitSequence=0;
+function playTransferPortrait(c){
+  var url=FAMILY_PORTRAITS[c.id],seq=++portraitSequence,began=performance.now();
+  transferEl.classList.remove("portraitOn","portraitFade");
+  if(!url)return;
+  var off=function(){
+    if(portraitSequence===seq && transferEl.classList.contains("portraitOn"))transferEl.classList.add("portraitFade");
+  };
+  var show=function(){
+    if(seq!==portraitSequence || !transferEl.classList.contains("on") || performance.now()-began>510 || !portraitImg.naturalWidth)return;
+    portraitBg.style.backgroundImage="url("+portraitImg.src+")";
+    transferEl.classList.add("portraitOn");
+  };
+  portraitImg.addEventListener("load",show,{once:true});
+  portraitImg.src=url;
+  if(portraitImg.complete){portraitImg.removeEventListener("load",show);show();}
+  setTimeout(off,925);
+  setTimeout(function(){if(portraitSequence===seq)transferEl.classList.remove("portraitOn","portraitFade");},1185);
+}
 var tfOld = document.getElementById("tfOld");
 var tfNew = document.getElementById("tfNew");
 var tfCap = document.getElementById("tfCap");
@@ -965,8 +1455,6 @@ function hopMizu(){
 function playJoinCutin(c, next){
   inputLocked = true;
   stopHold();
-  // 初回の長押しがこの境界で合流した場合も遅れて作られるタイマーを止める。
-  setTimeout(function(){ if(inputLocked) stopHold(); }, 0);
   var pane = document.getElementById("joinCutin");
   document.getElementById("joinCutinFace").src = "art/cutin/" + c.art + ".webp";
   document.getElementById("joinCutinName").textContent = c.name + "が来た！";
@@ -993,6 +1481,15 @@ function playTransfer(c, ns, os){
   if(!still){
     document.getElementById("tfOldHull").src = HULLS[stageIdxOf(os)];
     document.getElementById("tfNewHull").src = HULLS[stageIdxOf(ns)];
+    // パパ合流時も同じ手前の舷を使い、ジャンプ・着地と台詞の時刻は変えない。
+    var deep = stageIdxOf(ns) === 4;
+    var nearFront = document.getElementById("tfNewFront");
+    nearFront.style.display = deep ? "block" : "";
+    tfCrewRow.style.paddingBottom = deep ? "7px" : "";
+    if(deep){
+      nearFront.src = HULLS[4];
+      nearFront.style.clipPath = "polygon(12% 39%,25% 41%,50% 42%,72% 40%,89% 34%,89% 70%,12% 70%)";
+    }
     document.getElementById("tfName").textContent = c.name;
     tfCrewImg.src = "art/crew/" + c.art + "-reach.webp";
     var crewW = crewFigW(c.art, ns);
@@ -1019,6 +1516,7 @@ function playTransfer(c, ns, os){
   }
   tfCap.innerHTML = "<b>" + c.name + "</b>が " + ns.size + "のボートでやってきた！";
   transferEl.classList.add("on");
+  playTransferPortrait(c);
   if(!still){
     setTimeout(function(){ tfNew.classList.add("arrive"); }, 80);
     setTimeout(function(){
@@ -1031,7 +1529,7 @@ function playTransfer(c, ns, os){
   }
   setTimeout(function(){
     transferEl.classList.remove("on");
-    transferEl.classList.remove("still");
+    transferEl.classList.remove("still","portraitOn","portraitFade");
     inputLocked = false;
     say(c.join);
     render();
@@ -1123,42 +1621,6 @@ function rollCrit(){
   }
 }
 
-function splash(big){
-  // 水面の波紋：半透明の楕円が広がって消える（白い丸の残像に見えないよう水になじませる）
-  var rn = big ? 5 : 3;
-  for(var i=0;i<rn;i++){
-    var r = document.createElement("div");
-    r.className = "splash ripple";
-    var w = (big ? 24 : 18) + Math.random()*(big ? 22 : 14);
-    r.style.width = w+"px"; r.style.height = Math.round(w*0.32)+"px";
-    r.style.left = (43 + Math.random()*14) + "%";
-    r.style.top = (70 + Math.random()*4) + "%";
-    sea.appendChild(r);
-    r.animate([
-      {transform:"translateX(-50%) scale(.55)", opacity:.8},
-      {transform:"translateX(-50%) scale(1.55)", opacity:0}
-    ], {duration:640+Math.random()*260, easing:"ease-out"});
-    (function(el){ setTimeout(function(){ el.remove(); }, 980); })(r);
-  }
-  // 小さな水しぶき：控えめな半透明の粒が少しだけ跳ねて消える
-  var dn = big ? 9 : 5; // 会心中は多め
-  for(var j=0;j<dn;j++){
-    var d = document.createElement("div");
-    d.className = "splash";
-    var s = 3 + Math.random()*3.5;
-    d.style.width = s+"px"; d.style.height = s+"px";
-    d.style.left = (42 + Math.random()*16) + "%";
-    d.style.top = "68%";
-    sea.appendChild(d);
-    var dx = (Math.random()*56-28), dy = -(10+Math.random()*20);
-    d.animate([
-      {transform:"translate(0,0)", opacity:.75},
-      {transform:"translate("+dx+"px,"+dy+"px)", opacity:0}
-    ], {duration:420+Math.random()*180, easing:"ease-out"});
-    (function(el){ setTimeout(function(){ el.remove(); }, 680); })(d);
-  }
-}
-
 function rowOnce(){
   if(inputLocked || goalFlow || S.dist >= GOAL) return; // 乗り換え演出中は受け付けない
   var st = stageOf(S.dist);
@@ -1167,14 +1629,7 @@ function rowOnce(){
   var gain = rowGain(st);
   S.dist += gain;
   S.taps += 1;
-  if(soloActive) startSoloStroke();
-  else {
-    setRowPose(S.taps % 2 === 1);
-    boatRock.classList.remove("surge");
-    void boatRock.offsetWidth;
-    boatRock.classList.add("surge");
-    splash(!!crit.member);
-  }
+  queueStroke();
   checkMilestones(prev, S.dist);
   render();
   save();
@@ -1184,39 +1639,47 @@ function rowOnce(){
   }
 }
 
-var rowBtn = document.getElementById("rowBtn");
-// 短押し（キーボード等、pointerを経由しないclick）は従来どおり1回漕ぐ
-rowBtn.addEventListener("click", function(){
-  if(rowBtn._viaPointer){ rowBtn._viaPointer = false; return; }
+var rowBtn=document.getElementById("rowBtn");
+var holdTimer=null,holdPointer=null,holdTarget=null;
+var HOLD_MS=140;
+function startHold(e,el){
+  if(e.button!==0 || holdPointer!==null || !started || inputLocked || goalFlow || S.dist>=GOAL || document.hidden) return;
+  holdPointer=e.pointerId;holdTarget=el;
+  try{el.setPointerCapture(e.pointerId);}catch(err){}
   rowOnce();
-});
-
-// 押しっぱなしでも漕げる：押している間は一定間隔で自動で漕ぎ続ける
-// 間隔140ms（約7回/秒）は速めの連打とほぼ同じ進み具合
-var holdTimer = null;
-function startHold(){
-  if(holdTimer || inputLocked || goalFlow || S.dist >= GOAL) return;
-  rowOnce();
-  if(!goalFlow && S.dist < GOAL) holdTimer = setInterval(rowOnce, 140);
+  if(holdPointer===e.pointerId && !inputLocked && !goalFlow && S.dist<GOAL) holdTimer=setInterval(function(){
+    if(!started || inputLocked || goalFlow || S.dist>=GOAL || document.hidden){stopHold(null,true);return;}
+    rowOnce();
+  },HOLD_MS);
 }
-function stopHold(){
-  if(holdTimer){ clearInterval(holdTimer); holdTimer = null; }
+function stopHold(e,immediate){
+  if(e && "pointerId" in e && e.pointerId!==holdPointer)return;
+  var el=holdTarget,id=holdPointer;
+  holdTarget=null;holdPointer=null;strokeQueued=false;
+  if(holdTimer!==null){clearInterval(holdTimer);holdTimer=null;}
+  if(el && id!==null && el.hasPointerCapture(id))el.releasePointerCapture(id);
+  // A normal release completes only the active gesture. Hide/cancel/modal may settle immediately.
+  if(immediate || inputLocked || goalFlow || document.hidden)resetStroke();
 }
-function bindHold(el, markPointer){
-  el.addEventListener("pointerdown", function(e){
-    if(markPointer) rowBtn._viaPointer = true;
-    if(e.cancelable) e.preventDefault();
-    startHold();
+function bindHold(el){
+  el.addEventListener("pointerdown",function(e){
+    if(e.button!==0)return;
+    if(e.cancelable)e.preventDefault();
+    startHold(e,el);
   });
-  el.addEventListener("pointerleave", stopHold);
-  el.addEventListener("pointercancel", stopHold);
-  el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  el.addEventListener("lostpointercapture",function(e){stopHold(e);});
+  el.addEventListener("contextmenu",function(e){e.preventDefault();});
 }
-bindHold(rowBtn, true);   // 漕ぐボタン
-bindHold(boatBox, false); // ボート付近のタップ領域
-window.addEventListener("pointerup", stopHold);
-window.addEventListener("blur", stopHold);
-document.addEventListener("visibilitychange", function(){ if(document.hidden) stopHold(); });
+bindHold(rowBtn);bindHold(boatBox);
+window.addEventListener("pointerup",function(e){stopHold(e);});
+window.addEventListener("pointercancel",function(e){stopHold(e,true);});
+window.addEventListener("blur",function(){stopHold(null,true);});
+window.addEventListener("pagehide",function(){stopHold(null,true);});
+document.addEventListener("visibilitychange",function(){if(document.hidden)stopHold(null,true);else startCalmSea();});
+// Keyboard, accessibility actions, and programmatic click: one stroke. Pointer-generated
+// clicks (including touch), which follow pointerup, were already handled on pointerdown.
+rowBtn.addEventListener("click",function(e){if(e.detail===0 && started && !document.hidden)rowOnce();});
+
 
 // 助っ人が合流しても自動進行はしない（ユーザー決定）。距離が増えるのは自分が漕いだときだけ
 
@@ -1273,6 +1736,7 @@ document.getElementById("againBtn").addEventListener("click", function(){
   if(!(S.dist >= GOAL && S.goalResults)) return;
   document.getElementById("titleModal").classList.remove("on");
   started = true;
+  resetVoyage();
   S.dist = 0; S.taps = 0; S.laps += 1; S.crew = CREW.map(function(c){return c.id;}); S.windUntil=0; S.windReadyAt=0; S.magicKind="wind"; S.goalSeen = false; S.goalResults = false; S.playSec = 0; lastStageAt = -1; lastCrewKey = ""; lastSeg = -1;
   if(critTimer){ clearInterval(critTimer); critTimer = null; }
   crit.member = null; crit.cooldownUntil = 0; critBox.classList.remove("on");
@@ -1315,6 +1779,7 @@ function playFilm(scene, shots, done){
     inputLocked=incomingLock;
     cinemaOn=false;
     done();
+    startCalmSea();
   }
   function skipFilm(e){e.stopPropagation();finish();}
   function advance(){
@@ -1353,6 +1818,7 @@ function playOpening(done){playFilm(opening,OPENING_SHOTS,done);}
 document.getElementById("startBtn").addEventListener("click", function(){
   document.getElementById("titleModal").classList.remove("on");
   started = true;
+  startCalmSea();
   if(S.dist >= GOAL){
     if(S.goalResults) showGoalResults();
     else showGoal();
@@ -1368,6 +1834,7 @@ document.getElementById("startBtn").addEventListener("click", function(){
 (function(){
   var preload = [];
   HULLS.forEach(function(h){ preload.push(h); });
+  Object.keys(FAMILY_PORTRAITS).forEach(function(key){preload.push(FAMILY_PORTRAITS[key]);});
   SCENES.forEach(function(s){ preload.push(s); });
   ["mizu","niinii","mama","papa"].forEach(function(a){
     preload.push("art/crew/" + a + "-reach.webp");
