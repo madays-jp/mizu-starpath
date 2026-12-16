@@ -224,9 +224,17 @@
     text-shadow:0 2px 0 rgba(90,60,20,.35); }
 
   /* ---------- extra sheets (reset confirm / heart help) ---------- */
-  #resetsheet, #heartsheet, #hintsheet { display:none; position:fixed; inset:0; background:rgba(60,40,20,.45); z-index:60;
+  #resetsheet, #heartsheet, #hintsheet, #shopsheet { display:none; position:fixed; inset:0; background:rgba(60,40,20,.45); z-index:60;
     align-items:center; justify-content:center; }
-  #resetsheet.show, #heartsheet.show, #hintsheet.show { display:flex; }
+  #resetsheet.show, #heartsheet.show, #hintsheet.show, #shopsheet.show { display:flex; }
+  /* shop list sheet (2026-12-16): everything coins can buy, opened by tapping the coin balance */
+  .shoprow { display:flex; align-items:center; gap:9px; text-align:left; background:#fffdf6; border:2px solid #f0dfba; border-radius:14px; padding:9px 10px; margin:8px 0 0; }
+  .shopinfo { flex:1; min-width:0; }
+  .shopinfo b { display:block; font-size:14.5px; color:#5d4420; }
+  .shopinfo span { display:block; font-size:11.5px; color:#8a7554; line-height:1.45; margin-top:1px; }
+  .shopprice { flex:0 0 auto; font-size:14px; font-weight:800; color:#a06a2c; white-space:nowrap; }
+  .shopbuy { flex:0 0 auto; font-size:14px; padding:9px 12px; min-height:44px; }
+  .shopbuy:disabled { opacity:.45; box-shadow:none; }
   /* heart recovery gauge (app v1.0) */
   #heartgauge { height:12px; border-radius:6px; background:#f3e2c7; border:2px solid #e8cf9f;
     overflow:hidden; margin:10px 4px 2px; }
@@ -719,7 +727,7 @@
   #screen-map .map-intro h1 { font-size:clamp(28px,8vw,38px); }
   #screen-map .map-board .lvgrid { justify-items:center; }
   #screen-map .map-board .lvbtn { margin:0; }
-  #resetsheet,#heartsheet,#hintsheet,#dartoverlay { background:#152b27c4; }
+  #resetsheet,#heartsheet,#hintsheet,#shopsheet,#dartoverlay { background:#152b27c4; }
   #dartoverlay.show { overflow:auto; justify-content:flex-start; flex-direction:column; padding:9px; }
   #dartoverlay .dartcard {
     flex:0 0 auto; width:100%; max-width:365px; margin:auto 0;
@@ -734,7 +742,7 @@
   #dartoverlay .dartpointer { color:#9e3728; }
   #dartoverlay #dart-msg { color:#56412a; }
   #dartoverlay .btn { min-height:45px; padding:9px 15px; margin:1px; }
-  #resetsheet .sheetbtn, #heartsheet .sheetbtn, #hintsheet .sheetbtn, #sheet .sheetbtn { min-height:44px; }
+  #resetsheet .sheetbtn, #heartsheet .sheetbtn, #hintsheet .sheetbtn, #shopsheet .sheetbtn, #sheet .sheetbtn { min-height:44px; }
   #board .pig .arrow { display:none; }
   @media(max-width:400px) {
     .ghead { display:grid; grid-template-columns:40px auto minmax(72px,1fr) auto; gap:5px; margin-bottom:9px; }
@@ -1029,7 +1037,7 @@
   .hintbtn { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;
     width:52px; height:48px; border-radius:14px; border:2px solid #d59a43; background:linear-gradient(#fff3cf,#ffd98a);
     font-family:inherit; font-size:17px; line-height:1.05; color:#7a4d12; cursor:pointer; box-shadow:0 3px 0 #a97f3f; padding:0; }
-  .hintbtn span { font-size:10.5px; font-weight:800; }
+  .hintbtn span { font-size:12.5px; font-weight:800; }
   .hintbtn:active { transform:translateY(2px); box-shadow:0 1px 0 #a97f3f; }
   #map-walker { position:absolute; width:58px; height:88px; z-index:6; pointer-events:none; display:none;
     transform:translate(-50%,-88%); filter:drop-shadow(0 3px 3px rgba(40,60,30,.35)); }
@@ -1644,7 +1652,7 @@ body > .flight-pig.r7-coat .pwrap{--sw:100% 121%;--sp:center 40%}
     </div>
     <div class="walletbar">
       <button class="chip heart" id="map-hearts" title="ハート">❤ <span id="map-hearts-n">5</span><span class="htimer" id="map-hearts-t"></span></button>
-      <div class="chip coin">🪙 <span id="map-coins">0</span></div>
+      <button class="chip coin" id="map-coins-btn" type="button" title="買えるもの一覧をひらく">🪙 <span id="map-coins">0</span> 買う▸</button>
       <div class="chip" title="鍵"><span role="img" aria-label="鍵">🔑</span> <span id="map-tickets">0</span></div>
     </div>
     <div class="map-intro">
@@ -1736,7 +1744,7 @@ body > .flight-pig.r7-coat .pwrap{--sw:100% 121%;--sp:center 40%}
       <div class="chip" id="chip-level">1面</div>
       <div class="spacer"></div>
       <div class="chip">🐷 のこり <span id="chip-left">0</span></div>
-      <div class="chip coin">🪙 <span id="chip-coins">0</span></div>
+      <button class="chip coin" id="chip-coins-btn" type="button" title="買えるもの一覧をひらく">🪙 <span id="chip-coins">0</span> 買う▸</button>
       <button class="chip heart" id="chip-hearts-btn" title="ハート">❤ <span id="chip-hearts">5</span></button>
       <button class="iconbtn" id="btn-reset" title="やりなおし">↺</button>
     </div>
@@ -1835,6 +1843,30 @@ body > .flight-pig.r7-coat .pwrap{--sw:100% 121%;--sp:center 40%}
       <div class="adnote">広告が表示されます</div>
       <button class="btn sheetbtn" id="btn-hint-coin">🪙 コイン10で 教えてもらう</button>
       <button class="btn sub sheetbtn" id="btn-hint-cancel">やめる</button>
+    </div>
+  </div>
+
+  <!-- ======= SHOP LIST (2026-12-16): everything coins can buy, opened from the coin balance ======= -->
+  <div id="shopsheet">
+    <div class="sheetcard">
+      <h3>🪙 買えるもの</h3>
+      <p>てもちコイン: 🪙 <span id="shop-coins">0</span><br>コインは 面を はじめて クリアしたときに もらえるよ。</p>
+      <div class="shoprow">
+        <div class="shopinfo"><b>🔑 広場の枠開放</b><span>まちあい広場が 1枠 ひろがるよ（その面の あいだだけ）。広場の鍵つき枠を タップしても 買えるよ。</span></div>
+        <div class="shopprice">🪙30</div>
+        <button class="btn shopbuy" id="btn-shop-slot" type="button">買う</button>
+      </div>
+      <div class="shoprow">
+        <div class="shopinfo"><b>❤ ハート +1</b><span>ハートが 1つ 回復するよ。10分 待つことでも 回復するよ。</span></div>
+        <div class="shopprice">🪙30</div>
+        <button class="btn shopbuy" id="btn-shop-heart" type="button">買う</button>
+      </div>
+      <div class="shoprow">
+        <div class="shopinfo"><b>💡 ヒント</b><span>プレイ中の面で、つぎに 出すと いい ぶたを 1匹 教えるよ。</span></div>
+        <div class="shopprice">🪙10</div>
+        <button class="btn shopbuy" id="btn-shop-hint" type="button">買う</button>
+      </div>
+      <button class="btn sub sheetbtn" id="btn-shop-close" type="button">とじる</button>
     </div>
   </div>
 
@@ -2391,6 +2423,7 @@ function leaveStage() {
   $('resetsheet').classList.remove('show');
   $('heartsheet').classList.remove('show');
   $('hintsheet').classList.remove('show');
+  $('shopsheet').classList.remove('show');
 }
 function showTitle() {
   leaveStage();
@@ -3396,6 +3429,22 @@ function openHeartSheet() {
   $('heartsheet').classList.add('show');
 }
 function closeHeartSheet() { $('heartsheet').classList.remove('show'); }
+
+/* ----- shop list (2026-12-16): opened from the coin balance; each row hands off to the existing purchase sheet ----- */
+function openShopSheet() {
+  renderWallet();
+  $('shop-coins').textContent = save.coins || 0;
+  const inGame = $('screen-game').style.display === 'flex';
+  const slotBtn = $('btn-shop-slot');
+  const slotOk = inGame && plazaExtra < PLAZA_MAX - PLAZA_FREE;
+  slotBtn.disabled = !slotOk;
+  slotBtn.textContent = inGame ? '買う' : 'プレイ中';
+  const hintBtn = $('btn-shop-hint');
+  hintBtn.disabled = !inGame;
+  hintBtn.textContent = inGame ? '買う' : 'プレイ中';
+  $('shopsheet').classList.add('show');
+}
+function closeShopSheet() { $('shopsheet').classList.remove('show'); }
 function heartWithCoin() {
   refreshHearts();
   if ((save.coins || 0) < HEART_COIN_COST || save.hearts >= HEART_MAX) return;
@@ -3973,6 +4022,12 @@ $('btn-dart-close').onclick = closeDashToChoices;
 $('btn-heart-coin').onclick = heartWithCoin;
 $('btn-heart-ad').onclick = heartWithAd;
 $('btn-heart-close').onclick = closeHeartSheet;
+$('map-coins-btn').onclick = openShopSheet;
+$('chip-coins-btn').onclick = openShopSheet;
+$('btn-shop-close').onclick = closeShopSheet;
+$('btn-shop-slot').onclick = () => { closeShopSheet(); openUnlockSheet(); };
+$('btn-shop-heart').onclick = () => { closeShopSheet(); openHeartSheet(); };
+$('btn-shop-hint').onclick = () => { closeShopSheet(); openHintSheet(); };
 $('map-hearts').onclick = () => { if (refreshHearts() < HEART_MAX) openHeartSheet(); };
 $('chip-hearts-btn').onclick = () => { if (refreshHearts() < HEART_MAX) openHeartSheet(); };
 /* heart regen ticker: keep the countdown displays fresh */
