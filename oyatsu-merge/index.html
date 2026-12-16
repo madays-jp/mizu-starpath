@@ -237,12 +237,13 @@ body[data-oyatsu-view=game]{overflow:hidden;overscroll-behavior:none;overflow-an
 #mapScreen button:focus-visible,.oy-mini button:focus-visible{outline:3px solid #9d3d59;outline-offset:2px}
 
 #campaignPlay:not([hidden]){width:100%;margin:8px 0 2px;min-height:44px;background:linear-gradient(#ffe3a0,#efb668);color:#263e30;font-weight:900;border-color:#ffdfa6}
-#oyShopLayer [hidden],#oyShopLayer[hidden],#oyStageItems[hidden],#oyHeartsItems[hidden],#oyGameShop[hidden],#oyFirstReward[hidden],#oyResultShop[hidden],#oyMoreAd[hidden],#oyHeartAd[hidden]{display:none!important}
+#oyShopLayer [hidden],#oyShopLayer[hidden],#oyStageItems[hidden],#oyHeartsItems[hidden],#oyStageHead[hidden],#oyHeartsHead[hidden],#oyGameShop[hidden],#oyFirstReward[hidden],#oyResultShop[hidden],#oyMoreAd[hidden],#oyHeartAd[hidden]{display:none!important}
+.oy-shop-section{font-weight:900;font-size:14px;margin:10px 0 2px;color:#8c3451}
 #oyShopLayer{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:12px;background:#331927ae}
 .oy-shop-card{width:min(100%,410px);max-height:calc(100dvh - 24px);overflow:auto;background:#fff4dd;color:#452d3b;border:2px solid #f6ca93;border-radius:23px;padding:15px;box-shadow:0 12px 36px #381a32a6;text-align:left}
 .oy-shop-card header{display:flex;justify-content:space-between;align-items:center;gap:8px}.oy-shop-card h2{margin:0;font-size:20px}.oy-shop-card p{margin:5px 0;font-size:13px}#oyShopWallet{font-weight:800}#oyShopNotice{min-height:1.5em;color:#8c3451}
 .oy-shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.oy-shop-card button,.oy-entry{border:1px solid #e6ae75;background:#ffe4be;color:#4a2d39;border-radius:12px;padding:8px;font:inherit;cursor:pointer;min-height:44px}.oy-shop-grid strong{display:block;font-size:12px}.oy-shop-grid span{display:inline-block;background:#815044;color:#fff8e9;border-radius:10px;padding:1px 6px;margin-left:2px}.oy-shop-grid small,.oy-shop-ads small{display:block;font-size:11px;color:#67495b}.oy-shop-card button:disabled{opacity:.6;cursor:default}.oy-shop-ads{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px}.oy-shop-ads button{min-height:36px}
-#oyGameShop{position:absolute;left:8px;bottom:4px;z-index:3;font-size:11px;padding:4px 8px}#oyMapShop{margin-top:5px;font-weight:800}#oyResultShop{margin-left:5px}#oyFirstReward{font-size:13px;font-weight:800;color:#fff0bf}
+#oyGameShop{position:absolute;left:8px;bottom:8px;z-index:3;font-size:15px;font-weight:800;padding:10px 16px;min-height:44px}#oyMapShop{margin-top:5px;font-weight:800}#oyResultShop{margin-left:5px}#oyFirstReward{font-size:13px;font-weight:800;color:#fff0bf}
 body.mizu-banner-on #mapScreen{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
 </style>
 </head>
@@ -253,12 +254,14 @@ body.mizu-banner-on #mapScreen{padding-bottom:calc(64px + env(safe-area-inset-bo
   <header><h2 id="oyShopTitle">おやつ道具店</h2><button id="oyShopClose" type="button" aria-label="閉じる">×</button></header>
   <p id="oyShopWallet"></p>
   <p id="oyShopNotice" role="status" aria-live="polite"></p>
+  <p id="oyStageHead" class="oy-shop-section">どうぐ（プレイ中に使えます）</p>
   <div id="oyStageItems" class="oy-shop-grid">
    <button id="oyChange" type="button"><strong>おやつチェンジ <span>10</span></strong><small>次のおやつを入れ替える</small></button>
    <button id="oyMore" type="button"><strong>手数プラス <span>30</span></strong><small>残り手数 +3</small></button>
    <button id="oyMagnet" type="button"><strong>くっつけマグネット <span>50</span></strong><small>同じおやつを1組合体</small></button>
    <button id="oyEvolve" type="button"><strong>しんかアップ <span>100</span></strong><small>1つを進化 · 1ステージ1回</small></button>
   </div>
+  <p id="oyHeartsHead" class="oy-shop-section">ハート回復</p>
   <div id="oyHeartsItems" class="oy-shop-grid">
    <button id="oyHeartOne" type="button"><strong>ハート +1 <span>15</span></strong><small>あと1回遊ぶ</small></button>
    <button id="oyHeartFull" type="button"><strong>ハート全回復 <span>50</span></strong><small>上限5まで回復</small></button>
@@ -287,7 +290,7 @@ body.mizu-banner-on #mapScreen{padding-bottom:calc(64px + env(safe-area-inset-bo
   <div id="mapBonusLinks" class="map-bonus-links"><button type="button" class="secondary" id="openDaily">🎁 7日デイリー</button><button type="button" class="secondary" id="openMini">🍬 おやつミニゲーム</button></div>
   <p id="oyatsuBonusWallet" class="map-bonus-wallet"></p>
   <p id="oyStorageStatus" role="status" hidden>このブラウザでは進行や報酬を保存できません。</p>
-  <button class="oy-entry" id="oyMapShop" type="button">ハートの回復</button>
+  <button class="oy-entry" id="oyMapShop" type="button">どうぐ・回復</button>
   <section class="campaign-board" aria-labelledby="campaignTitle">
    <header><p>ステージマップ</p><h3 id="campaignTitle">おやつのステージ</h3></header>
    <nav class="campaign-chapters" aria-label="章を選ぶ"><button type="button" id="oyChapter1" aria-pressed="true">1章</button><button type="button" id="oyChapter2" aria-pressed="false">2章</button><button type="button" id="oyChapter3" aria-pressed="false">3章</button><button type="button" id="oyChapter4" aria-pressed="false">4章</button><button type="button" id="oyChapter5" aria-pressed="false">5章</button><button type="button" id="oyChapter6" aria-pressed="false">6章</button><button type="button" id="oyChapter7" aria-pressed="false">7章</button><button type="button" id="oyChapter8" aria-pressed="false">8章</button><button type="button" id="oyChapter9" aria-pressed="false">9章</button><button type="button" id="oyChapter10" aria-pressed="false">10章</button></nav>
@@ -1420,13 +1423,17 @@ function oyOpenShop(mode,source,notice=""){
  if(mode==="game"&&(!oyPlan||S.screen!=="play"||oyMagnetMotion))return;
  if(mode==="result"&&(!oyPlan||S.screen!=="over"||S.overReason!=="shots"))return;
  if(mode==="hearts"&&!["play","map"].includes(S.screen))return;
+ if(mode==="mapshop"&&S.screen!=="map")return;
  oyShopOpen=true;oyShopMode=mode;oyShopReturn=source;aiming=false;
  const w=oyBonus.wallet();
  shopEl("oyShopWallet").textContent=w.coins+" コイン　／　ハート "+w.hearts+" / 5";
  shopEl("oyShopNotice").textContent=notice||"表示されている数字はコインです。";
+ const both=mode==="mapshop";
  shopEl("oyStageItems").hidden=mode==="hearts";
- shopEl("oyHeartsItems").hidden=mode!=="hearts";
- shopEl("oyMoreAd").hidden=mode==="hearts"||!oyRewardProvider();shopEl("oyHeartAd").hidden=mode!=="hearts"||!oyRewardProvider();
+ shopEl("oyHeartsItems").hidden=!(mode==="hearts"||both);
+ shopEl("oyStageHead").hidden=mode==="hearts";
+ shopEl("oyHeartsHead").hidden=!(mode==="hearts"||both);
+ shopEl("oyMoreAd").hidden=mode==="hearts"||both||!oyRewardProvider();shopEl("oyHeartAd").hidden=!(mode==="hearts"||both)||!oyRewardProvider();
  shopEl("oyMore").hidden=false;
  shopEl("oyChange").hidden=mode==="result";shopEl("oyMagnet").hidden=mode==="result";shopEl("oyEvolve").hidden=mode==="result";
  shopEl("oyEvolve").disabled=oyEvolveUsed;
@@ -1482,6 +1489,7 @@ function oyUseItem(type){
   const now=oyBonus.wallet();shopEl("oyShopWallet").textContent=now.coins+" コイン　／　ハート "+now.hearts+" / 5";
   msg("ハートを回復しました。閉じると遊べます。");return;
  }
+ if(oyShopMode==="mapshop"){msg("どうぐはステージを遊んでいる間に使えます。プレイ中の「どうぐ」ボタンから買えます。");return;}
  if(!stage||!oyPlan)return;
  if(S.falling){msg("おやつが落ちている間は使えません。");return;}
  if(oyShopMode==="result"&&type!=="more")return;
@@ -1538,8 +1546,8 @@ const oyRewardProvider=()=>typeof window.oyatsuRewardedProvider?.request==="func
 async function oyWatchAd(kind){
  const provider=oyRewardProvider();
  if(!provider||!oyShopOpen||oyRewardBusy)return;
- if(kind==="heart"&&(oyShopMode!=="hearts"||oyBonus.wallet().hearts>=5)){shopEl("oyShopNotice").textContent="ハートは満タンです。";return;}
- if(kind==="moves"&&(!oyPlan||oyShopMode==="hearts"||S.falling))return;
+ if(kind==="heart"&&(!["hearts","mapshop"].includes(oyShopMode)||oyBonus.wallet().hearts>=5)){shopEl("oyShopNotice").textContent="ハートは満タンです。";return;}
+ if(kind==="moves"&&(!oyPlan||oyShopMode==="hearts"||oyShopMode==="mapshop"||S.falling))return;
  oyRewardBusy=true;shopEl("oyMoreAd").disabled=shopEl("oyHeartAd").disabled=true;
  let outcome;
  try{outcome=await provider.request(kind==="heart"?"heart-plus-one":"moves-plus-three");}catch{outcome="unavailable";}
@@ -1557,7 +1565,7 @@ function setupOyShop(){
  shopEl("oyHeartAd").addEventListener("click",()=>oyWatchAd("heart"));
  shopEl("oyShopLayer").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();oyCloseShop();}});
  shopEl("oyGameShop").addEventListener("click",()=>{if(oyEvolvePicking){oyEvolvePicking=false;shopEl("oyGameShop").textContent="どうぐ";}else oyOpenShop("game",shopEl("oyGameShop"));});
- shopEl("oyMapShop").addEventListener("click",()=>{if(S.screen==="map")oyOpenShop("hearts",shopEl("oyMapShop"));});
+ shopEl("oyMapShop").addEventListener("click",()=>{if(S.screen==="map")oyOpenShop("mapshop",shopEl("oyMapShop"));});
  shopEl("oyResultShop").addEventListener("click",()=>oyOpenShop("result",shopEl("oyResultShop")));
 }
 
