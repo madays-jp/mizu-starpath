@@ -106,6 +106,18 @@
     transition:width .6s linear;
   }
   .foot { margin-top:44px; text-align:center; font-size:11px; color:#a7c3d2; }
+.series-corner{margin:14px auto 4px;max-width:430px}
+.series-toggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:none;border:none;cursor:pointer;font:inherit;padding:2px 0}
+.series-toggle .series-title{font-size:12px;letter-spacing:.14em;color:#4a5d23;font-weight:700}
+.series-chev{color:#4a5d23;font-size:12px;transition:transform .25s}
+.series-corner.open .series-chev{transform:rotate(180deg)}
+.series-corner .series-row{display:none;gap:6px}
+.series-corner.open .series-row{display:flex}
+.series-card{flex:1;display:block;text-decoration:none;background:rgba(255,255,255,.72);border:1px solid #d9b380;border-radius:12px;padding:8px 2px;text-align:center;box-sizing:border-box}
+.series-name{display:block;font-size:10.5px;font-weight:700;color:#4a3520;line-height:1.35}
+.series-sub{display:block;font-size:9.5px;color:#b05f1e;margin-top:3px}
+.series-note{display:none;font-size:10px;color:#8a7a5c;margin-top:6px}
+.series-corner.open .series-note{display:block}
 </style>
 </head>
 <body>
@@ -210,6 +222,14 @@
   </div>
 
   <div class="foot">MADAYS</div>
+<div class="series-corner" id="seriesCorner"><button type="button" class="series-toggle" id="seriesToggle" aria-expanded="false"><span class="series-title">ほかのゲーム</span><span class="series-chev" aria-hidden="true">▾</span></button><div class="series-row"><a class="series-card" href="https://apps.apple.com/app/id6835406940" target="_blank" rel="noopener"><span class="series-name">Mizu: Pocket Greens</span><span class="series-sub">パターゴルフ</span></a><a class="series-card" href="https://apps.apple.com/app/id6838686262" target="_blank" rel="noopener"><span class="series-name">ミズー一家のいろソート</span><span class="series-sub">いろわけパズル</span></a><a class="series-card" data-play="io.madays.mizu.lightgrid" href="https://apps.apple.com/app/id6833907088" target="_blank" rel="noopener"><span class="series-name">ミズーと光のグリッド</span><span class="series-sub">光のパズル</span></a><a class="series-card" href="https://apps.apple.com/app/id6836664341" target="_blank" rel="noopener"><span class="series-name">Mizu Family Memory Match</span><span class="series-sub">神経衰弱</span></a><a class="series-card" data-play="io.madays.mizu.puzzle" href="https://apps.apple.com/app/id6834699191" target="_blank" rel="noopener"><span class="series-name">ミズーのえあわせパズル</span><span class="series-sub">ジグソーパズル</span></a><a class="series-card" href="https://apps.apple.com/app/id6837947073" target="_blank" rel="noopener"><span class="series-name">ミズーの地球儀</span><span class="series-sub">国当てクイズ</span></a></div><div class="series-note">タップするとストアに移動します</div></div>
+<script>
+/* series store split (2026-12-16): on Android, cards whose title is
+   live on Google Play (data-play) point at the Play listing instead
+   of the App Store. Titles not yet live on Play keep the App Store
+   link; add data-play to a card once its Play listing is live. */
+(function(){try{var p=(window.Capacitor&&window.Capacitor.getPlatform)?window.Capacitor.getPlatform():'';var isA=p==='android'||(p!=='ios'&&/Android/i.test(navigator.userAgent));if(!isA)return;var cards=document.querySelectorAll('.series-card[data-play]');for(var i=0;i<cards.length;i++){cards[i].href='https://play.google.com/store/apps/details?id='+cards[i].getAttribute('data-play');}}catch(e){}})();
+</script><script>document.getElementById('seriesToggle').addEventListener('click',function(){var c=document.getElementById('seriesCorner');var open=c.classList.toggle('open');this.setAttribute('aria-expanded',open?'true':'false');});</script>
 </div>
 
 <script>
@@ -312,5 +332,121 @@
 })();
 </script>
 <script src="bgm.js"></script>
+<!-- ================================================================
+  REVIEW PROMPT LAYER - Mizu standard, adapted for a display app
+  (Year Progress has no clear screen: a daily 4-second view of the
+  main display counts as the natural break, same frequency caps).
+  At most 1 ask / 180 days, at most 2 / 365 days, official dialog
+  only. On Web: counts only. State key: mizuYearProgressReviewV1.
+  Plugin: @capacitor-community/in-app-review.
+  ================================================================ -->
+<script>
+(function(){
+  "use strict";
+  var REVIEW_KEY = "mizuYearProgressReviewV1";
+  var MIN_CLEARS = 1;
+  var COOLDOWN_MS = 180 * 24 * 60 * 60 * 1000;
+  var MAX_ASKS_PER_YEAR = 2;
+  var YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+  var PROMPT_DELAY_MS = 1500;
+
+  var state = { totalClears: 0, asks: [] };
+  try{
+    var raw = localStorage.getItem(REVIEW_KEY);
+    if(raw){ var p = JSON.parse(raw); if(p && typeof p === "object"){
+      if(typeof p.totalClears === "number") state.totalClears = Math.max(0, Math.floor(p.totalClears));
+      if(Array.isArray(p.asks)) state.asks = p.asks.filter(function(t){ return typeof t === "number" && isFinite(t); });
+    }}
+  }catch(e){}
+  function save(){
+    try{
+      var now = Date.now();
+      state.asks = state.asks.filter(function(t){ return now - t < YEAR_MS; });
+      localStorage.setItem(REVIEW_KEY, JSON.stringify(state));
+    }catch(e){}
+  }
+
+  function nativePlugin(){
+    var Cap = window.Capacitor;
+    if(!Cap || !Cap.Plugins) return null;
+    if(typeof Cap.getPlatform === "function"){
+      var platform = Cap.getPlatform();
+      if(platform !== "ios" && platform !== "android") return null;
+    }
+    var plugin = Cap.Plugins.InAppReview;
+    if(!plugin || typeof plugin.requestReview !== "function") return null;
+    return plugin;
+  }
+
+  function evaluate(now){
+    now = (typeof now === "number") ? now : Date.now();
+    if(state.totalClears < MIN_CLEARS) return { ok: false, reason: "few-clears" };
+    var recent = 0, last = 0;
+    for(var i = 0; i < state.asks.length; i++){
+      if(now - state.asks[i] < YEAR_MS) recent++;
+      if(state.asks[i] > last) last = state.asks[i];
+    }
+    if(recent >= MAX_ASKS_PER_YEAR) return { ok: false, reason: "year-cap" };
+    if(last && now - last < COOLDOWN_MS) return { ok: false, reason: "cooldown" };
+    if(!nativePlugin()) return { ok: false, reason: "no-native" };
+    return { ok: true, reason: "eligible" };
+  }
+
+  function maybePrompt(){
+    var ev = evaluate();
+    if(!ev.ok) return ev;
+    var plugin = nativePlugin();
+    if(!plugin) return { ok: false, reason: "no-native" };
+    state.asks.push(Date.now());
+    save();
+    try{
+      var p = plugin.requestReview();
+      if(p && typeof p.catch === "function") p.catch(function(){});
+    }catch(e){}
+    return { ok: true, reason: "requested" };
+  }
+
+  function clearScreenVisible(){
+    if(typeof window.MizuReviewProbe === "function"){
+      try{ return !!window.MizuReviewProbe(); }catch(e){ return false; }
+    }
+    if(document.hidden) return false;
+    var el = document.getElementById("yearPct");
+    return !!el && el.textContent !== "--.-";
+  }
+
+  function noteClear(){
+    state.totalClears += 1;
+    save();
+    setTimeout(function(){ if(clearScreenVisible()) maybePrompt(); }, PROMPT_DELAY_MS);
+  }
+
+  // Display app (no clear event): a "view" counts once per calendar
+  // day after 4 s of the main display being on screen. noteClear is
+  // kept as the standard API name; noteView is an alias.
+  try{
+    var dayKey = "mizuYearProgressViewDay";
+    var today = new Date().toDateString();
+    if(localStorage.getItem(dayKey) !== today){
+      localStorage.setItem(dayKey, today);
+      setTimeout(function(){ noteClear(); }, 4000);
+    }
+  }catch(e){}
+
+  window.MizuReview = {
+    noteClear: noteClear,
+    noteView: noteClear,
+    maybePrompt: maybePrompt,
+    evaluate: evaluate,
+    state: function(){ return { totalClears: state.totalClears, asks: state.asks.slice() }; }
+  };
+  window.__review = {
+    state: window.MizuReview.state,
+    evaluate: evaluate,
+    CONST: { MIN_CLEARS: MIN_CLEARS, COOLDOWN_MS: COOLDOWN_MS,
+             MAX_ASKS_PER_YEAR: MAX_ASKS_PER_YEAR, PROMPT_DELAY_MS: PROMPT_DELAY_MS }
+  };
+})();
+</script>
 </body>
 </html>
