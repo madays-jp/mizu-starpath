@@ -1829,7 +1829,7 @@ body > .flight-pig.r7-coat .pwrap{--sw:100% 121%;--sp:center 40%}
       <p id="heartgauge-text"></p>
       <button class="btn sheetbtn" id="btn-heart-ad">📺 広告を見て ❤+1</button>
       <div class="adnote">広告が表示されます</div>
-      <button class="btn sheetbtn" id="btn-heart-coin">🪙 コイン30で ❤+1</button>
+      <button class="btn sheetbtn" id="btn-heart-coin">🪙 コイン30で ❤全回復</button>
       <button class="btn sub sheetbtn" id="btn-heart-close">とじる</button>
     </div>
   </div>
@@ -1857,7 +1857,7 @@ body > .flight-pig.r7-coat .pwrap{--sw:100% 121%;--sp:center 40%}
         <button class="btn shopbuy" id="btn-shop-slot" type="button">買う</button>
       </div>
       <div class="shoprow">
-        <div class="shopinfo"><b>❤ ハート +1</b><span>ハートが 1つ 回復するよ。10分 待つことでも 回復するよ。</span></div>
+        <div class="shopinfo"><b>❤ ハート 全回復</b><span>ハートが 全部 回復するよ。10分 待つことでも 回復するよ。</span></div>
         <div class="shopprice">🪙30</div>
         <button class="btn shopbuy" id="btn-shop-heart" type="button">買う</button>
       </div>
@@ -1943,7 +1943,7 @@ const SLOT_COST = 30;   // coins per extra slot
 /* v3.5: hearts / daily bonus / darts */
 const HEART_MAX = 5;
 const HEART_MS = 10 * 60 * 1000;  // 1 heart per 10 minutes
-const HEART_COIN_COST = 30;       // coins for +1 heart (same funnel as slot unlock)
+const HEART_COIN_COST = 30;       // coins for a full heart refill (same funnel as slot unlock)
 const DAILY_REWARDS = [           // 7-day cycle (Mina plan)
   { c: 10 }, { c: 10 }, { h: 1 }, { c: 10 }, { c: 15 }, { c: 10 }, { c: 50 },
 ];
@@ -3422,7 +3422,7 @@ function openHeartSheet() {
     `いまの ❤ は <b>${save.hearts}</b> / ${HEART_MAX}。` +
     (save.hearts < HEART_MAX ? `<br>10分で 1つ 回復するよ（つぎまで あと ${fmtWait(w)}）。` : '<br>ハートは 満タンだよ。') +
     `<br>てもちコイン: 🪙 <span id="heart-coins">${save.coins || 0}</span>`;
-  $('btn-heart-coin').textContent = `🪙 コイン${HEART_COIN_COST}で ❤+1`;
+  $('btn-heart-coin').textContent = `🪙 コイン${HEART_COIN_COST}で ❤全回復`;
   $('btn-heart-coin').disabled = (save.coins || 0) < HEART_COIN_COST || save.hearts >= HEART_MAX;
   $('btn-heart-ad').disabled = save.hearts >= HEART_MAX;
   renderHeartGauge();
@@ -3449,10 +3449,12 @@ function heartWithCoin() {
   refreshHearts();
   if ((save.coins || 0) < HEART_COIN_COST || save.hearts >= HEART_MAX) return;
   save.coins -= HEART_COIN_COST;
-  addHearts(1);
+  // 2026-12-16 policy: the 30-coin price stays title-side, but the
+  // effect matches the standard shape — a full refill, not +1.
+  addHearts(HEART_MAX);
   closeHeartSheet();
   renderWallet();
-  $('msg').textContent = '❤が 1つ 回復した！';
+  $('msg').textContent = '❤が 全回復した！';
 }
 function heartWithAd() {
   closeHeartSheet();
@@ -4028,8 +4030,8 @@ $('btn-shop-close').onclick = closeShopSheet;
 $('btn-shop-slot').onclick = () => { closeShopSheet(); openUnlockSheet(); };
 $('btn-shop-heart').onclick = () => { closeShopSheet(); openHeartSheet(); };
 $('btn-shop-hint').onclick = () => { closeShopSheet(); openHintSheet(); };
-$('map-hearts').onclick = () => { if (refreshHearts() < HEART_MAX) openHeartSheet(); };
-$('chip-hearts-btn').onclick = () => { if (refreshHearts() < HEART_MAX) openHeartSheet(); };
+$('map-hearts').onclick = () => { if (refreshHearts() < HEART_MAX) openHeartSheet(); else openShopSheet(); };
+$('chip-hearts-btn').onclick = () => { if (refreshHearts() < HEART_MAX) openHeartSheet(); else openShopSheet(); };
 /* heart regen ticker: keep the countdown displays fresh */
 setInterval(() => { renderWallet(); if ($('heartsheet').classList.contains('show')) renderHeartGauge(); }, 1000);
 renderLvGrid();
