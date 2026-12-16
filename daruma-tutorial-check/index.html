@@ -41,6 +41,7 @@
   #holdBtn.tutPulse{animation:tutPulse .9s ease-in-out infinite}
   @keyframes tutPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
   #heartCoinBtn[disabled]{opacity:.45;box-shadow:none}
+  #heartsPill{cursor:pointer}
   .series-corner{margin:14px auto 4px;max-width:430px}
   .series-toggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:none;border:none;cursor:pointer;font:inherit;padding:2px 0}
   .series-toggle .series-title{font-size:12px;letter-spacing:.14em;color:#ffd93b;font-weight:700}
@@ -137,7 +138,7 @@
   <button class="btn" id="streakOk">もらう</button>
 </div></div>
 <div class="modal" id="heartM"><div class="card">
-  <h2>ハートがありません</h2>
+  <h2 id="heartTitle">ハートがありません</h2>
   <div id="heartMsg" style="font-size:15px;line-height:1.7"></div>
   <button class="btn" id="heartAdBtn">🎬 動画を見て ❤️ +1</button>
   <button class="btn" id="heartCoinBtn">🪙 50コインで 全回復</button>
@@ -260,22 +261,28 @@ function heartWaitText(){
   if(ms<=0)return'';
   return'<br>あと '+Math.ceil(ms/60000)+' 分で 1つ かいふくします';
 }
+let heartManual=false;
 function renderHeartModal(){
   const canAd=!!(window.MizuRewarded&&window.MizuRewarded.available&&MizuRewarded.available());
   $('heartAdBtn').style.display=canAd?'':'none';
-  const canCoin=S.coins>=HEART_REFILL_COINS;
+  const full=S.hearts>=5;
+  const canCoin=!full&&S.coins>=HEART_REFILL_COINS;
   $('heartCoinBtn').disabled=!canCoin;
-  $('heartCoinBtn').textContent='🪙 '+HEART_REFILL_COINS+'コインで 全回復'+(canCoin?'':'（たりません）');
-  $('heartMsg').innerHTML='ステージに入るには ハートが 1つ いります。'+heartWaitText();
+  $('heartCoinBtn').textContent='🪙 '+HEART_REFILL_COINS+'コインで 全回復'+(full?'（まんたんです）':(canCoin?'':'（たりません）'));
+  $('heartTitle').textContent=S.hearts<=0?'ハートがありません':(full?'ハートは まんたんです':'ハート かいふく');
+  $('heartMsg').innerHTML=(full
+    ?'ハートは まんたんです。ステージに 入ると 1つ つかいます。<br>コインは ハートの かいふくに つかえます。'
+    :'ステージに入るには ハートが 1つ いります。<br>コイン '+HEART_REFILL_COINS+' まいで ぜんぶ かいふくできます。')+heartWaitText();
 }
-function openHeartModal(){
+function openHeartModal(manual){
+  heartManual=!!manual;
   renderHeartModal();
   $('heartM').classList.add('on');
   if(heartSyncIv)clearInterval(heartSyncIv);
   heartSyncIv=setInterval(()=>{
     if(!$('heartM').classList.contains('on')){clearInterval(heartSyncIv);heartSyncIv=null;return;}
     regenHearts();
-    if(S.hearts>0){closeHeartModal(false);return;}
+    if(!heartManual&&S.hearts>0){closeHeartModal(false);return;}
     renderHeartModal();
   },500);
 }
@@ -293,6 +300,11 @@ $('heartCoinBtn').onclick=()=>{
   closeHeartModal(true);
 };
 $('heartCloseBtn').onclick=()=>closeHeartModal(false);
+// The hearts pill is always visible: tapping it opens the heart panel
+// anytime, so players can find where coins are spent (50 coins = full
+// refill) without first running out of hearts.
+$('heartsPill').onclick=()=>openHeartModal(true);
+$('heartsPill').title='タップで ハート かいふく';
 // Hooks for the store build's STORE DIFF blocks (rewarded ads /
 // native audio). On Web these are simply never called.
 window.MizuDaruma={
