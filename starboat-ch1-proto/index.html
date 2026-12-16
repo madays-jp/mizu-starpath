@@ -98,7 +98,27 @@ now .face{width:16cqw}now span{background:#0f4087;border:1px solid #bffaff;paddi
  #view.aurora.chart .isle:enabled{border-color:#cffff7;background:radial-gradient(ellipse at 46% 24%,#e6fffb,#4ac6d6 69%,#187aad 72%);box-shadow:0 1.5cqw 0 #174274,0 2cqw 1cqw #0b124e}
  #view.aurora.chart .here .isle:enabled{border-color:#fff;box-shadow:0 0 0 .8cqw #5cf4ec,0 0 6cqw 2cqw #39dcff,0 2cqw 0 #4087cf}
  #view.aurora.chart h2{text-shadow:0 2px 3px #061044,0 0 1.6cqw #061044}
- </style><body><main><section id="view"></section></main><script>
+ /* 満天ゲージ・満天表示 (2026-12-16 スコア仕様) */
+.hud{flex-wrap:wrap}
+.gauge{flex-basis:100%;display:flex;align-items:center;gap:2cqw;padding-top:.6cqw}
+.gauge .j{width:6.5cqw;height:6.5cqw}
+.gauge .gLabel{display:flex;align-items:center;gap:.8cqw;font-size:3.3cqw;color:#bfe9ff;white-space:nowrap}
+.gBar{flex:1;height:2.7cqw;background:#0a1c4dcc;border:1px solid #7fd8ff66;border-radius:3cqw;position:relative}
+.gBar i{display:block;height:100%;border-radius:3cqw;background:linear-gradient(90deg,#37b6ff,#8ef4ff);transition:width .35s}
+.gBar em{position:absolute;top:-1.3cqw;bottom:-1.3cqw;left:80%;width:.8cqw;background:#ffd76a;border-radius:2px;box-shadow:0 0 2.4cqw #ffd76a}
+.gauge.full .gBar i{background:linear-gradient(90deg,#ffb347,#ffe98a)}
+.gauge .gText{font-size:3.35cqw;color:#d8f6ff;white-space:nowrap}
+.gauge.full .gText{color:#ffe98a;font-weight:700}
+.stop.manten .isle{border-color:#ffe98a;background:radial-gradient(ellipse at 46% 24%,#fffbe6,#ffd76a 55%,#f5a83d 80%);box-shadow:0 0 0 .8cqw #ffe98a,0 0 7cqw 3cqw #ffca4d80,0 2cqw 0 #b97a1e}
+.stop.manten label{border-color:#ffe98a;color:#ffe9a8}
+.sStar{display:flex;align-items:center;justify-content:center;gap:3cqw;font-size:3.35cqw;color:#c7ecff;padding:.4cqw 0}
+.sStar .j{width:6.2cqw;height:6.2cqw}
+.sStar .got{color:#ffe98a}
+.dialog .bonusLine{color:#8ef4ff;font-size:3.8cqw}
+.dialog .starHint{color:#bfe9ff;font-size:3.7cqw;margin:0}
+.dialog .mantenReward{background:linear-gradient(90deg,#7a5210cc,#b8860bcc);border:1px solid #ffe98a;color:#fff6d8;font-weight:700}
+
+</style><body><main><section id="view"></section></main><script>
 /* =====================================================================
    MINA-AUDIO (2026-12-15) — 気持ちよさ基準レベル1 組み込み
    ミーナが受入対応として追加。単体HTMLで完結するよう、効果音とBGMは
@@ -353,8 +373,8 @@ function turn(base,i,j,t=-1){
  take(cl(a[n]));a[n]=null;gone.push(n)
  }
  for(let n in made)a[n]=made[n];made={};
- g.points+=Math.round(gone.length*10*depth*(g.mul||1));
- log('hit',{gone,impact:[...impact],pass:pass++,tags,combo,center,depth,targets});
+ let p0=g.points;g.points+=Math.round(gone.length*UNIT[Math.min(depth,5)-1]*(g.mul||1));
+ log('hit',{gone,impact:[...impact],pass:pass++,tags,combo,center,depth,targets,pts:g.points-p0});
  }
  combo='';targets=[];used.clear();
  for(let cycle=0;cycle<8;cycle++){
@@ -371,7 +391,7 @@ function turn(base,i,j,t=-1){
  if(a[col+42]===-3)land.push(col+42)
  }
  log('fall',{falls});if(!land.length)break;
- for(let n of land){a[n]=null;take('jar');g.points+=Math.round(100*(g.mul||1))}
+ for(let n of land){a[n]=null;take('jar');g.points+=Math.round(500*(g.mul||1))}
  log('dock',{gone:land})
  }
  }
@@ -439,13 +459,14 @@ const OLD="jp.madays.sail.starharbour.v1",KEY="jp.madays.sail.starharbour.v2",to
 ],tips=['大ロケットを飛ばしてみよう','水色の氷の上で消そう','瓶の下を消そう。左右にも動くよ','厚い氷は２回。ハートも集めよう','カギのとなりで２回消そう','瓶を下まで運んで氷も消そう','カギを開けて月を集めよう','３つの目標を達成しよう',
 '氷をとかして葉っぱを集めよう','カギと惑星を集めよう','瓶と氷はたてのロケットで','氷・ハート・月を集めよう',
 '瓶は横にも動かせるよ','森のすみのカギも開けよう','カギを開いて瓶を運ぼう','瓶・氷・月で鐘を鳴らそう'];
-let db={cleared:0,gems:0,stock:range(6).map(()=>0),startStock:[0,0,0],bed:null,run:null,score:range(total).map(()=>0),boost:[0,0],paid:null,harv:0,login:{days:0,last:''}},persistent=true;
+let db={cleared:0,gems:0,stock:range(6).map(()=>0),startStock:[0,0,0],bed:null,run:null,score:range(total).map(()=>0),star:range(total).map(()=>false),boost:[0,0],paid:null,harv:0,login:{days:0,last:''}},persistent=true;
 try{Object.assign(db,JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD)||'{}'))}catch(e){persistent=false}
-db.score=range(total).map(i=>db.score?.[i]||0);
+db.score=range(total).map(i=>db.score?.[i]||0);db.star=range(total).map(i=>!!db.star?.[i]);
 if(!Array.isArray(db.boost)||db.boost.length!==2)db.boost=[0,0];if(!('paid' in db))db.paid=null;if(typeof db.harv!=='number')db.harv=0;if(!Array.isArray(db.startStock)||db.startStock.length!==3)db.startStock=[0,0,0];if(!db.login||typeof db.login!=='object')db.login={days:0,last:''};if(typeof db.login.days!=='number')db.login.days=0;if(typeof db.login.last!=='string')db.login.last='';
 let carry=tools.map((_,i)=>unlock[i]<=db.cleared&&db.stock[i]>0);
 try{let c=JSON.parse(localStorage.getItem(KEY+'.carry')||'null');if(Array.isArray(c)&&c.length===tools.length)carry=c.map(v=>!!v)}catch(e){}
 function saveCarry(){try{localStorage.setItem(KEY+'.carry',JSON.stringify(carry))}catch(e){}}
+const UNIT=[80,120,160,200,320],BONUS_PER=300,STAR_LINE=[15000,16600,20000,32000,19500,44000,31000,45000,28000,23000,57000,25000,34000,29000,38000,44000];
 const BOOST=[{name:'手数アップ',icon:'b0',fx:s=>['','開始手数が ＋３ になるよ','開始手数が ＋６ になるよ'][s]},{name:'スコアアップ',icon:'b1',fx:s=>['','スコアが ＋１０％ になるよ','スコアが ＋２０％ になるよ'][s]}],BCOST=2;
 const TOOLCOST=[12,16,15,20,8,5];
 let boostSel=[0,0];
@@ -654,7 +675,7 @@ function chart(p=Math.floor(Math.min(db.cleared,total-1)/4)){
  page=Math.max(0,Math.min(atlas.length-1,p));p=page;let offset=4*p;
  show('chart',stars+`<header>${button('home','‹ 表紙')}${feel.buttonHTML()}${gemCount()}</header><h2>${atlas[p].c.label+'　'+atlas[p].title}</h2>
  <div class="route"><svg class="track" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30 86C30 72 66 75 66 61S34 50 34 36S60 25 60 11" stroke="#123777" stroke-width="3" fill="none"/><path d="M30 86C30 72 66 75 66 61S34 50 34 36S60 25 60 11" stroke="#a2f1ff" stroke-linecap="round" stroke-dasharray=".3 3.1" stroke-width="1.4" fill="none"/></svg>
- ${coords.map(([x,y],i)=>{let k=offset+i,here=k===Math.min(db.cleared,total-1),lock=k>db.cleared;return `<div class="stop ${here?'here':''} ${x>50?'r':''}" style="left:${x}%;top:${y}%">${button('gate'+k,use(badges[k])+(lock?use('lock','padlock'):'')+'<em>'+(k+1)+'</em>','isle',lock)}<label>${db.cleared>k?'✓ ':''}${tides[k][0]}</label>${here?'<now>'+face+'<span>'+(db.cleared===total?'到着！':'いまここ')+'</span></now>':''}</div>`}).join('')}</div>
+ ${coords.map(([x,y],i)=>{let k=offset+i,here=k===Math.min(db.cleared,total-1),lock=k>db.cleared;return `<div class="stop ${here?'here':''} ${x>50?'r':''} ${db.star[k]?'manten':''}" style="left:${x}%;top:${y}%">${button('gate'+k,use(badges[k])+(lock?use('lock','padlock'):'')+'<em>'+(k+1)+'</em>','isle',lock)}<label>${db.star[k]?'★満天　':db.cleared>k?'✓ ':''}${tides[k][0]}</label>${here?'<now>'+face+'<span>'+(db.cleared===total?'到着！':'いまここ')+'</span></now>':''}</div>`}).join('')}</div>
  <div class="routeNav">${button('prev','‹','',!p)}<span class="pill">${p+1} / ${atlas.length}　達成 ${db.cleared}/${total}</span>${button('next','›','',p===atlas.length-1)}</div>
  <footer>${button('help','あそび方')}${button('garden',use(2)+(ripe()?'収穫できる！':'星の温室'),'light')}</footer>`);maybeLogin()
 }
@@ -666,7 +687,9 @@ function help(){pop(`<h2>あそび方</h2><div class="tips"><p>となりへ指�
 <p>星の温室は道具とスターターを育てる場所。タネをまいて、実ったら収穫しよう。道具は、面を始める前に持っていくものを選んで、盤面の下から使えるよ。広告を見ると、花を待たずに実らせることもできるよ。</p>
 <p>ブースターは、面を始める前に使える応援アイテムだよ。タップで段階が変わって、１段階目は持っている個数から、２段階目は星の結晶２個でもっと強くなるよ。ブースターは、初めてのクリアや温室の収穫でもらえるよ。</p>
 <p>スターター（ロケット・ばくだん・にじ）は、出発前に選ぶと最初の盤面に登場するよ。星の温室で育てるか、広告を見るともらえるよ。</p>
-<p>毎日ひらくたびに、ログインボーナスがもらえるよ。７日目はとくに豪華！ お休みしても罰はないよ。</p></div>${button('close','わかった','light')}`)}
+<p>毎日ひらくたびに、ログインボーナスがもらえるよ。７日目はとくに豪華！ お休みしても罰はないよ。</p>
+<p>スコアは、コマを消すとたまって、連鎖すると1個の点が高くなるよ。クリアのときに手数がのこっていると、ボーナスタイムでのこり手数が点に変わるよ。</p>
+<p>面ごとの「満天ライン」をこえてクリアすると満天クリア！ その面は航路で金色に輝くよ。初めての満天クリアでは星の結晶が＋２もらえるよ。</p></div>${button('close','わかった','light')}`)}
 function goals(o,named=false){return '<div class="goals">'+Object.keys(o).map(c=>`<span class="goal">${use(c)}${named?word[c]||names[c]:''}<b>${o[c]||'✓'}</b></span>`).join('')+'</div>'}
 function loginReward(){
  const day=(db.login.days-1)%7+1;
@@ -733,6 +756,7 @@ function gate(k,keep=false){
   '<div class="sLeft"><span>のこり</span><strong'+(!r&&b[0]?' class="long"':'')+'>'+(!r&&b[0]?count+' → '+left:left)+'</strong>手</div></div>'+
   '<p class="stutorial">'+tutorial[k]+'</p>'+
   '<div class="sHead"><span>'+(r?'出発時のアイテム':'おたすけアイテム')+'</span><span>'+use('shard')+'星の結晶 <b>'+db.gems+'</b></span></div>'+
+  '<div class="sStar">'+use(0)+'<span>満天ライン <b>'+STAR_LINE[k]+'</b> 点</span><span>ベスト <b>'+(db.score[k]||0)+'</b> 点</span>'+(db.star[k]?'<b class="got">★満天クリア済み</b>':'')+'</div>'+
   (how?helpers:'<div class="sGrid">'+launchGrid(r)+'</div>')+
   '<div class="sCaption" aria-live="polite"><span>'+msg+'</span><small>'+bill+'</small></div>'+
   '<div class="sTools">'+button('fold','<span>ゲーム中の道具</span><span>'+(picked.length?picked.map(i=>use('t'+i)).join(''):owned.length?'選ぶ':'星の温室で育てよう')+'</span><b>'+(open?'⌃':'⌄')+'</b>','fold')+
@@ -824,12 +848,32 @@ function begin(k,retry=false,plain=false){
  for(const i of planted)$('#c'+i)?.classList.add('arrival')
 }
 let lastRun=null;
+async function bonusTime(g){
+ const total0=g.left;g.bonusMoves=total0;g.bonusPts=0;
+ note('ボーナスタイム！　のこり手数が星に変わるよ');feel.play('link');
+ const pool=all.filter(i=>g.a[i]>=0),steps=Math.min(total0,10);
+ for(let t=0;t<total0;t++){
+  g.bonusPts+=BONUS_PER;g.points+=BONUS_PER;g.left--;
+  if(t<steps&&pool.length){
+   const n=pool[Math.floor(Math.random()*pool.length)],el=$('#c'+n);
+   if(el){const img=el.querySelector('svg');if(img)img.animate([{transform:'scale(1)'},{transform:'scale(1.25) rotate(8deg)',offset:.35},{opacity:0,transform:'scale(.15) rotate(-14deg)'}],{duration:230,fill:'forwards'});fx(`<div class="fx burst" style="${point(n)}translate:-50% -50%">${starletSvg(t)}</div>`)}
+  }
+  const lb=document.querySelector('#read .left b');if(lb)lb.textContent=g.left;
+  const bp=document.querySelector('#belt .row span');if(bp)bp.innerHTML=(g.boost?.[1]?'<b class="bonus">スコア＋'+10*g.boost[1]+'%</b>':'')+g.points+' 点';
+  await delay(210);
+ }
+ note('ボーナスタイム　＋'+g.bonusPts+' 点');feel.play('dock');
+ await delay(380);
+}
 function finish(g){
  let ok=status(g)==='win',k=g.k,fresh=ok&&k===db.cleared,first=unlock.indexOf(k+1);
+ if(ok&&g.left>0&&!g.bonusDone){g.bonusDone=true;busy=true;bonusTime(g).then(()=>{busy=false;finish(g)});return}
  if(fresh){db.cleared++;db.gems+=4;if(first>=0)db.stock[first]++;db.boost[k%2]++}
- if(ok){db.score[k]=Math.max(db.score[k],g.points);db.paid=null}
+ let starNew=false,starGap=0;
+ if(ok){if(g.points>=STAR_LINE[k]&&!db.star[k]){db.star[k]=true;starNew=true;db.gems+=2}starGap=Math.max(0,STAR_LINE[k]-g.points);db.score[k]=Math.max(db.score[k],g.points);db.paid=null}
  lastRun=g;db.run=null;save();feel.result(ok);nextWalk=fresh&&k<total-1?k:-1;
- pop(`${face}<h2>${ok?(finale(k)?chapterAt(k).label+' クリア！':'ステージクリア！'):'あと一歩！'}</h2><p>${ok?(finale(k)?chapterAt(k).ending:'「'+tides[k][0]+'」をこえたよ！'):'手数がなくなったよ。もう一度やってみよう！'}<br>${g.points} 点</p>
+ pop(`${face}<h2>${ok?(finale(k)?chapterAt(k).label+' クリア！':'ステージクリア！'):'あと一歩！'}</h2><p>${ok?(finale(k)?chapterAt(k).ending:'「'+tides[k][0]+'」をこえたよ！'):'手数がなくなったよ。もう一度やってみよう！'}<br>${g.points} 点${g.bonusPts?`<br><span class="bonusLine">のこり手数ボーナス ＋${g.bonusPts} 点（${g.bonusMoves}手分）</span>`:''}</p>
+ ${ok?(starNew?`<div class="reward mantenReward">${use(0)}満天クリア！　${use('shard')}星の結晶 ＋２</div>`:db.star[k]?`<div class="reward">${use(0)}満天クリア済みの面だよ</div>`:`<p class="starHint">満天ライン ${STAR_LINE[k]} 点まで　あと ${starGap} 点</p>`):''}
  ${fresh?`<div class="reward">${use('shard')}星の結晶 ＋４</div><div class="reward">${use(BOOST[k%2].icon)}${BOOST[k%2].name} ＋１</div>${first>=0?`<div class="reward">${use('t'+first)}${tools[first]} 解放 ＋１</div>`:''}${k===0?'<p>星の結晶は、手数がなくなったときのコンティニューや、道具の購入に使うよ</p>':''}`:goals(g.goal)}
  ${ok?button('route',k===total-1?'航路を振り返る':fresh&&finale(k)?chapterAt(k+1).label+'へ':'航路へ','go')+button('garden','星の温室へ','light'):(db.gems>=10?button('continue',use('shard')+'結晶１０個で手数＋５','go'):button('continue',use('shard')+'結晶１０個で手数＋５','',true))+button('retry','もういちど','go')+button('route','航路へ')}`)
 }
@@ -877,7 +921,7 @@ function crop(cmd){
 
 const delay=n=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?6:n)),piece=v=>v===-3?'jar':v===-2?'lock':v===-1?'crack':v;
 function draw(g,falls={}){
- $('#read').innerHTML=`<div><small>あつめるもの</small>${goals(g.goal)}</div><div class="left">のこり手数<b>${g.left}</b></div>`;
+ $('#read').innerHTML=`<div><small>あつめるもの</small>${goals(g.goal)}</div><div class="left">のこり手数<b>${g.left}</b></div><div class="gauge ${g.points>=STAR_LINE[g.k]?'full':''}"><span class="gLabel">${use(0)}満天</span><div class="gBar"><i style="width:${Math.min(100,g.points/(STAR_LINE[g.k]*1.25)*100)}%"></i><em></em></div><span class="gText">${g.points>=STAR_LINE[g.k]?'満天！':'あと '+(STAR_LINE[g.k]-g.points)+' 点'}</span></div>`;
  $('#grid').innerHTML='<div class="tiles">'+g.a.map((v,i)=>`<div id="c${i}" class="tile ${g.ice[i]?'frost f'+g.ice[i]:''} ${chosen===i?'chosen':''} ${hint.includes(i)?'tip':''} ${falls[i]?'drop':''}" style="--lift:-${100*falls[i]||0}%" data-cell="${i}">${v===null?'':use(piece(v))}</div>`).join('')+'</div>'
 }
 function note(text){$('#note').innerHTML=(!busy?feel.buttonHTML():'')+`<span>${text}</span>`+(!busy?tool<0?button('hint','ヒント'):button('cancel','× 取消'):'')}
@@ -924,7 +968,7 @@ async function animate(z){
  if(img)img.animate([{transform:'scale(1)'},{transform:'scale(1.17) rotate(-9deg)',offset:.3},{opacity:0,transform:'scale(.18) rotate(12deg)'}],{delay:wait,duration:195,fill:'forwards'});
  fx(`<div class="fx burst" style="${point(n)}translate:-50% -50%;animation-delay:${wait}ms">${starletSvg(m)}</div>`)
  }
- note(a.depth>1?a.depth+' 連鎖！':a.pass?'もう一度！':combo?linkNames[combo]:'きらめき ＋'+10*a.gone.length);
+ note(a.depth>1?a.depth+' 連鎖！':a.pass?'もう一度！':combo?linkNames[combo]:'きらめき ＋'+(a.pts||0));
  await delay(Math.max(spread?535:0,max+240));draw(g);if(double)await delay(140)
  }else if(kind==='fall'){draw(g,a.falls);await delay(296)}
  else if(kind==='dock'){feel.play('dock');note('しずくが届いたよ！');for(let n of a.gone)$('#c'+n+' svg')?.animate([{transform:'translateY(0)'},{transform:'translateY(-20%)'},{transform:'translateY(65%) scale(.3)',opacity:0}],{duration:355,fill:'forwards'});await delay(390);draw(g)}
