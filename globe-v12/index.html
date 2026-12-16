@@ -470,6 +470,7 @@
 <section id="economyHud" class="panel" hidden aria-label="世界編のコインと回復">
   <div class="topline"><strong>コイン <span id="coinCount" class="gold">0</span></strong></div>
   <div class="controls"><button id="buyHeart" type="button" hidden>ハート＋1（30コイン）</button><button id="adHeart" type="button" hidden>広告でハート</button></div>
+  <p class="sub">コインの使い道：ハート＋1（30コイン）／ 望遠鏡1個（20コイン・あそんでいる面で望遠鏡が0個のときに買えます）</p>
   <p id="economyMapMsg" class="sub" role="status" aria-live="polite"></p>
   <div id="dailyCards" class="daily-cards" hidden>
     <button id="dailyEntry" type="button" class="daily-entry" aria-controls="dailyScreen" hidden>
@@ -3965,7 +3966,10 @@ window.GlobeV12 = (() => {
     $('economyHud').hidden=!visible;
     if(visible)status('coinCount',String(s.coins));
     paintDaily(v,map);
-    showControl('buyHeart',onHeartScreen()&&Boolean(v?.heart.buy));
+    /* buyHeart stays visible whenever this HUD shows (the lobby), so
+       players can see what coins are for; it is only disabled when a
+       heart cannot be bought right now (full, or not enough coins). */
+    const bh=$('buyHeart'); bh.hidden=false; bh.disabled=!Boolean(v?.heart.buy);
     showControl('adHeart',onHeartAdScreen()&&Boolean(v?.heart.ad));
     const scope=eligibleTelescope(), buy=scope&&Boolean(v?.telescope.buy), watch=scope&&Boolean(v?.telescope.ad);
     showControl('buyTelescope',buy);
