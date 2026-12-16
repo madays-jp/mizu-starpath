@@ -1025,18 +1025,18 @@ document.getElementById("cleanupBtn").addEventListener("click", () => {
 const oyBonus = (() => {
   const key="mizu-oyatsu-bonus-preview-v1", DAY=86400000, JST=32400000;
   const daily=[
-    [5,0,1],[5,0,2],[5,0,3],[5,0,4],[5,0,5],[5,0,7],[25,0,10]
+    [5,1],[5,2],[5,3],[5,4],[5,5],[5,7],[25,10]
   ];
   const prizes=[
-    [5,0,1],[12,0,2],[22,0,3],[35,0,4],[20,0,7],[55,0,10]
+    [5,1],[12,2],[22,3],[35,4],[20,7],[55,10]
   ];
   const el=id=>document.getElementById(id), today=()=>Math.floor((Date.now()+JST)/DAY);
   let screen=null, shownDay=null, disabledStorage=false, saveBroken=false, busy=false;
   const HEART_INTERVAL=10*60*1000;
   const cap=(n,max,fallback=0)=>Number.isInteger(n)&&n>=0&&n<=max?n:fallback;
-  const fmt=(c,t)=>[c>0?c+"コイン":"",t>0?"チケット "+t+"枚":""].filter(Boolean).join(" ＋ ")||"残高が上限です";
+  const fmt=c=>c>0?c+"コイン":"残高が上限です";
   function decode(){
-    const empty={coins:0,tickets:0,rewards:0,daily:-1,miniDay:-1,mini:null,hearts:5,heartAt:0,clears:{}};
+    const empty={coins:0,rewards:0,daily:-1,miniDay:-1,mini:null,hearts:5,heartAt:0,clears:{}};
     try{
       disabledStorage=saveBroken;
       const raw=localStorage.getItem(key);
@@ -1046,20 +1046,20 @@ const oyBonus = (() => {
       if(!src||typeof src!=="object")return empty;
       const lay=src.mini?.layout, choice=src.mini?.choice;
       const mini=Array.isArray(lay)&&lay.length===6&&lay.every(n=>cap(n,5,-1)!==-1)&&new Set(lay).size===6&&cap(choice,5,-1)!==-1
-        ? {layout:lay,choice,coins:cap(src.mini.coins,55),tickets:cap(src.mini.tickets,2)}:null;
+        ? {layout:lay,choice,coins:cap(src.mini.coins,55)}:null;
       let hearts=cap(src.hearts,5,5),heartAt=Number.isSafeInteger(src.heartAt)&&src.heartAt>=0?src.heartAt:0;
       const now=Date.now(), elapsed=heartAt?Math.max(0,Math.floor((now-heartAt)/HEART_INTERVAL)):0;
       if(hearts<5&&elapsed>0){hearts=Math.min(5,hearts+elapsed);heartAt+=elapsed*HEART_INTERVAL;}
       if(hearts===5)heartAt=0;else if(!heartAt)heartAt=now;
       const clears={};for(let n=1;n<=100;n++)if(src.clears?.[n]===true)clears[n]=true;
-      return {coins:cap(src.coins,999999),tickets:cap(src.tickets,999),rewards:cap(src.rewards,999999999),daily:cap(src.daily,1e8,-1),miniDay:cap(src.miniDay,1e8,-1),mini,hearts,heartAt,clears};
+      return {coins:cap(src.coins,999999),rewards:cap(src.rewards,999999999),daily:cap(src.daily,1e8,-1),miniDay:cap(src.miniDay,1e8,-1),mini,hearts,heartAt,clears};
     }catch{disabledStorage=true;return empty;}
   }
   function write(state){try{localStorage.setItem(key,JSON.stringify(state));return true;}catch{saveBroken=true;disabledStorage=true;return false;}}
   function award(state,reward){
-    const coins=Math.min(999999-state.coins,reward[0]),tickets=Math.min(999-state.tickets,reward[1]);
-    state.coins+=coins;state.tickets+=tickets;
-    return {coins,tickets};
+    const coins=Math.min(999999-state.coins,reward[0]);
+    state.coins+=coins;
+    return {coins};
   }
   function art(stage,cls){
     const url=pictureSweets[stage]?.src;
@@ -1076,13 +1076,13 @@ const oyBonus = (() => {
     const day=today(), avail=!disabledStorage&&day>state.daily, ix=state.rewards%7;
     const past=!avail&&ix===0&&state.rewards>0?7:ix;
     const list=el("oyDailyCalendar");list.replaceChildren();
-    daily.forEach(([coins,tickets,tier],i)=>{
+    daily.forEach(([coins,tier],i)=>{
       const card=document.createElement("li"),label=document.createElement("strong"),value=document.createElement("span");
       if(i===6)card.className="oy-grand";
       card.dataset.active=String(avail&&i===ix);card.dataset.taken=String(i<past);
       if(avail&&i===ix)card.setAttribute("aria-current","step");
       label.textContent=(i+1)+"回目"+(i===6?" · 特別便":"");
-      value.textContent=fmt(coins,tickets);
+      value.textContent=fmt(coins);
       card.append(art(tier,"oy-day-icon"),label,value);list.append(card);
     });
     el("oyDailyClaim").disabled=!avail;
@@ -1108,8 +1108,8 @@ const oyBonus = (() => {
       box.id="oyTin"+i;box.dataset.choice=String(chosen);box.dataset.revealed=String(revealed);
       box.disabled=used||disabledStorage;
       if(revealed){
-        const [coins,tickets,tier]=prizes[record.layout[i]];
-        label.textContent=fmt(coins,tickets);
+        const [coins,tier]=prizes[record.layout[i]];
+        label.textContent=fmt(coins);
         box.append(art(tier,"oy-reveal-icon"),label);
         box.setAttribute("aria-label",(i+1)+"番、"+label.textContent+(chosen?"、選んだ缶":""));
       } else {
@@ -1118,7 +1118,7 @@ const oyBonus = (() => {
       }
       box.addEventListener("click",()=>pick(i));grid.append(box);
     }
-    if(!keepNotice)el("oyMiniStatus").textContent=record?"今日の景品："+fmt(record.coins,0)
+    if(!keepNotice)el("oyMiniStatus").textContent=record?"今日の景品："+fmt(record.coins)
       :used?"今日は遊び終わりました。明日また遊べます。":disabledStorage?storageNote:"今日の1回。どの缶を開ける？";
   }
   function render(route,keepNotice=false,state=null){
@@ -1136,7 +1136,7 @@ const oyBonus = (() => {
       state.daily=day;state.rewards+=1;
       if(!write(state)){render("daily",true);el("oyDailyStatus").textContent="報酬を保存できませんでした。";return;}
       render("daily",true);
-      el("oyDailyStatus").textContent=(ix===6?"特別便！ ":"受け取ったよ：")+fmt(transfer.coins,transfer.tickets);
+      el("oyDailyStatus").textContent=(ix===6?"特別便！ ":"受け取ったよ：")+fmt(transfer.coins);
       el("oyDailyStatus").setAttribute("tabindex","-1");el("oyDailyStatus").focus?.();
     }finally{busy=false;}
   }
