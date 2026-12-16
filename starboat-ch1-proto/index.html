@@ -673,9 +673,27 @@ function drawStride(c,img,p,g,dir,jump,profile){
 
 function chart(p=Math.floor(Math.min(db.cleared,total-1)/4)){
  page=Math.max(0,Math.min(atlas.length-1,p));p=page;let offset=4*p;
- show('chart',stars+`<header>${button('home','‹ 表紙')}${feel.buttonHTML()}${gemCount()}</header><h2>${atlas[p].c.label+'　'+atlas[p].title}</h2>
- <div class="route"><svg class="track" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30 86C30 72 66 75 66 61S34 50 34 36S60 25 60 11" stroke="#123777" stroke-width="3" fill="none"/><path d="M30 86C30 72 66 75 66 61S34 50 34 36S60 25 60 11" stroke="#a2f1ff" stroke-linecap="round" stroke-dasharray=".3 3.1" stroke-width="1.4" fill="none"/></svg>
- ${coords.map(([x,y],i)=>{let k=offset+i,here=k===Math.min(db.cleared,total-1),lock=k>db.cleared;return `<div class="stop ${here?'here':''} ${x>50?'r':''} ${db.star[k]?'manten':''}" style="left:${x}%;top:${y}%">${button('gate'+k,use(badges[k])+(lock?use('lock','padlock'):'')+'<em>'+(k+1)+'</em>','isle',lock)}<label>${db.star[k]?'★満天　':db.cleared>k?'✓ ':''}${tides[k][0]}</label>${here?'<now>'+face+'<span>'+(db.cleared===total?'到着！':'いまここ')+'</span></now>':''}</div>`}).join('')}</div>
+ const rank=k=>k>=db.cleared?0:db.star[k]?3:(db.score[k]||0)>=.8*STAR_LINE[k]?2:1;
+ const radiance=1;
+ const sky=i=>{const u=(i*43.739+.8)%100,v=(i*67.907+4)%100,d=(i*3.935)%7,kind=i%7===0?'ray':i%3===0?'cut':'point';
+  return '<i class="'+kind+'" style="--u:'+u+'%;--v:'+v+'%;--d:-'+d+'s;--s:'+((i*13)%8+5)/10+'"></i>'
+ };
+ const orbitGalaxy=n=>{
+   if(!n)return '';
+   const dot=(px,py,r,cl,phase)=>'<i class="'+cl+'" style="--x:'+px.toFixed(2)+'%;--y:'+py.toFixed(2)+'%;--a:'+r+'%;--phase:-'+phase+'s"></i>';
+   let art=range([0,6,25,64][n]).map(i=>{
+      const angle=i*2.39996, radius=Math.sqrt((i+.55)/[1,6,25,64][n])*(n===1?33:43);
+      const x=50+Math.cos(angle)*radius,y=50+Math.sin(angle)*radius,phase=(i*1.17)%7;
+      return dot(x,y,[1.35,2.1,2.65,1.85][(i*11)%4], i%8===0?'glow':i%7===1?'purple':'dust',phase)
+   }).join('');
+   const feature=n===3?[[30,28,15.5],[64,39,22],[39,66,17],[72,71,13],[49,16,10],[25,53,11],[54,83,13]]:n===2?[[43,35,12],[66,62,10],[30,68,8]]:[[60,48,9]];
+   art+=feature.map(([x,y,r],i)=>dot(x,y,r,'ray',i*1.11)).join('');
+   return '<span class="orb-universe" aria-hidden="true">'+art+'</span>'
+ };
+ const starlight='<div class="chart-sky glow-'+radiance+'" aria-hidden="true">'+range([0,18,39,81][radiance]).map(sky).join('')+'</div>';
+ show('chart',starlight+`<header>${button('home','‹ 表紙')}${feel.buttonHTML()}${gemCount()}</header><h2>${atlas[p].c.label+'　'+atlas[p].title}</h2>
+ <div class="route"><svg class="track" viewBox="0 0 100 100" preserveAspectRatio="none"><mask id="chartTrail${p}" maskUnits="userSpaceOnUse" x="-15" y="-24" width="130" height="150"><rect x="-15" y="-24" width="130" height="150" fill="white"/>${coords.map(([x,y])=>`<ellipse cx="${x}" cy="${y-2.5}" rx="8.7" ry="5.7" fill="black"/>`).join()}</mask><path mask="url(#chartTrail${p})" d="M30 86C30 72 66 75 66 61S34 50 34 36S60 25 60 11" stroke="#123777" stroke-width="3" fill="none"/><path mask="url(#chartTrail${p})" d="M30 86C30 72 66 75 66 61S34 50 34 36S60 25 60 11" stroke="#a2f1ff" stroke-linecap="round" stroke-dasharray=".3 3.1" stroke-width="1.4" fill="none"/></svg>
+ ${coords.map(([x,y],i)=>{let k=offset+i,here=k===Math.min(db.cleared,total-1),lock=k>db.cleared,n=rank(k);return `<div class="stop orb-state-${n} ${here?'here':''} ${x>50?'r':''}" style="left:${x}%;top:${y}%"><em class="orb-number" aria-hidden="true">${k+1}</em>${button('gate'+k,'<span class="orb-access">ステージ '+(k+1)+' '+tides[k][0]+(n===3?' 満天':n===2?' 好成績でクリア':n===1?' クリア':'')+'</span>'+orbitGalaxy(n),'isle',lock)}<label>${n===3?'★満天　':n?'✓ ':''}${tides[k][0]}</label>${here?'<now>'+face+'<span>'+(db.cleared===total?'到着！':'いまここ')+'</span></now>':''}</div>`}).join('')}</div>
  <div class="routeNav">${button('prev','‹','',!p)}<span class="pill">${p+1} / ${atlas.length}　達成 ${db.cleared}/${total}</span>${button('next','›','',p===atlas.length-1)}</div>
  <footer>${button('help','あそび方')}${button('garden',use(2)+(ripe()?'収穫できる！':'星の温室'),'light')}</footer>`);maybeLogin()
 }
@@ -860,6 +878,13 @@ async function bonusTime(g){
   }
   const lb=document.querySelector('#read .left b');if(lb)lb.textContent=g.left;
   const bp=document.querySelector('#belt .row span');if(bp)bp.innerHTML=(g.boost?.[1]?'<b class="bonus">スコア＋'+10*g.boost[1]+'%</b>':'')+g.points+' 点';
+  // Advance only the gauge; redrawing the board would cancel the star bursts.
+  const gauge=document.querySelector('#read .gauge'),line=STAR_LINE[g.k];
+  if(gauge){
+   gauge.classList.toggle('full',g.points>=line);
+   gauge.querySelector('.gBar i').style.width=Math.min(100,g.points/(line*1.25)*100)+'%';
+   gauge.querySelector('.gText').textContent=g.points>=line?'満天！':'あと '+(line-g.points)+' 点';
+  }
   await delay(210);
  }
  note('ボーナスタイム　＋'+g.bonusPts+' 点');feel.play('dock');
@@ -1181,4 +1206,96 @@ button{transition:transform .105s ease-out}
 @media(max-height:680px){.launch{gap:1.53cqw}.sTitle button{min-height:40px}}
 .sLeft strong.long{font-size:4.6cqw;letter-spacing:.02em}
 .sChoice i.stg{width:auto;height:auto;min-width:5.7cqw;border-radius:3cqw;padding:.5cqw 1.3cqw;font-size:3.1cqw}
+</style><style id="emptyOrbMap">
+/* Presentation only: the chart reads existing records; the game and save format are untouched. */
+#view.chart>.chart-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#view.chart .chart-sky i,#view.chart .orb-dust i{
+  position:absolute;left:var(--u,var(--dx));top:var(--v,var(--dy));translate:-50% -50%;
+  width:calc(var(--s,1)*1.12cqw);height:calc(var(--s,1)*1.12cqw);border-radius:50%;
+  background:#eeffff;opacity:.66;box-shadow:0 0 .9cqw .13cqw #a7eaff9c;
+  animation:chartStarShine 7s ease-in-out infinite alternate;animation-delay:var(--d,0s);
+}
+#view.chart .chart-sky i:nth-child(3n),#view.chart .orb-dust i:nth-child(3n){animation-duration:8.2s}
+#view.chart .chart-sky i:nth-child(5n){animation-duration:9.7s}
+#view.chart .chart-sky .cut{width:calc(var(--s)*2.1cqw);height:calc(var(--s)*2.1cqw);background:none;border-radius:0;box-shadow:none}
+#view.chart :is(.chart-sky,.orb-dust) .ray{width:calc(var(--s,1)*3.7cqw);height:calc(var(--s,1)*3.7cqw);background:none;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 .6cqw #9be8ff)}
+#view.chart :is(.chart-sky .cut,.chart-sky .ray,.orb-dust .ray)::before{content:"";position:absolute;inset:0;background:#e9fcff;clip-path:polygon(50% 0,60% 39%,100% 50%,61% 60%,50% 100%,40% 61%,0 50%,39% 40%)}
+#view.chart .glow-1 i{--shine-min:.25;--shine-max:.56}
+#view.chart .glow-2 i{--shine-min:.36;--shine-max:.8}
+#view.chart .glow-3 i{--shine-min:.5;--shine-max:.99}
+#view.chart .glow-3 i:nth-child(7n+1){filter:drop-shadow(0 0 .9cqw #ebbdff)}
+#view.chart .glow-3 i:nth-child(7n+1)::before{background:#fff1ff}
+#view.chart .glow-3 i:nth-child(7n+3){background:#d3c5ff}
+#view.chart .glow-3 i:nth-child(7n+3).cut{background:none}
+#view.chart .glow-3 i:nth-child(7n+5){background:#b6fcff}
+#view.chart .glow-3 i:nth-child(7n+5).cut{background:none}
+#view.chart .glow-3 i.ray{background:none}
+@keyframes chartStarShine{from{opacity:var(--shine-min,.38)}to{opacity:var(--shine-max,.94)}}
+
+#view.chart .stop{--orb-rim:#8ed6ffb0;--orb-ink:#278ac64d;--orb-cast:transparent;--orb-halo:1cqw}
+#view.chart .stop.orb-state-1{--orb-rim:#bcf6ff;--orb-ink:#168fdc55;--orb-cast:#71ddff73;--orb-halo:3cqw}
+#view.chart .stop.orb-state-2{--orb-rim:#c5f9ff;--orb-ink:#6086ee60;--orb-cast:#9eb7ffaa;--orb-halo:4.5cqw}
+#view.chart .stop.orb-state-3{--orb-rim:#e9fcff;--orb-ink:#8793ef60;--orb-cast:#c6dcffc9;--orb-halo:6.9cqw}
+#view.chart .stop .isle{grid-row:1;grid-column:1;position:relative;width:17cqw;height:17cqw;border-radius:50%;border:.45cqw solid var(--orb-rim);
+  padding:0;overflow:visible;isolation:isolate;
+  background:radial-gradient(ellipse at 33% 20%,#ecfcff81 0%,#9ce6ff1e 36%,transparent 60%),
+             radial-gradient(ellipse at 57% 46%,#07163851 31%,transparent 64%,var(--orb-ink) 90%);
+  box-shadow:inset 0 -.72cqw 2.3cqw var(--orb-ink),inset .32cqw -.32cqw .77cqw #99c9f057,0 0 var(--orb-halo) var(--orb-cast);
+}
+#view.chart .stop .isle::before{content:"";position:absolute;top:8%;left:12%;width:43%;height:33%;border-radius:55%;border-top:.64cqw solid #edfcffd9;transform:rotate(-39deg);pointer-events:none}
+#view.chart .stop .isle::after{content:"";position:absolute;inset:8% 8% 7%;border-radius:50%;border-bottom:.38cqw solid #9ce6ff75;pointer-events:none}
+#view.chart .stop .isle:disabled{opacity:.62;filter:none}
+#view.chart .here .isle:enabled{outline:.32cqw solid #c7f5ff;outline-offset:.9cqw;box-shadow:inset 0 -.6cqw 2cqw #a2edff62,0 0 2cqw #66d6ff85}
+#view.chart .stop.orb-state-3 .isle:enabled{box-shadow:inset 0 -.7cqw 2.8cqw #a8cbff79,0 0 1.4cqw #dbf8ff93,0 0 5.2cqw #9dc9ff9a,0 0 9cqw #bc9dff66}
+#view.chart .stop .isle:focus-visible{outline:2px solid #fff;outline-offset:5px}
+#view.chart .orb-access{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view.chart .orb-number{position:absolute;z-index:1;left:calc(50% - 11.8cqw);top:-.8cqw;width:5.6cqw;height:5.6cqw;
+  border:.25cqw solid #91ccf1b8;border-radius:40%;display:grid;place-items:center;pointer-events:none;
+  color:#e7faff;background:#082048ed;font-size:3.5cqw;font-style:normal;font-weight:800;line-height:1;box-sizing:border-box}
+#view.chart .orb-dust{position:absolute;width:17cqw;height:17cqw;left:50%;top:0;translate:-50% 0;z-index:0;pointer-events:none}
+#view.chart .orb-state-1 .orb-dust .ray{--s:.60}
+#view.chart .orb-state-2 .orb-dust .ray{--s:.85}
+#view.chart .orb-state-3 .orb-dust .ray{--s:1.13}
+#view.chart .stop.orb-state-3 label{border-color:#d9faff;color:#fff;box-shadow:0 0 1.4cqw #93d4ff8b}
+@media(prefers-reduced-motion:reduce){
+  #view.chart .chart-sky i,#view.chart .orb-dust i{animation:none!important;opacity:var(--shine-max,.8)}
+}
+</style><style id="orbSkyFocus">
+/* Only the glass cells contain the celebration. Surrounding scenery stays consistent. */
+#view.chart .chart-sky i{opacity:.38;--shine-min:.23;--shine-max:.43}
+#view.chart .orb-state-1{--orb-rim:#ace8ff;--orb-ink:#13639258;--orb-cast:#6ba9d929;--orb-halo:2cqw}
+#view.chart .orb-state-2{--orb-rim:#bac8fa;--orb-ink:#24488d68;--orb-cast:#73a1dc41;--orb-halo:3cqw}
+#view.chart .orb-state-3{--orb-rim:#e5edff;--orb-ink:#514dac64;--orb-cast:#90c4ffa8;--orb-halo:4.3cqw}
+#view.chart .orb-universe{position:absolute;inset:2%;border-radius:50%;overflow:hidden;pointer-events:none;isolation:isolate;display:block;z-index:-1;
+ background:radial-gradient(ellipse at 45% 58%,#0f4371 6%,#082d50 45%,#060d25 95%)}
+#view.chart .orb-state-2 .orb-universe{background:radial-gradient(ellipse at 32% 62%,#293a84 4%,#182b5b 40%,#0b1434 69%,#060e2c 96%)}
+#view.chart .orb-state-3 .orb-universe{background:
+ radial-gradient(ellipse at 58% 45%,#282368 4%,#121e4f 45%,#050b27 91%)}
+#view.chart :is(.orb-state-2,.orb-state-3) .orb-universe::before{
+  content:"";position:absolute;top:17%;left:-14%;width:128%;height:62%;transform:rotate(-39deg);border-radius:50%;
+  background:radial-gradient(ellipse at 51% 53%,#69bcff7a 0%,#437de793 28%,#7b5bee4d 48%,transparent 72%);
+}
+#view.chart .orb-state-3 .orb-universe::before{background:
+  radial-gradient(ellipse at 36% 62%,#68aefbbc 0%,transparent 47%),
+  radial-gradient(ellipse at 54% 49%,#efffffde 0%,#a4bff7b0 15%,#6d91f4a8 34%,#a278fb95 49%,#565ed969 61%,transparent 74%);
+}
+#view.chart .orb-universe i{position:absolute;left:var(--x);top:var(--y);width:var(--a);height:var(--a);translate:-50% -50%;border-radius:50%;
+  background:#f6fdff;opacity:.84;box-shadow:0 0 .36cqw .04cqw #70b9ff;display:block}
+#view.chart .orb-universe i.purple{background:#dfaaff;box-shadow:0 0 .46cqw #934cff}
+#view.chart .orb-universe i.glow{background:#e7feff;box-shadow:0 0 .6cqw .13cqw #94e3ff}
+#view.chart .orb-universe i.ray{border-radius:0;background:none;box-shadow:none;opacity:1;filter:drop-shadow(0 0 .42cqw #6bedff)}
+#view.chart .orb-universe i.ray::before{
+ content:"";position:absolute;inset:0;background:#effaff;clip-path:polygon(50% 0,60% 42%,100% 50%,60% 59%,50% 100%,41% 59%,0 50%,41% 42%)
+}
+#view.chart .orb-state-3 .orb-universe i.ray:nth-child(even){filter:drop-shadow(0 0 .55cqw #cca6ff)}
+#view.chart .orb-state-3 .orb-universe i.ray:nth-child(even)::before{background:#fff2ff}
+#view.chart .orb-state-3 .orb-universe .ray,#view.chart .orb-state-2 .orb-universe .glow{
+ animation:universeShine 4.8s ease-in-out infinite alternate;animation-delay:var(--phase)
+}
+#view.chart .orb-state-3 .orb-universe .ray:nth-child(even){animation-duration:6.1s}
+@keyframes universeShine{from{opacity:.58;scale:.86}to{opacity:1;scale:1.13}}
+#view.chart .stop.orb-state-3 .isle:enabled{box-shadow:inset 0 -.5cqw 1.9cqw #b1c8ff75,0 0 1.75cqw #a7dcffa3,0 0 4.2cqw #b39dff70}
+@media(prefers-reduced-motion:reduce){
+ #view.chart :is(.orb-state-2,.orb-state-3) .orb-universe i{animation:none!important;opacity:.94}
+}
 </style></body></html>
