@@ -439,14 +439,15 @@ const OLD="jp.madays.sail.starharbour.v1",KEY="jp.madays.sail.starharbour.v2",to
 ],tips=['大ロケットを飛ばしてみよう','水色の氷の上で消そう','瓶の下を消そう。左右にも動くよ','厚い氷は２回。ハートも集めよう','カギのとなりで２回消そう','瓶を下まで運んで氷も消そう','カギを開けて月を集めよう','３つの目標を達成しよう',
 '氷をとかして葉っぱを集めよう','カギと惑星を集めよう','瓶と氷はたてのロケットで','氷・ハート・月を集めよう',
 '瓶は横にも動かせるよ','森のすみのカギも開けよう','カギを開いて瓶を運ぼう','瓶・氷・月で鐘を鳴らそう'];
-let db={cleared:0,gems:0,stock:range(6).map(()=>0),bed:null,run:null,score:range(total).map(()=>0),boost:[0,0],paid:null,harv:0},persistent=true;
+let db={cleared:0,gems:0,stock:range(6).map(()=>0),startStock:[0,0,0],bed:null,run:null,score:range(total).map(()=>0),boost:[0,0],paid:null,harv:0,login:{days:0,last:''}},persistent=true;
 try{Object.assign(db,JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD)||'{}'))}catch(e){persistent=false}
 db.score=range(total).map(i=>db.score?.[i]||0);
-if(!Array.isArray(db.boost)||db.boost.length!==2)db.boost=[0,0];if(!('paid' in db))db.paid=null;if(typeof db.harv!=='number')db.harv=0;
+if(!Array.isArray(db.boost)||db.boost.length!==2)db.boost=[0,0];if(!('paid' in db))db.paid=null;if(typeof db.harv!=='number')db.harv=0;if(!Array.isArray(db.startStock)||db.startStock.length!==3)db.startStock=[0,0,0];if(!db.login||typeof db.login!=='object')db.login={days:0,last:''};if(typeof db.login.days!=='number')db.login.days=0;if(typeof db.login.last!=='string')db.login.last='';
 let carry=tools.map((_,i)=>unlock[i]<=db.cleared&&db.stock[i]>0);
 try{let c=JSON.parse(localStorage.getItem(KEY+'.carry')||'null');if(Array.isArray(c)&&c.length===tools.length)carry=c.map(v=>!!v)}catch(e){}
 function saveCarry(){try{localStorage.setItem(KEY+'.carry',JSON.stringify(carry))}catch(e){}}
 const BOOST=[{name:'手数アップ',icon:'b0',fx:s=>['','開始手数が ＋３ になるよ','開始手数が ＋６ になるよ'][s]},{name:'スコアアップ',icon:'b1',fx:s=>['','スコアが ＋１０％ になるよ','スコアが ＋２０％ になるよ'][s]}],BCOST=2;
+const TOOLCOST=[12,16,15,20,8,5];
 let boostSel=[0,0];
 try{let b=JSON.parse(localStorage.getItem(KEY+'.boost')||'null');if(Array.isArray(b)&&b.length===2)boostSel=b.map(v=>v===1||v===2?v:0)}catch(e){}
 function saveBoost(){try{localStorage.setItem(KEY+'.boost',JSON.stringify(boostSel))}catch(e){}}
@@ -518,7 +519,7 @@ function home(){
  ${starlet(47,37,.22)+starlet(311,38,.25)+starlet(330,105,.15)+starlet(112,116,.2)}
  <text x="180" y="34" font-weight="900" letter-spacing="4" font-size="23" text-anchor="middle" fill="#b5ecff">ミズーと</text>
  ${[...'星のわたり舟'].map((v,i)=>[9,5,1].map((w,h)=>`<text text-anchor="middle" x="${[35,90,141,194,250,309][i]}" y="${[105,97,97,94,93,93][i]}" transform="rotate(${[-9,-5,0,3,-4,7][i]} ${[35,90,141,194,250,309][i]} 77)" font-size="${[60,41,50,50,49,58][i]}" font-weight="1000" stroke-linejoin="round" stroke-width="${w}" stroke="${['#120f4c','#418ad5','#bcf2ff'][h]}" fill="url(#opal)">${v}</text>`).join('')).join('')}</svg>
- <div class="start">${feel.buttonHTML()}${button('chart',db.run||db.cleared?'つづきから　›':'旅に出る　›','go')}<p>${db.cleared===total?'全'+total+'面 クリア！':(()=>{const q=chapterAt(db.run?.k??db.cleared);return q.label+'　'+q.pages[0]})()}</p>${!persistent?'<small>この環境では保存できません</small>':''}</div>`)
+ <div class="start">${feel.buttonHTML()}${button('chart',db.run||db.cleared?'つづきから　›':'旅に出る　›','go')}<p>${db.cleared===total?'全'+total+'面 クリア！':(()=>{const q=chapterAt(db.run?.k??db.cleared);return q.label+'　'+q.pages[0]})()}</p>${!persistent?'<small>この環境では保存できません</small>':''}</div>`);maybeLogin()
 }
 const coords=[[30,86],[66,61],[34,36],[60,11]];
 // One-shot presentation only. The round is committed before leaving the reward screen.
@@ -655,106 +656,222 @@ function chart(p=Math.floor(Math.min(db.cleared,total-1)/4)){
  <div class="route"><svg class="track" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30 86C30 72 66 75 66 61S34 50 34 36S60 25 60 11" stroke="#123777" stroke-width="3" fill="none"/><path d="M30 86C30 72 66 75 66 61S34 50 34 36S60 25 60 11" stroke="#a2f1ff" stroke-linecap="round" stroke-dasharray=".3 3.1" stroke-width="1.4" fill="none"/></svg>
  ${coords.map(([x,y],i)=>{let k=offset+i,here=k===Math.min(db.cleared,total-1),lock=k>db.cleared;return `<div class="stop ${here?'here':''} ${x>50?'r':''}" style="left:${x}%;top:${y}%">${button('gate'+k,use(badges[k])+(lock?use('lock','padlock'):'')+'<em>'+(k+1)+'</em>','isle',lock)}<label>${db.cleared>k?'✓ ':''}${tides[k][0]}</label>${here?'<now>'+face+'<span>'+(db.cleared===total?'到着！':'いまここ')+'</span></now>':''}</div>`}).join('')}</div>
  <div class="routeNav">${button('prev','‹','',!p)}<span class="pill">${p+1} / ${atlas.length}　達成 ${db.cleared}/${total}</span>${button('next','›','',p===atlas.length-1)}</div>
- <footer>${button('help','あそび方')}${button('garden',use(2)+(ripe()?'収穫できる！':'星の温室'),'light')}</footer>`)
+ <footer>${button('help','あそび方')}${button('garden',use(2)+(ripe()?'収穫できる！':'星の温室'),'light')}</footer>`);maybeLogin()
 }
 function help(){pop(`<h2>あそび方</h2><div class="tips"><p>となりへ指をすべらせるか、２つを順番に押してね。同じ色を３つそろえると消えるよ。</p>
 <p>${use(10)} １列に４つでロケット<br>${use(31)} Ｔ字・Ｌ字にそろえて爆弾<br>${use(40)} １列に５つ以上で虹</p>
 <p>特別なコマ同士を入れ替えて合体！</p>
 <p>星の結晶は、面を初めてクリアすると４個もらえるよ。６面までは新しい道具も増えるよ。</p>
-<p>星の温室は道具を育てる場所。タネをまいて、実ったら収穫しよう。道具は、面を始める前に持っていくものを選んで、盤面の下から使えるよ。星の結晶２個で、花を待たずに実らせることもできるよ。</p>
-<p>ブースターは、面を始める前に使える応援アイテムだよ。タップで段階が変わって、１段階目は持っている個数から、２段階目は星の結晶２個でもっと強くなるよ。ブースターは、初めてのクリアや温室の収穫でもらえるよ。</p></div>${button('close','わかった','light')}`)}
+<p>星の結晶は、手数がなくなったときのコンティニュー（１０個で手数＋５）、ゲーム中の道具の購入、ブースターの２段階目に使えるよ。</p>
+<p>星の温室は道具とスターターを育てる場所。タネをまいて、実ったら収穫しよう。道具は、面を始める前に持っていくものを選んで、盤面の下から使えるよ。広告を見ると、花を待たずに実らせることもできるよ。</p>
+<p>ブースターは、面を始める前に使える応援アイテムだよ。タップで段階が変わって、１段階目は持っている個数から、２段階目は星の結晶２個でもっと強くなるよ。ブースターは、初めてのクリアや温室の収穫でもらえるよ。</p>
+<p>スターター（ロケット・ばくだん・にじ）は、出発前に選ぶと最初の盤面に登場するよ。星の温室で育てるか、広告を見るともらえるよ。</p>
+<p>毎日ひらくたびに、ログインボーナスがもらえるよ。７日目はとくに豪華！ お休みしても罰はないよ。</p></div>${button('close','わかった','light')}`)}
 function goals(o,named=false){return '<div class="goals">'+Object.keys(o).map(c=>`<span class="goal">${use(c)}${named?word[c]||names[c]:''}<b>${o[c]||'✓'}</b></span>`).join('')+'</div>'}
+function loginReward(){
+ const day=(db.login.days-1)%7+1;
+ if(day===1){db.gems+=4;return use('shard')+'星の結晶 ＋４'}
+ if(day===2){db.boost[0]++;return use(BOOST[0].icon)+'手数アップ ＋１'}
+ if(day===3){db.startStock[0]++;return use(startPieces[0].art)+'ロケット ＋１'}
+ if(day===4){const cand=tools.map((_,i)=>i).filter(i=>unlock[i]<=db.cleared);if(!cand.length){db.gems+=2;return use('shard')+'星の結晶 ＋２'}const t=cand.reduce((a,b)=>db.stock[a]<=db.stock[b]?a:b);db.stock[t]++;return use('t'+t)+tools[t]+' ＋１'}
+ if(day===5){db.boost[1]++;return use(BOOST[1].icon)+'スコアアップ ＋１'}
+ if(day===6){db.startStock[1]++;return use(startPieces[1].art)+'ばくだん ＋１'}
+ db.gems+=10;db.startStock[2]++;return use('shard')+'星の結晶 ＋１０　'+use(startPieces[2].art)+'にじ ＋１'
+}
+function maybeLogin(){
+ if(mode!=='home'&&mode!=='chart')return;
+ if($('.overlay'))return;
+ if(stopWalk){setTimeout(maybeLogin,1800);return}
+ const d=new Date(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+ if(db.login.last===key)return;
+ db.login.last=key;db.login.days++;
+ const got=loginReward(),day=(db.login.days-1)%7+1;save();
+ pop('<h2>ログインボーナス</h2><p>'+db.login.days+'日目のログイン！'+(day===7?'　７日目のごほうびは豪華だよ！':'')+'</p><div class="reward">'+got+'</div><p>明日も開いてね。お休みしても罰はないよ。</p>'+button('close','受け取る','go'))
+}
+// Starboat / Departure. Edits are held here, not in the save, until 出発.
+const startPieces=[
+ {label:'ロケット',power:2,art:20,help:'たて１列を消すロケットが１つ増えるよ。'},
+ {label:'ばくだん',power:3,art:31,help:'まわりを消す爆弾が１つ増えるよ。'},
+ {label:'にじ',power:4,art:40,help:'好きな色と合わせられる虹が１つ増えるよ。'}
+];
+let sailing;
+function paidHere(k){return db.paid?.k===k&&Array.isArray(db.paid.b)&&db.paid.b.some(Boolean)?db.paid.b:null}
+function quote(k,b){
+ const paid=paidHere(k),covered=!!paid&&paid.every((n,i)=>b[i]===n);
+ const fee=covered?0:b.filter(n=>n===2).length*BCOST;
+ const ok=covered||fee<=db.gems&&b.every((n,i)=>!n||db.boost[i]>=1);
+ return {covered,fee,ok}
+}
 function gate(k,keep=false){
- if(k>db.cleared)return;active=k;let r=db.run?.k===k?db.run:null;
- if(!keep){if(!r)carry=tools.map((_,i)=>unlock[i]<=db.cleared&&db.stock[i]>0);saveCarry()}
- pop(`<span class="pill">ステージ ${k+1}</span><h2>${tides[k][0]}</h2>${goals(r?r.goal:tides[k][2],true)}
- <p>${tutorial[k]}</p><strong>${r?'あと '+r.left+' 手':'あと '+tides[k][1]+' 手'+(boostSel[0]?' → '+(tides[k][1]+[0,3,6][boostSel[0]])+' 手':'')}</strong>
- ${k===db.cleared&&k<6?`<div class="reward">${use('t'+unlock.indexOf(k+1))}初クリアで${tools[unlock.indexOf(k+1)]}</div>`:''}
- ${db.run&&!r?'<small>ここから遊ぶと途中の面はリセットされます</small>':''}
- ${boostUI(r)}
- ${carryUI()}
- ${button('go',r?'つづきから':'出発！','go')}${button('close','地図に戻る')}`)
+ if(k>db.cleared)return;
+ active=k;
+ const r=db.run?.k===k?db.run:null;
+ if(!keep){
+  const paid=paidHere(k);
+  const prev=boostSel.map((s,i)=>db.boost[i]?s:0);
+  sailing={b:r?r.boost?.slice()||[0,0]:paid?paid.slice():quote(k,prev).ok?prev:[0,0],
+   mark:r?r.starters?.slice()||[false,false,false]:(db.paid&&db.paid.k===k&&Array.isArray(db.paid.s)?db.paid.s.slice():[false,false,false]),
+   belt:r?carry.slice():tools.map((_,i)=>unlock[i]<=db.cleared),open:false,tip:'',how:false};
+ }
+ const {b,mark,belt,open,tip,how}=sailing;
+ const [name,count,mission]=tides[k],left=r?r.left:count+3*b[0];
+ const {covered,fee,ok}=quote(k,b);
+ const owned=tools.filter((n,i)=>unlock[i]<=db.cleared&&db.stock[i]>0);
+ const picked=tools.map((_,i)=>i).filter(i=>belt[i]&&unlock[i]<=db.cleared&&db.stock[i]>0);
+ const chosenCount=mark.filter(Boolean).length;
+ const changes=b.some(Boolean)||chosenCount;
+ const effects=[b[0]?'手数＋'+(3*b[0]):'',b[1]?'スコア＋'+(10*b[1])+'%':'',chosenCount?'特別なコマ＋'+chosenCount:''].filter(Boolean).join('　');
+ const notices=db.run&&!r?'ほかの面を始めると、途中の面はリセットされるよ。':'';
+ const reward=k===db.cleared&&k<6?'初クリアで「'+tools[unlock.indexOf(k+1)]+'」がもらえるよ！':'';
+ const bill=r?'途中からの再開では、追加の消費はないよ。':covered?'この面で使用済みの分は、もう減らないよ。':changes?'出発で選んだアイテムを各１個 使うよ。'+(fee?' 結晶 '+fee+' 個も使うよ。':''):'アイテムは、持っている数から使うよ。';
+ const msg=tip||(!ok?'アイテムか結晶が足りないよ。選び直してね。':effects||'出発する前にアイテムを選ぼう！');
+ const helpers=how?'<div class="launchTips"><b>アイテムの使い方</b><p>手数は＋３、スコアは＋10％。もう１回押すと、それぞれ結晶２個で＋６、＋20％になるよ。さらに押すとはずせるよ。</p><p>下の３つは選んだコマが１つずつ、最初から盤面に登場！ 持っている数から使うよ。星の温室で育てるか、広告を見るともらえるよ。もう１回押すとはずせるよ。</p>'+ (reward?'<p>'+reward+'</p>':'')+button('explain','もどる','light')+'</div>':'';
+ const goalsHTML=Object.keys(mission).map(c=>'<div class="targetSea">'+use(c)+'<span>'+(word[c]||names[c])+'<b>'+((r?r.goal[c]:mission[c])||'✓')+'</b></span></div>').join('');
+ pop('<div class="launch">'+
+  '<div class="sTitle"><b>ステージ '+(k+1)+'</b><h2>'+name+'</h2><button data-do="close" aria-label="地図に戻る">×</button></div>'+
+  '<div class="seaSky">'+face+'<div class="sMission"><span>もくひょう</span><div>'+goalsHTML+'</div></div>'+
+  '<div class="sLeft"><span>のこり</span><strong'+(!r&&b[0]?' class="long"':'')+'>'+(!r&&b[0]?count+' → '+left:left)+'</strong>手</div></div>'+
+  '<p class="stutorial">'+tutorial[k]+'</p>'+
+  '<div class="sHead"><span>'+(r?'出発時のアイテム':'おたすけアイテム')+'</span><span>'+use('shard')+'星の結晶 <b>'+db.gems+'</b></span></div>'+
+  (how?helpers:'<div class="sGrid">'+launchGrid(r)+'</div>')+
+  '<div class="sCaption" aria-live="polite"><span>'+msg+'</span><small>'+bill+'</small></div>'+
+  '<div class="sTools">'+button('fold','<span>ゲーム中の道具</span><span>'+(picked.length?picked.map(i=>use('t'+i)).join(''):owned.length?'選ぶ':'星の温室で育てよう')+'</span><b>'+(open?'⌃':'⌄')+'</b>','fold')+
+  (open?carryUI():'')+'</div>'+
+  (notices?'<small class="sWarn">'+notices+'</small>':reward?'<small class="sReward">'+reward+'</small>':'')+
+  '<div class="sActions">'+(r||!changes?button('close','地図に戻る','quiet'):button('plain','ふつうに出発','quiet'))+button('go',r?'つづきから':changes?'これで出発！':'出発！','go',!r&&!ok)+'</div></div>');
+ const panel=$('.dialog');panel.classList.add('launchFrame');panel.setAttribute('aria-label',name+' 出発準備');
+ if(open&&panel.scrollHeight>panel.clientHeight)panel.scrollTop=panel.scrollHeight;
+}
+function launchGrid(r){
+ const {b,mark}=sailing;
+ const pad='<div class="moored" aria-label="未開放">'+use('lock')+'</div>';
+ const tile=(id,art,who,lbl,s,disabled,alt='',badge='')=>'<button data-do="'+id+'" class="sChoice sLv'+s+'" aria-pressed="'+!!s+'" aria-label="'+who+' '+lbl+' '+alt+'" '+(disabled?'disabled':'')+'>'+use(art)+'<span>'+who+'</span><b>'+lbl+'</b>'+badge+'</button>';
+ const row=BOOST.map((o,i)=>{
+  const n=b[i],value=i===0?'＋'+3*(n||1):'＋'+10*(n||1)+'%';
+  const badge=n?(n===2?'<i class="stg">✓ ２段階</i>':'<i>✓</i>'):'';
+  return tile('boost'+i,o.icon,(i?'スコア':'手数')+value,r?(n?'使用中':'なし'):n?n+'段階':db.boost[i]+'個',n,r||!db.boost[i]&&!n&&!paidHere(active)?.[i],n?n+'段階':'',badge)
+ }).join('');
+ return row+'<button class="sHelp" data-do="explain" aria-label="アイテムの使い方"><b>?</b><span>使い方</span></button>'+pad+
+ startPieces.map((o,i)=>tile('seed'+i,o.art,o.label,r?(mark[i]?'出発時＋1':'なし'):mark[i]?'＋１':db.startStock[i]+'個',Number(mark[i]),r||(!mark[i]&&db.startStock[i]<=0&&!(db.paid&&db.paid.k===active&&db.paid.s&&db.paid.s[i])),'',mark[i]?'<i>✓</i>':'')).join('')+pad
+}
+function raise(i){
+ if(db.run?.k===active)return;
+ let b=sailing.b,s=b[i];
+ sailing.tip='';
+ let candidate=b.slice();candidate[i]=(s+1)%3;
+ if(quote(active,candidate).ok)b[i]=candidate[i];
+ else if(s===1){b[i]=0;sailing.tip='２段階目には結晶が２個必要だよ。'}
+ else if(s===2){b[i]=0}
+ else if(paidHere(active)?.[i]){sailing.b=paidHere(active).slice();sailing.tip='前に使った組み合わせで再挑戦できるよ。'}
+ else{sailing.tip='持っているアイテムから選んでね。'}
+ gate(active,true)
+}
+function seedPieces(g,mark){
+ if(!mark.some(Boolean))return [];
+ // Existing power pair, jars, locks, ice, base colours and PRNG are untouched.
+ const free=all.filter(i=>g.a[i]>=0&&g.a[i]<5&&!g.ice[i]);
+ const slots=[];
+ for(let ix=0;ix<3;ix++){
+  if(!mark[ix])continue;
+  const target=[29,33,10][ix];
+  const distance=i=>Math.abs(x(i)-x(target))+Math.abs(y(i)-y(target));
+  const dest=free.filter(i=>!slots.includes(i)).sort((a,b)=>distance(a)-distance(b)||a-b)[0];
+  if(dest===undefined)return null;
+  slots.push(dest);
+  g.a[dest]+=10*startPieces[ix].power
+ }
+ g.starters=mark.slice();
+ return slots
 }
 function carryUI(){
  let owned=tools.some((_,i)=>unlock[i]<=db.cleared&&db.stock[i]>0);
  let cells=tools.map((n,i)=>{
   if(unlock[i]>db.cleared)return button('carry'+i,use('t'+i)+'<b class="qty">'+unlock[i]+'面</b>','closed',true);
   if(!db.stock[i])return button('carry'+i,use('t'+i)+'<b class="qty">０個</b>','closed',true);
-  return button('carry'+i,use('t'+i)+'<b class="qty">'+db.stock[i]+'個</b>',carry[i]?'active':'dim')
+  return button('carry'+i,use('t'+i)+'<b class="qty">'+db.stock[i]+'個</b>',sailing.belt[i]?'active':'dim')
  }).join('');
- let picked=tools.map((n,i)=>i).filter(i=>carry[i]&&unlock[i]<=db.cleared&&db.stock[i]>0);
+ let picked=tools.map((n,i)=>i).filter(i=>sailing.belt[i]&&unlock[i]<=db.cleared&&db.stock[i]>0);
  let pickedHTML=picked.length?`<div class="carryPicked">${picked.map(i=>use('t'+i)).join('')}<span>${picked.map(i=>tools[i]).join('・')}</span></div>`:`<div class="carryPicked"><span>${owned?'持っていく道具を選んでね':'持っていく道具はまだないよ'}</span></div>`;
- return `<div class="carryBox"><b>持っていく道具</b><div class="row beltRow">${cells}</div>${pickedHTML}${owned?'<small>タップで 持っていく／持ていかない を選べるよ</small>':'<p>星の温室で道具を育てよう</p>'}</div>`
+ return `<div class="carryBox"><b>持っていく道具</b><div class="row beltRow">${cells}</div>${pickedHTML}${owned?'<small>タップで 持っていく／持っていかない を選べるよ</small>':'<p>星の温室で道具を育てよう</p>'}</div>`
 }
-function boostUI(r){
- const st=['','１段階','２段階'];
- if(r){let b=r.boost||[0,0];if(!b.some(s=>s>0))return'';
-  let cells=BOOST.map((o,i)=>b[i]?button('boost'+i,use(o.icon)+'<b class="qty">'+st[b[i]]+'</b>',b[i]===2?'gold':'active',true):'').join('');
-  let names=BOOST.filter((o,i)=>b[i]>0).map(o=>o.name).join('・');
-  return `<div class="carryBox boostBox"><b>ブースター</b><div class="row beltRow">${cells}</div><div class="carryPicked"><span>${names} を使用中</span></div></div>`}
- let cells=BOOST.map((o,i)=>{
-  if(!db.boost[i])return button('boost'+i,use(o.icon)+'<b class="qty">０個</b>','closed',true);
-  let s=boostSel[i];
-  return button('boost'+i,use(o.icon)+'<b class="qty">'+(s===2?'✓ ２段階':s===1?'１段階':db.boost[i]+'個')+'</b>',s===2?'gold':s===1?'active':'dim')
- }).join('');
- let picked=BOOST.map((o,i)=>i).filter(i=>boostSel[i]>0&&db.boost[i]>0);
- let guide=picked.length?picked.map(i=>BOOST[i].fx(boostSel[i])).join('　'):(db.boost.some(v=>v>0)?'ブースターを選んでね':'ブースターはまだないよ');
- let poor=picked.some(i=>boostSel[i]===1)&&db.gems<BCOST?'　２段階目には結晶２個が必要':'';
- let cost=picked.some(i=>boostSel[i]===2)?'　星の結晶 '+db.gems+' 個':'';
- return `<div class="carryBox boostBox"><b>ブースター</b><div class="row beltRow">${cells}</div><div class="carryPicked">${picked.map(i=>use(BOOST[i].icon)).join('')}<span>${guide}</span></div><small>タップで １段階 → ２段階（結晶２個）→ はずす${cost}${poor}</small></div>`
-}
-function begin(k,retry=false){
+function begin(k,retry=false,plain=false){
  if(k>db.cleared)return;
- let resume=!retry&&db.run?.k===k,g=resume?db.run:start(k);
+ const resume=!retry&&db.run?.k===k,g=resume?db.run:start(k);
+ let planted=[];
  if(!resume){
-  let raw=boostSel.slice(),paid=raw.some(s=>s>0)&&db.paid&&db.paid.k===k&&db.paid.b[0]===raw[0]&&db.paid.b[1]===raw[1],want=raw;
-  if(!paid){
-   let gm=db.gems;want=raw.map((s,i)=>db.boost[i]>0?s:0).map(s=>{if(s===2){if(gm>=BCOST){gm-=BCOST;return 2}return 1}return s});
-   if(want.some(s=>s>0)){BOOST.forEach((o,i)=>{if(want[i]>0){db.boost[i]--;if(want[i]===2)db.gems-=BCOST}});db.paid={k,b:want}}
+  const want=plain?[0,0]:retry?boostSel.slice():sailing.b.slice();
+  const {covered,fee,ok}=quote(k,want);
+  if(!ok){gate(k);return}
+  const mark=plain?[false,false,false]:sailing.mark.slice(),paidS=db.paid&&db.paid.k===k&&Array.isArray(db.paid.s)?db.paid.s:[false,false,false];
+  if(mark.some((m,i)=>m&&!paidS[i]&&db.startStock[i]<=0)){sailing.tip='スターターが足りないよ。選び直してね。';gate(k,true);return}
+  planted=seedPieces(g,mark);
+  if(!planted||!choices(g.a).length||runs(g.a).length){sailing.tip='準備できなかったよ。もう一度出発してね。';gate(k,true);return}
+  if(!covered&&want.some(Boolean)){
+   want.forEach((s,i)=>{if(s)db.boost[i]--});
+   db.gems-=fee
   }
-  g.boost=want;g.left+=[0,3,6][want[0]];g.mul=[1,1.1,1.2][want[1]];
+  mark.forEach((m,i)=>{if(m&&!paidS[i])db.startStock[i]--});
+  if(want.some(Boolean)||mark.some(Boolean))db.paid={k,b:want.slice(),s:mark.slice()};
+  g.boost=want;g.left+=3*want[0];g.mul=[1,1.1,1.2][want[1]];
+  boostSel=want.slice();saveBoost();
+  if(plain)sailing.mark=[false,false,false]
  }
+ carry=sailing.belt.slice();saveCarry();
  if(!choices(g.a).length)scramble(g);
  db.run=g;save();
  show('board',`<header>${button('back','‹ 航路')}<b>${k+1}　${tides[k][0]}</b>${face}</header><div id="read" class="hud glass"></div><div id="grid"></div><div id="note" class="note glass"></div><div id="belt" class="belt glass"></div>`)
- draw(g);statusUI()
+ draw(g);statusUI();
+ for(const i of planted)$('#c'+i)?.classList.add('arrival')
 }
+let lastRun=null;
 function finish(g){
  let ok=status(g)==='win',k=g.k,fresh=ok&&k===db.cleared,first=unlock.indexOf(k+1);
  if(fresh){db.cleared++;db.gems+=4;if(first>=0)db.stock[first]++;db.boost[k%2]++}
  if(ok){db.score[k]=Math.max(db.score[k],g.points);db.paid=null}
- db.run=null;save();feel.result(ok);nextWalk=fresh&&k<total-1?k:-1;
+ lastRun=g;db.run=null;save();feel.result(ok);nextWalk=fresh&&k<total-1?k:-1;
  pop(`${face}<h2>${ok?(finale(k)?chapterAt(k).label+' クリア！':'ステージクリア！'):'あと一歩！'}</h2><p>${ok?(finale(k)?chapterAt(k).ending:'「'+tides[k][0]+'」をこえたよ！'):'手数がなくなったよ。もう一度やってみよう！'}<br>${g.points} 点</p>
- ${fresh?`<div class="reward">${use('shard')}星の結晶 ＋４</div><div class="reward">${use(BOOST[k%2].icon)}${BOOST[k%2].name} ＋１</div>${first>=0?`<div class="reward">${use('t'+first)}${tools[first]} 解放 ＋１</div>`:''}${k===0?'<p>星の結晶は、星の温室で花をすぐに実らせるのに使うよ</p>':''}`:goals(g.goal)}
- ${ok?button('route',k===total-1?'航路を振り返る':fresh&&finale(k)?chapterAt(k+1).label+'へ':'航路へ','go')+button('garden','星の温室へ','light'):button('retry','もういちど','go')+button('route','航路へ')}`)
+ ${fresh?`<div class="reward">${use('shard')}星の結晶 ＋４</div><div class="reward">${use(BOOST[k%2].icon)}${BOOST[k%2].name} ＋１</div>${first>=0?`<div class="reward">${use('t'+first)}${tools[first]} 解放 ＋１</div>`:''}${k===0?'<p>星の結晶は、手数がなくなったときのコンティニューや、道具の購入に使うよ</p>':''}`:goals(g.goal)}
+ ${ok?button('route',k===total-1?'航路を振り返る':fresh&&finale(k)?chapterAt(k+1).label+'へ':'航路へ','go')+button('garden','星の温室へ','light'):(db.gems>=10?button('continue',use('shard')+'結晶１０個で手数＋５','go'):button('continue',use('shard')+'結晶１０個で手数＋５','',true))+button('retry','もういちど','go')+button('route','航路へ')}`)
+}
+function adSim(grant){pop('<h2>広告</h2><p>広告を再生しています…</p>');setTimeout(()=>{closePop();grant()},1500)}
+function showRewarded(done){
+ let called=false;const grant=()=>{if(!called){called=true;done()}};
+ const sdk=window.CrazyGames&&window.CrazyGames.SDK;
+ if(sdk&&sdk.ad&&typeof sdk.ad.requestAd==='function'){
+  try{sdk.ad.requestAd({adType:'rewarded'},{adFinished:grant,adError:()=>adSim(grant),adStarted:()=>{}});return}catch(e){}
+ }
+ adSim(grant)
 }
 const time=()=>Date.now(),ripe=()=>db.bed&&time()>=db.bed.due&&time()<db.bed.due+86400000;
-const labels=['星ねこ草','風の花','太陽の花','光のつる','木づち草','渦の花'];
+const labels=['星ねこ草','風の花','太陽の花','光のつる','木づち草','渦の花','ロケット草','ばくだん花','にじの花'];
+const cropName=i=>i<6?tools[i]:startPieces[i-6].label,cropIcon=i=>i<6?'t'+i:startPieces[i-6].art,cropUnlock=i=>i<6?unlock[i]:1,cropStock=i=>i<6?db.stock[i]:db.startStock[i-6],growSecs=i=>i<6?45+i*3:60+(i-6)*10;
 function garden(){
  if(!db.cleared){pop('<h2>星の温室</h2><p>道具を育てる場所だよ。１面をクリアすると開くよ。</p>'+button('close','わかった','go'));return}
- if(db.bed)sel=db.bed.id;if(db.cleared<unlock[sel])sel=5;
+ if(db.bed)sel=db.bed.id;if(cropUnlock(sel)>db.cleared)sel=5;
  let b=db.bed,done=ripe(),old=b&&time()>=b.due+86400000;
- show('garden',stars+`<header>${button('route','‹ 航路')}${feel.buttonHTML()}${gemCount()}</header><h2>星の温室</h2><p>道具を育てる場所だよ。タネをまいて実ったら収穫して、盤面の下から使おう。星の結晶２個で、待たずにすぐ実らせることもできるよ。</p>
+ show('garden',stars+`<header>${button('route','‹ 航路')}${feel.buttonHTML()}${gemCount()}</header><h2>星の温室</h2><p>道具とスターターを育てる場所だよ。タネをまいて実ったら収穫しよう。広告を見ると、待たずにすぐ実らせることもできるよ。</p>
  <div class="sprout ${done?'ready':b?'growing':''}"><svg viewBox="0 0 230 210">
  <ellipse cx="115" cy="181" rx="102" ry="15" fill="#76f7ff33"/>
  <path d="M27 169V101A88 88 0 0 1 203 101V169Q115 205 27 169Z" fill="#94eeff23" stroke="#afffffba" stroke-width="3"/>
  <path d="M39 109Q35 53 83 34" stroke="white" opacity=".7" stroke-linecap="round" stroke-width="6" fill="none"/>
  <ellipse cx="115" cy="172" rx="92" ry="15" fill="url(#gp)"/>
  ${gem('M65 125H165L150 169Q115 181 80 169Z','v')+oval(115,126,54,11,'#744492')+path('M115 127Q106 98 116 78','none','#88fcca',5)+gem('M112 122Q69 127 62 91Q110 86 112 122Z',2)+gem('M115 118Q174 126 174 86Q121 86 115 118Z',2)+starlet(114,152,.27)+starlet(65,62,.17)+starlet(160,52,.24)}
- </svg>${use('t'+sel)}</div>
- <div class="glass"><h2>${labels[sel]}</h2><p>${tools[sel]}　持ち物 ${db.stock[sel]} 個</p>
- ${!b?`<div class="bed">${tools.map((n,i)=>button('plant'+i,use('t'+i)+(unlock[i]>db.cleared?unlock[i]+'面で解放':n),i===sel?'picked':'',unlock[i]>db.cleared)).join('')}</div><small>育つまで ${45+sel*3} 秒　完成から24時間以内に収穫</small>${button('sow','タネをまく','go')}`:old?`<p>収穫期限が過ぎたよ</p>${button('discard','植え直す','light')}`:done?`<strong>実ったよ！　受け取りまで <span id="clock"></span></strong>${button('collect','収穫する','go')}`:`<h2>あと <span id="clock"></span></h2><small>温室を出ても育つよ。植え替えると最初からだよ。</small><div class="row">${button('resetBed','植え替える')}${button('fast',use('shard')+'２で育てる','light',db.gems<2)}</div>`}</div>
+ </svg>${use(cropIcon(sel))}</div>
+ <div class="glass"><h2>${labels[sel]}</h2><p>${cropName(sel)}　持ち物 ${cropStock(sel)} 個</p>
+ ${!b?`<div class="bed">${range(9).map(i=>button('plant'+i,use(cropIcon(i))+(cropUnlock(i)>db.cleared?cropUnlock(i)+'面で解放':cropName(i)),i===sel?'picked':'',cropUnlock(i)>db.cleared)).join('')}</div><small>育つまで ${growSecs(sel)} 秒　完成から24時間以内に収穫</small>${button('sow','タネをまく','go')}`:old?`<p>収穫期限が過ぎたよ</p>${button('discard','植え直す','light')}`:done?`<strong>実ったよ！　受け取りまで <span id="clock"></span></strong>${button('collect','収穫する','go')}`:`<h2>あと <span id="clock"></span></h2><small>温室を出ても育つよ。植え替えると最初からだよ。</small><div class="row">${button('resetBed','植え替える')}${button('fast','広告を見てすぐ実らせる','light')}</div>`}</div>
+ ${button('adStarter','広告を見てスターターをもらう','light')}
  ${button('route','航路へ戻る')}`);
  let clk=$('#clock');if(clk){clk.dataset.until=b.due+(done?86400000:0);tick()}
 }
-function tick(){let e=$('#clock');if(!e||$('.overlay'))return;let v=Math.ceil((Number(e.dataset.until)-time())/1000);if(v<=0){garden();return}if(!ripe())$('.sprout').style.setProperty('--growth',Math.max(.32,1-.68*v/(45+sel*3)));e.textContent=v<60?v+' 秒':v<3600?Math.floor(v/60)+'分 '+v%60+'秒':Math.floor(v/3600)+'時間 '+Math.floor(v%3600/60)+'分'}
+function tick(){let e=$('#clock');if(!e||$('.overlay'))return;let v=Math.ceil((Number(e.dataset.until)-time())/1000);if(v<=0){garden();return}if(!ripe())$('.sprout').style.setProperty('--growth',Math.max(.32,1-.68*v/growSecs(sel)));e.textContent=v<60?v+' 秒':v<3600?Math.floor(v/60)+'分 '+v%60+'秒':Math.floor(v/3600)+'時間 '+Math.floor(v%3600/60)+'分'}
 setInterval(tick,300);
 function crop(cmd){
- if(cmd==='sow'&&!db.bed&&db.cleared>=unlock[sel])db.bed={id:sel,due:time()+(45+sel*3)*1000};
+ if(cmd==='sow'&&!db.bed&&db.cleared>=cropUnlock(sel))db.bed={id:sel,due:time()+growSecs(sel)*1000};
  else if(cmd==='resetBed'){pop('<h2>植え替える？</h2><p>いま育てている花はなくなるよ。</p>'+button('discard','植え替える','light')+button('close','このまま育てる'));return}
  else if(cmd==='discard')db.bed=null;
- else if(cmd==='fast'&&db.bed&&time()<db.bed.due&&db.gems>=2){db.gems-=2;db.bed.due=time()}
- else if(cmd==='collect'&&ripe()){let i=db.bed.id;db.stock[i]++;db.bed=null;db.harv++;let bonus=db.harv%2===0?(db.harv/2)%2:-1;if(bonus>=0)db.boost[bonus]++;save();garden();pop(`<h2>収穫できたよ！</h2><div class="reward">${use('t'+i)}${tools[i]} ＋１</div>${bonus>=0?`<div class="reward">${use(BOOST[bonus].icon)}${BOOST[bonus].name} ＋１</div>`:''}<p>持ち物　${db.stock[i]}個</p>${button('route','航路へ','go')}${button('close','もう一度育てる')}`);return}
+ else if(cmd==='fast'&&db.bed&&time()<db.bed.due){showRewarded(()=>{if(db.bed){db.bed.due=time();save();garden()}});return}
+ else if(cmd==='adStarter'){showRewarded(()=>{const i=Math.floor(Math.random()*3);db.startStock[i]++;save();garden();pop('<h2>スターターをもらったよ！</h2><div class="reward">'+use(startPieces[i].art)+startPieces[i].label+' ＋１</div><p>出発前の画面で選べるよ。</p>'+button('close','わかった','go'))});return}
+ else if(cmd==='collect'&&ripe()){let i=db.bed.id;if(i<6)db.stock[i]++;else db.startStock[i-6]++;db.bed=null;db.harv++;let bonus=db.harv%2===0?(db.harv/2)%2:-1;if(bonus>=0)db.boost[bonus]++;save();garden();pop(`<h2>収穫できたよ！</h2><div class="reward">${use(cropIcon(i))}${cropName(i)} ＋１</div>${bonus>=0?`<div class="reward">${use(BOOST[bonus].icon)}${BOOST[bonus].name} ＋１</div>`:''}<p>持ち物　${cropStock(i)}個</p>${button('route','航路へ','go')}${button('close','もう一度育てる')}`);return}
  save();garden()
 }
 
@@ -766,14 +883,14 @@ function draw(g,falls={}){
 function note(text){$('#note').innerHTML=(!busy?feel.buttonHTML():'')+`<span>${text}</span>`+(!busy?tool<0?button('hint','ヒント'):button('cancel','× 取消'):'')}
 function statusUI(msg=''){
  let g=db.run,shown=tools.map((n,i)=>i).filter(i=>carry[i]&&unlock[i]<=db.cleared);
- $('#belt').innerHTML=`<div class="row"><b>道具</b><span>${g.points} 点</span></div>`+(shown.length?`<div class="row">${shown.map(i=>button('tool'+i,use('t'+i)+'<b class="qty">'+(db.stock[i]||'＋')+'</b>',tool===i?'active':'')).join('')}</div>`:'<div class="row"><span>星の温室で道具を育てよう</span></div>');
+ $('#belt').innerHTML=`<div class="row"><b>道具</b><span>${g.boost?.[1]?'<b class="bonus">スコア＋'+10*g.boost[1]+'%</b>':''}${g.points} 点</span></div>`+(shown.length?`<div class="row">${shown.map(i=>button('tool'+i,use('t'+i)+'<b class="qty">'+(db.stock[i]||'＋')+'</b>',tool===i?'active':'')).join('')}</div>`:'<div class="row"><span>星の温室で道具を育てよう</span></div>');
  note(msg||(tool>=0?tools[tool]+'　'+(tool===0?'となりの２つを選ぼう':'場所を選んでね'):tips[g.k]))
 }
 function chooseTool(t){
  if(t===tool){resetSelection();return}
  resetSelection();let locked=db.cleared<unlock[t],has=db.stock[t]>0;
  pop(`${use('t'+t)}<h2>${tools[t]}</h2><p>${about[t]}</p>
- ${locked?`<strong>${unlock[t]}面クリアで解放</strong>`:has?`<strong>持ち物　${db.stock[t]} 個</strong>${button('use'+t,t===5?'１個使って並べ替える':'使う場所を選ぶ','go')}`:`<p>持ち物は０個です。温室で育てよう。</p>${button('garden','保存して温室へ','light')}`}
+ ${locked?`<strong>${unlock[t]}面クリアで解放</strong>`:has?`<strong>持ち物　${db.stock[t]} 個</strong>${button('use'+t,t===5?'１個使って並べ替える':'使う場所を選ぶ','go')}`:`<p>持ち物は０個です。温室で育てるか、星の結晶で買えるよ。</p>${button('buy'+t,use('shard')+'結晶 '+TOOLCOST[t]+' 個で買う','go',db.gems<TOOLCOST[t])}${button('garden','保存して温室へ','light')}`}
  ${button('close','やめる')}`)
 }
 function resetSelection(msg){chosen=-1;tool=-1;hint=[];draw(db.run);statusUI(msg)}
@@ -865,9 +982,14 @@ app.addEventListener('click',e=>{
  else if(id==='garden')garden();
  else if(id.startsWith('plant')){sel=n;garden()}
  else if(id.startsWith('gate'))gate(n);
- else if(id==='go'||id==='retry')begin(active,id==='retry');
- else if(id.startsWith('carry')){if(unlock[n]<=db.cleared&&db.stock[n]>0){carry[n]=!carry[n];saveCarry();gate(active,true)}}
- else if(id.startsWith('boost')){let r=db.run?.k===active?db.run:null;if(!r&&db.boost[n]>0){let s=boostSel[n];boostSel[n]=s===0?1:s===1?(db.gems>=BCOST?2:0):0;saveBoost();gate(active,true)}}
+ else if(id==='continue'){if(db.gems>=10&&lastRun&&status(lastRun)==='lose'){db.gems-=10;lastRun.left+=5;db.run=lastRun;save();closePop();draw(db.run);statusUI('結晶で手数が ＋５ 増えたよ！')}}
+ else if(id==='go'||id==='retry'||id==='plain')begin(active,id==='retry',id==='plain');
+ else if(id==='fold'){sailing.open=!sailing.open;gate(active,true)}
+ else if(id==='explain'){sailing.how=!sailing.how;sailing.open=false;gate(active,true)}
+ else if(id.startsWith('carry')){if(unlock[n]<=db.cleared&&db.stock[n]>0){sailing.belt[n]=!sailing.belt[n];gate(active,true)}}
+ else if(id.startsWith('boost'))raise(n);
+ else if(id.startsWith('seed')&&db.run?.k!==active){if(!sailing.mark[n]&&db.startStock[n]<=0&&!(db.paid&&db.paid.k===active&&db.paid.s&&db.paid.s[n])){sailing.tip=startPieces[n].label+'は持っていないよ。星の温室で育てるか、広告でもらえるよ。'}else{sailing.mark[n]=!sailing.mark[n];sailing.tip=sailing.mark[n]?startPieces[n].help:''}gate(active,true)}
+ else if(id.startsWith('buy')){if(db.gems>=TOOLCOST[n]){db.gems-=TOOLCOST[n];db.stock[n]++;save();chooseTool(n)}}
  else if(id.startsWith('tool'))chooseTool(n);
  else if(id.startsWith('use')){closePop();tool=n;if(n===5)move(0,0);else statusUI()}
  else if(id==='cancel')resetSelection();
@@ -934,6 +1056,85 @@ button{transition:transform .105s ease-out}
 .carryBox .beltRow .closed .qty{background:#253964;font-size:3cqw;padding:0 .7cqw}
 .carryPicked{display:flex;align-items:center;justify-content:center;gap:1.2cqw;min-height:8cqw;color:#c7ecff;font-size:3.7cqw}
 .carryPicked .j{width:7.4cqw;height:7.4cqw}
-.carryBox .beltRow .gold{border-color:#ffd94d;background:radial-gradient(#c99b27,#6b4d0c);box-shadow:0 0 3cqw #ffcf3d,inset 0 0 2cqw #ffe98a}
-.carryBox .beltRow .gold .qty{background:#b8860b;border-color:#ffe98a}
+#view .launchFrame{
+ border:.63cqw solid #b5f5ff;width:93cqw;max-height:min(96%,100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2cqw);border-radius:7cqw;display:block;
+ padding:.7cqw;scrollbar-width:none;background:linear-gradient(156deg,#76ddff,#317ac7 22%,#4d81e5 68%,#67e4fc);
+ box-shadow:0 0 0 .64cqw #164992,0 1.65cqw 0 #132d68,0 0 7cqw #50a6ff99
+}
+.launch{position:relative;border-radius:5.85cqw;overflow:hidden;background:linear-gradient(#114796,#0d265d 38%,#131f56 72%,#183876);padding:0 3.1cqw 3.25cqw;display:grid;gap:2.15cqw;grid-template-columns:100%}
+.launch>div{width:100%}
+.sTitle{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;padding-top:.95cqw}
+.sTitle>b{color:#d5fdff;border:.28cqw solid #70baf999;background:#071f5fbb;letter-spacing:.035em;padding:.72cqw 2.2cqw;font-size:3.7cqw;border-radius:6cqw}
+#view .sTitle h2{font-size:5.55cqw;letter-spacing:.045em;text-shadow:0 .6cqw .6cqw #001745,0 0 3cqw #b9ffff50;padding-right:6cqw}
+.sTitle button{font-size:7.6cqw;width:max(40px,11cqw);height:max(40px,11cqw);border:none;background:none;font-family:Arial;box-shadow:none;padding:0;color:#cef8ff}
+.launch .seaSky{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;border-radius:3.9cqw;border:.4cqw solid #89ccffbd;
+ background:linear-gradient(90deg,#0b24500a,#0d2368b9 37%,#071748dd),var(--ocean) center 46% / 100% auto;min-height:26.4cqw;
+ padding:1.4cqw 1.9cqw 1.4cqw 23cqw;box-shadow:inset 0 .5cqw 1.3cqw #0014339e,0 .45cqw 0 #68bdfb44}
+#view .launch .seaSky .sail{position:absolute;width:22cqw;bottom:1.1cqw;left:1cqw}
+.launch .seaSky .sail .raft{width:23.5cqw;bottom:0;filter:drop-shadow(0 1cqw 1.2cqw #032045b0)}
+.sMission{flex:1;margin-right:1.4cqw;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.sMission>span{font-size:3.24cqw;letter-spacing:.16em;color:#b1f7ff;text-shadow:0 .35cqw #0c1c5e}
+.sMission>div{display:flex;align-items:center;justify-content:center}
+.targetSea{flex:1;display:flex;align-items:center;flex-direction:column;gap:.4cqw}
+.targetSea .j{width:11.8cqw;height:11.8cqw;filter:drop-shadow(0 .6cqw .3cqw #04063388)}
+.targetSea span{display:flex;align-items:center;justify-content:center;gap:1cqw;font-size:3.15cqw;color:#caf7ff;line-height:1.15}
+.targetSea b{font-size:5.4cqw;color:white}
+.targetSea:only-child{flex-direction:row;justify-content:center;gap:1cqw}
+.targetSea:only-child span{display:grid;text-align:center;font-size:3.7cqw}
+.targetSea:only-child b{font-size:7cqw}
+.targetSea:only-child .j{width:15.8cqw;height:15.8cqw}
+.sMission:has(.targetSea:nth-child(3)) .targetSea span{font-size:0}
+.sMission:has(.targetSea:nth-child(3)) .targetSea b{font-size:5.2cqw}
+.sLeft{background:linear-gradient(#f8ffff,#a5e8ff);box-shadow:0 .5cqw 0 #3187c1,inset 0 0 0 .6cqw #ddffff;border-radius:3.1cqw;color:#16417f;font-size:3cqw;min-width:16cqw;padding:1cqw;line-height:1.2}
+.sLeft span{display:block;letter-spacing:.09em}
+.sLeft strong{color:#0750a5;display:block;font-size:8cqw;line-height:1.13}
+.launch .stutorial{font-size:3.52cqw;line-height:1.48;text-align:left;padding-inline:1cqw;color:#e2f9ff;min-height:10.45cqw;align-content:center}
+.sHead,.sHead span{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
+.sHead span:first-child{font-size:4.16cqw;letter-spacing:.06em}
+.sHead span:first-child:before{content:'✦';color:#9afcff;filter:drop-shadow(0 0 1cqw #16deff)}
+.sHead span:last-child{font-size:3.25cqw;background:#07163f;border-radius:6cqw;padding:.48cqw 2.7cqw .48cqw 1.25cqw;color:#c0efff;box-shadow:inset 0 .3cqw .6cqw #020f35,0 .3cqw .3cqw #5c8fe766}
+.sHead span b{font-size:4cqw;color:#fff;padding-inline-start:.55cqw}
+.sGrid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,23.1cqw);gap:2.2cqw 1.9cqw;padding-block:.3cqw .6cqw}
+.launch .sGrid button,.moored{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.32cqw;border-radius:4cqw;line-height:1.12;min-width:0;padding:.6cqw 0;
+ border:.4cqw solid #6ba9ea;box-shadow:0 .82cqw 0 #071a50,inset 0 .65cqw .8cqw #9be7ff6b,inset 0 -.9cqw 1.5cqw #16369066;
+ background:linear-gradient(150deg,#387ad1,#294c94 67%,#284387);font-size:3.03cqw;text-shadow:0 .32cqw .45cqw #001651;color:#fff}
+.sGrid .sChoice .j{width:11.45cqw;height:11.45cqw;filter:drop-shadow(0 .55cqw .35cqw #020738bb)}
+.sGrid .sChoice span{font-size:3.05cqw;letter-spacing:-.035em;white-space:nowrap}
+.sGrid .sChoice b{font-size:3cqw;line-height:1.29;min-width:9cqw;padding:0 1.6cqw;letter-spacing:.02em;border-radius:6cqw;background:#0c2257b8;color:#d1f9ff}
+.sGrid .sChoice:disabled:not(.sLv1,.sLv2){opacity:.8;filter:saturate(.6)}
+.sGrid .sChoice:is(.sLv1,.sLv2){border-color:#d7ffff;background:radial-gradient(ellipse at 44% 20%,#59eeff,#0c93d4 54%,#006db9);box-shadow:inset 0 0 .5cqw .43cqw #69faff,0 0 2.15cqw #0dedff8c,0 .8cqw 0 #05396f;filter:none}
+.sGrid .sChoice.sLv2{border-color:#e7dbff;background:radial-gradient(ellipse at 50% 12%,#e7d1ff,#9664ec 40%,#4c2fa6 91%);box-shadow:inset 0 0 .55cqw .43cqw #c3acff,0 0 2cqw #9f72ffc7,0 .8cqw 0 #100d61}
+.sChoice i{position:absolute;right:-.63cqw;top:-.87cqw;display:grid;place-items:center;background:#0c85bc;text-shadow:none;color:white;border-radius:50%;width:5.7cqw;height:5.7cqw;border:.42cqw solid white;font:900 3.8cqw/1 system-ui;box-shadow:0 .35cqw .5cqw #00104a7c}
+.sLv2 i{background:#7644c4}
+.sGrid .sHelp{color:#c4f2ff;background:#172f6b;border-color:#3961a0;gap:1.4cqw;font-size:3.25cqw}
+.sGrid .sHelp b{font:bold 8cqw/1.1 sans-serif;display:grid;place-items:center;width:10cqw;height:10cqw;border:.5cqw solid #94d9ff;border-radius:50%}
+.moored{background:linear-gradient(#071841,#11275a);box-shadow:inset 0 .85cqw 1.4cqw #071136,0 .28cqw 0 #5189d057;border:.3cqw solid #2e508d}
+.moored .j{width:10.6cqw;height:10.6cqw;filter:grayscale(.77) sepia(.25) hue-rotate(150deg);opacity:.57}
+.launchTips{height:49.3cqw;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:1cqw}
+.launchTips p{font-size:3.37cqw;text-align:left;line-height:1.47}
+.sCaption{min-height:11.8cqw;display:grid;align-content:center;gap:.45cqw;border-block:1px solid #488ce266;color:#a7f5ff;line-height:1.37;font-size:3.59cqw}
+.sCaption small{color:#dbedff;font-size:3.2cqw}
+.sTools .fold{display:flex;border:none;background:#07194199;border-radius:3.4cqw;justify-content:space-between;width:100%;padding:1.45cqw 2.3cqw;min-height:max(43px,11cqw);box-shadow:0 .25cqw 0 #6da7e84d;font-size:3.48cqw}
+.fold span:nth-child(2){color:#bcdeff;font-size:3.27cqw;flex:1;display:flex;justify-content:flex-end;gap:.35cqw;align-items:center}
+.fold .j{width:6.4cqw;height:6.4cqw}.fold b{font-size:4cqw;width:4cqw}
+.sTools .carryBox{padding:2.8cqw 0;border-radius:3cqw}
+.sTools .carryBox .beltRow button{width:13cqw;height:13cqw}
+.sTools .carryPicked{display:block;font-size:3.38cqw;min-height:0}
+.sTools .carryPicked .j{display:none}
+.sTools .carryBox :is(small,p){font-size:3.32cqw}
+.sWarn,.sReward{font-size:3.28cqw;color:#bfeeff}.sWarn{color:#ffd5ee}
+.sActions{display:flex;align-items:stretch;gap:2.5cqw;padding-top:.44cqw}
+.sActions .quiet{font-size:3.8cqw;width:39%;padding:1cqw;min-height:max(44px,13.5cqw);background:linear-gradient(#3f69af,#244882);border-color:#74b4e8}
+.launch .sActions .go{font-size:5.2cqw;padding-inline:1cqw;width:auto;flex:1}
+#belt .bonus{color:#9cffff;margin-right:2cqw;font-size:3.6cqw}
+.tile.arrival{box-shadow:inset 0 0 0 .5cqw #c5fcff,inset 0 0 4.7cqw #0ad2ff}
+.tile.arrival .j{animation:swoop .58s cubic-bezier(.1,.62,.36,1.36) both}
+@keyframes swoop{from{transform:translateY(-35%) scale(.56);opacity:.25}75%{filter:drop-shadow(0 0 1.5cqw #dbffff)}}
+.sChoice i{right:0;top:0}
+.tile.arrival{box-shadow:inset 0 1cqw 1.8cqw #0b20496b}
+.tile.arrival:after{content:'';position:absolute;inset:2%;border:.55cqw dashed #a3faff;box-shadow:inset 0 0 3.2cqw #3feaffaa;border-radius:50%;animation:starshine 2.25s ease-out forwards}
+@keyframes starshine{0%,52%{opacity:1}100%{opacity:0}}
+@media(max-height:680px){.launch{gap:1.53cqw}.sTitle button{min-height:40px}}
+.sLeft strong.long{font-size:4.6cqw;letter-spacing:.02em}
+.sChoice i.stg{width:auto;height:auto;min-width:5.7cqw;border-radius:3cqw;padding:.5cqw 1.3cqw;font-size:3.1cqw}
 </style></body></html>
