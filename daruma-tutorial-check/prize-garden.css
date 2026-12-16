@@ -1,0 +1,69 @@
+/* Scenic map: large pieces, landmarks, and distinct garden chapters. */
+#mapScroll{
+ padding-top:calc(88px + env(safe-area-inset-top));padding-bottom:calc(90px + env(safe-area-inset-bottom));
+ background:#d4e4ad url('art/map-garden.webp') center 0 / min(100%,900px) auto repeat-y;
+ background-attachment:local;
+}
+#mapGrid.paintedTrail{width:min(100%,720px);background:linear-gradient(180deg,#f1d9a238,#dca97827 30%,#93c8bc32 56%,#f5da972d 89%);}
+.paintedTrail .mapPath{filter:drop-shadow(0 3px 3px #55643e32)}
+#scr-map .mapBar{width:min(calc(100% - 18px),720px);border-radius:21px;min-height:62px;padding:6px 10px 6px 6px;gap:9px;background:#fff8e8f4}
+#scr-map .gardenName h2{font-size:clamp(15px,4.7vw,23px);font-weight:1000}
+#scr-map .mapBar small{letter-spacing:.055em;color:#4f6250}
+#scr-map .mapDock{width:min(calc(100% - 18px),720px)}
+#scr-map .mapDock button{border-radius:17px;min-height:49px;padding-inline:15px;font-size:15px}
+.paintedTrail .stepNum{width:63px;height:63px;border-radius:23px;font-size:26px;border:3px solid #fff6d7;box-shadow:0 5px 0 #58785b,0 8px 18px #33533f38}
+.paintedTrail .trailStep.here .stepNum{width:82px;height:82px;font-size:34px;border-radius:27px;background:radial-gradient(circle at 32% 18%,#fff2a9,#f4c05d 74%);color:#593b28;outline:5px solid #ffebac9e;box-shadow:0 6px 0 #a97337,0 10px 18px #5a593e58}
+.paintedTrail .trailStep.special:not(.here) .stepNum{border-color:#ffe6ac;border-radius:20px}
+.paintedTrail .stepNum small{font-size:12px;right:-7px;top:-7px;box-shadow:0 1px 4px #42604536}
+.paintedTrail .stepLabel{font-size:14px;padding:4px 9px;top:calc(100% + 10px);box-shadow:0 2px 5px #60653b34}
+.paintedTrail .mapMizu{max-width:none;width:71px;height:96px;left:calc(100% - 1px);bottom:2px;transform:none}
+.paintedTrail .mapMizu.onLeft{left:auto;right:calc(100% - 1px);transform:scaleX(-1)}
+.gardenChapter{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;text-align:center;white-space:nowrap;color:#42543e;border-radius:26px;background:#fff9e5ee;padding:7px 19px 8px;border:1px solid #fff8df;box-shadow:0 4px 13px #5968403c}
+.gardenChapter b{display:block;font-size:clamp(15px,5.4vw,25px);line-height:1.15}
+.gardenChapter small{display:block;margin-top:4px;font-size:11px;font-weight:800;color:#5d6a47;line-height:1}
+.chapter1,.chapter4{background:#fff0d0ed}.chapter2{background:#e3f1dfef}.chapter3{background:#fff0e1ef}.chapter5{background:#ffedb7f2}
+@media(max-width:360px){.paintedTrail .stepNum{width:57px;height:57px}.paintedTrail .trailStep.here .stepNum{width:72px;height:72px}.paintedTrail .mapMizu{width:63px;height:81px}#scr-map .mapBar{gap:6px}}
+/* A full-height illustrated reward, not a small generic popup. */
+#clearM{isolation:isolate;overflow-y:auto;overscroll-behavior:contain;z-index:12;color:#fff5d8;background:#344534;display:none}
+#clearM.on{display:block}
+.clearScene{
+ position:fixed;inset:0;height:100dvh;z-index:-3;background:#2f482e url('art/prize.webp') center 52% / cover no-repeat;
+}
+.clearScene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#f8eacabb 0%,#f8eaca44 22%,transparent 38%,transparent 58%,#19362930 69%,#213a2ae8 100%)}
+.clearPanel{
+ box-sizing:border-box;min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between;
+ padding:calc(12px + env(safe-area-inset-top)) 13px calc(12px + env(safe-area-inset-bottom));text-align:center;
+}
+.clearHeroWords{color:#4d3526;text-align:center}
+.clearKicker{display:inline-block;background:#fff9e6d9;padding:5px 12px 4px;border-radius:24px;box-shadow:0 2px 7px #3d442550;font-size:clamp(14px,4.4vw,21px);font-weight:950;letter-spacing:.11em}
+#clearTitle{margin:.1em auto 0;color:#7a3b26;font-size:clamp(36px,10vw,68px);font-weight:1000;letter-spacing:-.055em;line-height:1.05;paint-order:stroke fill;-webkit-text-stroke:.12em #fff1bd;text-shadow:0 4px 0 #b47643}
+#clearStars{color:#f5ae2e;text-shadow:0 1px 0 #9e5e21,0 3px 9px #7e5526a3;-webkit-text-stroke:1px #fff2be;line-height:1.16;font-size:clamp(31px,9vw,56px);font-weight:1000;letter-spacing:.08em;padding:3px 0}
+.clearDock{width:min(100%,440px);margin:0 auto}
+#clearMsg{color:#fff9e5;font-size:clamp(13px,4vw,17px);font-weight:900;line-height:1.23;text-shadow:0 2px 7px #152f23;padding-bottom:7px}
+.resultTime{color:#ffe2a0}
+#clearM .clearNext{width:100%;min-height:55px;margin:0;background:linear-gradient(#ffe493,#ffd174);color:#583c2d;font-size:clamp(18px,5vw,24px);box-shadow:0 4px 0 #ae7848;border:1px solid #fff0ba}
+.clearLinks{display:flex;gap:8px;margin-top:10px}
+#clearM .clearLinks .btn{margin:0;background:#fff9e6ee;color:#385547;box-shadow:0 3px 0 #a8aa82;min-height:42px;padding:7px;flex:1;font-size:14px}
+#clearM .clearLinks .btn[hidden]{display:none}
+.prizeBurst{position:fixed;inset:0;z-index:-1;color:#ffe59d;pointer-events:none;text-shadow:0 0 15px #fff6ac}
+.prizeBurst i{position:absolute;left:20%;top:30%;font-style:normal;font-size:clamp(18px,6vw,40px);animation:prize-twinkle 1.65s ease-in-out both}
+.prizeBurst i:nth-child(2){left:80%;top:34%;animation-delay:.17s}.prizeBurst i:nth-child(3){left:15%;top:53%;animation-delay:.35s}.prizeBurst i:nth-child(4){left:83%;top:58%;animation-delay:.22s}.prizeBurst i:nth-child(5){left:19%;top:66%;animation-delay:.45s}.prizeBurst i:nth-child(6){left:78%;top:23%;animation-delay:.28s}
+@keyframes prize-twinkle{0%{opacity:0;transform:scale(.5) translateY(10px)}55%{opacity:.92;transform:scale(1.18) translateY(-4px)}100%{opacity:.5;transform:scale(.9) translateY(-8px)}}
+@media(orientation:landscape){
+ .clearPanel{max-width:min(55vw,490px);margin-left:clamp(15px,8vw,128px);justify-content:center;gap:clamp(12px,7dvh,55px)}
+ .clearScene{background-position:82% 49%;background-size:auto 135%}
+ .clearScene::after{background:linear-gradient(90deg,#f6e7c0 0%,#f6e7c0 27%,#f6e7c099 42%,transparent 59%,transparent 90%,#354c35 100%)}
+ #clearMsg{color:#41513e;text-shadow:0 1px #fff0cd}
+ .resultTime{color:#695034}
+}
+@media(max-height:575px) and (orientation:portrait){.clearKicker{font-size:12px}#clearTitle{font-size:clamp(29px,9vw,43px)}#clearStars{font-size:30px}#clearM .clearNext{min-height:45px;padding:7px}#clearM .clearLinks .btn{min-height:36px}}
+@media(prefers-reduced-motion:reduce){.prizeBurst i{animation:none;opacity:.58}}
+#mapScroll{padding:0;background:radial-gradient(ellipse at center,#d4e4ad,#91a473)}
+/* Stage content, not just the scroll container, spans the viewport. */
+#scr-map #mapGrid.paintedTrail{width:100%;max-width:none}
+#scr-map .mapPath{filter:none}
+#scr-map .mapBar,#scr-map .mapDock{width:calc(100% - max(9px,env(safe-area-inset-left)) - max(9px,env(safe-area-inset-right)));max-width:none}
+.paintedTrail .stepNum{width:clamp(72px,21vw,107px);height:clamp(72px,21vw,107px);font-size:clamp(28px,8vw,39px);border-radius:25px}
+.paintedTrail .trailStep.here .stepNum{width:clamp(85px,25vw,133px);height:clamp(85px,25vw,133px);font-size:clamp(34px,10vw,47px);border-radius:29px}
+.paintedTrail .mapMizu{width:clamp(62px,19vw,96px);height:clamp(79px,25vw,121px)}
+.paintedTrail .gardenChapter{margin-top:9px}
