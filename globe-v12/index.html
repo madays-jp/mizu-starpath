@@ -511,7 +511,14 @@
   <p id="titleProgress" class="title-progress"></p>
   <p id="titleBonus" class="title-bonus"></p>
   <p class="title-note">世界の国当て65面・日本の都市当て20面 · デイリーも遊べます</p>
-  <div class="series-corner"><h3>ミズーシリーズ</h3><div class="series-row"><a class="series-card" href="https://apps.apple.com/app/id6835406940" target="_blank" rel="noopener"><span class="series-name">Mizu: Pocket Greens</span><span class="series-sub">パターゴルフ</span></a><a class="series-card" href="https://apps.apple.com/app/id6833907088" target="_blank" rel="noopener"><span class="series-name">ミズーと光のグリッド</span><span class="series-sub">光のパズル</span></a><a class="series-card" href="https://apps.apple.com/app/id6836664341" target="_blank" rel="noopener"><span class="series-name">Mizu Family Memory Match</span><span class="series-sub">神経衰弱</span></a><a class="series-card" href="https://apps.apple.com/app/id6834699191" target="_blank" rel="noopener"><span class="series-name">ミズーのえあわせパズル</span><span class="series-sub">ジグソーパズル</span></a></div></div>
+  <div class="series-corner"><h3>ミズーシリーズ</h3><div class="series-row"><a class="series-card" href="https://apps.apple.com/app/id6835406940" target="_blank" rel="noopener"><span class="series-name">Mizu: Pocket Greens</span><span class="series-sub">パターゴルフ</span></a><a class="series-card" href="https://apps.apple.com/app/id6838686262" target="_blank" rel="noopener"><span class="series-name">ミズー一家のいろソート</span><span class="series-sub">いろわけパズル</span></a><a class="series-card" data-play="io.madays.mizu.lightgrid" href="https://apps.apple.com/app/id6833907088" target="_blank" rel="noopener"><span class="series-name">ミズーと光のグリッド</span><span class="series-sub">光のパズル</span></a><a class="series-card" href="https://apps.apple.com/app/id6836664341" target="_blank" rel="noopener"><span class="series-name">Mizu Family Memory Match</span><span class="series-sub">神経衰弱</span></a><a class="series-card" data-play="io.madays.mizu.puzzle" href="https://apps.apple.com/app/id6834699191" target="_blank" rel="noopener"><span class="series-name">ミズーのえあわせパズル</span><span class="series-sub">ジグソーパズル</span></a></div></div>
+<script>
+/* series store split (2026-12-16): on Android, cards whose title is
+   live on Google Play (data-play) point at the Play listing instead
+   of the App Store. Titles not yet live on Play keep the App Store
+   link; add data-play to a card once its Play listing is live. */
+(function(){try{var p=(window.Capacitor&&window.Capacitor.getPlatform)?window.Capacitor.getPlatform():'';var isA=p==='android'||(p!=='ios'&&/Android/i.test(navigator.userAgent));if(!isA)return;var cards=document.querySelectorAll('.series-card[data-play]');for(var i=0;i<cards.length;i++){cards[i].href='https://play.google.com/store/apps/details?id='+cards[i].getAttribute('data-play');}}catch(e){}})();
+</script>
 </section>
 <section id="lobby" class="panel cosmic-map" hidden aria-labelledby="mapHeading">
   <div class="map-top"><div><p class="cosmic-eyebrow">STAR ROUTE · 世界編</p><h2 id="mapHeading" tabindex="-1">宇宙マップ</h2></div><button id="home" type="button">タイトルへ</button></div>
