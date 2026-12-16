@@ -1584,6 +1584,21 @@ body > .flight-pig.r7-coat .pwrap{--sw:100% 121%;--sp:center 40%}
 .r7-coat[data-color="3"] .pwrap[data-coat-angle="270"]{--spots:radial-gradient(ellipse 11% 11% at 54% 62%,#52494c 0%,#352f34 78%,transparent 100%),radial-gradient(ellipse 8% 6% at 51% 54%,#52494c 0%,#352f34 78%,transparent 100%),radial-gradient(ellipse 7% 7% at 42% 42%,#52494c 0%,#352f34 78%,transparent 100%),radial-gradient(ellipse 6% 6% at 41% 71%,#52494c 0%,#352f34 78%,transparent 100%)}
 .r7-coat[data-color="3"] .pwrap[data-coat-angle="315"]{--spots:radial-gradient(ellipse 12% 11% at 35% 52%,#52494c 0%,#352f34 78%,transparent 100%),radial-gradient(ellipse 9% 9% at 30% 60%,#52494c 0%,#352f34 78%,transparent 100%),radial-gradient(ellipse 8% 8% at 47% 65%,#52494c 0%,#352f34 78%,transparent 100%),radial-gradient(ellipse 6% 6% at 61% 32%,#52494c 0%,#352f34 78%,transparent 100%)}
 </style>
+<style id="pig-pick-r01-css">
+#board[data-precision-r01]{touch-action:none}
+#board .pig.precision-focus-r01{z-index:9}
+#board .pig.precision-focus-r01::after{content:"";position:absolute;inset:9%;pointer-events:none;border-radius:50%;box-shadow:0 0 0 2px #ecfbff,0 0 0 4px #248abe;z-index:8}
+#pig-pick-r01{position:fixed;display:none;z-index:95;pointer-events:none;max-width:calc(100vw - 24px);padding:5px 10px;background:#103956;color:#f0fbff;font-weight:750;font-size:13px;border:2px solid #8edcff;border-radius:11px;box-shadow:0 3px 8px #0b243877;white-space:nowrap}
+#pig-pick-r01[data-active]{display:block}
+</style>
+<style id="pig-pinch-r02-css">
+#pig-pinch-view-r02{width:100%;min-width:0;position:relative;touch-action:none;overflow:visible}
+#pig-pinch-view-r02[data-zoomed]{overflow:hidden;isolation:isolate;border-radius:12px}
+#pig-pinch-plane-r02{width:100%;position:relative;transform-origin:top left}
+#pig-pinch-tools-r02{position:absolute;top:5px;right:6px;z-index:10;pointer-events:none;display:none}
+#pig-pinch-view-r02[data-zoomed] #pig-pinch-tools-r02{display:block}
+#pig-pinch-tools-r02 button{pointer-events:auto;min-height:36px;padding:3px 9px;background:#d5f1ff;border:1px solid #6ab4d1;border-radius:12px;color:#122e4a;font-weight:bold;box-shadow:0 2px 6px #11263870;cursor:pointer}
+</style>
 </head>
 <body>
 <svg width="0" height="0" focusable="false" aria-hidden="true" style="position:absolute;pointer-events:none"><defs>
@@ -2795,9 +2810,11 @@ function fitBoard() {
   }else bw.removeAttribute('data-short');
 }
 window.addEventListener('resize', fitBoard);
+window.addEventListener('resize',()=>requestAnimationFrame(()=>window.__pigPrecisionRefreshR01?.()));
 window.addEventListener('orientationchange', () => setTimeout(fitBoard, 60));
 
 function startLevel(idx) {
+  window.__pigZoomResetR02?.();
   cancelMapWalk();
   mapPage = Math.floor(idx / MAP_RANGE);
   window.scrollTo?.(0,0);
@@ -2870,6 +2887,7 @@ function startLevel(idx) {
   fitBoard();
   requestAnimationFrame(fitBoard);
   requestAnimationFrame(pigR4Warm);
+  requestAnimationFrame(()=>window.__pigPrecisionRefreshR01?.());
   maybeStartTutorial(idx);
 }
 function placeEl(i) {
@@ -3598,6 +3616,7 @@ const TUT_KEY = 'pig-escape-tut-v1';
 let tut = null;
 const TUT_STEPS = [
   { ui: 'queuebar', text: 'はじめまして！あそびかたを おしえるね。まず 上の「つぎの小屋」を 見て。いま 呼ばれるのは「しろ」の ぶただよ。' },
+  { ui: 'pigZoomIntro', text: 'ぶたが 小さくて おしづらいときは、ゆびを 2本おいて ひろげよう。大きくなるのは ばんめんだけ。ゆび1本で ぶたを えらべるよ。' },
   { pig: 1, text: 'ぶたは 鼻の むいている 方へ はしるよ。道が あいている この しろぶたを タップしてみて！' },
   { pig: 2, text: 'やった！おうちに 帰れたね。つぎに 呼ばれるのは「ピンク」。ピンクの この子を タップ！' },
   { pig: 4, text: 'その ちょうし！ピンクが つづくよ。この子も タップ！' },
@@ -3961,6 +3980,80 @@ setInterval(() => { renderWallet(); if ($('heartsheet').classList.contains('show
 renderLvGrid();
 renderWallet();
 
+/* Dense mobile board: a touch previews a pig, a release confirms it.
+   Direct mouse and existing roomy stages still use the original click. */
+(function precisionPigTouchR01() {
+  const board=$('board');
+  const tip=document.createElement('div'); tip.id='pig-pick-r01'; tip.setAttribute('aria-hidden','true');
+  document.body.appendChild(tip);
+  let live=null,selected=null,skip=null;
+  const directions={U:'うえ ↑',D:'した ↓',L:'ひだり ←',R:'みぎ →'};
+  function activeBoard(){return board.hasAttribute('data-precision-r01') && $('screen-game').style.display==='flex';}
+  function pigAt(x,y){
+    const node=document.elementFromPoint(x,y);
+    const el=node && node.closest('.pig[data-i]');
+    if(!el||!board.contains(el))return null;
+    const i=Number(el.dataset.i);
+    return Number.isInteger(i)&&pigEls[i]===el&&S?.onBoard[i]&&!el.classList.contains('exiting') ? el : null;
+  }
+  function show(el,x,y){
+    if(selected!==el){selected?.classList.remove('precision-focus-r01');selected=el;selected?.classList.add('precision-focus-r01');}
+    if(!selected){tip.removeAttribute('data-active');return;}
+    const p=L.pigs[Number(selected.dataset.i)];
+    tip.textContent=COLOR_NAMES[p.c]+'のぶた　'+directions[p.d];
+    tip.setAttribute('data-active','');
+    const w=tip.offsetWidth,h=tip.offsetHeight;
+    tip.style.left=Math.max(8,Math.min(window.innerWidth-w-8,x-w/2))+'px';
+    tip.style.top=(y>=h+78?y-h-54:Math.min(window.innerHeight-h-8,y+42))+'px';
+  }
+  function reset(){live=null;show(null,0,0);}
+  board.addEventListener('pointerdown',e=>{
+    if(!activeBoard()||e.pointerType!=='touch'||!e.isPrimary||live||busy)return;
+    const el=pigAt(e.clientX,e.clientY); if(!el)return;
+    live={id:e.pointerId,level:cur,state:S};
+    if(e.cancelable)e.preventDefault();
+    board.setPointerCapture?.(e.pointerId);
+    show(el,e.clientX,e.clientY);
+  });
+  board.addEventListener('pointermove',e=>{
+    if(!live||live.id!==e.pointerId)return;
+    if(!activeBoard()||busy||live.level!==cur||live.state!==S){reset();return;}
+    if(e.cancelable)e.preventDefault();
+    show(pigAt(e.clientX,e.clientY),e.clientX,e.clientY);
+  });
+  board.addEventListener('pointerup',e=>{
+    if(!live||live.id!==e.pointerId)return;
+    const ok=activeBoard()&&!busy&&live.level===cur&&live.state===S;
+    const el=ok?pigAt(e.clientX,e.clientY):null;
+    if(e.cancelable)e.preventDefault();
+    skip={until:performance.now()+450,x:e.clientX,y:e.clientY};
+    reset();
+    if(el)tapPig(Number(el.dataset.i));
+  });
+  board.addEventListener('click',e=>{
+    if(!skip||performance.now()>skip.until)return;
+    if(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents||
+      (!e.pointerType&&e.detail>0&&Math.hypot(e.clientX-skip.x,e.clientY-skip.y)<24)){
+      e.preventDefault();e.stopImmediatePropagation();skip=null;
+    }
+  },true);
+  for(const k of ['pointercancel','lostpointercapture'])board.addEventListener(k,e=>{if(live?.id===e.pointerId)reset();});
+  window.addEventListener('blur',reset);
+  window.addEventListener('resize',reset);
+  window.__pigPrecisionCancelR01=reset;
+  window.__pigPrecisionRefreshR01=function(){
+    if(live&&(!activeBoard()||live.level!==cur||live.state!==S))reset();
+    if(!L || L.pigs.length<40 || cur===0 || !matchMedia('(pointer:coarse)').matches){
+      board.removeAttribute('data-precision-r01');reset();return;
+    }
+    const marker=pigEls.find((el,i)=>S.onBoard[i]&&el.style.display!=='none');
+    const box=marker?.getBoundingClientRect();
+    const enabled=!!(box && box.width>0&&box.height>0&&Math.min(box.width,box.height)<25);
+    board.toggleAttribute('data-precision-r01',enabled);
+    if(!enabled)reset();
+  };
+})();
+
 /* ================= BGM（2026-11-22 追加） =================
    パズルの bgm.js と同じ考え方: 単一 Audio 要素・loop・控えめな音量・
    場面（タイトル/プレイ）で切り替え・Webでは最初のユーザー操作で再生開始。
@@ -4107,6 +4200,92 @@ renderWallet();
      Web（プラグイン無し）では naInit は何もせず、従来の初回ジェスチャ開始。 */
   naInit();
 })();
+</script>
+<script id="pig-pinch-r02-script">
+(function pigBoardPinchR02() {
+ const wrap=document.getElementById('boardwrap');
+ if(!wrap||!wrap.parentElement)return;
+ const view=document.createElement('div'), plane=document.createElement('div'), tools=document.createElement('div');
+ view.id='pig-pinch-view-r02';plane.id='pig-pinch-plane-r02';tools.id='pig-pinch-tools-r02';
+ const reset=document.createElement('button');
+ reset.type='button';reset.textContent='等倍に戻す';reset.setAttribute('aria-label','盤面を元の大きさに戻す');
+ const host=wrap.parentElement;
+ host.insertBefore(view,wrap);
+ view.appendChild(plane);plane.appendChild(wrap);tools.appendChild(reset);view.appendChild(tools);
+ let scale=1, dx=0, dy=0, gesture=null, holdGesture=false, quarantine=0;
+ const fingers=new Map();
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ const center=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ const span=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const pos=e=>({x:e.clientX,y:e.clientY});
+ function frame(){const r=view.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};}
+ function draw(){
+   const b=frame();
+   if(scale<=1.015){scale=1;dx=0;dy=0;}
+   else {dx=clamp(dx,-b.w*(scale-1),0);dy=clamp(dy,-b.h*(scale-1),0);}
+   view.toggleAttribute('data-zoomed',scale>1);
+   plane.style.transform=scale>1?'translate3d('+dx+'px,'+dy+'px,0) scale('+scale+')':'none';
+ }
+ function fitReset(){
+   fingers.clear();gesture=null;holdGesture=false;scale=1;dx=dy=0;draw();
+   window.__pigPrecisionRefreshR01?.();
+ }
+ function consume(e){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();}
+ function begin(){
+   const pair=[...fingers.entries()].slice(0,2);
+   const [a,b]=pair.map(x=>x[1]), f=frame(), c=center(a,b);
+   gesture={ids:pair.map(x=>x[0]),distance:Math.max(4,span(a,b)),scale,
+      anchorX:(c.x-f.x-dx)/scale,anchorY:(c.y-f.y-dy)/scale};
+ }
+ view.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='touch'||e.target.closest('#pig-pinch-tools-r02'))return;
+   if(!fingers.size&&!holdGesture)quarantine=0;
+   fingers.set(e.pointerId,pos(e));
+   if(fingers.size<2&&!holdGesture)return;
+   consume(e);
+   if(!holdGesture){
+     holdGesture=true;window.__pigPrecisionCancelR01?.();begin();
+     for(const id of fingers.keys()){try{view.setPointerCapture(id);}catch(_){}}
+   } else {try{view.setPointerCapture(e.pointerId);}catch(_){}}
+ },{capture:true,passive:false});
+ view.addEventListener('pointermove',e=>{
+   if(e.pointerType!=='touch'||!fingers.has(e.pointerId))return;
+   fingers.set(e.pointerId,pos(e));
+   if(!holdGesture)return;
+   consume(e);
+   if(!gesture||!gesture.ids.every(id=>fingers.has(id)))return;
+   const [a,b]=gesture.ids.map(id=>fingers.get(id)), c=center(a,b), f=frame();
+   scale=clamp(gesture.scale*span(a,b)/gesture.distance,1,2.4);
+   dx=c.x-f.x-gesture.anchorX*scale;dy=c.y-f.y-gesture.anchorY*scale;
+   draw();
+ },{capture:true,passive:false});
+ function end(e){
+   if(!fingers.has(e.pointerId))return;
+   fingers.delete(e.pointerId);
+   if(!holdGesture)return;
+   consume(e);quarantine=performance.now()+500;
+   if(fingers.size<2){gesture=null;}
+   else if(!gesture||gesture.ids.includes(e.pointerId)){begin();}
+   if(!fingers.size){holdGesture=false;window.__pigPrecisionRefreshR01?.();}
+ }
+ view.addEventListener('pointerup',end,{capture:true,passive:false});
+ view.addEventListener('pointercancel',end,{capture:true,passive:false});
+ window.addEventListener('pointerup',e=>{
+   if(fingers.has(e.pointerId)&&!view.contains(e.target))end(e);
+ });
+ window.addEventListener('pointercancel',e=>{
+   if(fingers.has(e.pointerId)&&!view.contains(e.target))end(e);
+ });
+ view.addEventListener('click',e=>{
+   if(e.target.closest('#pig-pinch-tools-r02'))return;
+   if(holdGesture||((e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents||(!e.pointerType&&e.detail>0))&&performance.now()<quarantine))consume(e);
+ },true);
+ reset.addEventListener('click',fitReset);
+ window.addEventListener('resize',fitReset);
+ window.addEventListener('blur',fitReset);
+ window.__pigZoomResetR02=fitReset;
+})();
+
 </script>
 </body>
 
