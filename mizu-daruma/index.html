@@ -152,7 +152,7 @@ const cv=$('cv'),ctx=cv.getContext('2d');
 let AC2=null;function ac2(){if(!AC2)AC2=new (window.AudioContext||window.webkitAudioContext)();return AC2;}
 function tone2(f,t0,d,g,type){try{const a=ac2(),o=a.createOscillator(),gn=a.createGain();o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime(g||.05,a.currentTime+t0);gn.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(gn).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d);}catch(e){}}
 let bgmNodes=null;
-function bgmStart(){try{if(bgmNodes)return;if(window.MizuNAudio&&MizuNAudio.playBgm()){bgmNodes={native:true};return;}const a=ac2();bgmNodes={t:0};const notes=[523,587,659,784,659,587];let i=0;bgmNodes.iv=setInterval(()=>{if(document.hidden)return;tone2(notes[i%notes.length],0,.34,.028);tone2(notes[i%notes.length]/2,0,.4,.02);i++;},380);}catch(e){}}
+function bgmStart(){try{if(bgmNodes)return;if(window.MizuNAudio&&MizuNAudio.playBgm()){bgmNodes={native:true};return;}if(!window.MizuNAudio&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativeAudio){/* Store build, but the native bridge script later in this file has not run yet (the boot-time title call from show()). Retry shortly instead of latching onto the WebAudio fallback, which cannot start before a gesture on iOS. */setTimeout(bgmStart,60);return;}const a=ac2();if(a.state==='suspended'&&a.resume)a.resume();bgmNodes={t:0};const notes=[523,587,659,784,659,587];let i=0;bgmNodes.iv=setInterval(()=>{if(document.hidden||a.state!=='running')return;tone2(notes[i%notes.length],0,.34,.028);tone2(notes[i%notes.length]/2,0,.4,.02);i++;},380);}catch(e){}}
 function seStep(){if(window.MizuNAudio&&MizuNAudio.play('se-step'))return;tone2(300+Math.random()*60,0,.05,.03,'triangle');}
 function seCaught(){if(window.MizuNAudio&&MizuNAudio.play('se-caught'))return;[392,330,262].forEach((f,i)=>tone2(f,i*.09,.14,.06,'square'));}
 function seClear(){if(window.MizuNAudio&&MizuNAudio.play('se-clear'))return;[523,659,784,1046].forEach((f,i)=>tone2(f,i*.09,.2,.06));}
@@ -280,6 +280,7 @@ function show(id){
   if(id==='scr-map')requestAnimationFrame(locateStage);
   ['scr-title','scr-map','scr-play'].forEach(s=>$(s).classList.toggle('on',s===id));
   renderHud();
+  bgmStart(); /* BGM from the title screen onward (2026-12-16, synced with the store build): bgmStart is idempotent and the BGM is never stopped, so it simply keeps playing across title / map / play. */
 }
 let mapFullscreenOwned=false;
 function enterMapFullscreen(){
@@ -705,6 +706,10 @@ function updateTutFinger(){
 checkStreak();
 renderHud();
 show('scr-title');
+/* Web only: an AudioContext created at boot is suspended until a
+   gesture; the first pointerdown resumes it (the store build starts
+   through NativeAudio at launch and needs no gesture). */
+document.addEventListener('pointerdown',function(){try{if(AC2&&AC2.state==='suspended')AC2.resume();bgmStart();}catch(e){}},true);
 requestAnimationFrame(loop);
 setInterval(renderHud,30000);
 

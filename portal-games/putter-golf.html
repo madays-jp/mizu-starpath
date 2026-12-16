@@ -260,5 +260,11 @@ window.addEventListener('blur',()=>{cancelDrag();if(!homeVisible&&!paused)openPa
 function resumeAudioOnGesture(){if(!audioReady||!audioCtx||document.hidden||paused||prefs.mute)return;bgmKick();if(audioCtx.state==='suspended'||audioCtx.state==='interrupted')enableAudio();else if(audioCtx.state==='running'&&bgm.cur===null&&bgm.buffers[bgm.want])bgmPlay(bgm.want)}
 document.addEventListener('pointerup',resumeAudioOnGesture,{passive:true});
 document.addEventListener('touchend',resumeAudioOnGesture,{passive:true});
+/* Title-screen BGM (2026-12-16, synced with the store build):
+   enableAudio() used to run only from the Start / Settings
+   buttons, so a first tap anywhere else on the opening screen
+   stayed silent; any first pointerdown now enables audio, which
+   starts the wanted track ('title' on the opening screen). */
+document.addEventListener('pointerdown',()=>{if(!audioReady)enableAudio()},{passive:true});
 prefsUI();applyI18n();requestAnimationFrame(frame);
 </script></html>

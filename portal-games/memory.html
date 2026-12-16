@@ -959,7 +959,7 @@
     try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch(e){}
     renderMute();
     if (muted) { stopBgm(); }
-    else { sndFlip(); if (!screenGame.classList.contains("hidden")) startBgm(); }
+    else { sndFlip(); startBgm(); }
   });
   renderMute();
 
@@ -1459,7 +1459,7 @@
 
   function goTitle(){
     stopTimer();
-    stopBgm();
+    /* BGM keeps playing across screens (title-screen BGM, 2026-12-16). */
     state.gameId++;
     clearResolveTimer();
     overlay.classList.remove("open");
@@ -1560,6 +1560,21 @@
     setLang(isJa() ? "en" : "ja");
   });
   applyLang();
+
+  /* ---------- BGM from the title screen (2026-12-16, synced with
+     the store build) ---------- The same loop starts with the title
+     screen and keeps playing across title / game (goTitle no longer
+     stops it). Only the clear moment stops it for the jingle, and
+     starting the next game restarts it. A Web AudioContext cannot
+     run before a gesture, so the first pointerdown starts it; the
+     clear overlay (and a just-finished game) are excluded so a tap
+     there never layers BGM over the jingle. */
+  window.addEventListener("load", function(){ startBgm(); });
+  document.addEventListener("pointerdown", function(){
+    if (overlay.classList.contains("open")) return;
+    if (state.finished && !screenGame.classList.contains("hidden")) return;
+    startBgm();
+  }, true);
 
   /* hook for automated play-through verification */
   window.MIZU_GAME = {
