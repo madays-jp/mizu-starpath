@@ -17,6 +17,18 @@
 /* store master r010: economy + series + compact 10x10 map */
 .series-link{display:block;text-decoration:none;text-align:center}
 .series-note{margin:2px 0 0;text-align:center;font-size:11px;letter-spacing:.06em;color:#b7d6ea}
+.series-corner{margin:14px auto 4px;max-width:430px}
+.series-toggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:none;border:none;cursor:pointer;font:inherit;padding:2px 0}
+.series-toggle .series-title{font-size:12px;letter-spacing:.14em;color:#d5edfc;font-weight:700}
+.series-chev{color:#d5edfc;font-size:12px;transition:transform .25s}
+.series-corner.open .series-chev{transform:rotate(180deg)}
+.series-corner .series-row{display:none;gap:6px}
+.series-corner.open .series-row{display:flex}
+.series-corner .series-card{flex:1;display:block;text-decoration:none;background:rgba(255,255,255,.72);border:1px solid #83bfd8;border-radius:12px;padding:8px 2px;text-align:center;box-sizing:border-box}
+.series-corner .series-name{display:block;font-size:10.5px;font-weight:700;color:#163b60;line-height:1.35}
+.series-corner .series-sub{display:block;font-size:9.5px;color:#b05f1e;margin-top:3px}
+.series-corner .series-note{display:none;font-size:10px;color:#b7d6ea;margin-top:6px}
+.series-corner.open .series-note{display:block}
 .econ-bar{max-width:856px;margin:10px auto 0;padding:10px 14px;border-radius:16px;background:#ffffffcc;border:1px solid #c2e3ee;display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;font-size:12px}
 .econ-bar strong{color:#b34670;font-size:15px}
 .econ-bar button{font-size:11px;color:#17486b;background:#ffe9a8;border:1px solid #d9b64f;border-radius:9px;padding:7px 9px;font-weight:700}
@@ -183,9 +195,9 @@
 <div class="eyebrow">MA DAYS · MIZU SERIES</div><div class="title-kicker">A LITTLE SLIDE. A BIG ADVENTURE.</div>
 <h1 id="mainTitle">ミズーと<br><em>氷のほしみち</em></h1><p id="titleCopy">きらめく星を、ひとつずつ。<br>あせらず進む、100の氷のパズル。</p>
 <div class="title-art" aria-hidden="true"><svg viewBox="0 0 420 250" class="title-ribbon" preserveAspectRatio="none"><defs><linearGradient id="ribbon" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#9fe8ff" stop-opacity=".12"/><stop offset=".55" stop-color="#c9f4ff" stop-opacity=".8"/><stop offset="1" stop-color="#eafcff"/></linearGradient></defs><path d="M-10 220 C90 192 122 152 206 139 C292 126 322 82 430 38" fill="none" stroke="url(#ribbon)" stroke-width="7" stroke-linecap="round"/><path d="M-10 220 C90 192 122 152 206 139 C292 126 322 82 430 38" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><g fill="#fff6c9"><path d="m96 166 2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z"/><path d="m318 94 1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z"/><path d="m240 126 1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/></g></svg><svg viewBox="0 0 200 48" class="title-floe"><defs><linearGradient id="floeTop" x2="0" y2="1"><stop stop-color="#eafcff"/><stop offset="1" stop-color="#8fd0f2"/></linearGradient><linearGradient id="floeSide" x2="0" y2="1"><stop stop-color="#5ea9dd"/><stop offset="1" stop-color="#2c5f9e"/></linearGradient></defs><path d="M8 16 L52 6 L118 4 L168 10 L194 20 L186 31 L120 41 L52 39 L14 29 Z" fill="url(#floeSide)"/><path d="M8 16 L52 6 L118 4 L168 10 L194 20 L150 28 L96 31 L40 26 Z" fill="url(#floeTop)"/><path d="M20 15 L60 9 L52 14 L30 19 Z M120 8 L160 12 L138 16 L112 12 Z" fill="#ffffff" opacity=".75"/></svg><img src="mizu-map.png" alt="" class="title-mizu"></div>
-<div class="title-menu"><button id="startGame" class="start-game">あそぶ <span>→</span></button><button id="titleSettings" class="title-settings">⚙ 設定</button><span class="title-link-row" style="display:flex;gap:10px"><a id="seriesLink" class="title-settings series-link" style="flex:1" href="https://madays-jp.github.io/mizu-series.html" target="_blank" rel="noopener">ほかのゲーム</a><a id="privacyLink" class="title-settings series-link" style="flex:1" href="https://madays-jp.github.io/mizu-starpath/privacy/hoshimichi.html" target="_blank" rel="noopener">プライバシー</a></span><p id="seriesNote" class="series-note">タップするとストアに移動します</p></div><p class="title-sub" id="titleSub">時間制限なし · スワイプでも遊べる</p><p class="preview-badge" id="previewBadge"></p></div></section>
+<div class="title-menu"><button id="startGame" class="start-game">あそぶ <span>→</span></button><button id="titleSettings" class="title-settings">⚙ 設定</button><span class="title-link-row" style="display:flex;gap:10px"><a id="privacyLink" class="title-settings series-link" style="flex:1" href="https://madays-jp.github.io/mizu-starpath/privacy/hoshimichi.html" target="_blank" rel="noopener">プライバシー</a></span><div class="series-corner" id="seriesCorner"><button type="button" class="series-toggle" id="seriesToggle" aria-expanded="false"><span class="series-title">ほかのゲーム</span><span class="series-chev" aria-hidden="true">▾</span></button><div class="series-row"><a class="series-card" href="https://apps.apple.com/app/id6835406940" target="_blank" rel="noopener"><span class="series-name">Mizu: Pocket Greens</span><span class="series-sub">パターゴルフ</span></a><a class="series-card" href="https://apps.apple.com/app/id6838686262" target="_blank" rel="noopener"><span class="series-name">ミズー一家のいろソート</span><span class="series-sub">いろわけパズル</span></a><a class="series-card" data-play="io.madays.mizu.lightgrid" href="https://apps.apple.com/app/id6833907088" target="_blank" rel="noopener"><span class="series-name">ミズーと光のグリッド</span><span class="series-sub">光のパズル</span></a><a class="series-card" href="https://apps.apple.com/app/id6836664341" target="_blank" rel="noopener"><span class="series-name">Mizu Family Memory Match</span><span class="series-sub">神経衰弱</span></a><a class="series-card" data-play="io.madays.mizu.puzzle" href="https://apps.apple.com/app/id6834699191" target="_blank" rel="noopener"><span class="series-name">ミズーのえあわせパズル</span><span class="series-sub">ジグソーパズル</span></a><a class="series-card" href="https://apps.apple.com/app/id6837947073" target="_blank" rel="noopener"><span class="series-name">ミズーの地球儀</span><span class="series-sub">国当てクイズ</span></a></div><div class="series-note">タップするとストアに移動します</div></div></div><p class="title-sub" id="titleSub">時間制限なし · スワイプでも遊べる</p><p class="preview-badge" id="previewBadge"></p></div></section>
 <div id="iceCelebration" class="ice-celebration" hidden aria-hidden="true"></div><section id="mapScreen" hidden class="map-screen"><header><span class="brand">MA DAYS · STARPATH</span><div class="game-toolbar"><button id="mapTitle">タイトル</button></div></header><main class="map-main"><p class="map-kicker">MIZU’S LITTLE JOURNEY</p><h1 id="select"></h1><p id="mapIntro">遊ぶコースをえらぼう。</p><p id="mapHeartNotice" class="heart-map-notice" role="status" aria-live="polite"></p><div class="econ-bar" id="econBar"><strong id="econHearts"></strong><span id="econCoins"></span><small id="econNote"></small></div><div class="levels" id="levels"></div><p id="mapHint" class="map-hint"></p></main><div class="map-bottom"><div class="banner-slot" id="mapBannerSlot" aria-hidden="true">AD</div><nav class="map-dock" id="mapDock" aria-label="マップ機能 / Map actions"><button id="dailyButton" type="button"></button><button id="refillItemButton" type="button"></button><button id="mapSettings" type="button">設定</button></nav></div></section><dialog id="settings"><form method="dialog"><div class="settings-head"><h2 id="settingsTitle">設定</h2><button class="settings-close" aria-label="設定を閉じる / Close settings">×</button></div><label>言語 / Language<select id="languageSetting"><option value="ja">日本語</option><option value="en">English</option></select></label><label><span id="motionLabel">すべるアニメーション</span><input id="motionSetting" type="checkbox"></label><label><span id="buttonsLabel">方向ボタンを表示</span><input id="buttonsSetting" type="checkbox"></label><fieldset class="audio-settings"><legend>サウンド / Sound</legend><label><span>BGM</span><input id="bgmVolume" type="range" min="0" max="100" step="5" aria-label="BGM volume"></label><label><span id="bgmMuteLabel">BGMをミュート</span><input id="bgmMute" type="checkbox"></label><label><span id="seVolumeLabel">効果音</span><input id="seVolume" type="range" min="0" max="100" step="5" aria-label="Sound effect volume"></label><label><span id="seMuteLabel">効果音をミュート</span><input id="seMute" type="checkbox"></label></fieldset><p id="audioStatus" role="status"></p><p id="settingsHelp">音声はありません。方向ボタンを隠してもスワイプ・矢印キーで遊べます。</p><button class="primary" id="closeSettings">とじる</button></form></dialog>
-<div id="gameScreen" hidden><header><span class="brand">MA DAYS · STARPATH</span><button id="pauseGame" aria-haspopup="dialog">Ⅱ メニュー</button></header><div class="hearts-bar"><strong id="hearts"></strong><span id="refill"></span><span id="gameCoins"></span><button id="gameRefillItem" type="button"></button><small id="heartError" role="status"></small></div><main><section class="hero game-hero"><img src="mizu.png" alt="ミズー"><div><h1 id="title"></h1><p id="intro"></p></div></section><div class="layout"><section class="panel"><div class="stats"><span id="stage"></span><span id="moves"></span><span id="stars"></span></div><div id="board" class="board" role="img" aria-label="7×7の氷の迷路"><div id="player" class="player"><img src="mizu-slide.png" alt=""></div></div><div id="status" class="status" aria-live="polite"></div><div id="win" class="win hidden"><div class="win-mizu"><img id="winface" src="mizu-face.png" alt=""><p id="winmsg" class="win-msg"></p></div><strong id="wintext"></strong><div id="winbest" class="win-best"></div><button id="next" class="primary"></button></div></section><aside class="panel side"><h2 id="controls"></h2><div class="dpad"><button data-d="0" aria-label="上 / Up">↑</button><button data-d="3" aria-label="左 / Left">←</button><button data-d="2" aria-label="下 / Down">↓</button><button data-d="1" aria-label="右 / Right">→</button></div><div id="storage" role="status"></div></aside></div><footer>MA DAYS · MIZU: STARPATH</footer></main><div class="banner-slot game-banner-slot" id="gameBannerSlot" aria-hidden="true">AD</div></div><dialog id="pauseMenu" aria-labelledby="pauseTitle"><h2 id="pauseTitle">一時停止</h2><button id="resumeGame" class="primary">つづける</button><div class="actions"><button id="undo"></button><button id="reset"></button><button id="hint"></button></div><p id="best" class="best-score"></p><div class="game-toolbar"><button id="backMap">マップ</button><button id="backTitle">タイトル</button><button id="gameSettings">設定</button><button id="lang">ENGLISH</button></div><section class="quick-guide" aria-labelledby="quick-title"><h2 id="quick-title">あそびかた · 矢印でもスワイプでもOK</h2><p id="quick-input">画面の ↑ ← ↓ → ボタンを押すか、盤面を動きたい方向にスワイプ。</p><p class="quick-detail" id="quick-detail">パソコンは矢印キーでもOK。壁まで止まらずにすべるよ！</p></section><div class="legend" id="rules"></div><small id="heartRules"></small><button id="adButton" disabled>動画を見て♥+1（準備中）</button><button id="buyButton" disabled>♥を購入（準備中）</button><p class="note" id="note"></p></dialog><script>(function(root){'use strict';
+<div id="gameScreen" hidden><header><span class="brand">MA DAYS · STARPATH</span><button id="pauseGame" aria-haspopup="dialog">Ⅱ メニュー</button></header><div class="hearts-bar"><strong id="hearts"></strong><span id="refill"></span><span id="gameCoins"></span><button id="gameRefillItem" type="button"></button><small id="heartError" role="status"></small></div><main><section class="hero game-hero"><img src="mizu.png" alt="ミズー"><div><h1 id="title"></h1><p id="intro"></p></div></section><div class="layout"><section class="panel"><div class="stats"><span id="stage"></span><span id="moves"></span><span id="stars"></span></div><div id="tutBubble" hidden role="status"></div><div id="board" class="board" role="img" aria-label="7×7の氷の迷路"><div id="player" class="player"><img src="mizu-slide.png" alt=""></div><div id="tutSwipe" hidden></div><div id="tutArrow" hidden></div></div><div id="status" class="status" aria-live="polite"></div><div id="win" class="win hidden"><div class="win-mizu"><img id="winface" src="mizu-face.png" alt=""><p id="winmsg" class="win-msg"></p></div><strong id="wintext"></strong><div id="winbest" class="win-best"></div><button id="next" class="primary"></button></div></section><aside class="panel side"><h2 id="controls"></h2><div class="dpad"><button data-d="0" aria-label="上 / Up">↑</button><button data-d="3" aria-label="左 / Left">←</button><button data-d="2" aria-label="下 / Down">↓</button><button data-d="1" aria-label="右 / Right">→</button></div><div id="storage" role="status"></div></aside></div><footer>MA DAYS · MIZU: STARPATH</footer></main><div class="banner-slot game-banner-slot" id="gameBannerSlot" aria-hidden="true">AD</div></div><dialog id="pauseMenu" aria-labelledby="pauseTitle"><h2 id="pauseTitle">一時停止</h2><button id="resumeGame" class="primary">つづける</button><div class="actions"><button id="undo"></button><button id="reset"></button><button id="hint"></button></div><p id="best" class="best-score"></p><div class="game-toolbar"><button id="backMap">マップ</button><button id="backTitle">タイトル</button><button id="gameSettings">設定</button><button id="lang">ENGLISH</button></div><section class="quick-guide" aria-labelledby="quick-title"><h2 id="quick-title">あそびかた · 矢印でもスワイプでもOK</h2><p id="quick-input">画面の ↑ ← ↓ → ボタンを押すか、盤面を動きたい方向にスワイプ。</p><p class="quick-detail" id="quick-detail">パソコンは矢印キーでもOK。壁まで止まらずにすべるよ！</p><div class="quick-steps"><figure><svg viewBox="0 0 72 48" aria-hidden="true"><rect width="72" height="48" rx="8" fill="#d4f1ff"/><circle cx="18" cy="24" r="8" fill="#ffffff" stroke="#2b7fb8" stroke-width="2"/><path d="M30 24 H50" stroke="#ff8a00" stroke-width="4" stroke-linecap="round"/><path d="M45 15 L57 24 L45 33 Z" fill="#ff8a00"/></svg><figcaption id="qs1">① なぞる／ボタンで動かす</figcaption></figure><figure><svg viewBox="0 0 72 48" aria-hidden="true"><rect width="72" height="48" rx="8" fill="#d4f1ff"/><rect x="58" y="6" width="10" height="36" rx="2" fill="#3a5a78"/><circle cx="14" cy="24" r="7" fill="#ffd94d" stroke="#2b7fb8" stroke-width="2"/><path d="M25 24 H52" stroke="#2b7fb8" stroke-width="3" stroke-dasharray="5 4"/></svg><figcaption id="qs2">② 壁までスーッと滑る</figcaption></figure><figure><svg viewBox="0 0 72 48" aria-hidden="true"><rect width="72" height="48" rx="8" fill="#d4f1ff"/><text x="8" y="31" font-size="17" fill="#ffb400">★</text><text x="25" y="31" font-size="17" fill="#ffb400">★</text><circle cx="56" cy="24" r="10" fill="none" stroke="#37c978" stroke-width="4"/></svg><figcaption id="qs3">③ 星3つ＋ゴールでクリア</figcaption></figure></div></section><div class="legend" id="rules"></div><small id="heartRules"></small><button id="adButton" disabled>動画を見て♥+1（準備中）</button><button id="buyButton" disabled>♥を購入（準備中）</button><p class="note" id="note"></p></dialog><style>#heartDialog .heart-dialog-btns{display:grid;gap:10px;margin-top:14px}#heartDialog button{min-height:44px;border-radius:12px;background:#d9edf7;color:#163b60;font-size:15px;font-weight:700;border:1px solid #b1cddd}#heartDialog #heartCoinBtn{background:linear-gradient(180deg,#ffe9a8,#ffd94d)}#heartDialog button:disabled{opacity:.45}#heartWaitText{font-size:14px;line-height:1.7}</style><dialog id="heartDialog" aria-labelledby="heartDialogTitle"><h2 id="heartDialogTitle">ハート かいふく</h2><p id="heartNowText"></p><p id="heartWaitText"></p><div class="heart-dialog-btns"><button id="heartCoinBtn" type="button"></button><button id="heartAdBtn" type="button">🎬 動画を見て ♥ +1</button><button id="heartCloseBtn" type="button">とじる</button></div></dialog><script>(function(root){'use strict';
 const KEY='madays.mizu.starpath.store.progress.v1',PRIVATE='madays.mizu.starpath.store.title.private.v1',PUBLIC='madays.mizu.starpath.store.v1';
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
 function data(x){if(!obj(x)||!Number.isInteger(x.level)||x.level<0||x.level>=100||!obj(x.best))throw Error('Invalid progress');for(const [k,n]of Object.entries(x.best))if(!/^(0|[1-9][0-9]?)$/.test(k)||+k>=100||!Number.isInteger(n)||n<1||n>10000)throw Error('Invalid best');if(x.unlocked!==undefined&&(!Number.isInteger(x.unlocked)||x.unlocked<0||x.unlocked>=100))throw Error('Invalid unlock');return {level:x.level,best:{...x.best},unlocked:Math.min(99,Math.max(x.unlocked||0,x.level,...Object.keys(x.best).map(k=>+k+1)))};}
@@ -254,11 +266,12 @@ function say(s){$('status').textContent=s;}
 function bestText(){return txt('自己ベスト：','Personal best: ')+(save.best[level]?save.best[level]+txt('手',' moves'):txt('まだ記録なし','No record yet'));}
 const WINMSGS=[['星の道、つながったね！','The star path is connected!'],['やったね！次の星も待ってるよ。','You did it! The next star is waiting.'],['すべって、ピタッと決まったね！','What a smooth slide!'],['星あかりの道、ゴール！','Goal, under the starlight!'],['一歩ずつ、星に近づいたね。','One step closer to the stars.']];
 function winMessage(){if(level===99)return txt('ぜんぶの星の道、つながったね！ありがとう！','You connected every star path. Thank you!');if(moves<=L.par)return txt('目安ぴったり！星の道の達人だね。','Right on par — a star path master!');const g=WINMSGS[level%WINMSGS.length];return txt(g[0],g[1]);}
-function render(){let b=$('board');b.querySelectorAll('.cell').forEach(x=>x.remove());for(let i=0;i<49;i++){let c=document.createElement('div');c.className='cell';if(L.walls.includes(i))c.classList.add('wall');if(i===L.goal)c.classList.add('goal');let si=L.stars.indexOf(i);if(si>=0){c.classList.add('star');if(m&(1<<si))c.classList.add('got');}b.insertBefore(c,$('player'));}let size=(b.clientWidth-44)/7;let pl=$('player');pl.style.left=(7+(p%7)*(size+5))+'px';pl.style.top=(7+Math.floor(p/7)*(size+5))+'px';$('stage').innerHTML=txt('ステージ ','STAGE ')+'<strong>'+String(level+1).padStart(2,'0')+'</strong> / 100';$('moves').textContent=txt('移動 ','Moves ')+moves+' / '+txt('目安 ','Par ')+L.par;$('best').textContent=bestText();if(won){$('wintext').textContent=txt('クリア！ ','Clear! ')+(moves<=L.par?'★★★':moves<=L.par+4?'★★':'★')+' · '+moves+txt('回',' moves');$('winbest').textContent=bestText();$('winmsg').textContent=winMessage();}$('stars').textContent='★ '+m.toString(2).replaceAll('0','').length+'/3';paintCourseMap();$('undo').disabled=!hist.length;}
+function tutUpdate(){const bub=$('tutBubble'),ar=$('tutArrow'),sw=$('tutSwipe');if(!bub||!ar||!sw)return;const on=level===0&&!won&&!(save.best&&save.best[0]);document.body.classList.toggle('tut-on',on);if(!on){bub.hidden=true;ar.hidden=true;sw.hidden=true;return;}const path=solve(L,p,m);if(!path){bub.hidden=false;bub.textContent=txt('行き止まりになっちゃった。Ⅱメニューから「ひとつ戻る」か「やり直す」でやり直せるよ。','Dead end. Open the II menu and use Undo or Restart to try again.');ar.hidden=true;sw.hidden=true;return;}if(!path.length){bub.hidden=true;ar.hidden=true;sw.hidden=true;document.body.classList.remove('tut-on');return;}const d=path[0],b=$('board'),size=(b.clientWidth-44)/7,stepPx=size+5,cx=7+(p%7)*stepPx+size/2,cy=7+Math.floor(p/7)*stepPx+size/2,dirs=[[0,-1],[1,0],[0,1],[-1,0]],dx=dirs[d][0],dy=dirs[d][1];ar.hidden=false;sw.hidden=false;ar.textContent=['↑','→','↓','←'][d];ar.style.left=(cx+dx*size*0.98-21)+'px';ar.style.top=(cy+dy*size*0.98-21)+'px';sw.style.left=(cx-16)+'px';sw.style.top=(cy-16)+'px';sw.style.setProperty('--dx',(dx*stepPx*1.3)+'px');sw.style.setProperty('--dy',(dy*stepPx*1.3)+'px');sw.style.animation='none';void sw.offsetWidth;sw.style.animation='';let msg;if(moves===0&&p===L.start)msg=txt('ミズーは氷の上を壁までスーッと滑るよ。まず盤面を下へなぞってみよう！（↓ボタンでもOK）','Mizu slides across the ice until a wall stops him. First, swipe down on the board! (The down button works too.)');else if(p===44&&m===0)msg=txt('スーッと壁まで滑ったね！次は右へなぞってみよう。通り道の星は取れるよ。','He slid all the way to the wall! Now swipe right. Stars on the path are picked up.');else if(p===48&&m===6)msg=txt('星を2つ取れた！次は上へなぞってみよう。','Two stars picked up! Now swipe up.');else if(p===20&&m===6)msg=txt('あと星1つ。左へなぞると、星を取ってゴールの輪で止まれるよ。','One star left. Swipe left to pick it up and stop on the goal ring.');else msg=txt('だいじょうぶ。光る矢印の方向へなぞってみよう。','No worries. Swipe toward the glowing arrow.');bub.hidden=false;bub.textContent=msg;}
+function render(){let b=$('board');b.querySelectorAll('.cell').forEach(x=>x.remove());for(let i=0;i<49;i++){let c=document.createElement('div');c.className='cell';if(L.walls.includes(i))c.classList.add('wall');if(i===L.goal)c.classList.add('goal');let si=L.stars.indexOf(i);if(si>=0){c.classList.add('star');if(m&(1<<si))c.classList.add('got');}b.insertBefore(c,$('player'));}let size=(b.clientWidth-44)/7;let pl=$('player');pl.style.left=(7+(p%7)*(size+5))+'px';pl.style.top=(7+Math.floor(p/7)*(size+5))+'px';$('stage').innerHTML=txt('ステージ ','STAGE ')+'<strong>'+String(level+1).padStart(2,'0')+'</strong> / 100';$('moves').textContent=txt('移動 ','Moves ')+moves+' / '+txt('目安 ','Par ')+L.par;$('best').textContent=bestText();if(won){$('wintext').textContent=txt('クリア！ ','Clear! ')+(moves<=L.par?'★★★':moves<=L.par+4?'★★':'★')+' · '+moves+txt('回',' moves');$('winbest').textContent=bestText();$('winmsg').textContent=winMessage();}$('stars').textContent='★ '+m.toString(2).replaceAll('0','').length+'/3';paintCourseMap();$('undo').disabled=!hist.length;tutUpdate();}
 function move(d){if(won)return;let n=step(L,p,m,d);if(n.p===p){audio.effect('wall');if(window.Juice){Juice.play('fail');Juice.vibrate('fail');Juice.shake(document.getElementById('board'));}say(txt('その方向は壁だよ。別の方向へ！','A wall is in the way. Try another direction!'));return;}if(!HC.pay(heart,Date.now())){say(txt("ハートが回復するまで待ってね。","Wait for a heart to recover."));return;}audio.effect('move');const gotStar=n.m!==m;hist.push({p,m,moves});p=n.p;m=n.m;moves++;if(gotStar&&window.Juice)Juice.play('sparkle');render();if(p===L.goal&&m===7){won=true;save.unlocked=Math.max(unlockedThrough(),Math.min(99,level+1));celebrateIce();audio.effect('clear');if(window.Juice)Juice.vibrate('clear');save.best[level]=Math.min(save.best[level]||Infinity,moves);persist();render();$('win').classList.remove('hidden');render();say(txt('星を全部つないだね！','You found all the stars!'));}else say(p===L.goal?txt('星を3つ集めてからゴールしよう。','Collect all three stars before finishing.'):txt('壁まで止まらずにすべるよ。','You slide until you meet a wall.'));}
 $('undo').onclick=()=>{if(!hist.length)return;let a=hist.pop();p=a.p;m=a.m;moves=a.moves;won=false;$('win').classList.add('hidden');render();say(txt('ひとつ前にもどったよ。','One move undone.'));};$('reset').onclick=()=>load(level);$('hint').onclick=()=>{let path=solve(L,p,m);say(path?.length?txt('次は ','Try ')+['↑','→','↓','←'][path[0]]+txt(' にすべろう。',' next.'):won?txt('もうクリアしているよ！','Already clear!'):txt('ここからは行き止まり。もどるかリセットしよう。','No route from here. Undo or restart.'));};$('next').onclick=()=>load((level+1)%100);document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>move(+b.dataset.d));
 window.addEventListener('keydown',e=>{if($('pauseMenu').open||$('settings').open)return;if(e.target.tagName==='BUTTON'&&(e.key==='Enter'||e.key===' '))return;let d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3}[e.key];if(d!==undefined){e.preventDefault();if(!e.repeat)move(d);}});let touch=null;$('board').addEventListener('pointerdown',e=>{touch={x:e.clientX,y:e.clientY};$('board').setPointerCapture(e.pointerId);});$('board').addEventListener('pointerup',e=>{if(!touch)return;let dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;move(Math.abs(dx)>Math.abs(dy)?dx>0?1:3:dy>0?2:0);});$('board').addEventListener('pointercancel',()=>touch=null);window.addEventListener('resize',render);
-function labels(){$('board').setAttribute('aria-label',txt('7×7の氷の迷路','7 by 7 ice maze'));document.title=txt('ミズーと氷のほしみち','Mizu: Starpath');$('title').innerHTML=en?'<small>A LITTLE SLIDE. A BIG ADVENTURE.</small>Mizu: Starpath':'<small>すべって、つないで、星のむこうへ。</small>ミズーと氷のほしみち';$('intro').textContent=txt('3つの星をあつめて、氷の迷路をぬけよう。','Collect three stars and find a way through the ice.');$('quick-title').textContent=txt('あそびかた · 矢印でもスワイプでもOK','HOW TO PLAY · Buttons or swipe');$('quick-input').textContent=txt('画面の ↑ ← ↓ → ボタンを押すか、盤面を動きたい方向にスワイプ。','Tap the ↑ ← ↓ → buttons, or swipe on the board in the direction you want to go.');$('quick-detail').textContent=txt('パソコンは矢印キーでもOK。壁まで止まらずにすべるよ！','On a computer, you can also use the arrow keys. Slide until you hit a wall!');$('controls').textContent=txt('すべる方向','SLIDE');$('undo').textContent=txt('ひとつ戻る','Undo');$('reset').textContent=txt('やり直す','Restart');$('hint').textContent=txt('ヒント','Hint');$('next').textContent=level===99?txt('最初から遊ぶ','Play again'):txt('次のステージへ','Next stage');$('select').textContent=txt('100のほしみち','100 STARPATHS');$('rules').innerHTML=txt('① 矢印かスワイプで、壁までスーッと移動。<br>② 通り道の ★ を3つあつめよう。<br>③ 星を全部あつめて、光る輪のゴールで止まればクリア！','① Use arrows or swipe to slide to a wall.<br>② Pick up all three ★ along the way.<br>③ Stop on the glowing ring goal with all stars to finish!');$('note').textContent=txt('時間制限なし。全ステージを自由に選べます。クリア記録と選択面は、このブラウザに保存されます。途中の盤面は保存されません。','No timer. Choose any stage. Best scores and selected stage are saved in this browser. In-progress boards are not saved.');$('lang').textContent=en?'日本語':'ENGLISH';document.documentElement.lang=en?'en':'ja';storageNotice();}
+function labels(){$('board').setAttribute('aria-label',txt('7×7の氷の迷路','7 by 7 ice maze'));document.title=txt('ミズーと氷のほしみち','Mizu: Starpath');$('title').innerHTML=en?'<small>A LITTLE SLIDE. A BIG ADVENTURE.</small>Mizu: Starpath':'<small>すべって、つないで、星のむこうへ。</small>ミズーと氷のほしみち';$('intro').textContent=txt('3つの星をあつめて、氷の迷路をぬけよう。','Collect three stars and find a way through the ice.');$('quick-title').textContent=txt('あそびかた · 矢印でもスワイプでもOK','HOW TO PLAY · Buttons or swipe');$('quick-input').textContent=txt('画面の ↑ ← ↓ → ボタンを押すか、盤面を動きたい方向にスワイプ。','Tap the ↑ ← ↓ → buttons, or swipe on the board in the direction you want to go.');$('quick-detail').textContent=txt('パソコンは矢印キーでもOK。壁まで止まらずにすべるよ！','On a computer, you can also use the arrow keys. Slide until you hit a wall!');$('qs1').textContent=txt('① なぞる／ボタンで動かす','1. Swipe, or tap a button');$('qs2').textContent=txt('② 壁までスーッと滑る','2. Slide until a wall stops you');$('qs3').textContent=txt('③ 星3つ＋ゴールでクリア','3. All 3 stars + goal = clear');$('controls').textContent=txt('すべる方向','SLIDE');$('undo').textContent=txt('ひとつ戻る','Undo');$('reset').textContent=txt('やり直す','Restart');$('hint').textContent=txt('ヒント','Hint');$('next').textContent=level===99?txt('最初から遊ぶ','Play again'):txt('次のステージへ','Next stage');$('select').textContent=txt('100のほしみち','100 STARPATHS');$('rules').innerHTML=txt('① 矢印かスワイプで、壁までスーッと移動。<br>② 通り道の ★ を3つあつめよう。<br>③ 星を全部あつめて、光る輪のゴールで止まればクリア！','① Use arrows or swipe to slide to a wall.<br>② Pick up all three ★ along the way.<br>③ Stop on the glowing ring goal with all stars to finish!');$('note').textContent=txt('時間制限なし。全ステージを自由に選べます。クリア記録と選択面は、このブラウザに保存されます。途中の盤面は保存されません。','No timer. Choose any stage. Best scores and selected stage are saved in this browser. In-progress boards are not saved.');$('lang').textContent=en?'日本語':'ENGLISH';document.documentElement.lang=en?'en':'ja';storageNotice();}
 $('lang').onclick=()=>{en=!en;labels();render();say(txt('日本語に切り替えたよ。','Switched to English.'));};const oldLoad=load;load=function(i){oldLoad(i);labels();};labels();load(level);
 const HEARTKEY='madays.mizu.starpath.store.hearts.v1';
 const HC=window.StarpathHearts;let heart=HC.fresh(Date.now()),heartRaw=null,heartBlocked=progressStore.blocked,inPlay=false;
@@ -315,12 +328,32 @@ function econSave(){try{localStorage.setItem(ECONKEY,JSON.stringify(econ));}catc
 function dateStr(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function dailyStatus(now){const idx=econ.claimDays%7;return {claimable:econ.lastClaimDate!==dateStr(now),dayIndex:idx,reward:idx===6?50:10};}
 function heartsNow(now){if(heart.hearts>=HC.MAX)return HC.MAX;const n=Math.floor((now-heart.anchor)/HC.PERIOD);return n>0?Math.min(HC.MAX,heart.hearts+n):heart.hearts;}
-function econDisplay(){const now=Date.now(),hn=heartsNow(now),st=dailyStatus(now);$('econHearts').textContent='♥ '+hn+' / '+HC.MAX+' · 🪙 '+econ.coins;$('econCoins').textContent='🪙 '+econ.coins;$('gameCoins').textContent='🪙 '+econ.coins;const db=$('dailyButton');if(st.claimable){db.disabled=false;db.textContent=txt('デイリー '+(st.dayIndex+1)+'日目： '+st.reward+'コイン','Daily day '+(st.dayIndex+1)+': '+st.reward+' coins');}else{db.disabled=true;db.textContent=txt('デイリー受取済み（'+(st.dayIndex+1)+'日目）','Daily claimed (day '+(st.dayIndex+1)+')');}const canBuy=econ.coins>=50&&hn<HC.MAX;for(const id of ['refillItemButton','gameRefillItem']){const b=$(id);b.disabled=!canBuy;b.textContent=txt('♥全回復 50コイン','Refill hearts · 50 coins');}$('econNote').textContent=txt('デイリーは1日1回。7日目に50コイン。','One daily claim per day. Day 7 pays 50 coins.');$('previewBadge').textContent=txt('全100ステージ · ハートとコインで進む','100 stages · Hearts and coins');$('seriesLink').textContent=txt('ほかのゲーム','Other games');$('seriesNote').textContent=txt('タップするとストアに移動します','Tap to go to the store');$('buyButton').textContent=txt('♥を購入（準備中）','Buy hearts (coming soon)');}
+function econDisplay(){const now=Date.now(),hn=heartsNow(now),st=dailyStatus(now);$('econHearts').textContent='♥ '+hn+' / '+HC.MAX+' · 🪙 '+econ.coins;$('econCoins').textContent='🪙 '+econ.coins;$('gameCoins').textContent='🪙 '+econ.coins;const db=$('dailyButton');if(st.claimable){db.disabled=false;db.textContent=txt('デイリー '+(st.dayIndex+1)+'日目： '+st.reward+'コイン','Daily day '+(st.dayIndex+1)+': '+st.reward+' coins');}else{db.disabled=true;db.textContent=txt('デイリー受取済み（'+(st.dayIndex+1)+'日目）','Daily claimed (day '+(st.dayIndex+1)+')');}const canBuy=econ.coins>=50&&hn<HC.MAX;for(const id of ['refillItemButton','gameRefillItem']){const b=$(id);b.disabled=!canBuy;b.textContent=txt('♥全回復 50コイン','Refill hearts · 50 coins');}$('econNote').textContent=txt('デイリーは1日1回。7日目に50コイン。','One daily claim per day. Day 7 pays 50 coins.');$('previewBadge').textContent=txt('全100ステージ · ハートとコインで進む','100 stages · Hearts and coins');$('buyButton').textContent=txt('♥を購入（準備中）','Buy hearts (coming soon)');}
 function onStageCleared(wasBest){econ.totalClears++;if(!wasBest){econ.coins+=5;if(heart.hearts<HC.MAX){heart.hearts++;if(heart.hearts>=HC.MAX)heart.anchor=Date.now();}}econSave();maybeRequestReview();econDisplay();}
 function maybeRequestReview(){const now=Date.now();if(econ.totalClears<1)return;if(now-(econ.reviewLastAsk||0)<180*24*3600*1000)return;econ.reviewLastAsk=now;econSave();window.__starpathReviewRequested=true;try{const cap=window.Capacitor;if(cap&&cap.Plugins&&cap.Plugins.InAppReview&&cap.Plugins.InAppReview.requestReview)cap.Plugins.InAppReview.requestReview();else if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.starpathReview)window.webkit.messageHandlers.starpathReview.postMessage('request');}catch(e){}}
 $('dailyButton').onclick=()=>transaction(()=>{const st=dailyStatus(Date.now());if(!st.claimable)return;econ.coins+=st.reward;econ.claimDays++;econ.lastClaimDate=dateStr(Date.now());econSave();econDisplay();});
 function buyRefillItem(){transaction(()=>{HC.refill(heart,Date.now());if(heart.hearts>=HC.MAX||econ.coins<50)return;econ.coins-=50;heart.hearts=HC.MAX;heart.anchor=Date.now();econSave();econDisplay();});}
+/* STORE (IAP, 2026-12-16): paid full refill — buyRefillItem with NO
+   coin deduction. The iap block (work/iap-block-hoshimichi.html)
+   calls this via MizuStoreBridge.buyRefill's grant, only after a
+   verified receipt. Save goes through the game's own transaction(). */
+window.MizuHoshimichiRefillPaid=function(){transaction(()=>{HC.refill(heart,Date.now());heart.hearts=HC.MAX;heart.anchor=Date.now();econSave();econDisplay();heartDisplay();});};
 $('refillItemButton').onclick=buyRefillItem;$('gameRefillItem').onclick=buyRefillItem;
+// ---------- unified heart panel (daruma shape, 2026-12-16) ----------
+// Tapping the hearts display (map #econHearts / game #hearts) opens
+// this panel anytime: 50-coin full refill (the existing
+// buyRefillItem), a rewarded-ad +1 button shown only while the ad
+// bridge reports available (its click reuses the pause dialog's
+// wired #adButton), and the time-regen note re-rendered every
+// 500ms while the panel is open (daruma's heartSync pattern).
+const heartDialog=$('heartDialog');let heartPanelIv=null;
+function heartPanelWaitText(){if(heart.hearts>=HC.MAX)return'';const ms=heart.anchor+HC.PERIOD-Date.now();if(ms<=0)return'';const min=Math.ceil(ms/60000);return txt('あと '+min+' 分で 1つ かいふくします','1 heart recovers in '+min+' more minutes');}
+function renderHeartPanel(){const hn=heartsNow(Date.now());$('heartNowText').textContent='♥ '+hn+' / '+HC.MAX+' · 🪙 '+econ.coins;$('heartWaitText').textContent=heartPanelWaitText();const cb=$('heartCoinBtn');cb.disabled=!(econ.coins>=50&&hn<HC.MAX);cb.textContent=txt('🪙 50コインで 全回復','🪙 Refill hearts · 50 coins');const canAd=!!(window.__hoshimichiAds&&window.__hoshimichiAds.rewardAvailable&&window.__hoshimichiAds.rewardAvailable());$('heartAdBtn').style.display=canAd?'':'none';}
+function openHeartPanel(){renderHeartPanel();if(!heartDialog.open)heartDialog.showModal();if(heartPanelIv)clearInterval(heartPanelIv);heartPanelIv=setInterval(()=>{if(!heartDialog.open){clearInterval(heartPanelIv);heartPanelIv=null;return;}renderHeartPanel();},500);}
+$('heartCloseBtn').onclick=()=>heartDialog.close();
+$('heartCoinBtn').onclick=()=>{buyRefillItem();setTimeout(renderHeartPanel,400);};
+$('heartAdBtn').onclick=()=>{const b=$('adButton');if(b)b.click();setTimeout(renderHeartPanel,600);};
+for(const hid of ['econHearts','hearts']){const el=$(hid);if(el){el.style.cursor='pointer';el.title='タップで ハート かいふく';el.addEventListener('click',openHeartPanel);}}
 const econBasePreferences=preferences;preferences=()=>{econBasePreferences();econDisplay();};
 
 // Keep the existing transaction/save/heart wrappers intact.
@@ -1105,7 +1138,7 @@ paintCourseMap=paintCourseMapA;
       so the native banner is raised by the dock height there.
     - interstitial: only when leaving the game screen after a clear,
       never on a first clear of that stage, at most once per
-      3 minutes, never during play
+      3 clear exits and at most once per 1 minute, never during play
     - rewarded: the settings/pause dialog's #adButton
       ("動画を見て♥+1"), granting one heart through the game's own
       transaction machinery (HC core) only when the SDK reports the
@@ -1169,7 +1202,8 @@ paintCourseMap=paintCourseMapA;
   var AD_UNIT_ID_INTERSTITIAL  = AD_UNITS.interstitial; // hoshimichi_interstitial (clear exit)
   var AD_UNIT_ID_REWARDED      = AD_UNITS.rewarded; // hoshimichi_rewarded (heart+1)
   var AD_IS_TESTING = false; // production IDs in use on both platforms
-  var INTERSTITIAL_INTERVAL_MS = 180000; // standard: 3 minutes
+  var INTERSTITIAL_INTERVAL_MS = 60000; // standard since 2026-12-16: 1 minute
+  var EVERY_N_EXITS = 3; // interstitial at most once per 3 clear exits
   // The banner is requested with a bottom margin of
   // bannerMargin + AD_LABEL_H so the 「広告」 label strip (see the
   // banner section) sits directly under it: banner + label read as
@@ -1309,9 +1343,23 @@ paintCourseMap=paintCourseMapA;
     bannerCreated = false; bannerCreating = false;
     syncAdLabel();
   });
+  /* Structural banner reservation (family report 2026-12-16: on
+     larger phones the adaptive banner is taller than the fixed
+     56px baked into --hm-banner-h and crept over the bottom of
+     the map / game screens). The layout already derives every
+     slot and padding from --hm-banner-h, so follow the real
+     banner height reported by the size event. Same pattern as
+     the nyorotto fix (applyBannerReserve). */
+  AdMob.addListener('bannerAdSizeChanged', function (size) {
+    var h = size && typeof size.height === 'number' ? size.height : 0;
+    if (h > 0) {
+      try { document.documentElement.style.setProperty('--hm-banner-h', h + 'px'); } catch (e) {}
+    }
+  });
 
   /* ---- Interstitial (prepared ahead; shown on clear exit) ---- */
   var interstitialLoaded = false, lastInterstitialAt = 0;
+  var clearExitCount = 0; // clear-screen exits this session (frequency gate)
   // Google Play Families ad-format fix (2026-12-10, ported from
   // Pig Escape commit 06c267f): a confirmed child never gets an
   // interstitial at all — it is not even preloaded. A full-screen
@@ -1338,6 +1386,8 @@ paintCourseMap=paintCourseMapA;
   function maybeShowInterstitialOnClearExit(snap) {
     if (interstitialBlocked()) return; // child: clear exits never show an interstitial
     if (!snap || !snap.hadBest) return; /* never on a first clear */
+    clearExitCount++;
+    if (clearExitCount % EVERY_N_EXITS !== 0) return; // 3rd, 6th, 9th... exit only (never the 1st)
     var now = Date.now();
     if (now - lastInterstitialAt < INTERSTITIAL_INTERVAL_MS) return;
     if (!interstitialLoaded) { preloadInterstitial(); return; }
@@ -1399,6 +1449,10 @@ paintCourseMap=paintCourseMapA;
     });
   }
 
+  /* Unified heart-panel rule (daruma shape): the game-side heart
+     panel shows its ad button only while this reports true. */
+  window.__hoshimichiAds.rewardAvailable = function () { return !!(canRequestAds && rewardLoaded && !rewardBusy); };
+
   /* ---- Wire the game's rewarded button (#adButton) ---- */
   function wireRewardButton() {
     var b = el('adButton');
@@ -1446,6 +1500,7 @@ paintCourseMap=paintCourseMapA;
     if (w) mo.observe(w, { attributes: true, attributeFilter: ['class'] });
   } catch (e) {}
 
+  window.__hoshimichiAds.clearExitCount = function () { return clearExitCount; };
   window.__hoshimichiAds.installed = true;
   onScreenChange();
 
@@ -1810,6 +1865,12 @@ paintCourseMap=paintCourseMapA;
     } catch (e) {}
     return null;
   }
+  function isAndroid() {
+    try {
+      var C = window.Capacitor;
+      return !!(C && C.getPlatform && C.getPlatform() === "android");
+    } catch (e) { return false; }
+  }
   function call(method, assetId, extra) {
     try {
       var opts = { assetId: assetId };
@@ -1855,6 +1916,11 @@ paintCourseMap=paintCourseMapA;
     call("stop", IDS[scene]);
     cur = scene;
     call("loop", IDS[scene]);
+    /* Android shell fix (2026-12-14): the Android plugin's loop()
+       only sets looping and never starts playback (the iOS loop()
+       starts it), so BGM would stay silent forever on Android.
+       Start it explicitly right after loop() on Android only. */
+    if (isAndroid()) call("play", IDS[scene]);
     applyVolume();
     dirty = false;
   }
@@ -1988,6 +2054,243 @@ paintCourseMap=paintCourseMapA;
   }
 })();
 </script>
+<style>
+/* ===== Stage-1 tutorial + visual how-to (2026-12-14) ===== */
+#tutBubble{margin:0 2px 8px;padding:10px 13px;border-radius:14px;background:#fffdf5;border:2px solid #ffb84d;color:#163b60;font-size:15px;font-weight:700;line-height:1.55;box-shadow:0 3px 10px #001c4533}
+#tutBubble[hidden]{display:none}
+#tutArrow{position:absolute;width:42px;height:42px;border-radius:50%;background:#ffb400;color:#fff;font-size:26px;font-weight:900;display:grid;place-items:center;z-index:4;pointer-events:none;box-shadow:0 0 0 3px #ffffffcc,0 4px 10px #001c4566;animation:tutBob 1s ease-in-out infinite}
+#tutArrow[hidden]{display:none}
+#tutSwipe{position:absolute;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffffff,#ffe9a8 60%,#ffb400);border:2px solid #ffffff;box-shadow:0 3px 8px #001c4588;z-index:4;pointer-events:none;animation:tutSwipe 1.4s ease-in-out infinite}
+#tutSwipe[hidden]{display:none}
+@keyframes tutBob{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes tutSwipe{0%{transform:translate(0,0);opacity:.95}70%{transform:translate(var(--dx,0px),var(--dy,0px));opacity:.95}100%{transform:translate(var(--dx,0px),var(--dy,0px));opacity:0}}
+@media (prefers-reduced-motion:reduce){#tutArrow,#tutSwipe{animation:none}}
+body.tut-on #tutBubble{margin-bottom:4px}
+body.tut-on #gameScreen .status{min-height:12px;padding-top:0}
+.quick-steps{display:flex;gap:8px;margin-top:10px}
+.quick-steps figure{flex:1;margin:0;text-align:center}
+.quick-steps svg{width:100%;height:auto;display:block;border-radius:10px}
+.quick-steps figcaption{font-size:11px;font-weight:700;color:#41637d;margin-top:4px;line-height:1.4}
+</style>
+
+<!-- ================================================================
+  STORE DIFF (iOS): In-app purchase — heart full refill
+  (consumable, ¥320) for ミズーと氷のほしみち (ほしみち).
+  This block exists ONLY in the App Store build's www copy.
+  Plugin: cordova-plugin-purchase (CdvPurchase).
+  How it connects: this block adds a "♥ 全回復 ¥320" button
+  (#heartBuyBtn) into the unified heart panel (#heartDialog,
+  next to the 50-coin refill #heartCoinBtn and the ad +1 button
+  #heartAdBtn), plus a note line (#heartBuyNote) under the buttons.
+  Its click calls window.MizuStoreBridge.buyRefill(grant, fail),
+  where grant calls the game's window.MizuHoshimichiRefillPaid()
+  hook (a build-www patch on buyRefillItem: full refill with NO
+  coin deduction, saved through the game's own transaction()).
+  A verified receipt for the product runs grant exactly once, then
+  the receipt is finished so the consumable does not linger.
+  There is NO "remove ads" product (standard spec). The product
+  does not exist in App Store Connect yet: until it does, ordering
+  is impossible and fail runs instead — the game never blocks.
+  On Web / BOOTH there is no purchase plugin, so this whole block
+  stays inert and the buy button is never added to the panel.
+  Re-apply after a master refresh: build-www.js appends this block
+  after the NBGM block (before </html>) and re-applies the hook
+  patch; do not paste by hand.
+  ================================================================ -->
+<script>
+(function () {
+  'use strict';
+
+  /* ===== IAP config: the ONLY place to swap product IDs ===== */
+  var PRODUCT_ID_HEARTS_REFILL = 'jp.madays.hoshimichi.heartsrefill'; // consumable, ¥320
+
+  // Native iOS guard: on Web / BOOTH there is no purchase plugin,
+  // so this whole block stays inert there (no button is added).
+  var Cap = window.Capacitor;
+  if (!Cap || !Cap.Plugins) return;
+  if (Cap.getPlatform && Cap.getPlatform() !== 'ios') return;
+
+  window.MizuStoreBridge = window.MizuStoreBridge || {};
+
+  var purchaseInFlight = false;
+  var pendingDone = null;
+  var pendingFail = null;
+  var granted = false;
+
+  function settlePurchase(ok) {
+    var done = pendingDone;
+    var fail = pendingFail;
+    pendingDone = null;
+    pendingFail = null;
+    purchaseInFlight = false;
+    if (ok) {
+      if (!granted && done) {
+        granted = true;
+        try { done(); } catch (e) {}
+      }
+    } else if (fail) {
+      try { fail(); } catch (e) {}
+    }
+  }
+
+  window.MizuStoreBridge.buyRefill = function (done, fail) {
+    if (purchaseInFlight) return;
+    if (!shopStarted || !window.CdvPurchase || !CdvPurchase.store) {
+      if (fail) { try { fail(); } catch (e) {} }
+      return;
+    }
+    var store = CdvPurchase.store;
+    var PLATFORM = CdvPurchase.Platform.APPLE_APPSTORE;
+    var p = null;
+    try { p = store.get(PRODUCT_ID_HEARTS_REFILL, PLATFORM) || null; } catch (e) {}
+    var offer = null;
+    try { offer = p && p.getOffer ? p.getOffer() : null; } catch (e) {}
+    if (!offer || typeof offer.order !== 'function') {
+      if (fail) { try { fail(); } catch (e) {} }
+      return;
+    }
+    purchaseInFlight = true;
+    granted = false;
+    pendingDone = typeof done === 'function' ? done : null;
+    pendingFail = typeof fail === 'function' ? fail : null;
+    try {
+      var res = offer.order();
+      if (res && typeof res.then === 'function') {
+        res.then(function (errors) {
+          if (errors && errors.length) settlePurchase(false);
+        }, function () { settlePurchase(false); });
+      }
+    } catch (e) { settlePurchase(false); }
+  };
+
+  /* Availability probe for the game UI: true only on native iOS
+     with the purchase plugin present (the store itself may still
+     have no product — ordering then falls through to fail). */
+  window.MizuStoreBridge.buyRefillAvailable = function () {
+    return !!(window.CdvPurchase && CdvPurchase.store);
+  };
+
+  /* Purchase button inside the unified heart panel (#heartDialog):
+     created here so the master / Web build never shows it. It sits
+     with the coin refill and ad buttons in .heart-dialog-btns;
+     the panel's own 500ms re-render does not touch it, so this
+     block re-checks its visibility on the same cadence. */
+  function noteEl() { return document.getElementById('heartBuyNote'); }
+  function ensureBuyButton() {
+    var box = document.querySelector('#heartDialog .heart-dialog-btns');
+    if (!box) return;
+    var btn = document.getElementById('heartBuyBtn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'heartBuyBtn';
+      btn.textContent = '💳 ♥ 全回復 ¥320';
+      var closeBtn = document.getElementById('heartCloseBtn');
+      box.insertBefore(btn, closeBtn || null);
+      btn.addEventListener('click', function () {
+        window.MizuStoreBridge.buyRefill(function () {
+          try {
+            if (typeof window.MizuHoshimichiRefillPaid === 'function') {
+              window.MizuHoshimichiRefillPaid();
+              var note = noteEl();
+              if (note) note.textContent = 'ハートを全回復しました。';
+            }
+          } catch (e) {}
+        }, function () {
+          var note = noteEl();
+          if (note) note.textContent = '購入できませんでした。時間をおいてもう一度お試しください。';
+        });
+      });
+    }
+    if (!noteEl()) {
+      var note = document.createElement('p');
+      note.id = 'heartBuyNote';
+      note.setAttribute('role', 'status');
+      note.style.cssText = 'font-size:12px;color:#9d3b28;margin:8px 0 0;min-height:1em';
+      box.parentNode.insertBefore(note, box.nextSibling);
+    }
+    btn.style.display = window.MizuStoreBridge.buyRefillAvailable() ? '' : 'none';
+  }
+  ensureBuyButton();
+  document.addEventListener('DOMContentLoaded', ensureBuyButton);
+  setInterval(ensureBuyButton, 500);
+
+  var shopStarted = false;
+  function startShop() {
+    if (shopStarted) return;
+    if (!window.CdvPurchase || !CdvPurchase.store) return; // not ready yet; retried by the waiter below
+    shopStarted = true;
+    var store = CdvPurchase.store;
+    var PLATFORM = CdvPurchase.Platform.APPLE_APPSTORE;
+
+    function receiptHasRefill(receipt) {
+      try {
+        var txs = receipt.transactions || [];
+        for (var i = 0; i < txs.length; i++) {
+          var prods = txs[i].products || [];
+          for (var j = 0; j < prods.length; j++) {
+            if (prods[j].id === PRODUCT_ID_HEARTS_REFILL) return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    store.register({
+      id: PRODUCT_ID_HEARTS_REFILL,
+      type: CdvPurchase.ProductType.CONSUMABLE,
+      platform: PLATFORM
+    });
+    var when = store.when();
+    when.approved(function (transaction) {
+      // No server of our own: rely on the plugin's local verification,
+      // then finish so the consumable does not linger.
+      try { transaction.verify(); } catch (e) {}
+    });
+    when.verified(function (receipt) {
+      var wasInFlight = purchaseInFlight;
+      if (wasInFlight || receiptHasRefill(receipt)) {
+        settlePurchase(true);
+      }
+      try { receipt.finish(); } catch (e) {}
+    });
+    if (typeof when.finished === 'function') {
+      when.finished(function () {
+        if (purchaseInFlight && !granted) settlePurchase(false);
+      });
+    }
+    if (typeof when.unverified === 'function') {
+      when.unverified(function () { settlePurchase(false); });
+    }
+    if (typeof store.error === 'function') {
+      store.error(function () {
+        if (purchaseInFlight) settlePurchase(false);
+      });
+    }
+
+    try {
+      var initRes = store.initialize([PLATFORM]);
+      if (initRes && typeof initRes.then === 'function') {
+        initRes.then(function () {}, function () {});
+      }
+    } catch (e) {}
+  }
+
+  // Start once CdvPurchase exists: deviceready is the normal trigger;
+  // the poll covers any ordering where the global lands earlier/later.
+  document.addEventListener('deviceready', startShop, false);
+  setTimeout(startShop, 1500);
+  var shopWaitTimer = setInterval(startShop, 300);
+  setTimeout(function () { clearInterval(shopWaitTimer); }, 10000);
+})();
+</script>
+<script>
+/* series store split (2026-12-16): on Android, cards whose title is
+   live on Google Play (data-play) point at the Play listing instead
+   of the App Store. Titles not yet live on Play keep the App Store
+   link; add data-play to a card once its Play listing is live. */
+(function(){try{var p=(window.Capacitor&&window.Capacitor.getPlatform)?window.Capacitor.getPlatform():'';var isA=p==='android'||(p!=='ios'&&/Android/i.test(navigator.userAgent));if(!isA)return;var cards=document.querySelectorAll('.series-card[data-play]');for(var i=0;i<cards.length;i++){cards[i].href='https://play.google.com/store/apps/details?id='+cards[i].getAttribute('data-play');}}catch(e){}})();
+</script><script>document.getElementById('seriesToggle').addEventListener('click',function(){var c=document.getElementById('seriesCorner');var open=c.classList.toggle('open');this.setAttribute('aria-expanded',open?'true':'false');});</script>
 
 </html>
 
