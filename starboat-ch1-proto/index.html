@@ -724,7 +724,10 @@ function maybeLogin(){
  if($('.overlay'))return;
  if(stopWalk){setTimeout(maybeLogin,1800);return}
  const d=new Date(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
- if(db.login.last===key)return;
+ // Save keeps the original unpadded Y-M-D. A clock set back (or a
+ // round trip through a past date) must not re-award a claimed day.
+ const p=db.login.last.split('-').map(Number);
+ if(p.length===3&&p[0]*10000+p[1]*100+p[2]>=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate())return;
  db.login.last=key;db.login.days++;
  const got=loginReward(),day=(db.login.days-1)%7+1;save();
  pop('<h2>ログインボーナス</h2><p>'+db.login.days+'日目のログイン！'+(day===7?'　７日目のごほうびは豪華だよ！':'')+'</p><div class="reward">'+got+'</div><p>明日も開いてね。お休みしても罰はないよ。</p>'+button('close','受け取る','go'))
